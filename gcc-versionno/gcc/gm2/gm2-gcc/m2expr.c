@@ -1,4 +1,4 @@
-/* Copyright (C) 2012, 2013, 2014, 2015, 2016, 2017.
+/* Copyright (C) 2012, 2013, 2014, 2015, 2016, 2017, 2018.
  * Free Software Foundation, Inc.
  *
  *  Gaius Mulley <gaius@glam.ac.uk> constructed this file.
@@ -48,6 +48,11 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 
 static void m2expr_checkRealOverflow (location_t location, enum tree_code code, tree result);
 static void checkWholeNegateOverflow (location_t location, tree i, tree lowest, tree min, tree max);
+//static tree m2expr_Build4LogicalAnd (location_t location, tree a, tree b, tree c, tree d);
+static tree m2expr_Build4LogicalOr (location_t location, tree a, tree b, tree c, tree d);
+static tree m2expr_Build4LogicalOrIf (location_t location, tree a, tree b, tree c, tree d);
+static tree m2expr_Build4LogicalAndIf (location_t location, tree a, tree b, tree c, tree d);
+
 
 static int label_count = 0;
 static GTY(()) tree set_full_complement;
@@ -94,6 +99,31 @@ CheckAddressToCardinal (location_t location, tree op)
   if (m2type_IsAddress (TREE_TYPE (op)))
     return m2convert_BuildConvert (location, m2type_GetCardinalAddressType (), op, FALSE);
   return op;
+}
+
+
+/*
+ *  BuildLogicalAndIf - return TRUE if a && b.  Retain order left to right.
+ */
+
+static
+tree
+m2expr_BuildLogicalAndIf (location_t location, tree a, tree b)
+{
+  return m2expr_build_binary_op (location,
+				 TRUTH_ANDIF_EXPR, a, b, FALSE);
+}
+
+/*
+ *  BuildLogicalOrIf - return TRUE if a || b.  Retain order left to right.
+ */
+
+static
+tree
+m2expr_BuildLogicalOrIf (location_t location, tree a, tree b)
+{
+  return m2expr_build_binary_op (location,
+				 TRUTH_ORIF_EXPR, a, b, FALSE);
 }
 
 
@@ -1006,6 +1036,35 @@ m2expr_BuildEqualToZero (location_t location, tree value, tree type, tree min, t
 }
 
 
+ /*
+ *  BuildNotEqualToZero - returns a tree containing (# value 0).
+ *                        It checks the min and max value to ensure
+ *                        that the test can be safely achieved and will
+ *                        short circuit the result otherwise.
+ */
+
+tree
+m2expr_BuildNotEqualToZero (location_t location, tree value, tree type, tree min, tree max)
+{
+  if (m2expr_CompareTrees (min, m2expr_GetIntegerZero (location)) == 1)
+    /*
+     *  min is greater than zero therefore value will always be true.
+     */
+    return m2expr_GetIntegerOne (location);
+  else if (m2expr_CompareTrees (max, m2expr_GetIntegerZero (location)) < 0)
+    /*
+     *  max is less than or equal to zero therefore value will always be true.
+     */
+    return m2expr_GetIntegerOne (location);
+  /*
+   *  we now know 0 lies in the range min..max so we can safely cast zero to type.
+   */
+  return m2expr_BuildNotEqualTo (location, value,
+				 fold_convert_loc (location, type,
+						   m2expr_GetIntegerZero (location)));
+}
+
+
 /*
  *  checkWholeNegateOverflow - check to see whether -arg will overflow an integer.
  *
@@ -1024,12 +1083,12 @@ m2expr_BuildEqualToZero (location_t location, tree value, tree type, tree min, t
  *  BEGIN
  *     max := MAX (type) ;
  *     min := MIN (type) ;
- *     IF (min > 0) OR                                                         (*  c1   *)
- *        ((min = 0) AND (i > 0)) OR                                           (*  c2 and c3    -> c15  *)
- *        (max < 0) OR                                                         (*  c4   *)
- *        ((max = 0) AND (i < 0)) OR                                           (*  c5 and c6    -> c16  *)
- *        ((min < 0) AND (max > 0) AND ((min + max) > 0) AND (i > -min)) OR    (*  c7 and c8 and c9 and c10      -> c17    more units positive.  *)
- *        ((min < 0) AND (max > 0) AND ((min + max) < 0) AND (i < -max))       (*  c11 and c12 and c13 and c14   -> c18    more units negative.  *)
+ *     IF (i#0) AND     (* cannot overflow if i is 0  *)
+ *        (((min >= 0) AND (max >= 0)) OR    (* will overflow if entire range is positive.  *)
+ *         ((min <= 0) AND (max <= 0)) OR    (* will overflow if entire range is negative.  *)
+ *         ((min < 0) AND (max > 0) AND ((min + max) > 0) AND (i > -min)) OR    (*  c7 and c8 and c9 and c10      -> c17    more units positive.  *)
+ *         ((min < 0) AND (max > 0) AND ((min + max) < 0) AND (i < -max))       (*  c11 and c12 and c13 and c14   -> c18    more units negative.  *)
+ *        )
  *     THEN
  *        'type overflow'
  *     END
@@ -1042,40 +1101,32 @@ static
 void
 checkWholeNegateOverflow (location_t location, tree i, tree type, tree min, tree max)
 {
-  tree c1 = m2expr_BuildGreaterThanZero (location, min, type, min, max);
-  tree c2 = m2expr_BuildEqualToZero (location, min, type, min, max);
-  tree c3 = m2expr_BuildGreaterThanZero (location, i, type, min, max);
-  tree c4 = m2expr_BuildLessThanZero (location, max, type, min, max);
-  tree c5 = m2expr_BuildEqualToZero (location, max, type, min, max);
-  tree c6 = m2expr_BuildLessThanZero (location, i, type, min, max);
-  tree c7 = m2expr_BuildLessThanZero (location, min, type, min, max);
-  tree c8 = m2expr_BuildGreaterThanZero (location, max, type, min, max);
-  tree c9 = m2expr_BuildGreaterThanZero (location, m2expr_BuildAdd (location, min, max, FALSE), type, min, max);
-  tree c10 = m2expr_BuildGreaterThan (location, i, m2expr_BuildNegate (location, min, FALSE));
-  tree c11 = c7;
-  tree c12 = c8;
-  tree c13 = m2expr_BuildLessThanZero (location, m2expr_BuildAdd (location, min, max, FALSE), type, min, max);
-  tree c14 = m2expr_BuildLessThan (location, i, m2expr_BuildNegate (location, max, FALSE));
+  tree a1 = m2expr_BuildNotEqualToZero (location, i, type, min, max);          /* i # 0  */
+  tree c1 = m2expr_BuildGreaterThanZero (location, min, type, min, max);       /* min > 0  */
+  tree c2 = m2expr_BuildEqualToZero (location, min, type, min, max);           /* min == 0  */
+  tree c4 = m2expr_BuildLessThanZero (location, max, type, min, max);          /* max < 0  */
+  tree c5 = m2expr_BuildEqualToZero (location, max, type, min, max);           /* max == 0  */
+  tree c7 = m2expr_BuildLessThanZero (location, min, type, min, max);          /* min < 0  */
+  tree c8 = m2expr_BuildGreaterThanZero (location, max, type, min, max);       /* max > 0  */
+  tree c9 = m2expr_BuildGreaterThanZero (location, m2expr_BuildAdd (location, min, max, FALSE), type, min, max);  /* min + max > 0  */
+  tree c10 = m2expr_BuildGreaterThan (location, i, m2expr_BuildNegate (location, min, FALSE));  /* i > -min  */
+  tree c11 = m2expr_BuildLessThanZero (location, m2expr_BuildAdd (location, min, max, FALSE), type, min, max);  /* min + max < 0  */
+  tree c12 = m2expr_BuildLessThan (location, i, m2expr_BuildNegate (location, max, FALSE));   /* i < -max  */
 
-  tree c15 = m2expr_FoldAndStrip (m2expr_BuildLogicalAnd (location, c2, c3, FALSE));
-  tree c16 = m2expr_FoldAndStrip (m2expr_BuildLogicalAnd (location, c5, c6, FALSE));
-  tree c17 = m2expr_FoldAndStrip (m2expr_BuildLogicalAnd (location,
-							  m2expr_BuildLogicalAnd (location, c7, c8, FALSE),
-							  m2expr_BuildLogicalAnd (location, c9, c10, FALSE),
-							  FALSE));
-  tree c18 = m2expr_FoldAndStrip (m2expr_BuildLogicalAnd (location,
-							  m2expr_BuildLogicalAnd (location, c11, c12, FALSE),
-							  m2expr_BuildLogicalAnd (location, c13, c14, FALSE),
-							  FALSE));
-  tree condition = m2expr_FoldAndStrip (m2expr_BuildLogicalOr (location,
-							       m2expr_BuildLogicalOr (location,
-										      m2expr_BuildLogicalOr (location, c1, c15, FALSE),
-										      m2expr_BuildLogicalOr (location, c4, c16, FALSE),
-										      FALSE),
-							       m2expr_BuildLogicalOr (location, m2expr_BuildLogicalOr (location, c5, c6, FALSE),
-										      m2expr_BuildLogicalOr (location, c17, c18, FALSE),
-										      FALSE),
-							       FALSE));
+  tree b1 = m2expr_BuildLogicalOrIf (location, c1, c2);
+  tree b2 = m2expr_BuildLogicalOrIf (location, c8, c5);
+  tree o1 = m2expr_BuildLogicalAndIf (location, b1, b2);
+
+  tree b3 = m2expr_BuildLogicalOrIf (location, c7, c2);
+  tree b4 = m2expr_BuildLogicalOrIf (location, c4, c5);
+  tree o2 = m2expr_BuildLogicalAndIf (location, b3, b4);
+
+  tree o3 = m2expr_Build4LogicalAndIf (location, c7, c8, c9, c10);
+  tree o4 = m2expr_Build4LogicalAndIf (location, c7, c8, c11, c12);
+
+  tree a2 = m2expr_Build4LogicalOrIf (location, o1, o2, o3, o4);
+  tree condition = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, a1, a2));
+
   tree t = M2Range_BuildIfCallWholeHandlerLoc (location, condition, "whole value unary -");
   m2type_AddStatement (location, t);
 }
@@ -1103,16 +1154,16 @@ checkWholeAddOverflow (location_t location, tree i, tree j, tree lowest, tree mi
   tree c2 = m2expr_BuildGreaterThan (location, i, m2expr_BuildSub (location, max, j, FALSE));
   tree c3 = m2expr_BuildLessThanZero (location, j, lowest, min, max);
   tree c4 = m2expr_BuildLessThan (location, i, m2expr_BuildSub (location, min, j, FALSE));
-  tree c5 = m2expr_FoldAndStrip (m2expr_BuildLogicalAnd (location, c1, c2, FALSE));
-  tree c6 = m2expr_FoldAndStrip (m2expr_BuildLogicalAnd (location, c3, c4, FALSE));
-  tree condition = m2expr_FoldAndStrip (m2expr_BuildLogicalOr (location, c5, c6, FALSE));
+  tree c5 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, c1, c2));
+  tree c6 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, c3, c4));
+  tree condition = m2expr_FoldAndStrip (m2expr_BuildLogicalOrIf (location, c5, c6));
   tree t = M2Range_BuildIfCallWholeHandlerLoc (location, condition, "whole value +");
   m2type_AddStatement (location, t);
 }
 
 
 /*
- *  checkWholeSubOverflow - check to see whether op1 + op2 will overflow an integer.
+ *  checkWholeSubOverflow - check to see whether op1 - op2 will overflow an integer.
  *
  *  PROCEDURE ssub (i, j: INTEGER) ;
  *  BEGIN
@@ -1133,10 +1184,112 @@ checkWholeSubOverflow (location_t location, tree i, tree j, tree lowest, tree mi
   tree c2 = m2expr_BuildLessThan (location, i, m2expr_BuildAdd (location, min, j, FALSE));
   tree c3 = m2expr_BuildLessThanZero (location, j, lowest, min, max);
   tree c4 = m2expr_BuildLessThan (location, i, m2expr_BuildAdd (location, max, j, FALSE));
-  tree c5 = m2expr_FoldAndStrip (m2expr_BuildLogicalAnd (location, c1, c2, FALSE));
-  tree c6 = m2expr_FoldAndStrip (m2expr_BuildLogicalAnd (location, c3, c4, FALSE));
-  tree condition = m2expr_FoldAndStrip (m2expr_BuildLogicalOr (location, c5, c6, FALSE));
+  tree c5 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, c1, c2));
+  tree c6 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, c3, c4));
+  tree condition = m2expr_FoldAndStrip (m2expr_BuildLogicalOrIf (location, c5, c6));
   tree t = M2Range_BuildIfCallWholeHandlerLoc (location, condition, "whole value -");
+  m2type_AddStatement (location, t);
+}
+
+
+/*
+ *  Build4LogicalAndIf - return TRUE if a && b && c && d.  Retain order left to right.
+ */
+
+static
+tree
+m2expr_Build4LogicalAndIf (location_t location, tree a, tree b, tree c, tree d)
+{
+  tree t1 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, a, b));
+  tree t2 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, t1, c));
+  return m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, t2, d));
+}
+
+
+/*
+ *  Build3LogicalAndIf - return TRUE if a && b && c.  Retain order left to right.
+ */
+
+static
+tree
+m2expr_Build3LogicalAndIf (location_t location, tree op1, tree op2, tree op3)
+{
+  tree t = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, op1, op2));
+  return m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, t, op3));
+}
+
+
+/*
+ *  Build4LogicalOrIf - return TRUE if op1 || op2 || op3 || op4.  Retain order left to right.
+ */
+
+static
+tree
+m2expr_Build4LogicalOrIf (location_t location, tree op1, tree op2, tree op3, tree op4)
+{
+  tree t1 = m2expr_FoldAndStrip (m2expr_BuildLogicalOrIf (location, op1, op2));
+  tree t2 = m2expr_FoldAndStrip (m2expr_BuildLogicalOrIf (location, t1, op3));
+  return m2expr_FoldAndStrip (m2expr_BuildLogicalOrIf (location, t2, op4));
+}
+
+
+/*
+ *  Build4LogicalOr - return TRUE if op1 || op2 || op3 || op4.
+ */
+
+static
+tree
+m2expr_Build4LogicalOr (location_t location, tree op1, tree op2, tree op3, tree op4)
+{
+  tree t1 = m2expr_FoldAndStrip (m2expr_BuildLogicalOr (location, op1, op2, FALSE));
+  tree t2 = m2expr_FoldAndStrip (m2expr_BuildLogicalOr (location, t1, op3, FALSE));
+  return m2expr_FoldAndStrip (m2expr_BuildLogicalOr (location, t2, op4, FALSE));
+}
+
+
+/*
+ *  checkWholeMultOverflow - check to see whether op1 * op2 will overflow an integer.
+ *
+ *  PROCEDURE smult (i, j: INTEGER) ;
+ *  BEGIN
+ *     IF ((i > 0) AND (j > 0) AND (i > max DIV j)) OR
+ *        ((i > 0) AND (j < 0) AND (j < min DIV i)) OR
+ *        ((i < 0) AND (j > 0) AND (i < min DIV j)) OR
+ *        ((i < 0) AND (j < 0) AND (i < min DIV j))
+ *     THEN
+ *        error ('signed subtraction overflow')
+ *     END
+ *  END smult ;
+ *
+ *  if ((c1 && c3 && c4) ||
+ *      (c1 && c5 && c6) ||
+ *      (c2 && c3 && c7) ||
+ *      (c2 && c5 && c7))
+ *    error ('signed subtraction overflow')
+ *
+ */
+
+static
+void
+checkWholeMultOverflow (location_t location, tree i, tree j, tree lowest, tree min, tree max)
+{
+  tree c1 = m2expr_BuildGreaterThanZero (location, i, lowest, min, max);
+  tree c2 = m2expr_BuildLessThanZero (location, i, lowest, min, max);
+
+  tree c3 = m2expr_BuildGreaterThanZero (location, j, lowest, min, max);
+  tree c4 = m2expr_BuildGreaterThan (location, i, m2expr_BuildDivTrunc (location, max, j, FALSE));
+
+  tree c5 = m2expr_BuildLessThanZero (location, j, lowest, min, max);
+  tree c6 = m2expr_BuildLessThan (location, j, m2expr_BuildDivTrunc (location, min, i, FALSE));
+  tree c7 = m2expr_BuildLessThan (location, i, m2expr_BuildDivTrunc (location, min, j, FALSE));
+
+  tree c8 = m2expr_Build3LogicalAndIf (location, c1, c3, c4);
+  tree c9 = m2expr_Build3LogicalAndIf (location, c1, c5, c6);
+  tree c10 = m2expr_Build3LogicalAndIf (location, c2, c3, c7);
+  tree c11 = m2expr_Build3LogicalAndIf (location, c2, c5, c7);
+
+  tree condition = m2expr_Build4LogicalOr (location, c8, c9, c10, c11);
+  tree t = M2Range_BuildIfCallWholeHandlerLoc (location, condition, "whole value *");
   m2type_AddStatement (location, t);
 }
 
@@ -1164,6 +1317,9 @@ m2expr_checkWholeOverflow (location_t location,
 	  break;
 	case MINUS_EXPR:
 	  checkWholeSubOverflow (location, op1, op2, lowest, min, max);
+	  break;
+	case MULT_EXPR:
+	  checkWholeMultOverflow (location, op1, op2, lowest, min, max);
 	  break;
 	default:
 	  break;
@@ -1383,6 +1539,26 @@ m2expr_BuildMult (location_t location, tree op1, tree op2, int needconvert)
 
   return m2expr_build_binary_op (location, MULT_EXPR,
 				 op1, op2, needconvert);
+}
+
+
+/*  BuildMultCheck builds a multiplication tree.  */
+
+tree
+m2expr_BuildMultCheck (location_t location, tree op1, tree op2, tree lowest, tree min, tree max)
+{
+  tree t;
+
+  m2assert_AssertLocation (location);
+
+  op1 = m2expr_FoldAndStrip (op1);
+  op2 = m2expr_FoldAndStrip (op2);
+
+  op1 = CheckAddressToCardinal (location, op1);
+  op2 = CheckAddressToCardinal (location, op2);
+
+  t = m2expr_build_binary_op_check (location, MULT_EXPR, op1, op2, FALSE, lowest, min, max);
+  return m2expr_FoldAndStrip (t);
 }
 
 

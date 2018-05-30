@@ -1,3 +1,22 @@
+2018-05-30      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* implement range checks on whole number multiply.
+	* gm2/gm2-compiler/M2GenGCC.mod:  import BuildMultCheck.
+          Call CodeMultCheck in quadruple case statement.
+          (CodeMultChecked)  New procedure.  (CodeMultCheck)
+          New procedure.
+	* gm2/gm2-gcc/m2expr.c:  (checkWholeNegateOverflow)
+          interm checkin.  (checkWholeSubOverflow) corrected
+          comment.  (m2expr_Build3LogicalAnd)  New function.
+          (m2expr_Build4LogicalAndIf)  New function.
+          (m2expr_Build4LogicalOrIf)  New function.
+          (BuildNotEqualToZero)  New function.
+          Use BuildLogicalAndIf instead of BuildLogicalAnd
+          when constructing overflow tests.  Fixed negate overflow
+	  test.  Rewritten multiply overflow test.
+	* gm2/gm2-gcc/m2expr.def:  BuildMultCheck exported.
+	* gm2/gm2-gcc/m2expr.h:  BuildMultCheck defined.
+
 2018-03-28      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-compiler/M2Quads.mod:  (BuildRealFuncProcCall)
