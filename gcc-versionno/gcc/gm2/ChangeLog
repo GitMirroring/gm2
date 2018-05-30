@@ -16,6 +16,9 @@
 	  test.  Rewritten multiply overflow test.
 	* gm2/gm2-gcc/m2expr.def:  BuildMultCheck exported.
 	* gm2/gm2-gcc/m2expr.h:  BuildMultCheck defined.
+	* gm2/gm2-gcc/m2expr.c:  renamed BuildLogicalAndIf
+          to BuildTruthAndIf and renamed BuildLogicalOrIf
+	  to BuildTruthOrIf.
 
 2018-03-28      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

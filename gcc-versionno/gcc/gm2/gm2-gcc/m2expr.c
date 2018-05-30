@@ -50,8 +50,8 @@ static void m2expr_checkRealOverflow (location_t location, enum tree_code code, 
 static void checkWholeNegateOverflow (location_t location, tree i, tree lowest, tree min, tree max);
 //static tree m2expr_Build4LogicalAnd (location_t location, tree a, tree b, tree c, tree d);
 static tree m2expr_Build4LogicalOr (location_t location, tree a, tree b, tree c, tree d);
-static tree m2expr_Build4LogicalOrIf (location_t location, tree a, tree b, tree c, tree d);
-static tree m2expr_Build4LogicalAndIf (location_t location, tree a, tree b, tree c, tree d);
+static tree m2expr_Build4TruthOrIf (location_t location, tree a, tree b, tree c, tree d);
+static tree m2expr_Build4TruthAndIf (location_t location, tree a, tree b, tree c, tree d);
 
 
 static int label_count = 0;
@@ -103,24 +103,24 @@ CheckAddressToCardinal (location_t location, tree op)
 
 
 /*
- *  BuildLogicalAndIf - return TRUE if a && b.  Retain order left to right.
+ *  BuildTruthAndIf - return TRUE if a && b.  Retain order left to right.
  */
 
 static
 tree
-m2expr_BuildLogicalAndIf (location_t location, tree a, tree b)
+m2expr_BuildTruthAndIf (location_t location, tree a, tree b)
 {
   return m2expr_build_binary_op (location,
 				 TRUTH_ANDIF_EXPR, a, b, FALSE);
 }
 
 /*
- *  BuildLogicalOrIf - return TRUE if a || b.  Retain order left to right.
+ *  BuildTruthOrIf - return TRUE if a || b.  Retain order left to right.
  */
 
 static
 tree
-m2expr_BuildLogicalOrIf (location_t location, tree a, tree b)
+m2expr_BuildTruthOrIf (location_t location, tree a, tree b)
 {
   return m2expr_build_binary_op (location,
 				 TRUTH_ORIF_EXPR, a, b, FALSE);
@@ -1113,19 +1113,19 @@ checkWholeNegateOverflow (location_t location, tree i, tree type, tree min, tree
   tree c11 = m2expr_BuildLessThanZero (location, m2expr_BuildAdd (location, min, max, FALSE), type, min, max);  /* min + max < 0  */
   tree c12 = m2expr_BuildLessThan (location, i, m2expr_BuildNegate (location, max, FALSE));   /* i < -max  */
 
-  tree b1 = m2expr_BuildLogicalOrIf (location, c1, c2);
-  tree b2 = m2expr_BuildLogicalOrIf (location, c8, c5);
-  tree o1 = m2expr_BuildLogicalAndIf (location, b1, b2);
+  tree b1 = m2expr_BuildTruthOrIf (location, c1, c2);
+  tree b2 = m2expr_BuildTruthOrIf (location, c8, c5);
+  tree o1 = m2expr_BuildTruthAndIf (location, b1, b2);
 
-  tree b3 = m2expr_BuildLogicalOrIf (location, c7, c2);
-  tree b4 = m2expr_BuildLogicalOrIf (location, c4, c5);
-  tree o2 = m2expr_BuildLogicalAndIf (location, b3, b4);
+  tree b3 = m2expr_BuildTruthOrIf (location, c7, c2);
+  tree b4 = m2expr_BuildTruthOrIf (location, c4, c5);
+  tree o2 = m2expr_BuildTruthAndIf (location, b3, b4);
 
-  tree o3 = m2expr_Build4LogicalAndIf (location, c7, c8, c9, c10);
-  tree o4 = m2expr_Build4LogicalAndIf (location, c7, c8, c11, c12);
+  tree o3 = m2expr_Build4TruthAndIf (location, c7, c8, c9, c10);
+  tree o4 = m2expr_Build4TruthAndIf (location, c7, c8, c11, c12);
 
-  tree a2 = m2expr_Build4LogicalOrIf (location, o1, o2, o3, o4);
-  tree condition = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, a1, a2));
+  tree a2 = m2expr_Build4TruthOrIf (location, o1, o2, o3, o4);
+  tree condition = m2expr_FoldAndStrip (m2expr_BuildTruthAndIf (location, a1, a2));
 
   tree t = M2Range_BuildIfCallWholeHandlerLoc (location, condition, "whole value unary -");
   m2type_AddStatement (location, t);
@@ -1154,9 +1154,9 @@ checkWholeAddOverflow (location_t location, tree i, tree j, tree lowest, tree mi
   tree c2 = m2expr_BuildGreaterThan (location, i, m2expr_BuildSub (location, max, j, FALSE));
   tree c3 = m2expr_BuildLessThanZero (location, j, lowest, min, max);
   tree c4 = m2expr_BuildLessThan (location, i, m2expr_BuildSub (location, min, j, FALSE));
-  tree c5 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, c1, c2));
-  tree c6 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, c3, c4));
-  tree condition = m2expr_FoldAndStrip (m2expr_BuildLogicalOrIf (location, c5, c6));
+  tree c5 = m2expr_FoldAndStrip (m2expr_BuildTruthAndIf (location, c1, c2));
+  tree c6 = m2expr_FoldAndStrip (m2expr_BuildTruthAndIf (location, c3, c4));
+  tree condition = m2expr_FoldAndStrip (m2expr_BuildTruthOrIf (location, c5, c6));
   tree t = M2Range_BuildIfCallWholeHandlerLoc (location, condition, "whole value +");
   m2type_AddStatement (location, t);
 }
@@ -1184,52 +1184,52 @@ checkWholeSubOverflow (location_t location, tree i, tree j, tree lowest, tree mi
   tree c2 = m2expr_BuildLessThan (location, i, m2expr_BuildAdd (location, min, j, FALSE));
   tree c3 = m2expr_BuildLessThanZero (location, j, lowest, min, max);
   tree c4 = m2expr_BuildLessThan (location, i, m2expr_BuildAdd (location, max, j, FALSE));
-  tree c5 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, c1, c2));
-  tree c6 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, c3, c4));
-  tree condition = m2expr_FoldAndStrip (m2expr_BuildLogicalOrIf (location, c5, c6));
+  tree c5 = m2expr_FoldAndStrip (m2expr_BuildTruthAndIf (location, c1, c2));
+  tree c6 = m2expr_FoldAndStrip (m2expr_BuildTruthAndIf (location, c3, c4));
+  tree condition = m2expr_FoldAndStrip (m2expr_BuildTruthOrIf (location, c5, c6));
   tree t = M2Range_BuildIfCallWholeHandlerLoc (location, condition, "whole value -");
   m2type_AddStatement (location, t);
 }
 
 
 /*
- *  Build4LogicalAndIf - return TRUE if a && b && c && d.  Retain order left to right.
+ *  Build4TruthAndIf - return TRUE if a && b && c && d.  Retain order left to right.
  */
 
 static
 tree
-m2expr_Build4LogicalAndIf (location_t location, tree a, tree b, tree c, tree d)
+m2expr_Build4TruthAndIf (location_t location, tree a, tree b, tree c, tree d)
 {
-  tree t1 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, a, b));
-  tree t2 = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, t1, c));
-  return m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, t2, d));
+  tree t1 = m2expr_FoldAndStrip (m2expr_BuildTruthAndIf (location, a, b));
+  tree t2 = m2expr_FoldAndStrip (m2expr_BuildTruthAndIf (location, t1, c));
+  return m2expr_FoldAndStrip (m2expr_BuildTruthAndIf (location, t2, d));
 }
 
 
 /*
- *  Build3LogicalAndIf - return TRUE if a && b && c.  Retain order left to right.
+ *  Build3TruthAndIf - return TRUE if a && b && c.  Retain order left to right.
  */
 
 static
 tree
-m2expr_Build3LogicalAndIf (location_t location, tree op1, tree op2, tree op3)
+m2expr_Build3TruthAndIf (location_t location, tree op1, tree op2, tree op3)
 {
-  tree t = m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, op1, op2));
-  return m2expr_FoldAndStrip (m2expr_BuildLogicalAndIf (location, t, op3));
+  tree t = m2expr_FoldAndStrip (m2expr_BuildTruthAndIf (location, op1, op2));
+  return m2expr_FoldAndStrip (m2expr_BuildTruthAndIf (location, t, op3));
 }
 
 
 /*
- *  Build4LogicalOrIf - return TRUE if op1 || op2 || op3 || op4.  Retain order left to right.
+ *  Build4TruthOrIf - return TRUE if op1 || op2 || op3 || op4.  Retain order left to right.
  */
 
 static
 tree
-m2expr_Build4LogicalOrIf (location_t location, tree op1, tree op2, tree op3, tree op4)
+m2expr_Build4TruthOrIf (location_t location, tree op1, tree op2, tree op3, tree op4)
 {
-  tree t1 = m2expr_FoldAndStrip (m2expr_BuildLogicalOrIf (location, op1, op2));
-  tree t2 = m2expr_FoldAndStrip (m2expr_BuildLogicalOrIf (location, t1, op3));
-  return m2expr_FoldAndStrip (m2expr_BuildLogicalOrIf (location, t2, op4));
+  tree t1 = m2expr_FoldAndStrip (m2expr_BuildTruthOrIf (location, op1, op2));
+  tree t2 = m2expr_FoldAndStrip (m2expr_BuildTruthOrIf (location, t1, op3));
+  return m2expr_FoldAndStrip (m2expr_BuildTruthOrIf (location, t2, op4));
 }
 
 
@@ -1283,10 +1283,10 @@ checkWholeMultOverflow (location_t location, tree i, tree j, tree lowest, tree m
   tree c6 = m2expr_BuildLessThan (location, j, m2expr_BuildDivTrunc (location, min, i, FALSE));
   tree c7 = m2expr_BuildLessThan (location, i, m2expr_BuildDivTrunc (location, min, j, FALSE));
 
-  tree c8 = m2expr_Build3LogicalAndIf (location, c1, c3, c4);
-  tree c9 = m2expr_Build3LogicalAndIf (location, c1, c5, c6);
-  tree c10 = m2expr_Build3LogicalAndIf (location, c2, c3, c7);
-  tree c11 = m2expr_Build3LogicalAndIf (location, c2, c5, c7);
+  tree c8 = m2expr_Build3TruthAndIf (location, c1, c3, c4);
+  tree c9 = m2expr_Build3TruthAndIf (location, c1, c5, c6);
+  tree c10 = m2expr_Build3TruthAndIf (location, c2, c3, c7);
+  tree c11 = m2expr_Build3TruthAndIf (location, c2, c5, c7);
 
   tree condition = m2expr_Build4LogicalOr (location, c8, c9, c10, c11);
   tree t = M2Range_BuildIfCallWholeHandlerLoc (location, condition, "whole value *");
