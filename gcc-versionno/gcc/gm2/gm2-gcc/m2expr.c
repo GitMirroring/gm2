@@ -102,9 +102,7 @@ CheckAddressToCardinal (location_t location, tree op)
 }
 
 
-/*
- *  BuildTruthAndIf - return TRUE if a && b.  Retain order left to right.
- */
+/*  BuildTruthAndIf - return TRUE if a && b.  Retain order left to right.  */
 
 static
 tree
@@ -114,9 +112,7 @@ m2expr_BuildTruthAndIf (location_t location, tree a, tree b)
 				 TRUTH_ANDIF_EXPR, a, b, FALSE);
 }
 
-/*
- *  BuildTruthOrIf - return TRUE if a || b.  Retain order left to right.
- */
+/*  BuildTruthOrIf - return TRUE if a || b.  Retain order left to right.  */
 
 static
 tree
