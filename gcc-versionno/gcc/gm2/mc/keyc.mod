@@ -864,6 +864,7 @@ PROCEDURE initMacros ;
 BEGIN
    macros := initTree () ;
    add (macros, 'FILE') ;
+   add (macros, 'EOF') ;
    add (macros, 'stdio') ;
    add (macros, 'stdout') ;
    add (macros, 'stderr') ;
