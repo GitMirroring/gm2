@@ -1,3 +1,7 @@
+2018-08-28      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* created branch gcc_8_2_0_gm2.
+
 2018-07-30      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2spec.c:  (fe_generate_option) do not duplicate the old
