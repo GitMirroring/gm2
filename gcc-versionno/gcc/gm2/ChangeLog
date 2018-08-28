@@ -2,6 +2,8 @@
 
 	* created branch gcc_8_2_0_gm2.
 	* created patches for gcc-8.2.0.
+	* gm2/gm2-harness/shell-bin/produce-gcc-gm2-tree:  added
+	  case clause for branch gcc_8_2_0_gm2.
 
 2018-07-30      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
