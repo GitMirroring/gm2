@@ -431,8 +431,8 @@ gm2.uninstall:
 
 gm2.install-plugin: plugin/m2rte$(exeext).so
 	rm -f $(plugin_bindir)/m2rte$(exeext).so
-	$(INSTALL_PROGRAM) plugin/m2rte$(exeext).so $(plugin_bindir)/m2rte$(exeext).so
-	chmod a+x $(plugin_bindir)/m2rte$(exeext).so
+	$(INSTALL_PROGRAM) plugin/m2rte$(exeext).so $(DESTDIR)$(plugin_bindir)/m2rte$(exeext).so
+	chmod a+x $(DESTDIR)$(plugin_bindir)/m2rte$(exeext).so
 
 plugin/m2rte$(exeext).so: $(srcdir)/gm2/plugin/m2rte.c
 	mkdir -p $(GM2_DIRS)
