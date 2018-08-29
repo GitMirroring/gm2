@@ -1,7 +1,8 @@
 2018-08-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/Make-lang.in:  fixed gm2.install-plugin to
-	  include the $(DESTDIR) for package building.
+          include the $(DESTDIR) for package building.
+	* gm2/Make-lang.in:  force directories for plugin install.
 
 2018-08-28      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
