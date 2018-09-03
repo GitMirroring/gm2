@@ -1,3 +1,11 @@
+2018-09-03      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/gm2-gcc/m2expr.c:  (checkWholeMultOverflow)
+          corrected comment.
+	* gm2/gm2.texi:  replaced gcc-4.7 build with gcc-8.2
+          build.  Updated information about integer overflow
+	  detection.
+
 2018-08-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/Make-lang.in:  fixed gm2.install-plugin to

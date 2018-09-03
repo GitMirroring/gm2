@@ -1244,7 +1244,7 @@ m2expr_Build4LogicalOr (location_t location, tree op1, tree op2, tree op3, tree 
 
 
 /*
- *  checkWholeMultOverflow - check to see whether op1 * op2 will overflow an integer.
+ *  checkWholeMultOverflow - check to see whether i * j will overflow an integer.
  *
  *  PROCEDURE smult (i, j: INTEGER) ;
  *  BEGIN
