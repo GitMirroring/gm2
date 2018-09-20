@@ -171,6 +171,7 @@ static void generate_error (gimple *stmt, const char *message)
     }
 }
 
+/* examine_call check to see if the stmt is calling a runtime error handler.  */
 
 static void
 examine_call (gimple *stmt)
@@ -228,7 +229,7 @@ examine_call (gimple *stmt)
     }
 }
 
-/* Check and warn if STMT is a self-assign statement.  */
+/* runtime_exception_inevitable check to see if the statement is a call and examine the call.  */
 
 static void
 runtime_exception_inevitable (gimple *stmt)
@@ -282,8 +283,7 @@ pass_warn_exception_inevitable::execute (function *fun)
     {
       for (gsi = gsi_start_bb (bb); !gsi_end_p (gsi); gsi_next (&gsi))
         runtime_exception_inevitable (gsi_stmt (gsi));
-      /*  we only care about the first basic block in each function.
-       */
+      /*  we only care about the first basic block in each function.  */
 #if defined (DEVELOPMENT)
       if (count == 0)
 	fprintf (stderr, "/* end of first bb in function.  */\n\n");
@@ -310,9 +310,7 @@ make_pass_warn_exception_inevitable (gcc::context *ctxt)
 }
 
 
-/*
- *  plugin_init - check the version and register the plugin.
- */
+/* plugin_init check the version and register the plugin.  */
 
 int
 plugin_init (struct plugin_name_args *plugin_info,

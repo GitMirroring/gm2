@@ -1,7 +1,7 @@
 /* Copyright (C) 2012, 2013, 2014, 2015, 2016, 2017, 2018.
  * Free Software Foundation, Inc.
  *
- *  Gaius Mulley <gaius@glam.ac.uk> constructed this file.
+ *  Gaius Mulley <gaius@southwales.ac.uk> constructed this file.
  */
 
 /*
@@ -848,9 +848,7 @@ m2expr_BuildTrunc (tree op1)
 }
 
 
-/*
- *  checkUnaryWholeOverflow - decide if we can check this unary expression.
- */
+/* checkUnaryWholeOverflow decide if we can check this unary expression.  */
 
 void
 m2expr_checkUnaryWholeOverflow (location_t location,
@@ -1188,9 +1186,7 @@ checkWholeSubOverflow (location_t location, tree i, tree j, tree lowest, tree mi
 }
 
 
-/*
- *  Build4TruthAndIf - return TRUE if a && b && c && d.  Retain order left to right.
- */
+/* Build4TruthAndIf - return TRUE if a && b && c && d.  Retain order left to right.  */
 
 static
 tree
@@ -1202,9 +1198,7 @@ m2expr_Build4TruthAndIf (location_t location, tree a, tree b, tree c, tree d)
 }
 
 
-/*
- *  Build3TruthAndIf - return TRUE if a && b && c.  Retain order left to right.
- */
+/* Build3TruthAndIf - return TRUE if a && b && c.  Retain order left to right.  */
 
 static
 tree
@@ -1215,9 +1209,7 @@ m2expr_Build3TruthAndIf (location_t location, tree op1, tree op2, tree op3)
 }
 
 
-/*
- *  Build4TruthOrIf - return TRUE if op1 || op2 || op3 || op4.  Retain order left to right.
- */
+/* Build4TruthOrIf - return TRUE if op1 || op2 || op3 || op4.  Retain order left to right.  */
 
 static
 tree
@@ -1229,9 +1221,7 @@ m2expr_Build4TruthOrIf (location_t location, tree op1, tree op2, tree op3, tree 
 }
 
 
-/*
- *  Build4LogicalOr - return TRUE if op1 || op2 || op3 || op4.
- */
+/* Build4LogicalOr - return TRUE if op1 || op2 || op3 || op4.  */
 
 static
 tree
@@ -1290,9 +1280,7 @@ checkWholeMultOverflow (location_t location, tree i, tree j, tree lowest, tree m
 }
 
 
-/*
- *  checkWholeOverflow -
- */
+/* checkWholeOverflow check to see if the binary operators will overflow ordinal types.  */
 
 void
 m2expr_checkWholeOverflow (location_t location,
@@ -1324,11 +1312,8 @@ m2expr_checkWholeOverflow (location_t location,
 }
 
 
-/*
- *  checkRealOverflow - if we have enabled real value checking then generate
- *                      an overflow check appropriate to the tree code being
- *                      used.
- */
+/* checkRealOverflow if we have enabled real value checking then generate
+   an overflow check appropriate to the tree code being used.  */
 
 static
 void

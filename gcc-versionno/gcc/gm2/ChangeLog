@@ -1,3 +1,13 @@
+
+	* gm2/gm2-gcc/m2expr.c:  reformatted comments according
+          to gnu coding standards.
+	* gm2/gm2-libs-iso/MemStream.mod:  suppressed debugging
+          message.
+	* gm2/gm2.texi:  added the how to obtain the public keys
+          to debian section.
+	* gm2/plugin/m2rte.c:  reformatted comments according
+          to gnu coding standards.
+
 2018-09-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2.texi:  changed debian apt sources.list to
