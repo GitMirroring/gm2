@@ -2925,13 +2925,13 @@ deb http://floppsie.comp.glam.ac.uk/debian/ stretch main
 deb-src http://floppsie.comp.glam.ac.uk/debian/ stretch main
 @end example
 
-Now as root type:
+Now in a command line terminal type:
 
 @example
-# gpg --keyserver pgp.mit.edu --recv-keys 41038A7635126B4A
-# gpg --export --armor 41038A7635126B4A | sudo apt-key add -
-# apt-get update
-# apt-get install gm2-doc gm2
+$ sudo gpg --keyserver pgp.mit.edu --recv-keys 41038A7635126B4A
+$ sudo gpg --export --armor 41038A7635126B4A | sudo apt-key add -
+$ sudo apt update
+$ sudo apt install gm2-doc gm2
 @end example
 
 As a normal user you can obtain the source code via:

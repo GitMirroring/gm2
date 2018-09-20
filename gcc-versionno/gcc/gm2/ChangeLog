@@ -1,3 +1,4 @@
+2018-09-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-gcc/m2expr.c:  reformatted comments according
           to gnu coding standards.
@@ -7,6 +8,7 @@
           to debian section.
 	* gm2/plugin/m2rte.c:  reformatted comments according
           to gnu coding standards.
+	* gm2/gm2.texi:  change the key instructions to use sudo.
 
 2018-09-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
