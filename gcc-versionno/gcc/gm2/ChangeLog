@@ -1,3 +1,8 @@
+2018-10-01      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/gm2spec.c:  reformatted comments as per GNU
+	  coding standards.
+
 2018-09-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-gcc/m2expr.c:  reformatted comments according

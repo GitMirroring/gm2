@@ -227,7 +227,7 @@ const char *find_executable_path (const char *argv0)
     {
       const char *n = strrchr (argv0, DIR_SEPARATOR);
 
-      /* strip off the program name from argv0, but leave the DIR_SEPARATOR */
+      /* strip off the program name from argv0, but leave the DIR_SEPARATOR.  */
       if (n != NULL) {
 	char *copy = xstrdup (argv0);
 	char *n    = strrchr (copy, DIR_SEPARATOR);
@@ -944,11 +944,9 @@ check_gm2_root (void)
       build_compiler_path (gm2_libexec);
   }
   else if (gm2_prefix != NULL && !seen_fmakeall0)
-    /*
-     *  no need to issue a warning if seen_fmakeall0 as the parent will
-     *  have set COMPILER_PATH and LIBRARY_PATH because of GM2_ROOT and
-     *  users should not be using -fmakeall0 as it is an internal option.
-     */
+    /* no need to issue a warning if seen_fmakeall0 as the parent will
+       have set COMPILER_PATH and LIBRARY_PATH because of GM2_ROOT and
+       users should not be using -fmakeall0 as it is an internal option.  */
     fprintf(stderr, "warning it is not advisible to set " GM2_PREFIX_ENV
 	    " as well as either " LIBRARY_PATH_ENV " or COMPILER_PATH\n");
 }
