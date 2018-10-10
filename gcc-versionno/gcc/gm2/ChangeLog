@@ -5,7 +5,9 @@
 	* gm2/tools-src/gnucoding.py:  new file.
 	* gm2/tools-src/gnucoding.py:  fixed usage.
 	* gm2/gm2-gcc/init.c:  reformatted as per GNU
-	  coding standards.
+          coding standards.
+	* gm2/gm2-gcc/init.h:  reformatted as per GNU
+          coding standards.
 
 2018-10-01      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
