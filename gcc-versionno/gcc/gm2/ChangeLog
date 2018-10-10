@@ -3,6 +3,7 @@
 	* gm2/gm2-gcc/init.c:  updated dates.
 	* gm2/gm2.texi:  added GNU Cauldron talk to News.
 	* gm2/tools-src/gnucoding.py:  new file.
+	* gm2/tools-src/gnucoding.py:  fixed usage.
 
 2018-10-01      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

@@ -14,7 +14,10 @@ debugging = False
 #
 
 def usage (code = 0):
-    print "gnucoding [-o outputfile] inputfile.c"
+    print "gnucoding [-o outputfile] [-c] [-v] inputfile.c"
+    print "  -o outputfile   (this must be before the final inputfile on the command line)"
+    print "  -c              reformat comments."
+    print "  -v              verbose."
     os.sys.exit (code)
 
 #
