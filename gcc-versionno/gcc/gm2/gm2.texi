@@ -220,6 +220,15 @@ source tree.
 
 @table @code
 
+@item Talk given at The GNU Tools Cauldron 2018
+here is a talk on GNU Modula-2 given at
+@url{https://gcc.gnu.org/wiki/cauldron2018,The GNU Tools Cauldron},
+Manchester on 8th September 2018.
+The title is, ``GNU Modula-2 update, catching semantic errors post
+code optimisation and improved debugging''
+[@url{http://floppsie.comp.glam.ac.uk/Papers/paper23/gaius-mulley-gnu-m2.pdf,slides}
+and @url{https://www.youtube.com/watch?v=6jf6weRuHjk,video}].
+
 @item gm2 1.8.2
 was released on Aug 30th 2018.  gm2-1.8.2 grafts onto gcc-8.2.0
 and contains integer overflow detection for addition, subtraction,
@@ -234,7 +243,7 @@ was released on May 11th 2017.  gm2-1.2.0 grafts onto gcc-5.2.0 and
 supports much better line number accuracy in debugging output.
 Source to code relationship can be further improved by the new option
 -fm2-g.  -fm2-whole-program also provides whole program optimization.
-@item Talk given at The GNU Tools Cauldron
+@item Talk given at The GNU Tools Cauldron 2016
 here is a talk on GNU Modula-2 given at
 @url{https://gcc.gnu.org/wiki/cauldron2016,The GNU Tools Cauldron},
 Hebden Bridge on 9th September 2016.
