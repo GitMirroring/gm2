@@ -1,7 +1,7 @@
 /* m2expr.c provides an interface to GCC expression trees.
 
-   Copyright (C) 2012-2018 Free Software Foundation, Inc.
-   Contributed by Gaius Mulley <gaius@glam.ac.uk>.
+Copyright (C) 2012-2018 Free Software Foundation, Inc.
+Contributed by Gaius Mulley <gaius@glam.ac.uk>.
 
 This file is part of GNU Modula-2.
 

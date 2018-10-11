@@ -2,6 +2,24 @@
 
 	* gm2/gm2-gcc/m2expr.c:  reformatted as per GNU
           coding standards.
+	* gm2/gm2-gcc/m2assert.c:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2block.c:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2block.h:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2builtins.c:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2builtins.h:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2decl.c:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2expr.c:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2statement.c:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2tree.c:  reformatted as per GNU
+          coding standards.
 
 2018-10-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
