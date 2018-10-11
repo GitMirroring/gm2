@@ -1,7 +1,7 @@
 /* m2block.c provides an interface to maintaining block structures.
 
-Copyright (C) 2012-2018 Free Software Foundation, Inc.  Contributed
-by Gaius Mulley <gaius@glam.ac.uk>.
+   Copyright (C) 2012-2018 Free Software Foundation, Inc.
+   Contributed by Gaius Mulley <gaius@glam.ac.uk>.
 
 This file is part of GNU Modula-2.
 
@@ -31,59 +31,59 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 #include "m2treelib.h"
 
 /* For each binding contour we allocate a binding_level structure
-which records the entities defined or declared in that contour.
-Contours include:
+   which records the entities defined or declared in that contour.
+   Contours include:
 
-the global one one for each subprogram definition
+   the global one one for each subprogram definition
 
-Binding contours are used to create GCC tree BLOCK nodes.  */
+   Binding contours are used to create GCC tree BLOCK nodes.  */
 
 struct GTY (()) binding_level
 {
   /* The function associated with the scope.  This is NULL_TREE for the
-global scope.  */
+     global scope.  */
   tree fndecl;
 
   /* A chain of _DECL nodes for all variables, constants, functions,
-and typedef types.  These are in the reverse of the order supplied.  */
+     and typedef types.  These are in the reverse of the order supplied.  */
   tree names;
 
   /* A boolean to indicate whether this is binding level is a global ie
-  outer module scope.  In which case fndecl will be NULL_TREE.  */
+     outer module scope.  In which case fndecl will be NULL_TREE.  */
   int is_global;
 
   /* The context of the binding level, for a function binding level
-  this will be the same as fndecl, however for a global binding level
-  this is a translation_unit.  */
+     this will be the same as fndecl, however for a global binding level
+     this is a translation_unit.  */
   tree context;
 
   /* The binding level below this one.  This field is only used when
-the binding level has been pushed by pushFunctionScope.  */
+     the binding level has been pushed by pushFunctionScope.  */
   struct binding_level *next;
 
   /* All binding levels are placed onto this list.  */
   struct binding_level *list;
 
   /* A varray of trees, which represent the list of statement
-sequences.  */
+     sequences.  */
   vec<tree, va_gc> *m2_statements;
 
   /* A list of constants (only kept in the global binding level).
-Constants need to be kept through the life of the compilation, as the
-same constants can be used in any scope.  */
+     Constants need to be kept through the life of the compilation, as the
+     same constants can be used in any scope.  */
   tree constants;
 
   /* A list of inner module initialisation functions.  */
   tree init_functions;
 
   /* A list of types created by M2GCCDeclare prior to code generation
-and those which may not be specifically declared and saved via a
-push_decl.  */
+     and those which may not be specifically declared and saved via a
+     push_decl.  */
   tree types;
 
   /* A list of all DECL_EXPR created within this binding level.  This
-will be prepended to the statement list once the binding level (scope
-is finished).  */
+     will be prepended to the statement list once the binding level (scope
+     is finished).  */
   tree decl;
 
   /* A list of labels which have been created in this scope.  */
@@ -98,8 +98,8 @@ is finished).  */
 static GTY (()) struct binding_level *current_binding_level;
 
 /* The outermost binding level, for names of file scope.  This is
-created when the compiler is started and exists through the entire
-run.  */
+   created when the compiler is started and exists through the entire
+   run.  */
 
 static GTY (()) struct binding_level *global_binding_level;
 
@@ -313,7 +313,7 @@ m2block_pushFunctionScope (tree fndecl)
     printf ("pushFunctionScope\n");
 #endif
 
-/* allow multiple consecutive pushes of the same scope */
+  /* allow multiple consecutive pushes of the same scope.  */
 
   if (current_binding_level != NULL
       && (current_binding_level->fndecl == fndecl))
@@ -411,8 +411,8 @@ m2block_popGlobalScope (void)
    level and places them inside fndecl.  The current binding level is
    then able to be destroyed by a call to popFunctionScope.
 
-The extra tree nodes associated with fndecl will be created such as
-   BIND_EXPR, BLOCK and the initial STATEMENT_LIST containing the
+   The extra tree nodes associated with fndecl will be created such
+   as BIND_EXPR, BLOCK and the initial STATEMENT_LIST containing the
    DECL_EXPR is also created.  */
 
 void
@@ -551,8 +551,8 @@ m2block_pushDecl (tree decl)
     DECL_CONTEXT (decl) = current_binding_level->context;
 
   /* Put the declaration on the list.  The list of declarations is in
-  reverse order.  The list will be reversed later if necessary.  This
-  needs to be this way for compatibility with the back-end.  */
+     reverse order.  The list will be reversed later if necessary.  This
+     needs to be this way for compatibility with the back-end.  */
 
   TREE_CHAIN (decl) = current_binding_level->names;
   current_binding_level->names = decl;
