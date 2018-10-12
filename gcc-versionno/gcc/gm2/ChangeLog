@@ -2,6 +2,10 @@
 
 	* gm2/gm2-gcc/m2block.c:  reformatted as per GNU
           coding standards.
+	* gm2/gm2-gcc/dynamicstrings.h:  reformatted as
+          per GNU coding standards.
+	* gm2/gm2-gcc/gcc-consolidation.h:  reformatted as
+          per GNU coding standards.
 
 2018-10-11      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
