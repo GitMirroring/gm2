@@ -6,6 +6,14 @@
           coding standards.
 	* gm2/gm2-gcc/m2type.c:  reformatted as per GNU
           coding standards.
+	* gcc/gm2/gm2-gcc/m2except.c:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2linemap.c:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2top.c:  reformatted as per GNU
+          coding standards.
+	* gm2/gm2-gcc/m2treelib.c:  reformatted as per GNU
+          coding standards.
 
 2018-10-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
