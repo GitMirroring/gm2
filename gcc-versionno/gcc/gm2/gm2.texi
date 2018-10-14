@@ -438,7 +438,7 @@ $ ./configure
 finally the package can be built using these commands:
 
 @example
-$ cd gm2-\\*[DEBIANGM2]
+$ cd gm2-@value{version-GM2}
 $ mypdebbuild
 @end example
 

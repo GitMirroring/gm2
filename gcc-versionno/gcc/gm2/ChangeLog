@@ -1,3 +1,9 @@
+2018-10-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/version.c:  changed version to 1.8.2
+	* gm2/gm2.texi:  corrected variable name.
+	* gm2/gm2-libs/config-host.in:  changed version to 1.8.2
+
 2018-10-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-gcc/m2convert.c: reformatted as per GNU
