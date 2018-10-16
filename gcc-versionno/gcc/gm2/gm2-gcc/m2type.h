@@ -25,16 +25,16 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 #if defined(m2type_c)
 #if defined(__GNUG__)
 #define EXTERN extern "C"
-#else /* !__GNUG__  */
+#else /* !__GNUG__.  */
 #define EXTERN
-#endif /* !__GNUG__  */
-#else /* !m2type_c  */
+#endif /* !__GNUG__.  */
+#else /* !m2type_c.  */
 #if defined(__GNUG__)
 #define EXTERN extern "C"
-#else /* !__GNUG__  */
+#else /* !__GNUG__.  */
 #define EXTERN extern
-#endif /* !__GNUG__  */
-#endif /* !m2type_c  */
+#endif /* !__GNUG__.  */
+#endif /* !m2type_c.  */
 
 typedef void *m2type_Constructor;
 

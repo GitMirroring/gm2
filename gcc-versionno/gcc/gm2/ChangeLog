@@ -8,6 +8,40 @@
           coding standards.
 	* gm2/gm2-gcc/m2assert.h: reformatted as per GNU
           coding standards.
+	* gm2/gm2-gcc/dynamicstrings.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2block.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2builtins.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2convert.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2decl.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2except.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2expr.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2linemap.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2misc.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2options.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2range.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2search.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2statement.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2top.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2tree.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2treelib.h: reformatted as per GNU
+	  coding standards.
+	* gm2/gm2-gcc/m2type.h: reformatted as per GNU
+	  coding standards.
 
 2018-10-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

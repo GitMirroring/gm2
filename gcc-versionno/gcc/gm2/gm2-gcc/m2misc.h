@@ -42,4 +42,4 @@ EXTERN void m2misc_printStmt (void);
 EXTERN void m2misc_DebugTreeChain (tree t);
 
 #undef EXTERN
-#endif
+#endif /* m2misc_h.  */

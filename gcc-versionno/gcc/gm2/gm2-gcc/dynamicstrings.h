@@ -25,9 +25,9 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 #define dynamicstrings_h
 #if defined(dynamicstrings_c)
 #define EXTERN
-#else /* !dynamicstrings_c  */
+#else /* !dynamicstrings_c.  */
 #define EXTERN extern
-#endif /* !dynamicstrings_c  */
+#endif /* !dynamicstrings_c.  */
 
 typedef void *dynamicstrings_string;
 
@@ -36,4 +36,4 @@ EXTERN dynamicstrings_string
 DynamicStrings_InitStringCharStar (dynamicstrings_string s);
 
 #undef EXTERN
-#endif  /* !dynamicstrings_h  */
+#endif  /* !dynamicstrings_h.  */

@@ -25,16 +25,16 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 #if defined(m2block_c)
 #if defined(__GNUG__)
 #define EXTERN extern "C"
-#else /* !__GNUG__  */
+#else /* !__GNUG__.  */
 #define EXTERN
-#endif /* !__GNUG__  */
-#else /* !m2block_c  */
+#endif /* !__GNUG__.  */
+#else /* !m2block_c.  */
 #if defined(__GNUG__)
 #define EXTERN extern "C"
-#else /* !m2block_h  */
+#else /* !m2block_h.  */
 #define EXTERN extern
-#endif /* !m2block_c  */
-#endif /* !m2block_h  */
+#endif /* !m2block_c.  */
+#endif /* !m2block_h.  */
 
 EXTERN tree m2block_getLabel (location_t location, char *name);
 EXTERN void m2block_pushFunctionScope (tree fndecl);
@@ -76,4 +76,4 @@ EXTERN void m2block_removeStmtNote (void);
 EXTERN void m2block_init (void);
 
 #undef EXTERN
-#endif
+#endif /* m2block_h.  */

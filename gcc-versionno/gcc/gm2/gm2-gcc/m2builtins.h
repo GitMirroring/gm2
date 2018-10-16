@@ -26,16 +26,16 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 #if defined(m2builtins_c)
 #if defined(__GNUG__)
 #define EXTERN extern "C"
-#else /* !__GNUG__  */
+#else /* !__GNUG__.  */
 #define EXTERN
-#endif /* !__GNUG__  */
-#else /* !m2builtins_c  */
+#endif /* !__GNUG__.  */
+#else /* !m2builtins_c.  */
 #if defined(__GNUG__)
 #define EXTERN extern "C"
-#else /* !__GNUG__  */
+#else /* !__GNUG__.  */
 #define EXTERN extern
-#endif /* !__GNUG__  */
-#endif /* !m2builtins_c  */
+#endif /* !__GNUG__.  */
+#endif /* !m2builtins_c.  */
 
 EXTERN tree m2builtins_GetBuiltinConst (char *name);
 EXTERN unsigned int m2builtins_GetBuiltinConstType (char *name);
@@ -54,4 +54,4 @@ EXTERN tree m2builtins_BuiltInHugeValLong (location_t location);
 EXTERN void m2builtins_init (location_t location);
 
 #undef EXTERN
-#endif /* m2builtins_h  */
+#endif /* m2builtins_h.  */
