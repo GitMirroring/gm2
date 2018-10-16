@@ -1,7 +1,7 @@
 /* init.h header file for init.c.
 
-   Copyright (C) 2012-2018 Free Software Foundation, Inc.
-   Contributed by Gaius Mulley <gaius@glam.ac.uk>.
+Copyright (C) 2012-2018 Free Software Foundation, Inc.
+Contributed by Gaius Mulley <gaius@glam.ac.uk>.
 
 This file is part of GNU Modula-2.
 
@@ -28,9 +28,9 @@ extern "C" {
 void init_FrontEndInit (void);
 void init_PerCompilationInit (const char *filename);
 }
-#else /* !init_cpp  */
+#else /* !init_cpp.  */
 void init_FrontEndInit (void);
 void init_PerCompilationInit (const char *filename);
-#endif /* !init_cpp  */
+#endif /* !init_cpp.  */
 
-#endif
+#endif /*! init_h.  */

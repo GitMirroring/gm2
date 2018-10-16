@@ -26,16 +26,16 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 #if defined(m2misc_c)
 #if defined(__GNUG__)
 #define EXTERN extern "C"
-#else /* !__GNUG__  */
+#else /* !__GNUG__.  */
 #define EXTERN
-#endif /* !__GNUG__  */
-#else  /* !m2misc_c  */
+#endif /* !__GNUG__.  */
+#else  /* !m2misc_c.  */
 #if defined(__GNUG__)
 #define EXTERN extern "C"
-#else /* !__GNUG__  */
+#else /* !__GNUG__.  */
 #define EXTERN extern
-#endif /* !__GNUG__  */
-#endif  /* !m2misc_c  */
+#endif /* !__GNUG__.  */
+#endif  /* !m2misc_c.  */
 
 EXTERN void m2misc_DebugTree (tree t);
 EXTERN void m2misc_printStmt (void);
