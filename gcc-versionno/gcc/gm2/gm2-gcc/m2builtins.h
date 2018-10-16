@@ -54,4 +54,4 @@ EXTERN tree m2builtins_BuiltInHugeValLong (location_t location);
 EXTERN void m2builtins_init (location_t location);
 
 #undef EXTERN
-#endif
+#endif /* m2builtins_h  */
