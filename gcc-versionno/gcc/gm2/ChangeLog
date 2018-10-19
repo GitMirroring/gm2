@@ -46,6 +46,8 @@
 	* gm2/gm2-lang.c:  corrected include file reordering.
 	* gm2/gm2spec.c:  corrected include file reordering.
 	* gm2/bnf/m2format.bnf:  New file.
+	* gm2/gm2-libs-ch/Selective.c:  removed.
+	* gm2/gm2-libs-ch/libc.c:  removed.
 
 2018-10-16      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

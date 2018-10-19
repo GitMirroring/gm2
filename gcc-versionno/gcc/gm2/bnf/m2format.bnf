@@ -52,10 +52,6 @@ FROM M2Printf IMPORT printf0 ;
 
 CONST
    Debugging = FALSE ;
-   Pass0     = TRUE ;
-   Pass1     = FALSE ;
-   Pass2     = FALSE ;          (* permanently disabled for the time being *)
-   Pass3     = FALSE ;          (* permanently disabled for the time being *)
    MaxInsert = 10 ;             (* allow 10 tokens to be inserted before   *)
                                 (* giving up.                              *)
 
@@ -261,10 +257,7 @@ BEGIN
                     GetTokenNo(), makekey(currentstring)) ;
       FlushErrors ;
 *)
-      IF Pass0
-      THEN
-         PeepToken(stopset0, stopset1, stopset2)
-      END
+      PeepToken(stopset0, stopset1, stopset2)
    ELSE
       MissingToken(t)
    END ;
