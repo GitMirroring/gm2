@@ -21,11 +21,11 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 02110-1301, USA.  */
 
 #include "config.h"
+#include "system.h"
 #include "coretypes.h"
+#include "tm.h"
 #include "gcc.h"
 #include "opts.h"
-#include "system.h"
-#include "tm.h"
 #include "vec.h"
 
 #ifdef HAVE_STDLIB_H
@@ -90,8 +90,8 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 
 int lang_specific_extra_outfiles = 0;
 
-#include "gm2/gm2config.h"
 #include "gm2/gm2version.h"
+#include "gm2/gm2config.h"
 
 #define DEBUGGING
 #undef DEBUGGING

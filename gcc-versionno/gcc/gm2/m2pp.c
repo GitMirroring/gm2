@@ -23,21 +23,21 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 #if defined(GM2)
 #include "gm2-gcc/gcc-consolidation.h"
 
-#include "gm2-lang.h"
 #include "gm2-tree.h"
+#include "gm2-lang.h"
 
-#include "gm2-gcc/m2decl.h"
-#include "gm2-gcc/m2expr.h"
 #include "gm2-gcc/m2tree.h"
+#include "gm2-gcc/m2expr.h"
 #include "gm2-gcc/m2type.h"
+#include "gm2-gcc/m2decl.h"
 #else
-#include "../cp/cp-tree.h"
 #include "config.h"
+#include "system.h"
 #include "coretypes.h"
 #include "cp/cp-tree.h"
-#include "gm2-gcc/gcc-consolidation.h"
 #include "stringpool.h"
-#include "system.h"
+#include "gm2-gcc/gcc-consolidation.h"
+#include "../cp/cp-tree.h"
 #endif
 
 #define M2PP_C

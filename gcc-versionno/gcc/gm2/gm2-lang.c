@@ -22,26 +22,26 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 
 #include "gm2-gcc/gcc-consolidation.h"
 
-#include "debug.h"
 #include "langhooks-def.h" /* FIXME: for lhd_set_decl_assembler_name.  */
+#include "tree-pass.h"     /* FIXME: only for PROP_gimple_any.  */
 #include "toplev.h"
-#include "tree-pass.h" /* FIXME: only for PROP_gimple_any.  */
+#include "debug.h"
 
 #include "opts.h"
 
 #include <mpfr.h>
 
 #define GM2_LANG_C
-#include "../gm2-tree.h"
-#include "convert.h"
-#include "dynamicstrings.h"
 #include "gm2-lang.h"
-#include "gm2version.h"
-#include "init.h"
 #include "m2block.h"
+#include "dynamicstrings.h"
+#include "m2options.h"
+#include "gm2version.h"
 #include "m2convert.h"
 #include "m2linemap.h"
-#include "m2options.h"
+#include "init.h"
+#include "../gm2-tree.h"
+#include "convert.h"
 
 static void write_globals (void);
 

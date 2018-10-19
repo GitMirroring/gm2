@@ -42,6 +42,10 @@
 	  it from ordering include files.
 	* gm2/version.c:  reformatted as per GNU coding
           standards.
+	* gm2/m2pp.c:  corrected include file reordering.
+	* gm2/gm2-lang.c:  corrected include file reordering.
+	* gm2/gm2spec.c:  corrected include file reordering.
+	* gm2/bnf/m2format.bnf:  New file.
 
 2018-10-16      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
