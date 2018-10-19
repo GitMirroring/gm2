@@ -8,6 +8,8 @@ inputName, outputName = '-', '-'
 maxWidth = 70
 debugging = False
 
+clangCommand = 'clang-format -style="{BasedOnStyle: gnu, SortIncludes: false}" '
+
 
 #
 #  usage - output very brief usage instructions.
@@ -264,13 +266,13 @@ def convertToGNU (inputFile, inputName, outputName):
         text = commentsToGNU (text)
     open (getTemp (0), "w").write (text)
     if outputName == "-":
-        safeSystem ("clang-format -style=gnu " + getTemp (0))
+        safeSystem (clangCommand + getTemp (0))
     elif inputName == outputName:
-        safeSystem ("clang-format -style=gnu " + getTemp (0) + " > " + getTemp (1))
+        safeSystem (clangCommand + getTemp (0) + " > " + getTemp (1))
         safeSystem ("mv " + getTemp (1) + " " + outputName)
         safeSystem ("rm " + getTemp (0))
     else:
-        safeSystem ("clang-format -style=gnu " + getTemp (0) + " > " + outputName)
+        safeSystem (clangCommand + getTemp (0) + " > " + outputName)
 
 
 #

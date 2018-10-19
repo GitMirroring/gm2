@@ -1,3 +1,48 @@
+2018-10-19      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/gm2-lang.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/Selective.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/SysExceptions.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/UnixArgs.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/choosetemp.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/dtoa.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/errno.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/getopt.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/host.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/ldtoa.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/libc.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/sckt.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/termios.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/wrapc.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2-libs-ch/xlibc.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2builtins.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2except.c:  reformatted as per GNU coding
+          standards.
+	* gm2/gm2spec.c:  reformatted as per GNU coding
+          standards.
+	* gm2/m2pp.c:  reformatted as per GNU coding
+          standards.
+	* gm2/tools-src/gnucoding.py:  invoke clang and prevent
+	  it from ordering include files.
+	* gm2/version.c:  reformatted as per GNU coding
+          standards.
+
 2018-10-16      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-gcc/m2type.h: reformatted as per GNU
