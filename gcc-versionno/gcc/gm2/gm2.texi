@@ -3035,7 +3035,7 @@ $ make post-install
 which will create an @file{a.out} for the infamous hello world
 example.
 
-@node Building on gcc 8.2, Debian gcc-8.2 build, Building on gcc 4.1.2, Top
+@node Building on gcc 8.2, Prerequisites, Building on gcc 4.1.2, Top
 @section Building GNU Modula-2 grafted on the gcc-8.2 branch
 
 This is the current stable release of GNU Modula-2.  It currently
@@ -3055,7 +3055,33 @@ This version of gm2 can also be built as a cross compiler.
 
 See the next section for instructions on how to build the compiler.
 
-@node Debian gcc-8.2 build, Solaris gcc-4.7 build, Building on gcc 8.2, Top
+@node Prerequisites, Debian gcc-8.2 build, Building on gcc 8.2, Top
+@section Prerequisites
+
+If you are building on a Debian system you can optionally skip this
+section.  One of the frequent problems in building gcc is getting the
+necessary prerequisites, fortunately there is a script in the source
+tree which will do this for you and the build process will
+automatically build these before the main gcc build.  This build is
+all local.
+
+It is worth reading
+@url{https://gcc.gnu.org/wiki/InstallingGCC} to make sure you have the
+various support libraries.  To summarize it is probably safer to
+download the tarball and then the source for the prerequites as
+follows:
+
+@example
+$ wget http://floppsie.comp.glam.ac.uk/download/c/gcc-8.2.0+gm2-git-latest.tar.gz
+$ tar zxf gcc-8.2.0+gm2-git-latest.tar.gz
+$ cd gcc-8.2.0+gm2-git-latest/gm2/gcc-versionno
+$ ./contrib/download_prerequisites
+$ cd ../../..
+@end example
+
+You can now move to the configure step in the next section.
+
+@node Debian gcc-8.2 build, Solaris gcc-4.7 build, Prerequisites, Top
 @section Debian build on gcc-8.2 branch
 
 To build gm2 based on the 8.2 series of GCC you will need to install:

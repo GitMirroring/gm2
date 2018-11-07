@@ -1,3 +1,8 @@
+2018-11-07      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/gm2.texi:  added new section about prerequisites
+          to build gcc (gm2).
+
 2018-10-19      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-lang.c:  reformatted as per GNU coding
