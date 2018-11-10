@@ -1,3 +1,12 @@
+2018-11-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/gm2-libs-ch/sckt.c:  removed.
+	* gm2/config-lang.in:  removed p2c Makefiles.
+	* gm2/p2crc:  removed.
+	* gm2/p2c:  removed.
+	* gm2/gm2.texi:  removed Top reference from section
+	  Prerequisites.
+
 2018-11-07      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2.texi:  added new section about prerequisites

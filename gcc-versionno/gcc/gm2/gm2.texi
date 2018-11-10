@@ -3055,7 +3055,7 @@ This version of gm2 can also be built as a cross compiler.
 
 See the next section for instructions on how to build the compiler.
 
-@node Prerequisites, Debian gcc-8.2 build, Building on gcc 8.2, Top
+@node Prerequisites, Debian gcc-8.2 build, Building on gcc 8.2,
 @section Prerequisites
 
 If you are building on a Debian system you can optionally skip this
