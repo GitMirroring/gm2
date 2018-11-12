@@ -61,7 +61,7 @@ cbuiltin_expl (long double x)
   return expl (x);
 }
 
-/* log (b) log (b) = c a ------ log (a) c */
+/* calculcate ln from log.  */
 
 double
 cbuiltin_ln (double x)

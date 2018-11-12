@@ -148,13 +148,9 @@ main (int argc, char *argv[])
   if (argc >= 3)
     {
       if (strcmp (argv[1], "-l") == 0)
-        {
-          LinkCommandLine = TRUE;
-        }
+	LinkCommandLine = TRUE;
       else if (strcmp (argv[1], "-s") == 0)
-        {
-          LinkCommandLine = FALSE;
-        }
+	LinkCommandLine = FALSE;
       else
         {
           fprintf (stderr, "Usage: mklink (-l|-s) [--gcc|--g++] [--pg|-p] "
@@ -169,29 +165,17 @@ main (int argc, char *argv[])
       while (i < argc - 1)
         {
           if (strcmp (argv[i], "--g++") == 0)
-            {
-              GCCCommand = FALSE;
-            }
+	    GCCCommand = FALSE;
           else if (strcmp (argv[i], "--gcc") == 0)
-            {
-              GCCCommand = TRUE;
-            }
+	    GCCCommand = TRUE;
           else if (strncmp (argv[i], "-f", 2) == 0)
-            {
-              addGccArg (argv[i]);
-            }
+	    addGccArg (argv[i]);
           else if (strcmp (argv[i], "--pg") == 0)
-            {
-              ProfilePGCommand = TRUE;
-            }
+	    ProfilePGCommand = TRUE;
           else if (strcmp (argv[i], "-p") == 0)
-            {
-              ProfilePCommand = TRUE;
-            }
+	    ProfilePCommand = TRUE;
           else if (strcmp (argv[i], "--exit") == 0)
-            {
-              ExitNeeded = FALSE;
-            }
+	    ExitNeeded = FALSE;
           else if (strcmp (argv[i], "--lib") == 0)
             {
               i++;
@@ -237,13 +221,9 @@ ParseFile (char *Name)
   FindSource (Name);
   OpenOutputFile ();
   if (LinkCommandLine)
-    {
-      ParseFileLinkCommand ();
-    }
+    ParseFileLinkCommand ();
   else
-    {
-      ParseFileStartup ();
-    }
+    ParseFileStartup ();
   CloseFile ();
 }
 
@@ -310,13 +290,10 @@ FindObject (char *Name)
   int s, p;
 
   if (getenv ("M2PATH") == NULL)
-    {
-      strcpy (m2path, ".");
-    }
+    strcpy (m2path, ".");
   else
-    {
-      strcpy (m2path, getenv ("M2PATH"));
-    }
+    strcpy (m2path, getenv ("M2PATH"));
+
   sprintf (name, "%s.o", Name);
   p = 0;
   while (m2path[p] != (char)0)
@@ -329,9 +306,7 @@ FindObject (char *Name)
           p++;
         }
       if (m2path[p] == ' ')
-        {
-          p++;
-        }
+	p++;
       m2search[s] = (char)0;
       sprintf (exist, "%s/%s", m2search, name);
       if (IsExists (exist))
@@ -431,9 +406,7 @@ ParseFileStartup (void)
       CopyUntilEolInto (name);
       if ((strlen (name) > 0) && (strcmp (name, "mod_init") != 0)
           && (name[0] != '#'))
-        {
-          add_function (name);
-        }
+	add_function (name);
     }
   GeneratePrototypes (head);
   printf ("extern");
@@ -446,9 +419,7 @@ ParseFileStartup (void)
   GenerateInitCalls (head);
   GenerateFinishCalls (head);
   if (ExitNeeded)
-    {
-      printf ("   _exit(0);\n");
-    }
+    printf ("   _exit(0);\n");
   printf ("   return(0);\n");
   printf ("}\n");
 }
@@ -495,9 +466,7 @@ CopyUntilEof (void)
   char ch;
 
   while ((ch = GetChar ()) != ENDOFILE)
-    {
-      putchar (ch);
-    }
+    putchar (ch);
 }
 
 /* CopyUntilEol - copies from the current input marker until '\n' is
@@ -509,13 +478,9 @@ CopyUntilEol (void)
   char ch;
 
   while (((ch = GetChar ()) != '\n') && (ch != (char)EOF))
-    {
-      putchar (ch);
-    }
+    putchar (ch);
   if (ch == '\n')
-    {
-      putchar (ch);
-    }
+    putchar (ch);
 }
 
 /* CopyUntilEolInto - copies from the current input marker until '\n'
@@ -533,9 +498,7 @@ CopyUntilEolInto (char *Buffer)
       i++;
     }
   if ((ch == '\n') || (ch == (char)EOF))
-    {
-      Buffer[i] = (char)0;
-    }
+    Buffer[i] = (char)0;
 }
 
 /* IsSym - returns true if string, s, was found in the input stream.
@@ -622,22 +585,16 @@ FindString (char *String)
   while ((!Found) && (!eof))
     {
       if (String[StringIndex] == (char)0)
-        {
-          /* must have found string.  */
-          Found = TRUE;
-        }
+	/* must have found string.  */
+	Found = TRUE;
       else
         {
           ch = GetChar ();
           eof = (ch == ENDOFILE);
           if (ch == String[StringIndex])
-            {
-              StringIndex++;
-            }
+	    StringIndex++;
           else
-            {
-              StringIndex = 0;
-            }
+	    StringIndex = 0;
         }
     }
   return (Found);
@@ -651,9 +608,7 @@ GetNL (void)
   char ch;
 
   while ((ch = GetChar ()) != '\n')
-    {
-      putchar (ch);
-    }
+    putchar (ch);
   putchar ('\n');
 }
 
@@ -672,13 +627,9 @@ GetChar (void)
   else
     {
       if (GetSingleChar (&ch))
-        {
-          return (ch);
-        }
+	return (ch);
       else
-        {
-          return (ENDOFILE);
-        }
+	return (ENDOFILE);
     }
 }
 
@@ -707,9 +658,7 @@ GetSingleChar (char *ch)
     {
       AmountRead = read (CurrentFile, &Buffer, MAXBUF);
       if (AmountRead < 0)
-        {
-          AmountRead = 0;
-        }
+	AmountRead = 0;
       Pointer = 0;
     }
   if (Pointer == AmountRead)
@@ -747,9 +696,7 @@ PutChar (char ch)
   if (StackPtr < MAXSTACK)
     {
       if (ch == '\n')
-        {
-          stop ();
-        }
+	stop ();
       Stack[StackPtr] = ch;
       StackPtr++;
     }
@@ -774,9 +721,7 @@ static void
 SkipSpaces (void)
 {
   while (IsSpace (PutChar (GetChar ())))
-    {
-      putchar (GetChar ());
-    }
+    putchar (GetChar ());
 }
 
 /* SilentSkipSpaces - eats up spaces in input.  */
@@ -787,9 +732,7 @@ SilentSkipSpaces (void)
   char ch;
 
   while (IsSpace (PutChar (GetChar ())))
-    {
-      ch = GetChar (); /* throw away character.  */
-    }
+    ch = GetChar (); /* throw away character.  */
 }
 
 /* SkipText - skips ascii text, it does not skip white spaces.  */
@@ -798,9 +741,7 @@ static void
 SkipText (void)
 {
   while (!IsSpace (PutChar (GetChar ())))
-    {
-      putchar (GetChar ());
-    }
+    putchar (GetChar ());
 }
 
 /* SilentSkipText - skips ascii text, it does not skip white spaces.  */
@@ -811,9 +752,7 @@ SilentSkipText (void)
   char ch;
 
   while (!IsSpace (PutChar (GetChar ())))
-    {
-      ch = GetChar (); /* throw away character.  */
-    }
+    ch = GetChar (); /* throw away character.  */
 }
 
 /* PushBack - pushes a string, backwards onto the input stack.  */

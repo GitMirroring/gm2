@@ -1,3 +1,10 @@
+2018-11-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/mc-boot-ch/Gcbuiltin.c:  corrected comments.
+	* gm2/tools-src/gensum.py:  corrected GPL boilerplate.
+	* gm2/tools-src/gnucoding.py:  added GPL boilerplate.
+	* gm2/tools-src/mklink.c:  removed redundant braces.
+
 2018-11-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-libs-ch/sckt.c:  removed.
