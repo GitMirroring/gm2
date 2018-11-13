@@ -27,6 +27,7 @@ import sys
 import os
 import glob
 import sys, getopt, string
+import datetime
 
 verbose, multiFilemode, updateAll, forceCheck = False, False, False, False
 
@@ -109,13 +110,80 @@ def analyseHeader (f, start, end):
     return None, None, None, None, None, 0
 
 
+GPLv3 = """
+%s
+
+Copyright (C) %s Free Software Foundation, Inc.
+Contributed by %s.
+
+This file is part of GNU Modula-2.
+
+GNU Modula-2 is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 3, or (at your option)
+any later version.
+
+GNU Modula-2 is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with GNU Modula-2; see the file COPYING.  If not, write to the
+Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
+02110-1301, USA.
+"""
+
+templates = { "GPLv3":GPLv3 }
+
+
+def writeTemplate (fo, magic, start, end, dates, contribution, summary, gpl):
+    if templates.has_key (gpl):
+        fo.write (magic)
+        fo.write ("\n")
+        text = templates[gpl] % (summary, dates, contribution)
+        if end == None:
+            text = text.split ("\n")
+            for line in text:
+                fo.write (start)
+                fo.write (" ")
+                fo.write (line)
+                fo.write ("\n")
+        else:
+            fo.write (start)
+            fo.write (" ")
+            fo.write (text)
+            fo.write ("  ")
+            fo.write (end)
+        return fo
+
+
+def writeBoilerPlate (fo, magic, start, end, start_date, end_date, contribution, summary, gpl):
+    if start_date == end_date:
+        dates = start_date
+    else:
+        dates = "%s-%s" % (start_date, end_date)
+    return writeTemplate (fo, magic, start, end, dates, contribution, summary, gpl)
+
+
+def rewriteFile (f, magic, start, end, start_date, end_date, contribution, summary, gpl, lines):
+    l = open (f, "r").readlines ()[lines:]
+    text = "".join (l)
+    if outputName == "-":
+        fo = sys.stdout
+    else:
+        fo = open (f, "w")
+    fo = writeBoilerPlate (fo, magic, start, end, start_date, end_date, contribution, summary, gpl)
+    fo.write (text)
+    fo.close ()
+
 #
 #  handleHeader - keep reading lines of file, f, looking for start, end
 #                 sequences and comments inside.  The comments are checked
 #                 for:  date, contribution, summary
 #
 
-def handleHeader (f, start, end):
+def handleHeader (f, magic, start, end):
     global date, contribution, summary
 
     [start_date, end_date, contribution, summary, gpl], lines =  analyseHeader (f, start, end)
@@ -140,6 +208,8 @@ def handleHeader (f, start, end):
         if summary == None:
             error ("%s:1:no single line summary found in the GPL at the top of the file\n", f)
     haltOnError ()
+    now = datetime.datetime.now ()
+    rewriteFile (f, magic, start, end, start_date, str (now.year), contribution, summary, gpl, lines)
 
 
 #
@@ -147,7 +217,16 @@ def handleHeader (f, start, end):
 #
 
 def bashTidy (f):
-    handleHeader (f, '#', None)
+    handleHeader (f, "#!/bin/bash", "#", None)
+
+
+#
+#  pythonTidy - tidy up dates using '#' comment
+#
+
+def pythonTidy (f):
+    handleHeader (f, "#!/usr/bin/env python", '#', None)
+
 
 #
 #  cTidy - tidy up dates using '/* */' comments
@@ -243,8 +322,11 @@ def singleFile (i):
         m2Tidy (i)
     elif hasExt (i, ".h") or hasExt (i, ".c"):
         cTidy (i)
-    elif hasExt (i, ".in") or hasExt (i, ".py"):
+    elif hasExt (i, ".in"):
         bashTidy (i)
+    elif hasExt (i, ".py"):
+        pythonTidy (i)
+
 
 #
 #  main - handleArguments and then find source files.
