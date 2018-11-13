@@ -31,6 +31,7 @@ import sys, getopt, string
 verbose, multiFilemode, updateAll, forceCheck = False, False, False, False
 
 contributedBy, outputName = "", "-"
+errorCount = 0
 
 
 #
@@ -45,7 +46,15 @@ def printf (fmt, *args):
 #
 
 def error (fmt, *args):
+    global errorCount
+
     print str (fmt) % args,
+    errorCount += 1
+
+
+def haltOnError ():
+    if errorCount > 0:
+        os.sys.exit (1)
 
 
 def analyseComment (text, f):
@@ -85,7 +94,7 @@ def analyseComment (text, f):
 def analyseHeader (f, start, end):
     text = ""
     if end == None:
-        for l in open (f, "r").readlines ():
+        for count, l in enumerate (open (f, "r").readlines ()):
             parts = l.split (start)
             if len (parts) > 1:
                 line = start.join (parts[1:])
@@ -94,10 +103,10 @@ def analyseHeader (f, start, end):
                 text += " "
                 text += line
             elif len (parts[0]) > 0:
-                return analyseComment (text, f)
+                return analyseComment (text, f), count
     else:
         pass
-    return None, None, None, None, None
+    return None, None, None, None, None, 0
 
 
 #
@@ -109,7 +118,7 @@ def analyseHeader (f, start, end):
 def handleHeader (f, start, end):
     global date, contribution, summary
 
-    start_date, end_date, contribution, summary, gpl = analyseHeader (f, start, end)
+    [start_date, end_date, contribution, summary, gpl], lines =  analyseHeader (f, start, end)
     if gpl == None:
         error ("%s:1:no GPL found at the top of the file\n", f)
     else:
@@ -130,6 +139,7 @@ def handleHeader (f, start, end):
             error ("%s:1:no contribution found in the GPL at the top of the file\n", f)
         if summary == None:
             error ("%s:1:no single line summary found in the GPL at the top of the file\n", f)
+    haltOnError ()
 
 
 #
