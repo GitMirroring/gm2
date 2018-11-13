@@ -1,0 +1,254 @@
+#!/usr/bin/python
+#
+# boilerplate.py utility to rewrite the boilerplate with new dates.
+#
+# Copyright (C) 2018 Free Software Foundation, Inc.
+# Contributed by Gaius Mulley <gaius@glam.ac.uk>.
+#
+# This file is part of GNU Modula-2.
+#
+# GNU Modula-2 is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3, or (at your option)
+# any later version.
+#
+# GNU Modula-2 is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with GNU Modula-2; see the file COPYING.  If not, write to the
+# Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
+# 02110-1301, USA.  */
+#
+
+import sys
+import os
+import glob
+import sys, getopt, string
+
+verbose, multiFilemode, updateAll, forceCheck = False, False, False, False
+
+contributedBy, outputName = "", "-"
+
+
+#
+#  printf - keeps C programmers happy :-)
+#
+
+def printf (fmt, *args):
+    print str (fmt) % args,
+
+#
+#  error - issue an error message.
+#
+
+def error (fmt, *args):
+    print str (fmt) % args,
+
+
+def analyseComment (text, f):
+    start_date, end_date, contribution, summary, gpl = None, None, None, None, None
+    if text.find ("Copyright (C)") > 0:
+        if text.find ("GNU General Public License") > 0:
+            gpl = "GPL"
+        elif text.find ("GNU Lesser General") > 0:
+            gpl = "LGPL"
+        if text.find ("version 2.1") > 0:
+            gpl += "v2.1"
+        if text.find ("version 2") > 0:
+            gpl += "v2"
+        if text.find ("version 3") > 0:
+            gpl += "v3"
+        for d in range (1984, 2018+1):
+            if text.find (str (d)) > 0:
+                if start_date == None:
+                    start_date = str (d)
+                end_date = str (d)
+        if text.find ("ontributed by") > 0:
+            i = text.find ("ontributed by")
+            i += len ("ontributed by")
+            j = text.index (". ", i)
+            contribution = text[i:j]
+    if text.find (f) > 0:
+        i = text.find (f)
+        j = text.index (". ", i)
+        summary = text[i:j]
+    return start_date, end_date, contribution, summary, gpl
+
+
+#
+#  analyseHeader -
+#
+
+def analyseHeader (f, start, end):
+    text = ""
+    if end == None:
+        for l in open (f, "r").readlines ():
+            parts = l.split (start)
+            if len (parts) > 1:
+                line = start.join (parts[1:])
+                line = line.rstrip ()
+                line = line.lstrip ()
+                text += " "
+                text += line
+            elif len (parts[0]) > 0:
+                return analyseComment (text, f)
+    else:
+        pass
+    return None, None, None, None, None
+
+
+#
+#  handleHeader - keep reading lines of file, f, looking for start, end
+#                 sequences and comments inside.  The comments are checked
+#                 for:  date, contribution, summary
+#
+
+def handleHeader (f, start, end):
+    global date, contribution, summary
+
+    start_date, end_date, contribution, summary, gpl = analyseHeader (f, start, end)
+    if gpl == None:
+        error ("%s:1:no GPL found at the top of the file\n", f)
+    else:
+        if verbose:
+            printf ("copyright: %s\n", gpl)
+            if (start_date != None) and (end_date != None):
+                if start_date == end_date:
+                    printf ("dates = %s\n", start_date)
+                else:
+                    printf ("dates = %s-%s\n", start_date, end_date)
+            if summary != None:
+                printf ("summary: %s\n", summary)
+            if contribution != None:
+                printf ("contribution: %s\n", contribution)
+        if start_date == None:
+            error ("%s:1:no date found in the GPL at the top of the file\n", f)
+        if contribution == None:
+            error ("%s:1:no contribution found in the GPL at the top of the file\n", f)
+        if summary == None:
+            error ("%s:1:no single line summary found in the GPL at the top of the file\n", f)
+
+
+#
+#  bashTidy - tidy up dates using '#' comment
+#
+
+def bashTidy (f):
+    handleHeader (f, '#', None)
+
+#
+#  cTidy - tidy up dates using '/* */' comments
+#
+
+def cTidy (f):
+    handleHeader (f, '/*', '*/')
+
+#
+#  m2Tidy - tidy up dates using '(* *)' comments
+#
+
+def m2Tidy (f):
+    handleHeader (f, '(*', '*)')
+
+#
+#  findFiles - for each file extension call the appropriate tidy
+#              routine.
+#
+
+def findFiles ():
+    visitDir ('.', '.in', bashTidy)
+    visitDir ('.', '.py', bashTidy)
+    visitDir ('.', '.c', cTidy)
+    visitDir ('.', '.h', cTidy)
+    visitDir ('.', '.def', m2Tidy)
+    visitDir ('.', '.mod', m2Tidy)
+
+
+#
+#  usage - output very brief usage instructions.
+#
+
+def usage (code = 0):
+    print "boilerplate [-c contributionstring] [-d] [-v] [-o outputfile] inputfile.c"
+    print "  -o outputfile   (this must be before the final inputfile on the command line)"
+    print "  -c              a string which will be used as the contribution line"
+    print "  -f              force a check to insist that the contribution, summary and GPL exists."
+    print "  -u              update all dates."
+    print "  -v              verbose."
+    os.sys.exit (code)
+
+
+#
+#  handleArguments - check the legal arguments.
+#
+
+def handleArguments ():
+    global multiFilemode, contributedBy, updateAll, forceCheck, outputName, verbose
+    try:
+        optlist, l = getopt.getopt (sys.argv[1:],':c:dfhmo:uv')
+    except getopt.GetoptError:
+        usage (1)
+    for opt in optlist:
+        if opt[0] == '-c':
+            contributedBy = opt[1]
+        if opt[0] == '-d':
+            debugging = True
+        if opt[0] == '-f':
+            forceCheck = True
+        if opt[0] == '-h':
+            usage ()
+        if opt[0] == '-m':
+            multiFilemode = True
+        if opt[0] == '-o':
+            outputName = opt[1]
+        if opt[0] == '-u':
+            updateAll = True
+        if opt[0] == '-v':
+            verbose = True
+    if l == []:
+        return None
+    return l[0]
+
+
+#
+#  hasExt - return True if, name, ends with, ext.
+#
+
+def hasExt (name, ext):
+    if len (name) > len (ext):
+        return name[-len (ext):] == ext
+    return False
+
+
+#
+#  singleFile - scan the single file for a GPL boilerplate which
+#               has a GPL, contribution field and a summary heading.
+#
+
+def singleFile (i):
+    if hasExt (i, ".def") or hasExt (i, ".mod"):
+        m2Tidy (i)
+    elif hasExt (i, ".h") or hasExt (i, ".c"):
+        cTidy (i)
+    elif hasExt (i, ".in") or hasExt (i, ".py"):
+        bashTidy (i)
+
+#
+#  main - handleArguments and then find source files.
+#
+
+def main ():
+    i = handleArguments ()
+    if multiFilemode:
+        findFiles ()
+    elif i == None:
+        print "an input file must be specified on the command line"
+        usage (1)
+    else:
+        singleFile (i)
+
+
+main ()

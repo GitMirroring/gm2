@@ -1,3 +1,8 @@
+2018-11-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/tools-src/tidydates.py:  improved formatting.
+	* gm2/tools-src/boilerplate.py:  New file.
+
 2018-11-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/mc-boot-ch/Gcbuiltin.c:  corrected comments.
