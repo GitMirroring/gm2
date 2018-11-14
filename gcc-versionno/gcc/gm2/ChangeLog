@@ -1,3 +1,7 @@
+2018-11-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/tools-src/boilerplate.py:  implemented C comments.
+
 2018-11-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/tools-src/tidydates.py:  improved formatting.

@@ -1,4 +1,4 @@
-/* mklink - creates startup code and the link command line.
+/* mklink.c creates startup code and the link command line.
 
 Copyright (C) 2000-2018 Free Software Foundation, Inc.
 Contributed by Gaius Mulley <gaius@glam.ac.uk>.

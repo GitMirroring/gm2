@@ -20,7 +20,7 @@
 # You should have received a copy of the GNU General Public License
 # along with GNU Modula-2; see the file COPYING.  If not, write to the
 # Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
-# 02110-1301, USA.  */
+# 02110-1301, USA.
 #
 
 import sys
@@ -58,6 +58,10 @@ def haltOnError ():
         os.sys.exit (1)
 
 
+#
+#  analyseComment -
+#
+
 def analyseComment (text, f):
     start_date, end_date, contribution, summary, gpl = None, None, None, None, None
     if text.find ("Copyright (C)") > 0:
@@ -71,7 +75,8 @@ def analyseComment (text, f):
             gpl += "v2"
         if text.find ("version 3") > 0:
             gpl += "v3"
-        for d in range (1984, 2018+1):
+        now = datetime.datetime.now ()
+        for d in range (1984, now.year+1):
             if text.find (str (d)) > 0:
                 if start_date == None:
                     start_date = str (d)
@@ -103,18 +108,57 @@ def analyseHeader (f, start, end):
                 line = line.lstrip ()
                 text += " "
                 text += line
-            elif len (parts[0]) > 0:
+            elif (l.rstrip () != "") and (len (parts[0]) > 0):
                 return analyseComment (text, f), count
     else:
-        pass
+        inComment = False
+        for count, l in enumerate (open (f, "r").readlines ()):
+            while l != "":
+                l = l.strip ()
+                l = l.rstrip ()
+                if inComment:
+                    text += " "
+                    pos = l.find (end)
+                    if pos >= 0:
+                        text += l[:pos]
+                        l = l[pos:]
+                        inComment = False
+                    else:
+                        text += l
+                        l = ""
+                else:
+                    pos = l.find (start)
+                    if (pos >= 0) and (len (l) > len (start)):
+                        before = l[:pos]
+                        before = before.rstrip ()
+                        before = before.lstrip ()
+                        if before != "":
+                            return analyseComment (text, f), count
+                        l = l[pos + len (start):]
+                        inComment = True
+                    else:
+                        l = ""
     return None, None, None, None, None, 0
+
+
+#
+#  addStop - add a full stop to a sentance.
+#
+
+def addStop (sentence):
+    if sentence is None:
+        return None
+    sentence = sentence.rstrip ()
+    if (len (sentence) > 0) and (sentence[-1] != "."):
+        return sentence + "."
+    return sentence
 
 
 GPLv3 = """
 %s
 
 Copyright (C) %s Free Software Foundation, Inc.
-Contributed by %s.
+Contributed by %s
 
 This file is part of GNU Modula-2.
 
@@ -139,9 +183,15 @@ templates = { "GPLv3":GPLv3 }
 
 def writeTemplate (fo, magic, start, end, dates, contribution, summary, gpl):
     if templates.has_key (gpl):
-        fo.write (magic)
-        fo.write ("\n")
+        summary = summary.lstrip ()
+        contribution = contribution.lstrip ()
+        summary = addStop (summary)
+        contribution = addStop (contribution)
+        if magic != None:
+            fo.write (magic)
+            fo.write ("\n")
         text = templates[gpl] % (summary, dates, contribution)
+        text = text.rstrip ()
         if end == None:
             text = text.split ("\n")
             for line in text:
@@ -150,11 +200,13 @@ def writeTemplate (fo, magic, start, end, dates, contribution, summary, gpl):
                 fo.write (line)
                 fo.write ("\n")
         else:
+            text = text.lstrip ()
             fo.write (start)
             fo.write (" ")
             fo.write (text)
             fo.write ("  ")
             fo.write (end)
+            fo.write ("\n\n")
         return fo
 
 
@@ -233,14 +285,26 @@ def pythonTidy (f):
 #
 
 def cTidy (f):
-    handleHeader (f, '/*', '*/')
+    handleHeader (f, None, '/*', '*/')
 
 #
 #  m2Tidy - tidy up dates using '(* *)' comments
 #
 
 def m2Tidy (f):
-    handleHeader (f, '(*', '*)')
+    handleHeader (f, None, '(*', '*)')
+
+#
+#  inTidy - tidy up dates using '#' as a comment and check the first line for magic number.
+#
+
+def inTidy (f):
+    first = open (f, "r").readlines ()[0]
+    if (len (first) > 0) and (first[:2] == "#!"):
+        # magic number found, use this
+        handleHeader (f, first, "#", None)
+    else:
+        handleHeader (f, None, "#", None)
 
 #
 #  findFiles - for each file extension call the appropriate tidy
@@ -248,8 +312,8 @@ def m2Tidy (f):
 #
 
 def findFiles ():
-    visitDir ('.', '.in', bashTidy)
-    visitDir ('.', '.py', bashTidy)
+    visitDir ('.', '.in', inTidy)
+    visitDir ('.', '.py', pythonTidy)
     visitDir ('.', '.c', cTidy)
     visitDir ('.', '.h', cTidy)
     visitDir ('.', '.def', m2Tidy)
@@ -323,7 +387,9 @@ def singleFile (i):
     elif hasExt (i, ".h") or hasExt (i, ".c"):
         cTidy (i)
     elif hasExt (i, ".in"):
-        bashTidy (i)
+        inTidy (i)
+    elif hasExt (i, ".sh"):
+        inTidy (i)  # uses magic number for actual sh/bash
     elif hasExt (i, ".py"):
         pythonTidy (i)
 
