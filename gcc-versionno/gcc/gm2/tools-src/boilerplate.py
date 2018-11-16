@@ -33,6 +33,7 @@ verbose, multiFilemode, updateAll, forceCheck = False, False, False, False
 
 contributedBy, outputName = "", "-"
 errorCount = 0
+startDir = "."
 
 
 #
@@ -56,6 +57,11 @@ def error (fmt, *args):
 def haltOnError ():
     if errorCount > 0:
         os.sys.exit (1)
+
+
+def basename (f):
+    b = f.split ("/")
+    return b[-1]
 
 
 #
@@ -86,10 +92,14 @@ def analyseComment (text, f):
             i += len ("ontributed by")
             j = text.index (". ", i)
             contribution = text[i:j]
-    if text.find (f) > 0:
-        i = text.find (f)
-        j = text.index (". ", i)
-        summary = text[i:j]
+    if text.find (basename (f)) > 0:
+        i = text.find (basename (f))
+        j = text.find (". ", i)
+        if j < 0:
+            error ('summary of the file does not finish with a "."')
+            summary = text[i:]
+        else:
+            summary = text[i:j]
     return start_date, end_date, contribution, summary, gpl
 
 
@@ -136,9 +146,11 @@ def analyseHeader (f, start, end):
                             return analyseComment (text, f), count
                         l = l[pos + len (start):]
                         inComment = True
-                    else:
+                    elif (l != "") and (l == end):
                         l = ""
-    return None, None, None, None, None, 0
+                    else:
+                        return analyseComment (text, f), count
+    return [None, None, None, None, None], 0
 
 
 #
@@ -178,7 +190,32 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 02110-1301, USA.
 """
 
-templates = { "GPLv3":GPLv3 }
+LGPLv3 = """
+%s
+
+Copyright (C) %s Free Software Foundation, Inc.
+Contributed by %s
+
+This file is part of GNU Modula-2.
+
+GNU Modula-2 is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+GNU Modula-2 is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with this library; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA
+02110-1301  USA
+"""
+
+templates = { "GPLv3":GPLv3,
+              "LGPLv3":LGPLv3 }
 
 
 def writeTemplate (fo, magic, start, end, dates, contribution, summary, gpl):
@@ -206,7 +243,7 @@ def writeTemplate (fo, magic, start, end, dates, contribution, summary, gpl):
             fo.write (text)
             fo.write ("  ")
             fo.write (end)
-            fo.write ("\n\n")
+            fo.write ("\n")
         return fo
 
 
@@ -259,9 +296,9 @@ def handleHeader (f, magic, start, end):
             error ("%s:1:no contribution found in the GPL at the top of the file\n", f)
         if summary == None:
             error ("%s:1:no single line summary found in the GPL at the top of the file\n", f)
-    haltOnError ()
-    now = datetime.datetime.now ()
-    rewriteFile (f, magic, start, end, start_date, str (now.year), contribution, summary, gpl, lines)
+    if errorCount == 0:
+        now = datetime.datetime.now ()
+        rewriteFile (f, magic, start, end, start_date, str (now.year), contribution, summary, gpl, lines)
 
 
 #
@@ -307,17 +344,29 @@ def inTidy (f):
         handleHeader (f, None, "#", None)
 
 #
+#
+#
+
+def visitDir (startDir, extension, func):
+    file_list = glob.glob ("*" + extension)
+    for f in file_list:
+        func (f)
+    for d in os.listdir (startDir):
+        print d
+
+#
 #  findFiles - for each file extension call the appropriate tidy
 #              routine.
 #
 
 def findFiles ():
-    visitDir ('.', '.in', inTidy)
-    visitDir ('.', '.py', pythonTidy)
-    visitDir ('.', '.c', cTidy)
-    visitDir ('.', '.h', cTidy)
-    visitDir ('.', '.def', m2Tidy)
-    visitDir ('.', '.mod', m2Tidy)
+    visitDir (startDir, '.in', inTidy)
+    visitDir (startDir, '.sh', inTidy)
+    visitDir (startDir, '.py', pythonTidy)
+    visitDir (startDir, '.c', cTidy)
+    visitDir (startDir, '.h', cTidy)
+    visitDir (startDir, '.def', m2Tidy)
+    visitDir (startDir, '.mod', m2Tidy)
 
 
 #
@@ -326,9 +375,10 @@ def findFiles ():
 
 def usage (code = 0):
     print "boilerplate [-c contributionstring] [-d] [-v] [-o outputfile] inputfile.c"
-    print "  -o outputfile   (this must be before the final inputfile on the command line)"
-    print "  -c              a string which will be used as the contribution line"
+    print "  -o outputfile   (this must be before the final inputfile on the command line)."
+    print "  -c              a string which will be used as the contribution line."
     print "  -f              force a check to insist that the contribution, summary and GPL exists."
+    print "  -r directory    recusively scan directory for known file extensions (.def, .mod, .c, .h, .py, .in, .sh)."
     print "  -u              update all dates."
     print "  -v              verbose."
     os.sys.exit (code)
@@ -339,9 +389,9 @@ def usage (code = 0):
 #
 
 def handleArguments ():
-    global multiFilemode, contributedBy, updateAll, forceCheck, outputName, verbose
+    global multiFilemode, contributedBy, updateAll, forceCheck, outputName, verbose, startDir
     try:
-        optlist, l = getopt.getopt (sys.argv[1:],':c:dfhmo:uv')
+        optlist, l = getopt.getopt (sys.argv[1:],':c:dfho:r:uv')
     except getopt.GetoptError:
         usage (1)
     for opt in optlist:
@@ -353,8 +403,9 @@ def handleArguments ():
             forceCheck = True
         if opt[0] == '-h':
             usage ()
-        if opt[0] == '-m':
+        if opt[0] == '-r':
             multiFilemode = True
+            startDir = opt[1]
         if opt[0] == '-o':
             outputName = opt[1]
         if opt[0] == '-u':
@@ -407,6 +458,7 @@ def main ():
         usage (1)
     else:
         singleFile (i)
+    haltOnError ()
 
 
 main ()
