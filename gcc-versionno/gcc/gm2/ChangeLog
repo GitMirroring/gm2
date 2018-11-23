@@ -1,3 +1,8 @@
+2018-11-23      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/tools-src/boilerplate.py:  re-implemented directory
+          visiting.
+
 2018-11-15      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/tools-src/boilerplate.py:  implemented directory

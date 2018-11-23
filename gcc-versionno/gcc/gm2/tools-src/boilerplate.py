@@ -264,7 +264,10 @@ def rewriteFile (f, magic, start, end, start_date, end_date, contribution, summa
         fo = open (f, "w")
     fo = writeBoilerPlate (fo, magic, start, end, start_date, end_date, contribution, summary, gpl)
     fo.write (text)
-    fo.close ()
+    fo.flush ()
+    if outputName != "-":
+        fo.close ()
+
 
 #
 #  handleHeader - keep reading lines of file, f, looking for start, end
@@ -343,16 +346,25 @@ def inTidy (f):
     else:
         handleHeader (f, None, "#", None)
 
+
 #
+#  doVisit -
 #
+
+def doVisit (args, dirname, names):
+    func, extension = args
+    for f in names:
+        if len (f) > len (extension) and f[-len (extension):] == extension:
+            # print os.path.join (dirname, f)
+            func (os.path.join (dirname, f))
+
+
+#
+#  visitDir - visit
 #
 
 def visitDir (startDir, extension, func):
-    file_list = glob.glob ("*" + extension)
-    for f in file_list:
-        func (f)
-    for d in os.listdir (startDir):
-        print d
+    os.path.walk (startDir, doVisit, [func, extension])
 
 #
 #  findFiles - for each file extension call the appropriate tidy
