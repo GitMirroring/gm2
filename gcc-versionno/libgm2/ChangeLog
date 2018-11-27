@@ -1,3 +1,10 @@
+2018-11-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libgm2/libpim/wrapc.c:  reformatted according to GNU
+          coding standards.  Also defended against macro omissions.
+	* libgm2/libiso/wraptime.c:  fixed function declaration
+	  and erroneous return value.
+
 2018-04-16      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libgm2/Makefile.am:  specify the libtool location.
