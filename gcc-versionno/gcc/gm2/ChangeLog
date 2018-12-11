@@ -1,3 +1,20 @@
+2018-12-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/Make-lang.in:  new rule to build pthdummy.c and
+          link with this instead of -lpth.
+	* libgm2/Makefile.am:  added libpth to the subdirs.
+	* libgm2/Makefile.in:  regenerated.
+	* libgm2/config.h.in:  many declarations added for -lpth
+	* libgm2/configure:  regenerated.
+	* libgm2/configure.ac:  many tests added taken from the
+	  GNU pth package.  Added tests to disable building -lth.
+	* libgm2/libcor/Makefile.in:  regenerated.
+	* libgm2/libiso/Makefile.in:  regenerated.
+	* libgm2/liblog/Makefile.in:  regenerated.
+	* libgm2/libmin/Makefile.in:  regenerated.
+	* libgm2/libpim/Makefile.in:  regenerated.
+	* libgm2/libulm/Makefile.in:  regenerated.
+
 2018-11-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/tools-src/boilerplate.py:  fixed bugs surrounding
