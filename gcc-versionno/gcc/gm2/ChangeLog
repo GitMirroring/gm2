@@ -14,6 +14,8 @@
 	* libgm2/libmin/Makefile.in:  regenerated.
 	* libgm2/libpim/Makefile.in:  regenerated.
 	* libgm2/libulm/Makefile.in:  regenerated.
+	* testsuite/lib/gm2.exp:  added pth to the link path
+	  for pth (shared libraries and static libraries).
 
 2018-11-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
