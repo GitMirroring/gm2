@@ -1,3 +1,13 @@
+2018-12-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/aclocal.m4:  tidied up the comment.
+	* gm2/configure.in:  removed warning about absense of -lpth.
+	* libgm2/config.h.in:  HAVE_LIBPTH introduced.
+	* libgm2/configure.ac:  check to see if -lpth is installed.
+	* libgm2/configure:  regenerated.
+	* libgm2/libpth/Makefile.am:  only build the local GNU pth
+	  if required.
+
 2018-12-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/Make-lang.in:  new rule to build pthdummy.c and

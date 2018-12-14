@@ -1,7 +1,8 @@
 #
 # set up the '--enable-ulmlib' command line option
 #
-# this does not work with the gcc frontent (yet)
+# this does not work with the gcc frontend (yet)
+#
 
 # AC_DEFUN([GM2_ULMLIB_OPTION],
 #   [AC_ARG_ENABLE([ulmlib],

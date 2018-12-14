@@ -78,6 +78,9 @@
 /* Define to 1 if you have the <langinfo.h> header file. */
 #undef HAVE_LANGINFO_H
 
+/* Define to 1 if you have the `pth' library (-lpth). */
+#undef HAVE_LIBPTH
+
 /* Define to 1 if you have the `sfio' library (-lsfio). */
 #undef HAVE_LIBSFIO
 

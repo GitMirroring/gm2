@@ -273,12 +273,18 @@ GM2_CHECK_LIB([m],[signbitl],[SIGNBITL])
 CC_FOR_BUILD=${CC_FOR_BUILD:-gcc}
 AC_SUBST(CC_FOR_BUILD)
 
+BUILD_PTHLIB=false
+AC_MSG_NOTICE([checking for system installed libpth])
+AC_CHECK_LIB(pth, pselect, [], [pth_found=0])
+if test $pth_found = 0 ; then
+   BUILD_PTHLIB=true
+fi
+
 BUILD_PIMLIB=true
 BUILD_ISOLIB=true
 BUILD_CORLIB=true
 BUILD_LOGLIB=true
 BUILD_ULMLIB=true
-BUILD_PTHLIB=true
 
 case "$target" in
 
@@ -316,6 +322,14 @@ BUILD_ISOLIB=true
 BUILD_CORLIB=true
 BUILD_LOGLIB=true
 BUILD_ULMLIB=true
+BUILD_PTHDUMMY=false
+
+if test $pth_found = 0 ; then
+   if test $BUILD_PTHLIB = false ; then
+      AC_MSG_NOTICE([no system libpth found and libpth has been disabled, will build and install dummypth.])
+      BUILD_PTHDUMMY=true
+   fi
+fi
 
 AM_CONDITIONAL([BUILD_PIMLIB], [test x$BUILD_PIMLIB = xtrue])
 AM_CONDITIONAL([BUILD_ISOLIB], [test x$BUILD_ISOLIB = xtrue])
@@ -323,6 +337,7 @@ AM_CONDITIONAL([BUILD_CORLIB], [test x$BUILD_CORLIB = xtrue])
 AM_CONDITIONAL([BUILD_LOGLIB], [test x$BUILD_LOGLIB = xtrue])
 AM_CONDITIONAL([BUILD_ULMLIB], [test x$BUILD_ULMLIB = xtrue])
 AM_CONDITIONAL([BUILD_PTHLIB], [test x$BUILD_PTHLIB = xtrue])
+AM_CONDITIONAL([BUILD_PTHDUMMY], [test x$BUILD_PTHDUMMY = xtrue])
 
 
 #
