@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/Makefile.def	2017-11-28 10:35:37.000000000 +0000
-+++ gcc-versionno/Makefile.def	2018-07-30 19:23:47.926840273 +0100
++++ gcc-versionno/Makefile.def	2018-12-11 21:49:16.000000000 +0000
 @@ -10,12 +10,12 @@
  // it under the terms of the GNU General Public License as published by
  // the Free Software Foundation; either version 3 of the License, or

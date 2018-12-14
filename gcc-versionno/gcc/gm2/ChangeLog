@@ -7,6 +7,7 @@
 	* libgm2/configure:  regenerated.
 	* libgm2/libpth/Makefile.am:  only build the local GNU pth
 	  if required.
+	* recreated patches for gcc-8.2.0.
 
 2018-12-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
