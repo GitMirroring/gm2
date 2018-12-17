@@ -88,19 +88,10 @@ SRCPTH := $(shell cd @srcdir@ && pwd)
 
 if BUILD_PTHLIB
 all-local: force
-	cd pth && make
+	cd pth && make $(FLAGS_TO_PASS)
 
 install-data-local: force
-	cd pth && make install
-	mkdir -p $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	$(INSTALL_DATA) pth/.libs/libpth.la $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libpth.la
-	$(INSTALL_DATA) pth/.libs/libpth.a $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)/libpth.a
-	$(RANLIB) $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)/libpth.a
-	$(INSTALL_DATA) pth/.libs/libpth.so.0.0.0 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	cd $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR) ; $(LN_S) libpth.so.0.0.0 libpth.so
-	cd $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR) ; $(LN_S) libpth.so.0.0.0 libpth.so.0
+	cd pth && make $(FLAGS_TO_PASS) install
 
 else
 

@@ -480,19 +480,10 @@ uninstall-am:
 
 
 @BUILD_PTHLIB_TRUE@all-local: force
-@BUILD_PTHLIB_TRUE@	cd pth && make
+@BUILD_PTHLIB_TRUE@	cd pth && make $(FLAGS_TO_PASS)
 
 @BUILD_PTHLIB_TRUE@install-data-local: force
-@BUILD_PTHLIB_TRUE@	cd pth && make install
-@BUILD_PTHLIB_TRUE@	mkdir -p $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-@BUILD_PTHLIB_TRUE@	$(INSTALL_DATA) pth/.libs/libpth.la $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-@BUILD_PTHLIB_TRUE@	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libpth.la
-@BUILD_PTHLIB_TRUE@	$(INSTALL_DATA) pth/.libs/libpth.a $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-@BUILD_PTHLIB_TRUE@	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)/libpth.a
-@BUILD_PTHLIB_TRUE@	$(RANLIB) $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)/libpth.a
-@BUILD_PTHLIB_TRUE@	$(INSTALL_DATA) pth/.libs/libpth.so.0.0.0 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-@BUILD_PTHLIB_TRUE@	cd $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR) ; $(LN_S) libpth.so.0.0.0 libpth.so
-@BUILD_PTHLIB_TRUE@	cd $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR) ; $(LN_S) libpth.so.0.0.0 libpth.so.0
+@BUILD_PTHLIB_TRUE@	cd pth && make $(FLAGS_TO_PASS) install
 
 @BUILD_PTHLIB_FALSE@all-local: force
 

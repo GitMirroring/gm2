@@ -1,3 +1,9 @@
+2018-12-17      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libgm2/libpth/Makefile.am:  pass FLAGS_TO_PASS to make.
+          move install rules into pth subdirectory.
+	* libgm2/libpth/pth/Makefile.am:  added install rules.
+
 2018-11-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libgm2/libpim/wrapc.c:  reformatted according to GNU
