@@ -1,3 +1,9 @@
+2018-12-18      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/patches/gcc/8.2.0/01-patches:  regenerated.
+	* gm2/patches/gcc/8.2.0/08-patches:  regenerated.
+	* gm2/patches/gcc/8.2.0/09-patches:  regenerated.
+
 2018-12-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/aclocal.m4:  tidied up the comment.

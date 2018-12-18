@@ -83,6 +83,23 @@ ACX_NONCANONICAL_HOST
 ACX_NONCANONICAL_TARGET
 GCC_TOPLEV_SUBDIRS
 
+#
+#  by default the local libpth is built if a system libpth in not found.
+#  However the user can override this using --enable-libpth-m2 or
+#  --disable-libpth-m2.
+#
+
+AC_MSG_CHECKING([for --enable-libpth-m2])
+AC_ARG_ENABLE(libpth-m2,
+[  --enable-libpth-m2    Specify that libpth should be built and installed],
+[case "$enableval" in
+ yes) libpth_m2=yes;;
+ no)  libpth_m2=no;;
+ *)   AC_MSG_ERROR([Unknown argument to enable/disable building and installing libpth]);;
+ esac],
+[libpth_m2=no])
+AC_MSG_RESULT($libpth_m2)
+
 AC_MSG_CHECKING([for --enable-version-specific-runtime-libs])
 AC_ARG_ENABLE(version-specific-runtime-libs,
 [  --enable-version-specific-runtime-libs    Specify that runtime libraries should be installed in a compiler-specific directory ],
@@ -273,12 +290,17 @@ GM2_CHECK_LIB([m],[signbitl],[SIGNBITL])
 CC_FOR_BUILD=${CC_FOR_BUILD:-gcc}
 AC_SUBST(CC_FOR_BUILD)
 
-BUILD_PTHLIB=false
 AC_MSG_NOTICE([checking for system installed libpth])
 AC_CHECK_LIB(pth, pselect, [], [pth_found=0])
+BUILD_PTHLIB=false
 if test $pth_found = 0 ; then
-   BUILD_PTHLIB=true
-fi
+   if test $libpth_m2 = "no" ; then
+      AC_MSG_CHECKING([no libpth found and user has disabled building local libpth])
+   else
+      AC_MSG_CHECKING([no libpth found defaulting to build local libpth])
+      BUILD_PTHLIB=true
+   fi
+ fi
 
 BUILD_PIMLIB=true
 BUILD_ISOLIB=true

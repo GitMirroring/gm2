@@ -788,6 +788,7 @@ enable_multilib
 with_cross_host
 enable_dependency_tracking
 with_build_libsubdir
+enable_libpth_m2
 enable_version_specific_runtime_libs
 with_slibdir
 enable_maintainer_mode
@@ -1437,6 +1438,7 @@ Optional Features:
                           do not reject slow dependency extractors
   --disable-dependency-tracking
                           speeds up one-time build
+  --enable-libpth-m2    Specify that libpth should be built and installed
   --enable-version-specific-runtime-libs    Specify that runtime libraries should be installed in a compiler-specific directory
   --enable-maintainer-mode
                           enable make rules and dependencies not useful (and
@@ -4752,6 +4754,27 @@ fi
 # No prefix.
 target_subdir=${target_noncanonical}
 
+
+#
+#  user can request libpth be built and installed.  If one is not found
+#  and user requested.
+#
+
+{ $as_echo "$as_me:${as_lineno-$LINENO}: checking for --enable-libpth-m2" >&5
+$as_echo_n "checking for --enable-libpth-m2... " >&6; }
+# Check whether --enable-libpth-m2 was given.
+if test "${enable_libpth_m2+set}" = set; then :
+  enableval=$enable_libpth_m2; case "$enableval" in
+ yes) libpth_m2=yes;;
+ no)  libpth_m2=no;;
+ *)   as_fn_error "Unknown argument to enable/disable building and installing libpth" "$LINENO" 5;;
+ esac
+else
+  libpth_m2=no
+fi
+
+{ $as_echo "$as_me:${as_lineno-$LINENO}: result: $libpth_m2" >&5
+$as_echo "$libpth_m2" >&6; }
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for --enable-version-specific-runtime-libs" >&5
 $as_echo_n "checking for --enable-version-specific-runtime-libs... " >&6; }
@@ -12523,7 +12546,7 @@ else
   lt_dlunknown=0; lt_dlno_uscore=1; lt_dlneed_uscore=2
   lt_status=$lt_dlunknown
   cat > conftest.$ac_ext <<_LT_EOF
-#line 12526 "configure"
+#line 12549 "configure"
 #include "confdefs.h"
 
 #if HAVE_DLFCN_H
@@ -12629,7 +12652,7 @@ else
   lt_dlunknown=0; lt_dlno_uscore=1; lt_dlneed_uscore=2
   lt_status=$lt_dlunknown
   cat > conftest.$ac_ext <<_LT_EOF
-#line 12632 "configure"
+#line 12655 "configure"
 #include "confdefs.h"
 
 #if HAVE_DLFCN_H
@@ -19379,7 +19402,6 @@ $as_echo "#define HAVE_SIGNBITL 1" >>confdefs.h
 CC_FOR_BUILD=${CC_FOR_BUILD:-gcc}
 
 
-BUILD_PTHLIB=false
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for system installed libpth" >&5
 $as_echo "$as_me: checking for system installed libpth" >&6;}
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for pselect in -lpth" >&5
@@ -19432,9 +19454,17 @@ else
   pth_found=0
 fi
 
+BUILD_PTHLIB=false
 if test $pth_found = 0 ; then
-   BUILD_PTHLIB=true
-fi
+   if test $libpth_m2 = "no" ; then
+      { $as_echo "$as_me:${as_lineno-$LINENO}: checking no libpth found and user has disabled building local libpth" >&5
+$as_echo_n "checking no libpth found and user has disabled building local libpth... " >&6; }
+   else
+      { $as_echo "$as_me:${as_lineno-$LINENO}: checking no libpth found defaulting to build local libpth" >&5
+$as_echo_n "checking no libpth found defaulting to build local libpth... " >&6; }
+      BUILD_PTHLIB=true
+   fi
+ fi
 
 BUILD_PIMLIB=true
 BUILD_ISOLIB=true
@@ -19786,7 +19816,7 @@ if test "${ac_cv_argtype_accept3+set}" = set; then :
 else
 
 cat >conftest.$ac_ext <<EOF
-#line 19789 "configure"
+#line 19819 "configure"
 #include "confdefs.h"
 EOF
 for ifile in sys/types.h sys/socket.h; do
@@ -19941,7 +19971,7 @@ if test "${ac_cv_argtype_poll2+set}" = set; then :
 else
 
 cat >conftest.$ac_ext <<EOF
-#line 19944 "configure"
+#line 19974 "configure"
 #include "confdefs.h"
 EOF
 for ifile in sys/types.h poll.h; do

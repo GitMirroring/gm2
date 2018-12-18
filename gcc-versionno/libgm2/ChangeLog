@@ -1,3 +1,8 @@
+2018-12-18      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libgm2/configure:  regenerated.
+	* libgm2/configure.ac:  implement --enable-libpth-m2
+
 2018-12-17      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libgm2/libpth/Makefile.am:  pass FLAGS_TO_PASS to make.
