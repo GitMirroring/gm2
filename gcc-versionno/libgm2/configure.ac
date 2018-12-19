@@ -291,8 +291,9 @@ CC_FOR_BUILD=${CC_FOR_BUILD:-gcc}
 AC_SUBST(CC_FOR_BUILD)
 
 AC_MSG_NOTICE([checking for system installed libpth])
-AC_CHECK_LIB(pth, pselect, [pth_found=1], [pth_found=0])
-if test $libpth_m2 == no ; then
+pth_found=1
+AC_CHECK_LIB(pth, pselect, [], [pth_found=0])
+if test $libpth_m2 = no ; then
    AC_MSG_NOTICE([user has disabled building local libpth])
    BUILD_PTHLIB=false
 elif test $libpth_m2 = yes ; then

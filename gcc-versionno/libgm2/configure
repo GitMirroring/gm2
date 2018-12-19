@@ -19405,6 +19405,7 @@ CC_FOR_BUILD=${CC_FOR_BUILD:-gcc}
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for system installed libpth" >&5
 $as_echo "$as_me: checking for system installed libpth" >&6;}
+pth_found=1
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for pselect in -lpth" >&5
 $as_echo_n "checking for pselect in -lpth... " >&6; }
 if test "${ac_cv_lib_pth_pselect+set}" = set; then :
@@ -19445,12 +19446,17 @@ fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_pth_pselect" >&5
 $as_echo "$ac_cv_lib_pth_pselect" >&6; }
 if test "x$ac_cv_lib_pth_pselect" = x""yes; then :
-  pth_found=1
+  cat >>confdefs.h <<_ACEOF
+#define HAVE_LIBPTH 1
+_ACEOF
+
+  LIBS="-lpth $LIBS"
+
 else
   pth_found=0
 fi
 
-if test $libpth_m2 == no ; then
+if test $libpth_m2 = no ; then
    { $as_echo "$as_me:${as_lineno-$LINENO}: user has disabled building local libpth" >&5
 $as_echo "$as_me: user has disabled building local libpth" >&6;}
    BUILD_PTHLIB=false
@@ -19607,7 +19613,7 @@ if test ".`echo dummy $@ | grep help`" = .; then
     fi
 
     #   find out package version
-    PTH_VERSION_STR="`$ac_shtool version -lc -dlong $ac_srcdir/pth_vers.c`"
+    PTH_VERSION_STR="`$ac_shtool version -lc -dlong $ac_srcdir/libpth/pth/pth_vers.c`"
 
 
     #   friendly header ;)
@@ -19617,7 +19623,7 @@ if test ".`echo dummy $@ | grep help`" = .; then
     fi
 
     #   additionally find out hex version
-    PTH_VERSION_HEX="`$ac_shtool version -lc -dhex $ac_srcdir/pth_vers.c`"
+    PTH_VERSION_HEX="`$ac_shtool version -lc -dhex $ac_srcdir/libpth/pth/pth_vers.c`"
 
 fi
 
@@ -19822,7 +19828,7 @@ if test "${ac_cv_argtype_accept3+set}" = set; then :
 else
 
 cat >conftest.$ac_ext <<EOF
-#line 19825 "configure"
+#line 19831 "configure"
 #include "confdefs.h"
 EOF
 for ifile in sys/types.h sys/socket.h; do
@@ -19977,7 +19983,7 @@ if test "${ac_cv_argtype_poll2+set}" = set; then :
 else
 
 cat >conftest.$ac_ext <<EOF
-#line 19980 "configure"
+#line 19986 "configure"
 #include "confdefs.h"
 EOF
 for ifile in sys/types.h poll.h; do

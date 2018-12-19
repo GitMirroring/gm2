@@ -163,7 +163,7 @@ changequote([, ])dnl
     fi
 
     #   find out package version
-    $3_STR="`$ac_shtool version -lc -dlong $ac_srcdir/$4`"
+    $3_STR="`$ac_shtool version -lc -dlong $ac_srcdir/libpth/pth/$4`"
     AC_SUBST($3_STR)
 
     #   friendly header ;)
@@ -173,7 +173,7 @@ changequote([, ])dnl
     fi
 
     #   additionally find out hex version
-    $3_HEX="`$ac_shtool version -lc -dhex $ac_srcdir/$4`"
+    $3_HEX="`$ac_shtool version -lc -dhex $ac_srcdir/libpth/pth/$4`"
     AC_SUBST($3_HEX)
 fi
 ])dnl
