@@ -97,7 +97,7 @@ AC_ARG_ENABLE(libpth-m2,
  no)  libpth_m2=no;;
  *)   AC_MSG_ERROR([Unknown argument to enable/disable building and installing libpth]);;
  esac],
-[libpth_m2=no])
+[libpth_m2=check])
 AC_MSG_RESULT($libpth_m2)
 
 AC_MSG_CHECKING([for --enable-version-specific-runtime-libs])
@@ -292,15 +292,22 @@ AC_SUBST(CC_FOR_BUILD)
 
 AC_MSG_NOTICE([checking for system installed libpth])
 AC_CHECK_LIB(pth, pselect, [], [pth_found=0])
-BUILD_PTHLIB=false
-if test $pth_found = 0 ; then
-   if test $libpth_m2 = "no" ; then
-      AC_MSG_CHECKING([no libpth found and user has disabled building local libpth])
-   else
-      AC_MSG_CHECKING([no libpth found defaulting to build local libpth])
+if test $libpth_m2 = "no" ; then
+   AC_MSG_CHECKING([user has disabled building local libpth])
+   BUILD_PTHLIB=false
+elif test $libpth_m2 = "yes" ; then
+   AC_MSG_CHECKING([user has enabled building local libpth])
+   BUILD_PTHLIB=true
+else
+   AC_MSG_CHECKING([user has not specified if libpth should be built, will see if the system needs one])
+   if test $pth_found = 0 ; then
+      AC_MSG_CHECKING([no libpth installed, so we will build libpth for m2])
       BUILD_PTHLIB=true
+   else
+      AC_MSG_CHECKING([system libpth is installed, so no need to build libpth for m2])
+      BUILD_PTHLIB=false
    fi
- fi
+fi
 
 BUILD_PIMLIB=true
 BUILD_ISOLIB=true

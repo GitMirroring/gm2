@@ -4756,8 +4756,9 @@ target_subdir=${target_noncanonical}
 
 
 #
-#  user can request libpth be built and installed.  If one is not found
-#  and user requested.
+#  by default the local libpth is built if a system libpth in not found.
+#  However the user can override this using --enable-libpth-m2 or
+#  --disable-libpth-m2.
 #
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for --enable-libpth-m2" >&5
@@ -4770,7 +4771,7 @@ if test "${enable_libpth_m2+set}" = set; then :
  *)   as_fn_error "Unknown argument to enable/disable building and installing libpth" "$LINENO" 5;;
  esac
 else
-  libpth_m2=no
+  libpth_m2=check
 fi
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $libpth_m2" >&5
@@ -12546,7 +12547,7 @@ else
   lt_dlunknown=0; lt_dlno_uscore=1; lt_dlneed_uscore=2
   lt_status=$lt_dlunknown
   cat > conftest.$ac_ext <<_LT_EOF
-#line 12549 "configure"
+#line 12550 "configure"
 #include "confdefs.h"
 
 #if HAVE_DLFCN_H
@@ -12652,7 +12653,7 @@ else
   lt_dlunknown=0; lt_dlno_uscore=1; lt_dlneed_uscore=2
   lt_status=$lt_dlunknown
   cat > conftest.$ac_ext <<_LT_EOF
-#line 12655 "configure"
+#line 12656 "configure"
 #include "confdefs.h"
 
 #if HAVE_DLFCN_H
@@ -19454,17 +19455,27 @@ else
   pth_found=0
 fi
 
-BUILD_PTHLIB=false
-if test $pth_found = 0 ; then
-   if test $libpth_m2 = "no" ; then
-      { $as_echo "$as_me:${as_lineno-$LINENO}: checking no libpth found and user has disabled building local libpth" >&5
-$as_echo_n "checking no libpth found and user has disabled building local libpth... " >&6; }
-   else
-      { $as_echo "$as_me:${as_lineno-$LINENO}: checking no libpth found defaulting to build local libpth" >&5
-$as_echo_n "checking no libpth found defaulting to build local libpth... " >&6; }
+if test $libpth_m2 = "no" ; then
+   { $as_echo "$as_me:${as_lineno-$LINENO}: checking user has disabled building local libpth" >&5
+$as_echo_n "checking user has disabled building local libpth... " >&6; }
+   BUILD_PTHLIB=false
+elif test $libpth_m2 = "yes" ; then
+   { $as_echo "$as_me:${as_lineno-$LINENO}: checking user has enabled building local libpth" >&5
+$as_echo_n "checking user has enabled building local libpth... " >&6; }
+   BUILD_PTHLIB=true
+else
+   { $as_echo "$as_me:${as_lineno-$LINENO}: checking user has not specified if libpth should be built, will see if the system needs one" >&5
+$as_echo_n "checking user has not specified if libpth should be built, will see if the system needs one... " >&6; }
+   if test $pth_found = 0 ; then
+      { $as_echo "$as_me:${as_lineno-$LINENO}: checking no libpth installed, so we will build libpth for m2" >&5
+$as_echo_n "checking no libpth installed, so we will build libpth for m2... " >&6; }
       BUILD_PTHLIB=true
+   else
+      { $as_echo "$as_me:${as_lineno-$LINENO}: checking system libpth is installed, so no need to build libpth for m2" >&5
+$as_echo_n "checking system libpth is installed, so no need to build libpth for m2... " >&6; }
+      BUILD_PTHLIB=false
    fi
- fi
+fi
 
 BUILD_PIMLIB=true
 BUILD_ISOLIB=true
@@ -19816,7 +19827,7 @@ if test "${ac_cv_argtype_accept3+set}" = set; then :
 else
 
 cat >conftest.$ac_ext <<EOF
-#line 19819 "configure"
+#line 19830 "configure"
 #include "confdefs.h"
 EOF
 for ifile in sys/types.h sys/socket.h; do
@@ -19971,7 +19982,7 @@ if test "${ac_cv_argtype_poll2+set}" = set; then :
 else
 
 cat >conftest.$ac_ext <<EOF
-#line 19974 "configure"
+#line 19985 "configure"
 #include "confdefs.h"
 EOF
 for ifile in sys/types.h poll.h; do
