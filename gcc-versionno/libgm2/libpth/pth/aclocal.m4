@@ -151,7 +151,7 @@ changequote(, )dnl
     ac_srcdir=`echo $ac_prog | sed -e 's%/[^/][^/]*$%%' -e 's%\([^/]\)/*$%\1%'`
 changequote([, ])dnl
     test ".$ac_srcdir" = ".$ac_prog" && ac_srcdir=.
-    ac_shtool="${CONFIG_SHELL-/bin/sh} $ac_srcdir/shtool"
+    ac_shtool="${CONFIG_SHELL-/bin/sh} $ac_srcdir/libpth/pth/shtool"
 
     #   find out terminal sequences
     if test ".$enable_subdir" != .yes; then

@@ -4,6 +4,11 @@
 	* gm2/gm2-libs/config-host.in:  removed warning about libpth.
 	* libgm2/configure:  regenerated.
 	* libgm2/configure.ac:  rewritten logic of enable-libpth-m2.
+	* libgm2/config.h.in:  removed HAVE_LIBPTH.
+	* libgm2/configure:  regenerated.
+	* libgm2/configure.ac:  corrected AC_CHECK_LIB call.  Changed
+	  prints to use AC_MSG_NOTICE.
+	* libgm2/libpth/pth/aclocal.m4:  corrected path for shtool.
 
 2018-12-18      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

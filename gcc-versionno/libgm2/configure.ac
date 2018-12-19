@@ -291,20 +291,20 @@ CC_FOR_BUILD=${CC_FOR_BUILD:-gcc}
 AC_SUBST(CC_FOR_BUILD)
 
 AC_MSG_NOTICE([checking for system installed libpth])
-AC_CHECK_LIB(pth, pselect, [], [pth_found=0])
-if test $libpth_m2 = "no" ; then
-   AC_MSG_CHECKING([user has disabled building local libpth])
+AC_CHECK_LIB(pth, pselect, [pth_found=1], [pth_found=0])
+if test $libpth_m2 == no ; then
+   AC_MSG_NOTICE([user has disabled building local libpth])
    BUILD_PTHLIB=false
-elif test $libpth_m2 = "yes" ; then
-   AC_MSG_CHECKING([user has enabled building local libpth])
+elif test $libpth_m2 = yes ; then
+   AC_MSG_NOTICE([user has enabled building local libpth])
    BUILD_PTHLIB=true
 else
-   AC_MSG_CHECKING([user has not specified if libpth should be built, will see if the system needs one])
+   AC_MSG_NOTICE([user has not specified if libpth should be built, will see if the system needs one])
    if test $pth_found = 0 ; then
-      AC_MSG_CHECKING([no libpth installed, so we will build libpth for m2])
+      AC_MSG_NOTICE([no libpth installed, so we will build libpth for m2])
       BUILD_PTHLIB=true
    else
-      AC_MSG_CHECKING([system libpth is installed, so no need to build libpth for m2])
+      AC_MSG_NOTICE([system libpth is installed, so no need to build libpth for m2])
       BUILD_PTHLIB=false
    fi
 fi
