@@ -1,5 +1,5 @@
 GCC=@gccrelease@
-GITURL=https://git.savannah.nongnu.org/git/gm2.git
+GITURL=http://git.savannah.nongnu.org/git/gm2.git
 BUILDDIR=build
 DOWNLOADDIR=@cachedir@
 SOURCEDIR=sources
