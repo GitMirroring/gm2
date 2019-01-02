@@ -40,6 +40,18 @@
 	* gm2/gm2-gcc/m2treelib.h:  updated dates.
 	* gm2/gm2-gcc/m2type.c:  updated dates.
 	* gm2/gm2-gcc/m2type.h:  updated dates.
+	* gm2/gm2-libs-ch/SysExceptions.c:  updated dates.
+	* gm2/gm2-libs-ch/UnixArgs.c:  updated dates.
+	* gm2/gm2-libs-ch/choosetemp.c:  updated dates.
+	* gm2/gm2-libs-ch/dtoa.c:  updated dates.
+	* gm2/gm2-libs-ch/errno.c:  updated dates.
+	* gm2/gm2-libs-ch/getopt.c:  updated dates.
+	* gm2/gm2-libs-ch/host.c:  updated dates.
+	* gm2/gm2-libs-ch/ldtoa.c:  updated dates.
+	* gm2/gm2-libs-ch/pthdummy.c:  updated dates.
+	* gm2/gm2-libs-ch/termios.c:  updated dates.
+	* gm2/gm2-libs-ch/wrapc.c:  updated dates.
+	* gm2/gm2-libs-ch/xlibc.c:  updated dates.
 
 2018-12-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
