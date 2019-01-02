@@ -1,35 +1,33 @@
-#!/usr/bin/python
-#
+#!/usr/bin/env python
+# 
 # boilerplate.py utility to rewrite the boilerplate with new dates.
-#
-# Copyright (C) 2018 Free Software Foundation, Inc.
+# 
+# Copyright (C) 2018-2019 Free Software Foundation, Inc.
 # Contributed by Gaius Mulley <gaius@glam.ac.uk>.
-#
+# 
 # This file is part of GNU Modula-2.
-#
+# 
 # GNU Modula-2 is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3, or (at your option)
 # any later version.
-#
+# 
 # GNU Modula-2 is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 # General Public License for more details.
-#
+# 
 # You should have received a copy of the GNU General Public License
-# along with GNU Modula-2; see the file COPYING.  If not, write to the
-# Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
-# 02110-1301, USA.
+# along with GNU Modula-2; see the file COPYING.  If not,
+# see <https://www.gnu.org/licenses/>.
 #
-
 import sys
 import os
 import glob
 import sys, getopt, string
 import datetime
 
-verbose, multiFilemode, updateAll, forceCheck = False, False, False, False
+doModify, verbose, multiFilemode, updateAll, forceCheck = True, False, False, False, False
 
 contributedBy, outputName = "", "-"
 errorCount = 0
@@ -242,6 +240,10 @@ def writeTemplate (fo, magic, start, end, dates, contribution, summary, gpl):
             fo.write ("  ")
             fo.write (end)
             fo.write ("\n")
+        # add a blank comment line for a script for eye candy.
+        if start == "#" and end == None:
+            fo.write (start)
+            fo.write ("\n")
     else:
         error ("no template found for: %s\n", gpl)
     return fo
@@ -276,8 +278,9 @@ def rewriteFile (f, magic, start, end, start_date, end_date, contribution, summa
 #
 
 def handleHeader (f, magic, start, end):
-    global date, contribution, summary
+    global date, contribution, summary, doModify, forceCheck, errorCount
 
+    errorCount = 0
     [start_date, end_date, contribution, summary, gpl], lines =  analyseHeader (f, start, end)
     if gpl == None:
         error ("%s:1:no GPL found at the top of the file\n", f)
@@ -301,7 +304,10 @@ def handleHeader (f, magic, start, end):
             error ("%s:1:no single line summary found in the GPL at the top of the file\n", f)
     if errorCount == 0:
         now = datetime.datetime.now ()
-        rewriteFile (f, magic, start, end, start_date, str (now.year), contribution, summary, gpl, lines)
+        if doModify:
+            rewriteFile (f, magic, start, end, start_date, str (now.year), contribution, summary, gpl, lines)
+        elif forceCheck:
+            print f, "suppressing change as requested", start_date, end_date, gpl
 
 
 #
@@ -352,10 +358,12 @@ def inTidy (f):
 #
 
 def doVisit (args, dirname, names):
+    global outputName
     func, extension = args
     for f in names:
         if len (f) > len (extension) and f[-len (extension):] == extension:
             # print os.path.join (dirname, f)
+            outputName = f
             func (os.path.join (dirname, f))
 
 
@@ -393,6 +401,7 @@ def usage (code = 0):
     print "  -r directory    recusively scan directory for known file extensions (.def, .mod, .c, .h, .py, .in, .sh)."
     print "  -u              update all dates."
     print "  -v              verbose."
+    print "  -N              do not modify any file"
     os.sys.exit (code)
 
 
@@ -401,9 +410,9 @@ def usage (code = 0):
 #
 
 def handleArguments ():
-    global multiFilemode, contributedBy, updateAll, forceCheck, outputName, verbose, startDir
+    global multiFilemode, contributedBy, updateAll, forceCheck, outputName, verbose, startDir, doModify
     try:
-        optlist, l = getopt.getopt (sys.argv[1:],':c:dfho:r:uv')
+        optlist, l = getopt.getopt (sys.argv[1:],':c:dfho:r:uvN')
     except getopt.GetoptError:
         usage (1)
     for opt in optlist:
@@ -424,6 +433,8 @@ def handleArguments ():
             updateAll = True
         if opt[0] == '-v':
             verbose = True
+        if opt[0] == '-N':
+            doModify = False
     if l == []:
         return None
     return l[0]

@@ -1,3 +1,11 @@
+2019-01-02      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/tools-src/boilerplate.py:  implement -N option and
+          make recursive visiting change files.
+	* gm2/tools-src/gensum.py:   updated dates.
+	* gm2/tools-src/gnucoding.py:  updated dates.
+	* gm2/tools-src/mklink.c:  updated dates.
+
 2018-12-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-libs/Args.def:  corrected copyright header.
