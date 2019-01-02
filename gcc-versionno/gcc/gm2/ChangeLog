@@ -5,6 +5,41 @@
 	* gm2/tools-src/gensum.py:   updated dates.
 	* gm2/tools-src/gnucoding.py:  updated dates.
 	* gm2/tools-src/mklink.c:  updated dates.
+	* gm2/gm2-gcc/dynamicstrings.h:  updated dates.
+	* gm2/gm2-gcc/gcc-consolidation.h:  updated dates.
+	* gm2/gm2-gcc/init.c:  updated dates.
+	* gm2/gm2-gcc/init.h:  updated dates.
+	* gm2/gm2-gcc/m2assert.c:  updated dates.
+	* gm2/gm2-gcc/m2assert.h:  updated dates.
+	* gm2/gm2-gcc/m2block.c:  updated dates.
+	* gm2/gm2-gcc/m2block.h:  updated dates.
+	* gm2/gm2-gcc/m2builtins.c:  updated dates.
+	* gm2/gm2-gcc/m2builtins.h:  updated dates.
+	* gm2/gm2-gcc/m2convert.c:  updated dates.
+	* gm2/gm2-gcc/m2convert.h:  updated dates.
+	* gm2/gm2-gcc/m2decl.c:  updated dates.
+	* gm2/gm2-gcc/m2decl.h:  updated dates.
+	* gm2/gm2-gcc/m2except.c:  updated dates.
+	* gm2/gm2-gcc/m2except.h:  updated dates.
+	* gm2/gm2-gcc/m2expr.c:  updated dates.
+	* gm2/gm2-gcc/m2expr.h:  updated dates.
+	* gm2/gm2-gcc/m2linemap.c:  updated dates.
+	* gm2/gm2-gcc/m2linemap.h:  updated dates.
+	* gm2/gm2-gcc/m2misc.c:  updated dates.
+	* gm2/gm2-gcc/m2misc.h:  updated dates.
+	* gm2/gm2-gcc/m2options.h:  updated dates.
+	* gm2/gm2-gcc/m2range.h:  updated dates.
+	* gm2/gm2-gcc/m2search.h:  updated dates.
+	* gm2/gm2-gcc/m2statement.c:  updated dates.
+	* gm2/gm2-gcc/m2statement.h:  updated dates.
+	* gm2/gm2-gcc/m2top.c:  updated dates.
+	* gm2/gm2-gcc/m2top.h:  updated dates.
+	* gm2/gm2-gcc/m2tree.c:  updated dates.
+	* gm2/gm2-gcc/m2tree.h:  updated dates.
+	* gm2/gm2-gcc/m2treelib.c:  updated dates.
+	* gm2/gm2-gcc/m2treelib.h:  updated dates.
+	* gm2/gm2-gcc/m2type.c:  updated dates.
+	* gm2/gm2-gcc/m2type.h:  updated dates.
 
 2018-12-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
