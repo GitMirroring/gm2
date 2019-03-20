@@ -1,3 +1,11 @@
+2019-03-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/NEWS:  updated to reflect 1.8.2.
+	* gm2/README:  corrected latest stable version.
+	* gm2/gm2-libs/gdbif.mod:  (gdbinit)  New procedure
+          to automatically generate a .gdbinit file with
+          the appropriate pid and attach command.
+
 2019-01-02      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/tools-src/boilerplate.py:  implement -N option and

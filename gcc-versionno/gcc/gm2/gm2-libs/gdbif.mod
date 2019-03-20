@@ -22,6 +22,7 @@ IMPLEMENTATION MODULE gdbif ;
 FROM libc IMPORT printf, getpid, sleep ;
 
 VAR
+   invoked,
    mustWait: BOOLEAN ;
 
 
@@ -66,6 +67,28 @@ PROCEDURE finishSpin ;
 BEGIN
    mustWait := FALSE
 END finishSpin ;
+
+
+(*
+   gdbinit -
+*)
+
+PROCEDURE gdbinit ;
+VAR
+   file: File ;
+BEGIN
+   file := OpenToWrite (".gdbinit") ;
+   IF IsNoError (file)
+   THEN
+      WriteString (file, "attach ") ;
+      SFIO.WriteS (itos (getpid (), 6, " ", FALSE)) ;
+      WriteInt (file, getpid (), 6) ; WriteLn (file) ;
+      WriteString (file, "break connectSpin") ; WriteLn (file) ;
+      WriteString (file, "print finishSpin()") ; WriteLn (file) ;
+      Close (file) ;
+      gdbif.sleepSpin
+   END
+END gdbinit ;
 
 
 BEGIN

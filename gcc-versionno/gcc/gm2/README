@@ -17,7 +17,7 @@ the appropriate version of gcc.  There are also release versions of gm2
 which have been combined with appropriate versions of gcc.
 
 The latest git snapshot and combined gcc can be obtained from:
-http://floppsie.comp.glam.ac.uk/download/c/gcc-4.7.4+gm2-git-latest.tar.gz
+http://floppsie.comp.glam.ac.uk/download/c/gcc-8.2.0+gm2-git-latest.tar.gz
 
 There are also older snapshots available from
 http://floppsie.comp.glam.ac.uk/download/c.

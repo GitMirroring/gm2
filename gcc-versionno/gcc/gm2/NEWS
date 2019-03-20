@@ -1,6 +1,13 @@
 This file describes recent user-visible changes in gm2.  Bug fixes are
 not described.  There are more details in the man and info pages.
 
+VERSION 1.8.2
+=============
+
+* -fsoft-check-all checks integer overlow for addition/subtraction/negation
+  and multiplication.
+* works with gcc-8.2.0 under x86_64, x86_32, arm 64 bit and arm 32 bit.
+
 VERSION 1.2.0
 =============
 
