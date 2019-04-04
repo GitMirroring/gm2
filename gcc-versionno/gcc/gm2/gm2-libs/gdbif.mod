@@ -20,6 +20,10 @@ IMPLEMENTATION MODULE gdbif ;
 
 
 FROM libc IMPORT printf, getpid, sleep ;
+FROM FIO IMPORT File, WriteString, WriteLine, OpenToWrite, Close, IsNoError ;
+FROM StringConvert IMPORT itos ;
+FROM DynamicStrings IMPORT String, KillString ;
+IMPORT SFIO ;
 
 VAR
    invoked,
@@ -76,17 +80,18 @@ END finishSpin ;
 PROCEDURE gdbinit ;
 VAR
    file: File ;
+   s   : String ;
 BEGIN
    file := OpenToWrite (".gdbinit") ;
    IF IsNoError (file)
    THEN
       WriteString (file, "attach ") ;
-      SFIO.WriteS (itos (getpid (), 6, " ", FALSE)) ;
-      WriteInt (file, getpid (), 6) ; WriteLn (file) ;
-      WriteString (file, "break connectSpin") ; WriteLn (file) ;
-      WriteString (file, "print finishSpin()") ; WriteLn (file) ;
+      s := SFIO.WriteS (file, itos (getpid (), 6, " ", FALSE)) ;
+      WriteString (file, "break connectSpin") ; WriteLine (file) ;
+      WriteString (file, "print finishSpin()") ; WriteLine (file) ;
+      s := KillString (s) ;
       Close (file) ;
-      gdbif.sleepSpin
+      sleepSpin
    END
 END gdbinit ;
 
