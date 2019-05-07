@@ -1,4 +1,3 @@
-/* automatically created by mc from ../../gcc-versionno/gcc/gm2/mc/mcLexBuf.mod.  */
 
 #   if !defined (PROC_D)
 #      define PROC_D
@@ -1660,6 +1659,7 @@ void mcLexBuf_popFile (void * filename)
   checkIfNeedToDuplicate ();
   if ((currentSource != NULL) && (currentSource->left != currentSource))
     {
+      /* avoid dangling else.  */
       l = currentSource->left;  /* last element  */
       subFrom (l);  /* last element  */
       Storage_DEALLOCATE ((void **) &l, sizeof (_T1));

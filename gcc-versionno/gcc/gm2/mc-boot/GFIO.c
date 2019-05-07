@@ -1,4 +1,3 @@
-/* automatically created by mc from ../../gcc-versionno/gcc/gm2/gm2-libs/FIO.mod.  */
 
 #   if !defined (PROC_D)
 #      define PROC_D
@@ -430,7 +429,7 @@ static void FormatError2 (char *a_, unsigned int _a_high, unsigned char *w1_, un
 static void CheckAccess (FIO_File f, FileUsage use, unsigned int towrite);
 
 /*
-   SetEndOfLine - 
+   SetEndOfLine -
 */
 
 static void SetEndOfLine (FIO_File f, char ch);
@@ -689,6 +688,7 @@ static int ReadFromBuffer (FIO_File f, void * a, unsigned int nBytes)
           result = libc_read (fd->unixfd, a, (size_t) (int ) (nBytes));
           if (result > 0)
             {
+              /* avoid dangling else.  */
               total += result;
               fd->abspos += result;
               /* now disable the buffer as we read directly into, a.  */
@@ -740,6 +740,7 @@ static int BufferedRead (FIO_File f, unsigned int nBytes, void * a)
 
   if (f != Error)
     {
+      /* avoid dangling else.  */
       fd = Indexing_GetIndice (FileInfo, (unsigned int) f);
       total = 0;  /* how many bytes have we read  */
       if (fd != NULL)  /* how many bytes have we read  */
@@ -778,6 +779,7 @@ static int BufferedRead (FIO_File f, unsigned int nBytes, void * a)
                   n = libc_read (fd->unixfd, fd->buffer->address, (size_t) fd->buffer->size);
                   if (n >= 0)
                     {
+                      /* avoid dangling else.  */
                       fd->buffer->valid = TRUE;
                       fd->buffer->position = 0;
                       fd->buffer->left = n;
@@ -1029,6 +1031,7 @@ static void CheckAccess (FIO_File f, FileUsage use, unsigned int towrite)
 
   if (f != Error)
     {
+      /* avoid dangling else.  */
       fd = Indexing_GetIndice (FileInfo, (unsigned int) f);
       if (fd == NULL)
         {
@@ -1073,7 +1076,7 @@ static void CheckAccess (FIO_File f, FileUsage use, unsigned int towrite)
 
 
 /*
-   SetEndOfLine - 
+   SetEndOfLine -
 */
 
 static void SetEndOfLine (FIO_File f, char ch)

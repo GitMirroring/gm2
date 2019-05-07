@@ -1,4 +1,3 @@
-/* automatically created by mc from ../../gcc-versionno/gcc/gm2/gm2-libs/StdIO.mod.  */
 
 #   if !defined (PROC_D)
 #      define PROC_D

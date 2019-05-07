@@ -1,4 +1,3 @@
-/* automatically created by mc from ../../gcc-versionno/gcc/gm2/mc/decl.mod.  */
 
 #   if !defined (PROC_D)
 #      define PROC_D
@@ -738,6 +737,7 @@ struct moduleT_r {
                    unsigned int enumsComplete;
                    unsigned int constsComplete;
                    unsigned int visited;
+                   commentPair com;
                  };
 
 struct defT_r {
@@ -753,6 +753,7 @@ struct defT_r {
                 unsigned int enumsComplete;
                 unsigned int constsComplete;
                 unsigned int visited;
+                commentPair com;
               };
 
 struct impT_r {
@@ -768,6 +769,7 @@ struct impT_r {
                 unsigned int enumsComplete;
                 unsigned int constsComplete;
                 unsigned int visited;
+                commentPair com;
               };
 
 struct _T6_r {
@@ -977,6 +979,7 @@ void M2RTS_ExitOnHalt (int e);
 void M2RTS_ErrorMessage (char *message_, unsigned int _message_high, char *file_, unsigned int _file_high, unsigned int line, char *function_, unsigned int _function_high);
 unsigned int M2RTS_Length (char *a_, unsigned int _a_high);
 void M2RTS_AssignmentException (void * filename, unsigned int line, unsigned int column, void * scope);
+void M2RTS_ReturnException (void * filename, unsigned int line, unsigned int column, void * scope);
 void M2RTS_IncException (void * filename, unsigned int line, unsigned int column, void * scope);
 void M2RTS_DecException (void * filename, unsigned int line, unsigned int column, void * scope);
 void M2RTS_InclException (void * filename, unsigned int line, unsigned int column, void * scope);
@@ -2667,6 +2670,7 @@ void mcOptions_setDebugTopological (unsigned int value);
 unsigned int mcOptions_getDebugTopological (void);
 DynamicStrings_String mcOptions_getHPrefix (void);
 unsigned int mcOptions_getIgnoreFQ (void);
+void mcOptions_writeGPLheader (FIO_File f);
 DynamicStrings_String FormatStrings_Sprintf0 (DynamicStrings_String s);
 DynamicStrings_String FormatStrings_Sprintf1 (DynamicStrings_String s, unsigned char *w_, unsigned int _w_high);
 DynamicStrings_String FormatStrings_Sprintf2 (DynamicStrings_String s, unsigned char *w1_, unsigned int _w1_high, unsigned char *w2_, unsigned int _w2_high);
@@ -6398,6 +6402,9 @@ static decl_node newNode (nodeT k)
   else
     {
       d->kind = k;
+      d->at.defDeclared = 0;
+      d->at.modDeclared = 0;
+      d->at.firstUsed = 0;
       return d;
     }
 }
@@ -6534,6 +6541,7 @@ static decl_node makeDef (nameKey_Name n)
   d->defF.enumsComplete = FALSE;
   d->defF.constsComplete = FALSE;
   d->defF.visited = FALSE;
+  initPair (&d->defF.com);
   return d;
 }
 
@@ -6559,6 +6567,7 @@ static decl_node makeImp (nameKey_Name n)
   d->impF.enumsComplete = FALSE;
   d->impF.constsComplete = FALSE;
   d->impF.visited = FALSE;
+  initPair (&d->impF.com);
   return d;
 }
 
@@ -6583,6 +6592,7 @@ static decl_node makeModule (nameKey_Name n)
   d->moduleF.enumsComplete = FALSE;
   d->moduleF.constsComplete = FALSE;
   d->moduleF.visited = FALSE;
+  initPair (&d->moduleF.com);
   return d;
 }
 
@@ -6777,7 +6787,7 @@ static void setUnary (decl_node u, nodeT k, decl_node a, decl_node t)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -7031,7 +7041,7 @@ static void putFieldVarient (decl_node f, decl_node v)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   switch (f->kind)
     {
@@ -7041,7 +7051,7 @@ static void putFieldVarient (decl_node f, decl_node v)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -7085,7 +7095,7 @@ static decl_node putFieldRecord (decl_node r, nameKey_Name tag, decl_node type, 
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   /* fill in, n.  */
   n->recordfieldF.type = type;
@@ -7140,7 +7150,7 @@ static void putVarientTag (decl_node v, decl_node tag)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -7163,7 +7173,7 @@ static decl_node getParent (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -7189,7 +7199,7 @@ static decl_node getRecord (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -7284,7 +7294,7 @@ static decl_node doMakeEnumField (decl_node e, nameKey_Name n)
     }
   else
     mcMetaError_metaErrors2 ((char *) "cannot create enumeration field {%1k} as the name is already in use", 67, (char *) "{%2DMad} was declared elsewhere", 31, (unsigned char *) &n, (sizeof (n)-1), (unsigned char *) &f, (sizeof (f)-1));
-  ReturnException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+  ReturnException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
 }
 
 
@@ -7335,7 +7345,7 @@ static unsigned int getConstExpComplete (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -7659,7 +7669,7 @@ static decl_node makeUnary (nodeT k, decl_node e, decl_node res)
 
 
           default:
-            CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+            CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
         }
     }
   return n;
@@ -7811,7 +7821,7 @@ static decl_node doMakeBinary (nodeT k, decl_node l, decl_node r, decl_node res)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   return n;
 }
@@ -8099,7 +8109,7 @@ static decl_node doGetFuncType (decl_node n)
 
 
         default:
-          CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+          CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
       }
   else
     return doSetExprType (&n->funccallF.type, decl_getType (n->funccallF.function));
@@ -8443,7 +8453,7 @@ static decl_node doGetExprType (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   M2RTS_HALT (-1);
 }
@@ -8577,7 +8587,7 @@ static decl_node getSymScope (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   M2RTS_HALT (-1);
 }
@@ -8822,7 +8832,7 @@ static unsigned int needsParen (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   return TRUE;
 }
@@ -8919,7 +8929,7 @@ static void doPolyBinary (mcPretty_pretty p, nodeT op, decl_node left, decl_node
 
 
         default:
-          CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+          CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
       }
   else
     switch (op)
@@ -8942,7 +8952,7 @@ static void doPolyBinary (mcPretty_pretty p, nodeT op, decl_node left, decl_node
 
 
         default:
-          CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+          CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
       }
 }
 
@@ -9210,7 +9220,7 @@ static decl_node doGetLastOp (decl_node a, decl_node b)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -9796,7 +9806,7 @@ static void doExprC (mcPretty_pretty p, decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -9998,7 +10008,7 @@ static void doExprM2 (mcPretty_pretty p, decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -10154,7 +10164,7 @@ static DynamicStrings_String replaceChar (DynamicStrings_String s, char ch, char
     else
       return s;
   }
-  ReturnException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+  ReturnException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
 }
 
 
@@ -10207,7 +10217,7 @@ static unsigned int countChar (DynamicStrings_String s, char ch)
     else
       return c;
   }
-  ReturnException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+  ReturnException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
 }
 
 
@@ -10723,6 +10733,7 @@ static void doParamC (mcPretty_pretty p, decl_node n)
   ptype = decl_getType (n);
   if (n->paramF.namelist == NULL)
     {
+      /* avoid dangling else.  */
       doParamConstCast (p, n);
       doTypeNameC (p, ptype);
       if ((decl_isArray (ptype)) && (decl_isUnbounded (ptype)))
@@ -10738,6 +10749,7 @@ static void doParamC (mcPretty_pretty p, decl_node n)
       l = n->paramF.namelist->identlistF.names;
       if (l == NULL)
         {
+          /* avoid dangling else.  */
           doParamConstCast (p, n);
           doTypeNameC (p, ptype);
           if ((decl_isArray (ptype)) && (decl_isUnbounded (ptype)))
@@ -10797,6 +10809,7 @@ static void doVarParamC (mcPretty_pretty p, decl_node n)
   ptype = decl_getType (n);
   if (n->varparamF.namelist == NULL)
     {
+      /* avoid dangling else.  */
       doTypeNameC (p, ptype);
       /* doTypeC (p, ptype, n) ;  */
       if (! (decl_isArray (ptype)))
@@ -11425,7 +11438,7 @@ static void doBaseC (mcPretty_pretty p, decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   mcPretty_setNeedSpace (p);
 }
@@ -11512,7 +11525,7 @@ static void doSystemC (mcPretty_pretty p, decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -12644,6 +12657,7 @@ static void includeDefVarProcedure (decl_node n)
 
   if (decl_isImp (n))
     {
+      /* avoid dangling else.  */
       defModule = decl_lookupDef (decl_getSymName (n));
       if (defModule != NULL)
         /* 
@@ -12972,8 +12986,8 @@ static unsigned int noIfElseChained (decl_node n)
       /* avoid gcc warning by using compound statement even if not strictly necessary.  */
       if (decl_isIf (n))
         if (n->ifF.else_ != NULL)
-          /* we do have an else, return false.  */
-          return FALSE;
+          /* we do have an else, continue to check this statement.  */
+          return hasIfAndNoElse (n->ifF.else_);
         else if (n->ifF.elsif == NULL)
           /* neither else or elsif.  */
           return TRUE;
@@ -12986,8 +13000,8 @@ static unsigned int noIfElseChained (decl_node n)
           }
       else if (decl_isElsif (n))
         if (n->elsifF.else_ != NULL)
-          /* we do have an else, return false.  */
-          return FALSE;
+          /* we do have an else, continue to check this statement.  */
+          return hasIfAndNoElse (n->elsifF.else_);
         else if (n->elsifF.elsif == NULL)
           /* neither else or elsif.  */
           return TRUE;
@@ -13043,17 +13057,24 @@ static unsigned int isIfElse (decl_node n)
 static unsigned int hasIfAndNoElse (decl_node n)
 {
   if (n != NULL)
-    if (decl_isStatementSequence (n))
-      {
-        /* avoid gcc warning by using compound statement even if not strictly necessary.  */
+    {
+      /* avoid gcc warning by using compound statement even if not strictly necessary.  */
+      if (decl_isStatementSequence (n))
         if (isStatementSequenceEmpty (n))
           return FALSE;
         else if (isSingleStatement (n))
           {
             n = Indexing_GetIndice (n->stmtF.statements, 1);
-            return noIfElseChained (n);
+            return hasIfAndNoElse (n);
           }
-      }
+        else
+          {
+            n = Indexing_GetIndice (n->stmtF.statements, Indexing_HighIndice (n->stmtF.statements));
+            return hasIfAndNoElse (n);
+          }
+      else if ((decl_isElsif (n)) || (decl_isIf (n)))
+        return noIfElseChained (n);
+    }
   return FALSE;
 }
 
@@ -14494,7 +14515,7 @@ static void doIntrinsicC (mcPretty_pretty p, decl_node n)
 
 
         default:
-          CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+          CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
       }
 }
 
@@ -15408,7 +15429,7 @@ static void dbs (dependentState s, decl_node n)
 
 
           default:
-            CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+            CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
         }
       if (n != NULL)
         outTextS (doP, gen (n));
@@ -16183,7 +16204,7 @@ static dependentState doDependants (alists_alist l, decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -17173,7 +17194,7 @@ static void visitDependants (alists_alist v, decl_node n, nodeProcedure p)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -17523,7 +17544,7 @@ static DynamicStrings_String genKind (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   M2RTS_HALT (-1);
 }
@@ -17948,14 +17969,12 @@ static void outDefC (mcPretty_pretty p, decl_node n)
 {
   DynamicStrings_String s;
 
+  mcDebug_assert (decl_isDef (n));
   outputFile = mcStream_openFrag (1);  /* first fragment.  */
-  s = DynamicStrings_InitStringCharStar (nameKey_keyToCharStar (decl_getSource (n)));  /* first fragment.  */
-  mcPretty_print (p, (char *) "/* automatically created by mc from ", 36);
-  mcPretty_prints (p, s);
-  mcPretty_print (p, (char *) ".  */\\n\\n", 9);
-  s = DynamicStrings_KillString (s);
+  mcOptions_writeGPLheader (outputFile);  /* first fragment.  */
+  doCommentC (p, n->defF.com.body);
   s = DynamicStrings_InitStringCharStar (nameKey_keyToCharStar (decl_getSymName (n)));
-  mcPretty_print (p, (char *) "\\n#if !defined (_", 17);
+  mcPretty_print (p, (char *) "\\n\\n#if !defined (_", 19);
   mcPretty_prints (p, s);
   mcPretty_print (p, (char *) "_H)\\n", 5);
   mcPretty_print (p, (char *) "#   define _", 12);
@@ -18025,12 +18044,11 @@ static void outImpC (mcPretty_pretty p, decl_node n)
   DynamicStrings_String s;
   decl_node defModule;
 
+  mcDebug_assert (decl_isImp (n));
   outputFile = mcStream_openFrag (1);  /* first fragment.  */
-  s = DynamicStrings_InitStringCharStar (nameKey_keyToCharStar (decl_getSource (n)));  /* first fragment.  */
-  mcPretty_print (p, (char *) "/* automatically created by mc from ", 36);
-  mcPretty_prints (p, s);
-  mcPretty_print (p, (char *) ".  */\\n\\n", 9);
-  s = DynamicStrings_KillString (s);
+  mcOptions_writeGPLheader (outputFile);  /* first fragment.  */
+  doCommentC (p, n->impF.com.body);
+  outText (p, (char *) "\\n", 2);
   outputFile = mcStream_openFrag (3);  /* third fragment.  */
   if (mcOptions_getExtendedOpaque ())  /* third fragment.  */
     {
@@ -18054,6 +18072,7 @@ static void outImpC (mcPretty_pretty p, decl_node n)
       mcPretty_print (p, (char *) "#define _", 9);
       mcPretty_prints (p, s);
       mcPretty_print (p, (char *) "_C\\n\\n", 6);
+      s = DynamicStrings_KillString (s);
       doP = p;
       Indexing_ForeachIndiceInIndexDo (n->impF.importedModules, (Indexing_IndexProcedure) {(Indexing_IndexProcedure_t) doIncludeC});
       mcPretty_print (p, (char *) "\\n", 2);
@@ -18069,7 +18088,6 @@ static void outImpC (mcPretty_pretty p, decl_node n)
   outImpInitC (p, n);
   outputFile = mcStream_openFrag (2);  /* second fragment.  */
   keyc_genDefs (p);  /* second fragment.  */
-  s = DynamicStrings_KillString (s);
 }
 
 
@@ -18131,12 +18149,11 @@ static void outModuleC (mcPretty_pretty p, decl_node n)
 {
   DynamicStrings_String s;
 
+  mcDebug_assert (decl_isModule (n));
   outputFile = mcStream_openFrag (1);  /* first fragment.  */
-  s = DynamicStrings_InitStringCharStar (nameKey_keyToCharStar (decl_getSource (n)));  /* first fragment.  */
-  mcPretty_print (p, (char *) "/* automatically created by mc from ", 36);
-  mcPretty_prints (p, s);
-  mcPretty_print (p, (char *) ".  */\\n\\n", 9);
-  s = DynamicStrings_KillString (s);
+  mcOptions_writeGPLheader (outputFile);  /* first fragment.  */
+  doCommentC (p, n->moduleF.com.body);
+  outText (p, (char *) "\\n", 2);
   outputFile = mcStream_openFrag (3);  /* third fragment.  */
   if (mcOptions_getExtendedOpaque ())  /* third fragment.  */
     {
@@ -18457,7 +18474,7 @@ static void doBaseM2 (mcPretty_pretty p, decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   mcPretty_setNeedSpace (p);
 }
@@ -18482,7 +18499,7 @@ static void doSystemM2 (mcPretty_pretty p, decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -19147,6 +19164,18 @@ static void addGenericBody (decl_node n, decl_node c)
         n->assignmentF.assignComment.body = c;
         break;
 
+      case module:
+        n->moduleF.com.body = c;
+        break;
+
+      case def:
+        n->defF.com.body = c;
+        break;
+
+      case imp:
+        n->impF.com.body = c;
+        break;
+
 
       default:
         break;
@@ -19173,6 +19202,18 @@ static void addGenericAfter (decl_node n, decl_node c)
 
       case assignment:
         n->assignmentF.assignComment.after = c;
+        break;
+
+      case module:
+        n->moduleF.com.after = c;
+        break;
+
+      case def:
+        n->defF.com.after = c;
+        break;
+
+      case imp:
+        n->impF.com.after = c;
         break;
 
 
@@ -19499,7 +19540,7 @@ static decl_node doDupExpr (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -19815,7 +19856,7 @@ unsigned int decl_isVisited (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -19842,7 +19883,7 @@ void decl_unsetVisited (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -19869,7 +19910,7 @@ void decl_setVisited (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -19896,7 +19937,7 @@ void decl_setEnumsComplete (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -19923,7 +19964,7 @@ unsigned int decl_getEnumsComplete (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -20113,7 +20154,7 @@ decl_node decl_lookupInScope (decl_node scope, nameKey_Name n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -20474,7 +20515,7 @@ decl_node decl_getType (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   M2RTS_HALT (-1);
 }
@@ -20847,7 +20888,7 @@ decl_node decl_getScope (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -21414,7 +21455,7 @@ decl_node decl_makeVarient (decl_node r)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   return n;
 }
@@ -21897,7 +21938,7 @@ decl_node decl_import (decl_node m, decl_node n)
 
 
           default:
-            CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+            CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
         }
       importEnumFields (m, n);
       return n;
@@ -21999,7 +22040,7 @@ void decl_setSource (decl_node n, nameKey_Name s)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -22026,7 +22067,7 @@ nameKey_Name decl_getSource (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -22406,7 +22447,7 @@ void decl_addParameter (decl_node proc, decl_node param)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -22826,7 +22867,7 @@ void decl_setConstExpComplete (decl_node n)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -23144,7 +23185,7 @@ void decl_putBegin (decl_node b, decl_node s)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -23170,7 +23211,7 @@ void decl_putFinally (decl_node b, decl_node s)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
 }
 
@@ -23720,7 +23761,7 @@ void decl_out (void)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/decl.def", 20, 1);
     }
   closeOutput ();
 }

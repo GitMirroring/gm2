@@ -1,3 +1,9 @@
+2019-05-07      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/mc:  Backported all files from trunk.
+	* gm2/mc-boot:  Regenerated to fix a dangling else
+	  bug.
+
 2019-04-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-libs/gdbif.mod:  Backported from trunk.

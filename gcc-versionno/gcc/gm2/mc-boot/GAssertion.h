@@ -1,4 +1,3 @@
-/* automatically created by mc from ../../gcc-versionno/gcc/gm2/gm2-libs/Assertion.def.  */
 
 
 #if !defined (_Assertion_H)

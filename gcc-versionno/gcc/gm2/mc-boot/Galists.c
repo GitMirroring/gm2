@@ -1,4 +1,3 @@
-/* automatically created by mc from ../../gcc-versionno/gcc/gm2/mc/alists.mod.  */
 
 #   if !defined (PROC_D)
 #      define PROC_D

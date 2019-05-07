@@ -1,4 +1,3 @@
-/* automatically created by mc from ../../gcc-versionno/gcc/gm2/gm2-libs/StringConvert.mod.  */
 
 #   if !defined (PROC_D)
 #      define PROC_D
@@ -295,13 +294,13 @@ DynamicStrings_String StringConvert_ToDecimalPlaces (DynamicStrings_String s, un
 static void Assert (unsigned int b, char *file_, unsigned int _file_high, unsigned int line, char *func_, unsigned int _func_high);
 
 /*
-   Max - 
+   Max -
 */
 
 static unsigned int Max (unsigned int a, unsigned int b);
 
 /*
-   Min - 
+   Min -
 */
 
 static unsigned int Min (unsigned int a, unsigned int b);
@@ -376,13 +375,13 @@ static long double ToThePower10 (long double v, int power);
 static unsigned int DetermineSafeTruncation (void);
 
 /*
-   rtos - 
+   rtos -
 */
 
 static DynamicStrings_String rtos (double r, unsigned int TotalWidth, unsigned int FractionWidth);
 
 /*
-   lrtos - 
+   lrtos -
 */
 
 static DynamicStrings_String lrtos (long double r, unsigned int TotalWidth, unsigned int FractionWidth);
@@ -429,7 +428,7 @@ static void Assert (unsigned int b, char *file_, unsigned int _file_high, unsign
 
 
 /*
-   Max - 
+   Max -
 */
 
 static unsigned int Max (unsigned int a, unsigned int b)
@@ -442,7 +441,7 @@ static unsigned int Max (unsigned int a, unsigned int b)
 
 
 /*
-   Min - 
+   Min -
 */
 
 static unsigned int Min (unsigned int a, unsigned int b)
@@ -643,7 +642,7 @@ static unsigned int DetermineSafeTruncation (void)
 
 
 /*
-   rtos - 
+   rtos -
 */
 
 static DynamicStrings_String rtos (double r, unsigned int TotalWidth, unsigned int FractionWidth)
@@ -654,7 +653,7 @@ static DynamicStrings_String rtos (double r, unsigned int TotalWidth, unsigned i
 
 
 /*
-   lrtos - 
+   lrtos -
 */
 
 static DynamicStrings_String lrtos (long double r, unsigned int TotalWidth, unsigned int FractionWidth)
@@ -1463,6 +1462,7 @@ DynamicStrings_String StringConvert_LongrealToString (long double x, unsigned in
   l = DynamicStrings_Length (s);
   if (point > l)
     {
+      /* avoid dangling else.  */
       s = DynamicStrings_ConCat (s, DynamicStrings_Mark (DynamicStrings_Mult (DynamicStrings_Mark (DynamicStrings_InitStringChar ('0')), (unsigned int) point-l)));
       s = DynamicStrings_ConCat (s, DynamicStrings_Mark (DynamicStrings_InitString ((char *) ".0", 2)));
       if (! maxprecision && (FractionWidth > 0))
@@ -1474,6 +1474,7 @@ DynamicStrings_String StringConvert_LongrealToString (long double x, unsigned in
     }
   else if (point < 0)
     {
+      /* avoid dangling else.  */
       s = DynamicStrings_ConCat (DynamicStrings_Mult (DynamicStrings_Mark (DynamicStrings_InitStringChar ('0')), (unsigned int) -point), DynamicStrings_Mark (s));
       l = DynamicStrings_Length (s);
       s = DynamicStrings_ConCat (DynamicStrings_InitString ((char *) "0.", 2), DynamicStrings_Mark (s));
@@ -1566,7 +1567,7 @@ DynamicStrings_String StringConvert_ToSigFig (DynamicStrings_String s, unsigned 
   int point;
   unsigned int poTen;
 
-  Assert ((IsDigit (DynamicStrings_char (s, 0))) || ((DynamicStrings_char (s, 0)) == '.'), (char *) "../../gcc-versionno/gcc/gm2/gm2-libs/StringConvert.mod", 54, 1220, (char *) "ToSigFig", 8);
+  Assert ((IsDigit (DynamicStrings_char (s, 0))) || ((DynamicStrings_char (s, 0)) == '.'), (char *) "../../gcc-versionno/gcc/gm2/gm2-libs/StringConvert.mod", 54, 1215, (char *) "ToSigFig", 8);
   point = DynamicStrings_Index (s, '.', 0);
   if (point < 0)
     poTen = DynamicStrings_Length (s);
@@ -1608,7 +1609,7 @@ DynamicStrings_String StringConvert_ToDecimalPlaces (DynamicStrings_String s, un
 {
   int point;
 
-  Assert ((IsDigit (DynamicStrings_char (s, 0))) || ((DynamicStrings_char (s, 0)) == '.'), (char *) "../../gcc-versionno/gcc/gm2/gm2-libs/StringConvert.mod", 54, 1067, (char *) "ToDecimalPlaces", 15);
+  Assert ((IsDigit (DynamicStrings_char (s, 0))) || ((DynamicStrings_char (s, 0)) == '.'), (char *) "../../gcc-versionno/gcc/gm2/gm2-libs/StringConvert.mod", 54, 1062, (char *) "ToDecimalPlaces", 15);
   point = DynamicStrings_Index (s, '.', 0);
   if (point < 0)
     {

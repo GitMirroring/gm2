@@ -1,4 +1,3 @@
-/* automatically created by mc from ../../gcc-versionno/gcc/gm2/gm2-libs/NumberIO.mod.  */
 
 #   if !defined (PROC_D)
 #      define PROC_D
@@ -130,28 +129,21 @@ void NumberIO_CardToStr (unsigned int x, unsigned int n, char *a, unsigned int _
   unsigned int Higha;
   _T7 buf;
 
-  /* %%%FORWARD%%%
-PROCEDURE CardToStr (x, n: CARDINAL ; VAR a: ARRAY OF CHAR) ; FORWARD ;
-PROCEDURE StrToCard (a: ARRAY OF CHAR ; VAR x: CARDINAL) ; FORWARD ;
-PROCEDURE IntToStr (x: INTEGER; n: CARDINAL ; VAR a: ARRAY OF CHAR) ; FORWARD ;
-PROCEDURE StrToInt (a: ARRAY OF CHAR ; VAR x: INTEGER) ; FORWARD ;
-PROCEDURE HexToStr (x, n: CARDINAL ; VAR a: ARRAY OF CHAR) ; FORWARD ;
-PROCEDURE StrToHex (a: ARRAY OF CHAR ; VAR x: CARDINAL) ; FORWARD ;
-PROCEDURE OctToStr (x, n: CARDINAL ; VAR a: ARRAY OF CHAR) ; FORWARD ;
-PROCEDURE StrToOct (a: ARRAY OF CHAR ; VAR x: CARDINAL) ; FORWARD ;
-PROCEDURE BinToStr (x, n: CARDINAL ; VAR a: ARRAY OF CHAR) ; FORWARD ;
-PROCEDURE StrToBin (a: ARRAY OF CHAR ; VAR x: CARDINAL) ; FORWARD ;
-PROCEDURE ReadOct (VAR x: CARDINAL) ; FORWARD ;
-PROCEDURE WriteOct (x, n: CARDINAL) ; FORWARD ;
-PROCEDURE ReadBin (VAR x: CARDINAL) ; FORWARD ;
-PROCEDURE WriteBin (x, n: CARDINAL) ; FORWARD ;
-PROCEDURE ReadCard (VAR x: CARDINAL) ; FORWARD ;
-PROCEDURE WriteCard (x, n: CARDINAL) ; FORWARD ;
-PROCEDURE ReadInt (VAR x: INTEGER) ; FORWARD ;
-PROCEDURE WriteInt (x: INTEGER; n: CARDINAL) ; FORWARD ;
-PROCEDURE ReadHex (VAR x: CARDINAL) ; FORWARD ;
-PROCEDURE WriteHex (x, n: CARDINAL) ; FORWARD ;
-   %%%FORWARD%%%  */
+  /* This file is part of GNU Modula-2.
+
+This library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation; either
+version 2.1 of the License, or (at your option) any later version.
+
+This library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public
+License along with this library; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA  */
   i = 0;
   do {
     i += 1;
@@ -212,6 +204,7 @@ void NumberIO_StrToCard (char *a_, unsigned int _a_high, unsigned int *x)
         (*x) = (10*(*x))+(((unsigned int) (a[i]))-((unsigned int) ('0')));
         if (i < higha)
           {
+            /* avoid dangling else.  */
             i += 1;
             if ((a[i] < '0') || (a[i] > '9'))
               ok = FALSE;
@@ -291,6 +284,7 @@ void NumberIO_IntToStr (int x, unsigned int n, char *a, unsigned int _a_high)
 
   if (x < 0)
     {
+      /* avoid dangling else.  */
       Negative = TRUE;
       c = ((unsigned int ) (abs (x+1)))+1;
       if (n > 0)
@@ -376,6 +370,7 @@ void NumberIO_StrToInt (char *a_, unsigned int _a_high, int *x)
           (*x) = (10*(*x))+((int ) (((unsigned int) (a[i]))-((unsigned int) ('0'))));
         if (i < higha)
           {
+            /* avoid dangling else.  */
             i += 1;
             if ((a[i] < '0') || (a[i] > '9'))
               ok = FALSE;
@@ -564,6 +559,7 @@ void NumberIO_StrToBinInt (char *a_, unsigned int _a_high, int *x)
         (*x) = (2*(*x))+((int ) (((unsigned int) (a[i]))-((unsigned int) ('0'))));
         if (i < higha)
           {
+            /* avoid dangling else.  */
             i += 1;
             if ((a[i] < '0') || (a[i] > '1'))
               ok = FALSE;
@@ -607,6 +603,7 @@ void NumberIO_StrToHexInt (char *a_, unsigned int _a_high, int *x)
           (*x) = (0x010*(*x))+((int ) ((((unsigned int) (a[i]))-((unsigned int) ('A')))+10));
         if (i < higha)
           {
+            /* avoid dangling else.  */
             i += 1;
             if (((a[i] < '0') || (a[i] > '9')) && ((a[i] < 'A') || (a[i] > 'F')))
               ok = FALSE;
@@ -647,6 +644,7 @@ void NumberIO_StrToOctInt (char *a_, unsigned int _a_high, int *x)
         (*x) = (8*(*x))+((int ) (((unsigned int) (a[i]))-((unsigned int) ('0'))));
         if (i < higha)
           {
+            /* avoid dangling else.  */
             i += 1;
             if ((a[i] < '0') || (a[i] > '7'))
               ok = FALSE;

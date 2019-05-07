@@ -1,4 +1,3 @@
-/* automatically created by mc from ../../gcc-versionno/gcc/gm2/mc/mcComment.mod.  */
 
 #   if !defined (PROC_D)
 #      define PROC_D
@@ -216,7 +215,7 @@ static void dumpComment (mcComment_commentDesc cd)
 
 
       default:
-        CaseException ("../../gcc-versionno/gcc/gm2/mc/mcComment.def", 2, 1);
+        CaseException ("../../gcc-versionno/gcc/gm2/mc/mcComment.def", 20, 1);
     }
   if (cd->used)
     libc_printf ((char *) " used", 5);

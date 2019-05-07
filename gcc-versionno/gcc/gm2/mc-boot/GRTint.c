@@ -1,4 +1,3 @@
-/* automatically created by mc from ../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod.  */
 
 #   if !defined (PROC_D)
 #      define PROC_D
@@ -604,6 +603,7 @@ void RTint_IncludeVector (unsigned int vec)
   v = FindPendingVector (vec);
   if (v == NULL)
     {
+      /* avoid dangling else.  */
       v = FindVectorNo (vec);
       if (v == NULL)
         M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 331, (char *) "IncludeVector", 13, (char *) "cannot find vector supplied", 27);
