@@ -1,5 +1,16 @@
 2019-05-08      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
+	* gm2/patches/gcc/9.1.0:  new directory and contents
+	* gm2/patches/gcc/9.1.0/01-patches:  New file.
+	* gm2/patches/gcc/9.1.0/02-patches:  New file.
+	* gm2/patches/gcc/9.1.0/03-patches:  New file.
+	* gm2/patches/gcc/9.1.0/04-patches:  New file.
+	* gm2/patches/gcc/9.1.0/05-patches:  New file.
+	* gm2/patches/gcc/9.1.0/06-patches:  New file.
+	* gm2/patches/gcc/9.1.0/07-patches:  New file.
+	* gm2/patches/gcc/9.1.0/08-patches:  New file.
+	* gm2/patches/gcc/9.1.0/09-patches:  New file.
+	* gm2/patches/gcc/9.1.0/10-patches:  New file.
 	* gcc_9_1_0_gm2:  branch.
 	* gm2/gm2-compiler/M2Options.def:  UnusedVariableChecking
           and UnusedParameterChecking declared and exported.

@@ -1,6 +1,6 @@
---- gcc-versionno-orig/gcc/c-family/cppspec.c	2018-04-13 16:08:36.070820977 +0100
-+++ gcc-versionno/gcc/c-family/cppspec.c	2018-04-14 01:29:42.469961191 +0100
-@@ -197,3 +197,9 @@
+--- gcc-versionno-orig/gcc/c-family/cppspec.c	2019-04-18 16:37:42.638026301 +0100
++++ gcc-versionno/gcc/c-family/cppspec.c	2019-04-18 16:36:26.822396615 +0100
+@@ -198,3 +198,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */
  int lang_specific_extra_outfiles = 0;  /* Not used for cpp.  */

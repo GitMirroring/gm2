@@ -1,5 +1,5 @@
---- gcc-versionno-orig/Makefile.def	2018-04-13 16:08:28.202865979 +0100
-+++ gcc-versionno/Makefile.def	2018-04-14 01:29:42.501961017 +0100
+--- gcc-versionno-orig/Makefile.def	2019-04-18 16:42:28.620558856 +0100
++++ gcc-versionno/Makefile.def	2019-04-18 16:36:27.378393935 +0100
 @@ -10,12 +10,12 @@
  // it under the terms of the GNU General Public License as published by
  // the Free Software Foundation; either version 3 of the License, or
@@ -33,7 +33,7 @@
                  missing=mostlyclean;
                  missing=clean;
                  missing=distclean;
-@@ -167,6 +167,7 @@
+@@ -166,6 +166,7 @@
  target_modules = { module= zlib; };
  target_modules = { module= rda; };
  target_modules = { module= libada; };
@@ -41,7 +41,7 @@
  target_modules = { module= libgomp; bootstrap= true; lib_path=.libs; };
  target_modules = { module= libitm; lib_path=.libs; };
  target_modules = { module= libatomic; lib_path=.libs; };
-@@ -175,26 +176,26 @@
+@@ -174,26 +175,26 @@
  // Not all; these are the ones which don't have special options.
  // "depend" indicates that a target depends on another target uniformly
  // for each subdirectory.  There can be several such lines per target.
@@ -77,19 +77,20 @@
                        depend=configure; };
  recursive_targets = { make_target= mostlyclean; };
  recursive_targets = { make_target= clean; };
-@@ -281,6 +282,7 @@
- flags_to_pass = { flag= GFORTRAN_FOR_TARGET ; };
- flags_to_pass = { flag= GOC_FOR_TARGET ; };
+@@ -284,6 +285,8 @@
  flags_to_pass = { flag= GOCFLAGS_FOR_TARGET ; };
+ flags_to_pass = { flag= GDC_FOR_TARGET ; };
+ flags_to_pass = { flag= GDCFLAGS_FOR_TARGET ; };
 +flags_to_pass = { flag= GM2_FOR_TARGET ; };
++flags_to_pass = { flag= GM2FLAGS_FOR_TARGET ; };
  flags_to_pass = { flag= LD_FOR_TARGET ; };
  flags_to_pass = { flag= LIPO_FOR_TARGET ; };
  flags_to_pass = { flag= LDFLAGS_FOR_TARGET ; };
-@@ -598,6 +600,7 @@
+@@ -608,6 +611,7 @@
  languages = { language=go;	gcc-check-target=check-go;
  				lib-check-target=check-target-libgo;
  				lib-check-target=check-gotools; };
 +languages = { language=gm2;	gcc-check-target=check-gm2; };
  languages = { language=brig;	gcc-check-target=check-brig;
  				lib-check-target=check-target-libhsail-rt; };
- 
+ languages = { language=d;	gcc-check-target=check-d;

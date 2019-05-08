@@ -1,8 +1,8 @@
---- gcc-versionno-orig/gcc/gcc.h	2018-04-13 16:08:34.614829306 +0100
-+++ gcc-versionno/gcc/gcc.h	2018-04-14 01:29:42.501961017 +0100
-@@ -75,9 +75,17 @@
+--- gcc-versionno-orig/gcc/gcc.h	2019-04-18 16:37:44.474017217 +0100
++++ gcc-versionno/gcc/gcc.h	2019-04-18 16:36:27.058395478 +0100
+@@ -72,9 +72,17 @@
+ extern int do_spec (const char *);
  extern void record_temp_file (const char *, int, int);
- extern void pfatal_with_name (const char *) ATTRIBUTE_NORETURN;
  extern void set_input (const char *);
 +extern void fe_save_switch (const char *opt, size_t n_args,
 +			    const char *const *args, bool validated);
@@ -18,7 +18,7 @@
  /* Called before processing to change/add/remove arguments.  */
  extern void lang_specific_driver (struct cl_decoded_option **,
  				  unsigned int *, int *);
-@@ -99,4 +107,8 @@
+@@ -96,4 +104,8 @@
  					      void *user_data),
  				   void *user_data);
  
