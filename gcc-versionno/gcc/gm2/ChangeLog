@@ -1,5 +1,6 @@
 2019-05-08      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
+	* gcc_9_1_0_gm2:  branch.
 	* gm2/gm2-compiler/M2Options.def:  UnusedVariableChecking
           and UnusedParameterChecking declared and exported.
           (SetReturnCheck) added comment.  (SetNilCheck) added comment.
