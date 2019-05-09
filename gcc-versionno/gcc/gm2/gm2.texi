@@ -209,6 +209,9 @@ on x86_64, x86_32 and aarch64 (and others).
 @item 2.0
 will be released when it works with the GCC trunc.
 
+@item -Wall
+turn on all Modula-2 warnings.
+
 @end table
 
 There will be releases inbetween those outlined above and these
