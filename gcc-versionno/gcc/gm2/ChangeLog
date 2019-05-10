@@ -1,3 +1,10 @@
+2019-05-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/NEWS:  updated with information about 1.9.1.
+	* gm2/configure.in:  changed release number to 1.9.1.
+	* gm2/gm2-libs/config-host.in:  changed release number to 1.9.1.
+	* gm2/version.c:  changed release number to 1.9.1.
+
 2019-05-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-compiler/M2Options.def:  (SetWall) new procedure.

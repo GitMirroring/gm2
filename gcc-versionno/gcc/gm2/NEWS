@@ -1,6 +1,15 @@
 This file describes recent user-visible changes in gm2.  Bug fixes are
 not described.  There are more details in the man and info pages.
 
+VERSION 1.9.1
+=============
+
+* release of GNU Modula-2 with gcc-9.1.
+* new options:  -Wall, -Wunused-variable, -Wunused-parameter, -fm2-lower-case
+* contains more precise error messages and colorized errors.
+* contains colorized note messages and warning messages.
+* contains local copy of libpth for portability.
+
 VERSION 1.2.0
 =============
 
