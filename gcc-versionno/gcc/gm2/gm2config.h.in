@@ -1,21 +1,19 @@
-/* Copyright (C) 2006, 2007, 2008, 2009, 2010
-#                Free Software Foundation, Inc. */
-/* This file is part of GNU Modula-2.
+/* gm2config.h.in template file for values required by gm2spec.c.
+Copyright (C) 2006-2019 Free Software Foundation, Inc.
 
-GNU Modula-2 is free software; you can redistribute it and/or modify it under
-the terms of the GNU General Public License as published by the Free
-Software Foundation; either version 3, or (at your option) any later
-version.
+GCC is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 3, or (at your option)
+any later version.
 
-GNU Modula-2 is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or
-FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
-for more details.
+GCC is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
 
-You should have received a copy of the GNU General Public License along
-with gm2; see the file COPYING.  If not, write to the Free Software
-Foundation, 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA. */
-/* gm2config.h.in.  Generated from configure.in by autoheader.  */
+You should have received a copy of the GNU General Public License
+along with GCC; see the file COPYING3.  If not see
+<http://www.gnu.org/licenses/>.  */
 
 /* Define to the full name of this package. */
 #ifndef AR_PATH
@@ -36,16 +34,6 @@ Foundation, 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA. */
 #ifndef PACKAGE_STRING
 /* Define to the full name and version of this package. */
 #undef PACKAGE_STRING
-#endif
-
-#ifndef PACKAGE_TARNAME
-/* Define to the one symbol short name of this package. */
-#undef PACKAGE_TARNAME
-#endif
-
-#ifndef PACKAGE_VERSION
-/* Define to the version of this package. */
-#undef PACKAGE_VERSION
 #endif
 
 #ifndef RANLIB_PATH

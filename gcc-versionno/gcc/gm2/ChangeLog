@@ -1,3 +1,9 @@
+2019-05-15      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* removed most of the compiler so that patch sized
+          additions can be submitted to the gcc mailing list
+	  and tracked here.
+
 2019-05-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/el/gm2-mode.el:  improved the regexp for ident matching.

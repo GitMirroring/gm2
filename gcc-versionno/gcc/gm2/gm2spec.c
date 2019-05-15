@@ -20,6 +20,15 @@ along with GNU Modula-2; see the file COPYING.  If not, write to the
 Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 02110-1301, USA.  */
 
+#if 0
+#include "config.h"
+#include "system.h"
+#include "coretypes.h"
+#include "tm.h"
+#include "opts.h"
+#endif
+
+#if 1
 #include "config.h"
 #include "system.h"
 #include "coretypes.h"
@@ -32,6 +41,7 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 #include "gcc.h"
 #include "opts.h"
 #include "vec.h"
+#endif
 
 #ifdef HAVE_STDLIB_H
 #include <stdlib.h>

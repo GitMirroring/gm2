@@ -26,12 +26,9 @@
 
 language="gm2"
 
-compilers="cc1gm2\$(exeext) gm2l\$(exeext) gm2lcc\$(exeext) \
-           gm2lgen\$(exeext) gm2lsub\$(exeext) gm2cc\$(exeext) \
-           gm2lorder\$(exeext)"
+compilers=""
 
-stagestuff="gm2\$(exeext) cc1gm2\$(exeext) gm2l\$(exeext) \
-            gm2lcc\$(exeext) gm2lgen\$(exeext) gm2lsub\$(exeext) cc1gm2-cross\$(exeext)"
+stagestuff="gm2\$(exeext)"
 
 target_libs="target-libstdc++-v3 target-libgm2"
 
@@ -42,35 +39,7 @@ lang_requires_boot_languages=c++
 # Do not build by default.
 build_by_default="no"
 
-gtfiles="\$(srcdir)/gm2/gm2-lang.c \
-         \$(srcdir)/gm2/gm2-lang.h \
-         \$(srcdir)/gm2/gm2-gcc/m2block.c \
-         \$(srcdir)/gm2/gm2-gcc/m2builtins.c \
-         \$(srcdir)/gm2/gm2-gcc/m2decl.c \
-         \$(srcdir)/gm2/gm2-gcc/m2except.c \
-         \$(srcdir)/gm2/gm2-gcc/m2expr.c \
-         \$(srcdir)/gm2/gm2-gcc/m2statement.c \
-         \$(srcdir)/gm2/gm2-gcc/m2type.c"
+gtfiles=""
 
-outputs=" \
-         gm2/config-make \
-         gm2/examples/callingC/Makefile \
-         gm2/examples/cplusplus/cppcatchm2/Makefile \
-         gm2/examples/cplusplus/m2catchcpp/Makefile \
-         gm2/examples/cpp/Makefile \
-         gm2/examples/gravity/Makefile \
-         gm2/examples/hello/Makefile \
-         gm2/examples/iso/socket/Makefile \
-         gm2/examples/map/Makefile \
-         gm2/examples/pge/Makefile \
-         gm2/examples/ncurses/Makefile \
-         gm2/examples/shared/Makefile \
-         gm2/examples/swig/exceptions/Makefile \
-         gm2/examples/swig/full-strlib/Makefile \
-         gm2/examples/swig/strlib/Makefile \
-         gm2/examples/swig/strio/Makefile \
-         gm2/examples/swig/tiny/Makefile \
-         gm2/examples/swig/dual/Makefile \
-         gm2/man/Makefile \
-         gm2/www/Makefile \
+outputs="gm2/config-make \
         "
