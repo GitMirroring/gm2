@@ -51,10 +51,17 @@ along with GCC; see the file COPYING3.  If not see
         %{I*} %{fdef=*} %{fmod=*} " OUTPUT " " INPUT " "
 
 
-#if 1
   {".mod", "@modula-2", 0, 0, 0},
-  {".m2l", "@modula-2-linker", 0, 0, 0},
+  // {".m2l", "@modula-2-linker", 0, 0, 0},
   {"@modula-2",
+      "%{c|S:cc1gm2 "
+      "    %{fcpp:-fcppbegin %:exec_prefix(cc1)"
+      "      -E -lang-asm -traditional-cpp -quiet %(cpp_unique_options) -fcppend}"
+      "    %(cc1_options) %{f*} %{+e*} %{I*} %{MD} %{MMD} %{M} %{MM} %{MA} %{MT*} %{MF*}"
+      "    %i %{!fsyntax-only:%(invoke_as)}}",
+      0, 0, 0},
+
+#if 0
       "%{c|S:%{fuselist:%{fsources:%eGNU Modula-2 cannot use -fsources and -fuselist at the same time}} \
            %{!fmakelist:%{!fmodules:%{!fmakeinit:%{!fswig:%{!gm2gcc:cc1gm2 %{fcpp:-fcppbegin %:exec_prefix(cc1) -E -lang-asm -traditional-cpp -quiet %(cpp_unique_options) -fcppend} \
                                                                            %(cc1_options) %{f*} %{+e*} %{I*} %{MD} %{MMD} %{M} %{MM} %{MA} %{MT*} %{MF*} %i \

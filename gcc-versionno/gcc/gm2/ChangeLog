@@ -2,7 +2,9 @@
 
 	* removed most of the compiler so that patch sized
           additions can be submitted to the gcc mailing list
-	  and tracked here.
+          and tracked here.
+	* gm2/lang-specs.h:  replaced spec contents with minimal
+	  amount for the compiler (without linker) to operate.
 
 2019-05-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
