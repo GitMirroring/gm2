@@ -1,3 +1,8 @@
+2019-05-28      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/lang-specs.h:  rewritten.
+	* gm2/m2-link-support.h:  (New file).
+
 2019-05-15      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* removed most of the compiler so that patch sized
