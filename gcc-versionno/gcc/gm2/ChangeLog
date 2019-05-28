@@ -2,6 +2,14 @@
 
 	* gm2/lang-specs.h:  rewritten.
 	* gm2/m2-link-support.h:  (New file).
+	* gm2/patches/gcc/gcc-trunk/01-01-patches:  (New file).
+	* gm2/patches/gcc/gcc-trunk/01-02-patches:  (New file).
+	* gm2/patches/gcc/gcc-trunk/01-03-patches:  (New file).
+	* gm2/patches/gcc/gcc-trunk/01-04-patches:  (New file).
+	* gm2/patches/gcc/gcc-trunk/01-05-patches:  (New file).
+	* gm2/patches/gcc/gcc-trunk/01-06-patches:  (New file).
+	* gm2/patches/gcc/gcc-trunk/01-07-patches:  (New file).
+	* gm2/patches/gcc/gcc-trunk/01-08-patches:  (New file).
 
 2019-05-15      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

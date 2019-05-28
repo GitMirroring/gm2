@@ -1,0 +1,11 @@
+--- gcc-versionno-orig/Makefile.def	2019-05-28 22:33:03.786431313 +0100
++++ gcc-versionno/Makefile.def	2019-05-28 22:39:16.353133392 +0100
+@@ -284,6 +284,8 @@
+ flags_to_pass = { flag= GOCFLAGS_FOR_TARGET ; };
+ flags_to_pass = { flag= GDC_FOR_TARGET ; };
+ flags_to_pass = { flag= GDCFLAGS_FOR_TARGET ; };
++flags_to_pass = { flag= GM2_FOR_TARGET ; };
++flags_to_pass = { flag= GM2FLAGS_FOR_TARGET ; };
+ flags_to_pass = { flag= LD_FOR_TARGET ; };
+ flags_to_pass = { flag= LIPO_FOR_TARGET ; };
+ flags_to_pass = { flag= LDFLAGS_FOR_TARGET ; };
