@@ -1,6 +1,6 @@
 /* Definitions for specs for GNU Modula-2.
    Copyright (C) 2001-2019 Free Software Foundation, Inc.
-   Contributed by Gaius Mulley.
+   Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
 This file is part of GCC.
 

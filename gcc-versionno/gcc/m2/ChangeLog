@@ -1,3 +1,18 @@
+2019-05-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/Make-lang.in:  changed directory gm2 to m2 for
+          many rules and productions.
+	* m2/config-lang.in:  changed language to m2.  Tidied
+	  up comments and line breaks.
+	* m2/configure.in:  changed project to GCC.
+	* m2/gm2spec.c:  changed project to GCC.  Removed
+          all #if 0 sections.
+	* m2/gm2version.h:  changed project to GCC.
+	* m2/lang-specs.h:  corrected boilerplate comment.
+	* m2/lang.opt:  changed project to GCC.
+	* m2/m2-link-support.h:  corrected boilerplate comment.
+	* m2/tools-src/makeversion:  changed project to GCC.
+
 2019-05-28      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/lang-specs.h:  rewritten.

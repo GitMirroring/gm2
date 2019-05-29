@@ -3,6 +3,7 @@
 # makeversion create M2Version.mod, gm2version.c and version.texi.
 
 # Copyright (C) 2000-2019 Free Software Foundation, Inc.
+# Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
 # GCC is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

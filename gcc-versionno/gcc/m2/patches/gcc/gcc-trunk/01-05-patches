@@ -1,0 +1,11 @@
+--- gcc-versionno-orig/gcc/d/d-spec.cc	2019-05-28 22:14:48.807588205 +0100
++++ gcc-versionno/gcc/d/d-spec.cc	2019-05-29 13:22:28.178083707 +0100
+@@ -514,3 +514,8 @@
+ 
+ int lang_specific_extra_outfiles = 0;  /* Not used for D.  */
+ 
++/* lang_register_spec_functions.  Not used for D.  */
++void
++lang_register_spec_functions (void)
++{
++}

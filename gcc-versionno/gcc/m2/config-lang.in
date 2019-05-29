@@ -24,7 +24,7 @@
 # compilers	- value to add to $(COMPILERS)
 # stagestuff	- files to add to $(STAGESTUFF)
 
-language="gm2"
+language="m2"
 
 compilers=""
 
@@ -32,8 +32,9 @@ stagestuff="gm2\$(exeext)"
 
 target_libs="target-libstdc++-v3 target-libgm2"
 
-# The Modula-2 frontend needs C++ to compile the main, so we need to build the C++
-# compiler during stage 1.
+# The Modula-2 frontend needs C++ to compile the main, so we need to
+# build the C++ compiler during stage 1.
+
 lang_requires_boot_languages=c++
 
 # Do not build by default.
@@ -41,5 +42,4 @@ build_by_default="no"
 
 gtfiles=""
 
-outputs="gm2/config-make \
-        "
+outputs="m2/config-make"

@@ -29,14 +29,14 @@ m2: xgm2$(exeext)
 .PHONY: m2
 
 # Create the compiler driver for M2.
-CFLAGS-gm2/gm2/gm2spec.o += $(DRIVER_DEFINES)
+CFLAGS-gm2/m2/gm2spec.o += $(DRIVER_DEFINES)
 
-GM2_OBJS = $(GCC_OBJS) gm2/gm2version.o version.o \
-    prefix.o intl.o gm2/gm2spec.o
+GM2_OBJS = $(GCC_OBJS) m2/gm2version.o version.o \
+    prefix.o intl.o m2/gm2spec.o
 
 # Create the compiler driver for xgm2.
 xgm2$(exeext): $(GM2_OBJS) $(EXTRA_GCC_OBJS) libcommon-target.a $(LIBDEPS) \
-    $(GM2_DIRS) gm2/gm2config.h
+    $(GM2_DIRS) m2/gm2config.h
 	+$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
 	  $(GM2_OBJS) $(EXTRA_GCC_OBJS) libcommon-target.a \
 	  $(EXTRA_GCC_LIBS) $(LIBS)
@@ -46,105 +46,105 @@ xgm2-cross$(exeext): xgm2$(exeext)
 	-rm -f xgm2-cross$(exeext)
 	cp xgm2$(exeext) xgm2-cross$(exeext)
 
-gm2/gm2version.o: gm2/gm2version.c
+m2/gm2version.o: m2/gm2version.c
 	(SHLIB_LINK='$(SHLIB_LINK)' \
 	SHLIB_MULTILIB='$(SHLIB_MULTILIB)'; \
 	$(COMPILER) -c $(ALL_COMPILERFLAGS) $(ALL_CPPFLAGS) $(DRIVER_DEFINES) \
 		-DLIBSUBDIR=\"$(libsubdir)\" \
-		$(INCLUDES) gm2/gm2version.c $(OUTPUT_OPTION))
+		$(INCLUDES) m2/gm2version.c $(OUTPUT_OPTION))
 
-gm2/gm2spec.o: $(CORETYPES_H) $(GGC_H) $(INSN_ATTR_H) \
-           $(srcdir)/gm2/gm2spec.c $(SYSTEM_H) $(CONFIG_H) \
-           gm2/gm2config.h $(TARGET_H)
+m2/gm2spec.o: $(CORETYPES_H) $(GGC_H) $(INSN_ATTR_H) \
+           $(srcdir)/m2/gm2spec.c $(SYSTEM_H) $(CONFIG_H) \
+           m2/gm2config.h $(TARGET_H)
 	(SHLIB_LINK='$(SHLIB_LINK)' \
 	SHLIB_MULTILIB='$(SHLIB_MULTILIB)'; \
 	$(COMPILER) $(ALL_COMPILERFLAGS) $(ALL_CPPFLAGS) \
          $(DRIVER_DEFINES) \
 		-DLIBSUBDIR=\"$(libsubdir)\" \
                 -DPREFIX=\"$(prefix)\" \
-                -c $(srcdir)/gm2/gm2spec.c $(OUTPUT_OPTION))
+                -c $(srcdir)/m2/gm2spec.c $(OUTPUT_OPTION))
 
-gm2/gm2config.h:
-	cd gm2 ; \
+m2/gm2config.h:
+	cd m2 ; \
 	if echo $(INTERNAL_CFLAGS) | grep \\-DCROSS_COMPILE; then \
             AR=`echo $(AR_FOR_TARGET) | sed -e "s/^ //"` ; \
             export AR ; \
             RANLIB=`echo $(RANLIB_FOR_TARGET) | sed -e "s/^ //"` ; \
             export RANLIB ; \
-            $(SHELL) -c '../$(srcdir)/gm2/configure --srcdir=../$(srcdir)/gm2 --target=$(target) --program-suffix=$(exeext) --includedir=$(SYSTEM_HEADER_DIR)' ; \
+            $(SHELL) -c '../$(srcdir)/m2/configure --srcdir=../$(srcdir)/m2 --target=$(target) --program-suffix=$(exeext) --includedir=$(SYSTEM_HEADER_DIR)' ; \
         else \
-            $(SHELL) -c '../$(srcdir)/gm2/configure --srcdir=../$(srcdir)/gm2 --target=$(target) --program-suffix=$(exeext)' ; \
+            $(SHELL) -c '../$(srcdir)/m2/configure --srcdir=../$(srcdir)/m2 --target=$(target) --program-suffix=$(exeext)' ; \
         fi
 
-gm2/gm2version.c: gm2/gm2version.h
-	cd gm2 ; bash ../$(srcdir)/gm2/tools-src/makeversion -p ../$(srcdir)
+m2/gm2version.c: m2/gm2version.h
+	cd m2 ; bash ../$(srcdir)/m2/tools-src/makeversion -p ../$(srcdir)
 
 # Build hooks.
 
-gm2.all.cross: xgm2-cross$(exeext)
-gm2.start.encap: xgm2$(exeext)
-gm2.rest.encap:
-gm2.info:
-gm2.dvi:
-gm2.pdf:
-gm2.html:
-gm2.srcinfo:
-gm2.srcextra:
+m2.all.cross: xgm2-cross$(exeext)
+m2.start.encap: xgm2$(exeext)
+m2.rest.encap:
+m2.info:
+m2.dvi:
+m2.pdf:
+m2.html:
+m2.srcinfo:
+m2.srcextra:
 
-gm2.tags: force
+m2.tags: force
 
-gm2.man:
-gm2.srcman:
+m2.man:
+m2.srcman:
 
-# 'make check' in gcc/ looks for check-gm2, as do all toplevel M2-related
-# check targets.  However, our DejaGNU framework requires 'check-gm2' as its
+# 'make check' in gcc/ looks for check-m2, as do all toplevel M2-related
+# check targets.  However, our DejaGNU framework requires 'check-m2' as its
 # entry point.  We feed the former to the latter here.
-check-gm2: check-gm2
-lang_checks += check-gm2
-lang_checks_parallelized += check-gm2
-check_gm2_parallelize = 10
+check-m2: check-m2
+lang_checks += check-m2
+lang_checks_parallelized += check-m2
+check_m2_parallelize = 10
 
-# No GM2-specific selftests.
-selftest-gm2:
+# No M2-specific selftests.
+selftest-m2:
 
 # Install hooks.
 
-gm2.install-common: installdirs
+m2.install-common: installdirs
 	-rm -f $(DESTDIR)$(bindir)/$(GM2_INSTALL_NAME)$(exeext)
 	$(INSTALL_PROGRAM) xgm2$(exeext) $(DESTDIR)$(bindir)/$(GM2_INSTALL_NAME)$(exeext)
 
-gm2.install-plugin:
+m2.install-plugin:
 
-gm2.install-info:
+m2.install-info:
 
-gm2.install-pdf:
+m2.install-pdf:
 
-gm2.install-html:
+m2.install-html:
 
-gm2.install-man:
+m2.install-man:
 
-gm2.uninstall:
+m2.uninstall:
 	-rm -rf $(DESTDIR)$(bindir)/$(GM2_INSTALL_NAME)$(exeext)
 
 # Clean hooks.
 
-gm2.mostlyclean:
+m2.mostlyclean:
 	-rm -f xgm2$(exeext) xgm2-cross$(exeext)
-gm2.clean:
-gm2.distclean:
-gm2.maintainer-clean:
+m2.clean:
+m2.distclean:
+m2.maintainer-clean:
 
 # Stage hooks.
 
-gm2.stage1: stage1-start
-	-mv gm2/*$(objext) stage1/gm2
-gm2.stage2: stage2-start
-	-mv gm2/*$(objext) stage2/gm2
-gm2.stage3: stage3-start
-	-mv gm2/*$(objext) stage3/gm2
-gm2.stage4: stage4-start
-	-mv gm2/*$(objext) stage4/gm2
-gm2.stageprofile: stageprofile-start
-	-mv gm2/*$(objext) stageprofile/gm2
-gm2.stagefeedback: stagefeedback-start
-	-mv gm2/*$(objext) stagefeedback/gm2
+m2.stage1: stage1-start
+	-mv m2/*$(objext) stage1/m2
+m2.stage2: stage2-start
+	-mv m2/*$(objext) stage2/m2
+m2.stage3: stage3-start
+	-mv m2/*$(objext) stage3/m2
+m2.stage4: stage4-start
+	-mv m2/*$(objext) stage4/m2
+m2.stageprofile: stageprofile-start
+	-mv m2/*$(objext) stageprofile/m2
+m2.stagefeedback: stagefeedback-start
+	-mv m2/*$(objext) stagefeedback/m2

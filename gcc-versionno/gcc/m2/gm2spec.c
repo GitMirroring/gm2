@@ -3,32 +3,22 @@
 Copyright (C) 2007-2019 Free Software Foundation, Inc.
 Contributed by Gaius Mulley <gaius@glam.ac.uk>.
 
-This file is part of GNU Modula-2.
+This file is part of GCC.
 
-GNU Modula-2 is free software; you can redistribute it and/or modify
+GCC is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
 the Free Software Foundation; either version 3, or (at your option)
 any later version.
 
-GNU Modula-2 is distributed in the hope that it will be useful, but
-WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-General Public License for more details.
+GCC is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with GNU Modula-2; see the file COPYING.  If not, write to the
-Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
-02110-1301, USA.  */
+along with GCC; see the file COPYING3.  If not see
+<http://www.gnu.org/licenses/>.  */
 
-#if 0
-#include "config.h"
-#include "system.h"
-#include "coretypes.h"
-#include "tm.h"
-#include "opts.h"
-#endif
-
-#if 1
 #include "config.h"
 #include "system.h"
 #include "coretypes.h"
@@ -41,7 +31,6 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 #include "gcc.h"
 #include "opts.h"
 #include "vec.h"
-#endif
 
 #ifdef HAVE_STDLIB_H
 #include <stdlib.h>
@@ -105,8 +94,8 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 
 int lang_specific_extra_outfiles = 0;
 
-#include "gm2/gm2version.h"
-#include "gm2/gm2config.h"
+#include "m2/gm2version.h"
+#include "m2/gm2config.h"
 
 #define DEBUGGING
 #undef DEBUGGING
@@ -684,9 +673,6 @@ add_default_includes (const char *libpath, const char *libraries)
         }
       path = add_include (libpath, c);
       fe_generate_option (OPT_I, path, TRUE);
-#if 0
-    free (c);
-#endif
     }
   while ((l != NULL) && (l[0] != (char)0));
 }
@@ -766,9 +752,6 @@ add_default_fobjects (const char *prev, const char *libpath,
           l = e + 1;
         }
       add_fobject_path (prev, libpath, c);
-#if 0
-    free (c);
-#endif
     }
   while ((l != NULL) && (l[0] != (char)0));
 }
