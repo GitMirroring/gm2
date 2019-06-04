@@ -1151,7 +1151,7 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
         seen_module_extension = TRUE;
       if (opt == OPT_version)
         gm2_version (TRUE);
-      if (opt == OPT_fgm2_version)
+      if (opt == OPT_fm2_version)
         gm2_version (FALSE);
       if (opt == OPT_x)
         {

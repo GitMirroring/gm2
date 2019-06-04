@@ -1,3 +1,8 @@
+2019-06-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/lang.opt:  alphabetically ordered the options.
+	  (removed any option now used in m2/gm2spec.c).
+
 2019-05-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/Make-lang.in:  changed directory gm2 to m2 for
