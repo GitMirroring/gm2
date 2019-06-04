@@ -21,6 +21,8 @@
 	* gm2/patches/gcc/gcc-trunk/01-04-patches:  (Regenerated).
 	* gm2/patches/gcc/gcc-trunk/01-05-patches:  (Regenerated).
 	* gm2/patches/gcc/gcc-trunk/01-02-patches:  (Regenerated).
+	* (regenerated patches, removing diffs with trailing
+	   whitespace and tidying up comments and spacing.
 
 2019-05-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

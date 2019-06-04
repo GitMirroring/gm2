@@ -1,17 +1,16 @@
 --- gcc-versionno-orig/gcc/gcc.c	2019-05-28 22:15:19.368276992 +0100
-+++ gcc-versionno/gcc/gcc.c	2019-06-04 21:17:48.254705982 +0100
-@@ -305,6 +305,10 @@
++++ gcc-versionno/gcc/gcc.c	2019-06-04 23:58:15.164747925 +0100
+@@ -305,6 +305,9 @@
  static const char *cross_compile = "0";
  #endif
  
-+/* The lang specs might wish to override the default linker.
-+ */
++/* The lang specs might wish to override the default linker.  */
 +int allow_linker = 1;
 +
  /* Greatest exit code of sub-processes that has been encountered up to
     now.  */
  static int greatest_status = 1;
-@@ -410,6 +414,7 @@
+@@ -410,6 +413,7 @@
  static const char *debug_level_greater_than_spec_func (int, const char **);
  static const char *find_fortran_preinclude_file (int, const char **);
  static char *convert_white_space (char *);
@@ -19,15 +18,7 @@
  
  /* The Specs Language
  
-@@ -1032,6 +1037,7 @@
- /* We pass any -flto flags on to the linker, which is expected
-    to understand them.  In practice, this means it had better be collect2.  */
- /* %{e*} includes -export-dynamic; see comment in common.opt.  */
-+
- #ifndef LINK_COMMAND_SPEC
- #define LINK_COMMAND_SPEC "\
- %{!fsyntax-only:%{!c:%{!M:%{!MM:%{!E:%{!S:\
-@@ -3725,6 +3731,69 @@
+@@ -3725,6 +3729,70 @@
    setenv ("SOURCE_DATE_EPOCH", source_date_epoch, 0);
  }
  
@@ -43,7 +34,8 @@
 +
 +/* fe_B_prefix allow the front end to add its own -B option.  */
 +
-+void fe_B_prefix (const char *arg)
++void
++fe_B_prefix (const char *arg)
 +{
 +  handle_OPT_B (arg);
 +}
@@ -97,7 +89,7 @@
  /* Handle an option DECODED that is unknown to the option-processing
     machinery.  */
  
-@@ -4204,33 +4273,7 @@
+@@ -4204,33 +4272,7 @@
        break;
  
      case OPT_B:
@@ -132,16 +124,7 @@
        validated = true;
        break;
  
-@@ -5992,7 +6035,7 @@
- 		     "%{foo=*:bar%*}%{foo=*:one%*two}"
- 
- 		   matches -foo=hello then it will produce:
--		   
-+
- 		     barhello onehellotwo
- 		*/
- 		if (*p == 0 || *p == '}')
-@@ -8259,7 +8302,8 @@
+@@ -8259,7 +8301,8 @@
  
    /* Run ld to link all the compiler output files.  */
  
@@ -151,7 +134,7 @@
      {
        int tmp = execution_count;
  
-@@ -8326,7 +8370,7 @@
+@@ -8326,7 +8369,7 @@
    /* If options said don't run linker,
       complain about input files to be given to the linker.  */
  
@@ -160,36 +143,3 @@
      for (i = 0; (int) i < n_infiles; i++)
        if (explicit_link_files[i]
  	  && !(infiles[i].language && infiles[i].language[0] == '*'))
-@@ -9633,9 +9677,9 @@
- get_random_number (void)
- {
-   unsigned HOST_WIDE_INT ret = 0;
--  int fd; 
-+  int fd;
- 
--  fd = open ("/dev/urandom", O_RDONLY); 
-+  fd = open ("/dev/urandom", O_RDONLY);
-   if (fd >= 0)
-     {
-       read (fd, &ret, sizeof (HOST_WIDE_INT));
-@@ -9995,16 +10039,16 @@
- }
- 
- 
--/* Insert backslash before spaces in ORIG (usually a file path), to 
-+/* Insert backslash before spaces in ORIG (usually a file path), to
-    avoid being broken by spec parser.
- 
-    This function is needed as do_spec_1 treats white space (' ' and '\t')
-    as the end of an argument. But in case of -plugin /usr/gcc install/xxx.so,
-    the file name should be treated as a single argument rather than being
--   broken into multiple. Solution is to insert '\\' before the space in a 
-+   broken into multiple. Solution is to insert '\\' before the space in a
-    file name.
--   
--   This function converts and only converts all occurrence of ' ' 
-+
-+   This function converts and only converts all occurrence of ' '
-    to '\\' + ' ' and '\t' to '\\' + '\t'.  For example:
-    "a b"  -> "a\\ b"
-    "a  b" -> "a\\ \\ b"
