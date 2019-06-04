@@ -1,8 +1,19 @@
 2019-06-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/lang.opt:  alphabetically ordered the options.
-	(removed any option now used in m2/gm2spec.c).
+          (removed any option now used in m2/gm2spec.c).
 	* m2/lang-specs.h:  removed comment.
+	* m2/gm2spec.c:  lang_specific_spec_functions populate
+          instead of using lang_register_spec_functions.
+          (lang_register_spec_functions) removed.
+          (lang_register_spec_functions) removed from other
+	  front end patches (reverted).
+	* gm2/patches/gcc/gcc-trunk/01-01-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-02-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-03-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-04-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-05-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-06-patches:  (Regenerated).
 
 2019-05-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

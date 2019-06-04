@@ -1407,20 +1407,14 @@ no_link (int argc ATTRIBUTE_UNUSED, const char *argv[] ATTRIBUTE_UNUSED)
   return xstrdup ("");
 }
 
-/* lang_register_spec_functions register the Modula-2 associated spec
-   functions.  */
-
-void
-lang_register_spec_functions (void)
-{
-  fe_add_spec_function ("objects", get_objects);
-  fe_add_spec_function ("nolink", no_link);
-  fe_add_spec_function ("noobjects", no_objects);
-  fe_add_spec_function ("linkargs", get_link_args);
-  fe_add_spec_function ("exec_prefix", add_exec_dir);
-  fe_add_spec_function ("exec_name", add_exec_name);
-}
-
 /* Table of language-specific spec functions.  */
 
-const struct spec_function lang_specific_spec_functions[] = { { NULL, NULL } };
+const struct spec_function lang_specific_spec_functions[] = {
+  { "objects", get_objects },
+  { "nolink", no_link },
+  { "noobjects", no_objects },
+  { "linkargs", get_link_args },
+  { "exec_prefix", add_exec_dir },
+  { "exec_name", add_exec_name },
+  { NULL, NULL }
+};

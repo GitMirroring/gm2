@@ -1,11 +1,11 @@
---- gcc-versionno-orig/gcc/brig/brigspec.c	2019-05-28 22:13:58.673160856 +0100
-+++ gcc-versionno/gcc/brig/brigspec.c	2019-05-29 13:26:01.912054593 +0100
-@@ -134,3 +134,9 @@
- /* Number of extra output files that lang_specific_pre_link may generate.  */
+--- gcc-versionno-orig/gcc/c/gccspec.c	2019-05-28 22:14:41.268431069 +0100
++++ gcc-versionno/gcc/c/gccspec.c	2019-05-28 22:39:16.345133571 +0100
+@@ -105,3 +105,9 @@
  
- int lang_specific_extra_outfiles = 0; /* Not used for Brig.  */
+ /* Number of extra output files that lang_specific_pre_link may generate.  */
+ int lang_specific_extra_outfiles = 0;  /* Not used for C.  */
 +
-+/* lang_register_spec_functions.  Not used for Brig.  */
++/* lang_register_spec_functions.  Not used for C.  */
 +void
 +lang_register_spec_functions (void)
 +{
