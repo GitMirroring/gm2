@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/gcc/gcc.c	2019-05-28 22:15:19.368276992 +0100
-+++ gcc-versionno/gcc/gcc.c	2019-06-04 19:13:29.667303072 +0100
++++ gcc-versionno/gcc/gcc.c	2019-06-04 19:52:48.901907011 +0100
 @@ -305,6 +305,10 @@
  static const char *cross_compile = "0";
  #endif
@@ -66,8 +66,8 @@
 +/* Handle the -B option by adding the prefix to exec, startfile and
 +   include search paths.  */
 +
-+static
-+void handle_OPT_B (const char *arg)
++static void
++handle_OPT_B (const char *arg)
 +{
 +  size_t len = strlen (arg);
 +
@@ -164,13 +164,14 @@
  		     barhello onehellotwo
  		*/
  		if (*p == 0 || *p == '}')
-@@ -6069,6 +6128,33 @@
+@@ -6069,6 +6128,34 @@
    return 0;
  }
  
 +/* Allow the front end to register a spec function.  */
 +
-+void fe_add_spec_function (const char *name, const char *(*func) (int, const char **))
++void
++fe_add_spec_function (const char *name, const char *(*func) (int, const char **))
 +{
 +  const struct spec_function *f = lookup_spec_function (name);
 +  struct spec_function *fl;
@@ -198,7 +199,7 @@
  /* Look up a spec function.  */
  
  static const struct spec_function *
-@@ -6080,6 +6166,11 @@
+@@ -6080,6 +6167,11 @@
      if (strcmp (sf->name, name) == 0)
        return sf;
  
@@ -210,7 +211,7 @@
    return NULL;
  }
  
-@@ -7563,6 +7654,8 @@
+@@ -7563,6 +7655,8 @@
  			   accel_dir_suffix, dir_separator_str, NULL);
    just_machine_suffix = concat (spec_machine, dir_separator_str, NULL);
  
@@ -219,7 +220,7 @@
    specs_file = find_a_file (&startfile_prefixes, "specs", R_OK, true);
    /* Read the specs file unless it is a default one.  */
    if (specs_file != 0 && strcmp (specs_file, "specs"))
-@@ -8259,7 +8352,8 @@
+@@ -8259,7 +8353,8 @@
  
    /* Run ld to link all the compiler output files.  */
  
@@ -229,7 +230,7 @@
      {
        int tmp = execution_count;
  
-@@ -8326,7 +8420,7 @@
+@@ -8326,7 +8421,7 @@
    /* If options said don't run linker,
       complain about input files to be given to the linker.  */
  
@@ -238,7 +239,7 @@
      for (i = 0; (int) i < n_infiles; i++)
        if (explicit_link_files[i]
  	  && !(infiles[i].language && infiles[i].language[0] == '*'))
-@@ -9633,9 +9727,9 @@
+@@ -9633,9 +9728,9 @@
  get_random_number (void)
  {
    unsigned HOST_WIDE_INT ret = 0;
@@ -250,7 +251,7 @@
    if (fd >= 0)
      {
        read (fd, &ret, sizeof (HOST_WIDE_INT));
-@@ -9995,16 +10089,16 @@
+@@ -9995,16 +10090,16 @@
  }
  
  
