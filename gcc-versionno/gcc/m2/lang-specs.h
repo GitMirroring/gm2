@@ -36,7 +36,6 @@ along with GCC; see the file COPYING3.  If not see
 #endif
 
   {".mod", "@modula-2", 0, 0, 0},
-  // {".m2l", "@modula-2-linker", 0, 0, 0},
   {"@modula-2",
       "%{c:" MODULA_PROJECT_SUPPORT "}"
       "%{c|S:cc1gm2 " M2CPP

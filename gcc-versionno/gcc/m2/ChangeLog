@@ -1,7 +1,8 @@
 2019-06-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/lang.opt:  alphabetically ordered the options.
-	  (removed any option now used in m2/gm2spec.c).
+	(removed any option now used in m2/gm2spec.c).
+	* m2/lang-specs.h:  removed comment.
 
 2019-05-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
