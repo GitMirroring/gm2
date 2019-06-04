@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/gcc/gcc.c	2019-05-28 22:15:19.368276992 +0100
-+++ gcc-versionno/gcc/gcc.c	2019-05-28 22:39:16.353133392 +0100
++++ gcc-versionno/gcc/gcc.c	2019-06-04 19:13:29.667303072 +0100
 @@ -305,6 +305,10 @@
  static const char *cross_compile = "0";
  #endif
@@ -63,8 +63,8 @@
 +  add_linker_option (option, strlen (option));
 +}
 +
-+/*  Handle the -B option by adding the prefix to exec, startfile and
-+    include search paths.  */
++/* Handle the -B option by adding the prefix to exec, startfile and
++   include search paths.  */
 +
 +static
 +void handle_OPT_B (const char *arg)
