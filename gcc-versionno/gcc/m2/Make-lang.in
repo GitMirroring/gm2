@@ -97,14 +97,11 @@ m2.man:
 m2.srcman:
 
 # 'make check' in gcc/ looks for check-m2, as do all toplevel M2-related
-# check targets.  However, our DejaGNU framework requires 'check-m2' as its
+# check targets.  However, our DejaGNU framework requires 'check-gm2' as its
 # entry point.  We feed the former to the latter here.
-check-m2: check-m2
-lang_checks += check-m2
-lang_checks_parallelized += check-m2
-check_m2_parallelize = 10
+check-m2: check-gm2
+lang_checks += check-gm2
 
-# No M2-specific selftests.
 selftest-m2:
 
 # Install hooks.

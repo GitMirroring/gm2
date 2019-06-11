@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/gcc/gcc.c	2019-05-28 22:15:19.368276992 +0100
-+++ gcc-versionno/gcc/gcc.c	2019-06-04 23:58:15.164747925 +0100
++++ gcc-versionno/gcc/gcc.c	2019-06-05 18:14:52.702739525 +0100
 @@ -305,6 +305,9 @@
  static const char *cross_compile = "0";
  #endif
@@ -18,7 +18,18 @@
  
  /* The Specs Language
  
-@@ -3725,6 +3729,70 @@
+@@ -1655,6 +1659,10 @@
+   { 0, 0 }
+ };
+ 
++/* front end registered spec functions */
++static struct spec_function *lang_spec_functions = NULL;
++static unsigned int lang_spec_functions_length = 0;
++
+ static int processing_spec_function;
+ 
+ /* Add appropriate libgcc specs to OBSTACK, taking into account
+@@ -3725,6 +3733,70 @@
    setenv ("SOURCE_DATE_EPOCH", source_date_epoch, 0);
  }
  
@@ -89,7 +100,7 @@
  /* Handle an option DECODED that is unknown to the option-processing
     machinery.  */
  
-@@ -4204,33 +4272,7 @@
+@@ -4204,33 +4276,7 @@
        break;
  
      case OPT_B:
@@ -124,7 +135,63 @@
        validated = true;
        break;
  
-@@ -8259,7 +8301,8 @@
+@@ -6069,6 +6115,34 @@
+   return 0;
+ }
+ 
++/* Allow the front end to register a spec function.  */
++
++void
++fe_add_spec_function (const char *name, const char *(*func) (int, const char **))
++{
++  const struct spec_function *f = lookup_spec_function (name);
++  struct spec_function *fl;
++  unsigned int i;
++
++  if (f != NULL)
++    fatal_error (input_location, "spec function (%s) already registered", name);
++
++  if (lang_spec_functions == NULL)
++    lang_spec_functions_length = 1;
++
++  lang_spec_functions_length++;
++  fl = (struct spec_function *) xmalloc (sizeof (const struct spec_function)*lang_spec_functions_length);
++  for (i=0; i<lang_spec_functions_length-2; i++)
++    fl[i] = lang_spec_functions[i];
++  free (lang_spec_functions);
++  lang_spec_functions = fl;
++
++  lang_spec_functions[lang_spec_functions_length-2].name = name;
++  lang_spec_functions[lang_spec_functions_length-2].func = func;
++  lang_spec_functions[lang_spec_functions_length-1].name = NULL;
++  lang_spec_functions[lang_spec_functions_length-1].func = NULL;
++}
++
+ /* Look up a spec function.  */
+ 
+ static const struct spec_function *
+@@ -6080,6 +6154,11 @@
+     if (strcmp (sf->name, name) == 0)
+       return sf;
+ 
++  if (lang_spec_functions != NULL)
++    for (sf = lang_spec_functions; sf->name != NULL; sf++)
++      if (strcmp (sf->name, name) == 0)
++	return sf;
++
+   return NULL;
+ }
+ 
+@@ -7563,6 +7642,8 @@
+ 			   accel_dir_suffix, dir_separator_str, NULL);
+   just_machine_suffix = concat (spec_machine, dir_separator_str, NULL);
+ 
++  lang_register_spec_functions ();
++
+   specs_file = find_a_file (&startfile_prefixes, "specs", R_OK, true);
+   /* Read the specs file unless it is a default one.  */
+   if (specs_file != 0 && strcmp (specs_file, "specs"))
+@@ -8259,7 +8340,8 @@
  
    /* Run ld to link all the compiler output files.  */
  
@@ -134,7 +201,7 @@
      {
        int tmp = execution_count;
  
-@@ -8326,7 +8369,7 @@
+@@ -8326,7 +8408,7 @@
    /* If options said don't run linker,
       complain about input files to be given to the linker.  */
  

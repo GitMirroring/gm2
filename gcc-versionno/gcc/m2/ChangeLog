@@ -1,3 +1,22 @@
+2019-06-11      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/Make-lang.in:  added check-m2.
+	* m2/gm2spec.c:  (lang_register_spec_functions)  New
+          function.
+	* gcc.c:  (lang_spec_functions) declared and assigned
+          to NULL.   (lang_spec_functions_length) declared
+          and assigned to 0.  (fe_add_spec_function) New
+          function.  (lookup_spec_function)  check to see
+          if the front has registered a spec function.
+          (driver::set_up_specs) call front end callback.
+	* gcc/gcc.h:  (lang_register_spec_functions) declared
+          as extern.  (fe_add_spec_function) declared as extern.
+	* testsuite/gm2:  removed all Modula-2 tests from this
+	  branch.
+	* testsuite/lib/gm2-dg.exp:  (New file).
+	* testsuite/switches/driver/dg.exp:  (New file).
+	* testsuite/switches/driver/version.mod:  (New file).
+
 2019-06-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/lang.opt:  alphabetically ordered the options.

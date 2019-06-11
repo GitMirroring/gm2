@@ -1,6 +1,6 @@
 --- gcc-versionno-orig/gcc/gcc.h	2019-05-28 22:15:19.368276992 +0100
-+++ gcc-versionno/gcc/gcc.h	2019-06-04 21:17:43.950739675 +0100
-@@ -72,6 +72,9 @@
++++ gcc-versionno/gcc/gcc.h	2019-06-05 21:56:07.100326079 +0100
+@@ -72,9 +72,14 @@
  extern int do_spec (const char *);
  extern void record_temp_file (const char *, int, int);
  extern void set_input (const char *);
@@ -10,12 +10,21 @@
  
  /* Spec files linked with gcc.c must provide definitions for these.  */
  
-@@ -96,4 +99,8 @@
++extern void lang_register_spec_functions (void);
++
+ /* Called before processing to change/add/remove arguments.  */
+ extern void lang_specific_driver (struct cl_decoded_option **,
+ 				  unsigned int *, int *);
+@@ -96,4 +101,12 @@
  					      void *user_data),
  				   void *user_data);
  
 +/* Default setting is true, but can be overridden by the language
 +   front end to prohibit the linker from being invoked.  */
 +extern int allow_linker;
++
++extern void
++fe_add_spec_function (const char *name,
++		      const char *(*func) (int, const char **));
 +
  #endif /* ! GCC_GCC_H */

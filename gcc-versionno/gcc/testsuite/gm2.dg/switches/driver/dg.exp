@@ -1,0 +1,85 @@
+#   Copyright (C) 2019 Free Software Foundation, Inc.
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with GCC; see the file COPYING3.  If not see
+# <http://www.gnu.org/licenses/>.
+
+# GM2 testsuite that uses the `dg.exp' driver.
+
+# Load support procs.
+
+load_lib prune.exp
+load_lib gcc-defs.exp
+load_lib gcc-dg.exp
+
+# Define gm2 callbacks for dg.exp.
+
+# Currently these tests check the driver can be run and driver local options
+# are understood.
+
+proc gm2-dg-test { prog do_what extra_tool_flags } {
+    set result \
+	[gcc-dg-test-1 gm2_target_compile $prog $do_what $extra_tool_flags]
+}
+
+proc gm2-dg-prune { system text } {
+}
+
+proc gm2-dg-runtest { testcases flags default-extra-flags } {
+    puts $testcases
+    global runtests
+
+    foreach test $testcases {
+	# If we're only testing specific files and this isn't one of them, skip it.
+	if ![runtest_file_p $runtests $test] {
+	    continue
+	}
+	set option_list { "" }
+	set nshort [file tail [file dirname $test]]/[file tail $test]
+
+	foreach flags_t $option_list {
+	    verbose "Testing $nshort, $flags $flags_t" 1
+	    dg-test $test "$flags $flags_t" ${default-extra-flags}
+	}
+    }
+}
+
+
+# If a testcase doesn't have special options, use these.
+global DEFAULT_GM2FLAGS
+if ![info exists DEFAULT_GM2FLAGS] then {
+    set DEFAULT_GM2FLAGS " -fm2-g "
+}
+
+# Initialize `dg'.
+dg-init
+
+# Recursively find files in $dir and subdirs, do not walk into subdirs
+# that contain their own .exp file.
+proc find-gm2-tests { dir suffix } {
+    set tests [lsort [glob -nocomplain -directory $dir "*.$suffix" ]]
+    foreach subdir [lsort [glob -nocomplain -type d -directory $dir *]] {
+	if { [glob -nocomplain -directory $subdir *.exp] eq "" } {
+	    eval lappend tests [find-gm2-tests $subdir $suffix]
+	}
+    }
+    return $tests
+}
+
+set tests [find-gm2-tests $srcdir/$subdir "mod"]
+
+# Main loop.
+gm2-dg-runtest $tests "" $DEFAULT_GM2FLAGS
+
+# All done.
+dg-finish
