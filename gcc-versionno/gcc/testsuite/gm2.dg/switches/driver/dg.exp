@@ -30,9 +30,12 @@ load_lib gcc-dg.exp
 proc gm2-dg-test { prog do_what extra_tool_flags } {
     set result \
 	[gcc-dg-test-1 gm2_target_compile $prog $do_what $extra_tool_flags]
-}
-
-proc gm2-dg-prune { system text } {
+    # Detect whether --version is used, don't treat the boilerplate as an error.
+    if { [regexp -- "--version" $extra_tool_flags] \
+	     && [regexp -- "This is free software;" $result] } {
+	return ""
+    }
+    return $result
 }
 
 proc gm2-dg-runtest { testcases flags default-extra-flags } {
