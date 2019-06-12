@@ -16,6 +16,19 @@
 	* testsuite/lib/gm2-dg.exp:  (New file).
 	* testsuite/switches/driver/dg.exp:  (New file).
 	* testsuite/switches/driver/version.mod:  (New file).
+	* gm2/patches/gcc/gcc-trunk/01-01-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-02-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-03-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-04-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-05-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-06-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-07-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-08-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-09-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-10-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-11-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-12-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-13-patches:  (Regenerated).
 
 2019-06-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
@@ -39,7 +52,7 @@
 	* gm2/patches/gcc/gcc-trunk/01-03-patches:  (Regenerated).
 	* gm2/patches/gcc/gcc-trunk/01-04-patches:  (Regenerated).
 	* gm2/patches/gcc/gcc-trunk/01-05-patches:  (Regenerated).
-	* gm2/patches/gcc/gcc-trunk/01-02-patches:  (Regenerated).
+	* gm2/patches/gcc/gcc-trunk/01-06-patches:  (Regenerated).
 	* (regenerated patches, removing diffs with trailing
 	   whitespace and tidying up comments and spacing.
 
