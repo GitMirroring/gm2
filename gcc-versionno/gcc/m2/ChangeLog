@@ -1,3 +1,7 @@
+2019-06-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/patches/gcc/gcc-trunk/01-02-patches:  (Regenerated).
+
 2019-06-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* testsuite/gm2.dg/switches/driver/dg.exp:  filter

@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/gcc/gcc.c	2019-05-28 22:15:19.368276992 +0100
-+++ gcc-versionno/gcc/gcc.c	2019-06-05 18:14:52.702739525 +0100
++++ gcc-versionno/gcc/gcc.c	2019-06-14 13:36:49.689037707 +0100
 @@ -305,6 +305,9 @@
  static const char *cross_compile = "0";
  #endif
@@ -84,7 +84,7 @@
 +	      PREFIX_PRIORITY_B_OPT, 0, 0);
 +}
 +
-+/* Remove an object file, name.  */
++/* Mark a source file as compiled.  */
 +
 +void
 +fe_remove_infile (const char *name)
