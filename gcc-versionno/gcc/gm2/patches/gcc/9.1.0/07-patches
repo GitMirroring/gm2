@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/gcc.h	2019-04-18 16:37:44.474017217 +0100
-+++ gcc-versionno/gcc/gcc.h	2019-04-18 16:36:27.058395478 +0100
+--- gcc-versionno-orig/gcc/gcc.h	2019-01-01 12:31:55.000000000 +0000
++++ gcc-versionno/gcc/gcc.h	2019-07-09 01:21:44.960155482 +0100
 @@ -72,9 +72,17 @@
  extern int do_spec (const char *);
  extern void record_temp_file (const char *, int, int);

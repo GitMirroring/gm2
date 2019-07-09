@@ -1,5 +1,5 @@
---- gcc-versionno-orig/configure	2019-04-18 16:37:37.986049293 +0100
-+++ gcc-versionno/configure	2019-04-18 16:36:25.070405057 +0100
+--- gcc-versionno-orig/configure	2019-04-14 10:52:22.000000000 +0100
++++ gcc-versionno/configure	2019-07-09 01:21:44.952155523 +0100
 @@ -612,6 +612,7 @@
  DLLTOOL_FOR_TARGET
  AS_FOR_TARGET

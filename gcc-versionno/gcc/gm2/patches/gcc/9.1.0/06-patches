@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/gcc.c	2019-04-18 16:37:44.474017217 +0100
-+++ gcc-versionno/gcc/gcc.c	2019-04-18 16:36:27.026395632 +0100
+--- gcc-versionno-orig/gcc/gcc.c	2019-03-11 13:58:44.000000000 +0000
++++ gcc-versionno/gcc/gcc.c	2019-07-09 01:21:44.960155482 +0100
 @@ -305,6 +305,10 @@
  static const char *cross_compile = "0";
  #endif
