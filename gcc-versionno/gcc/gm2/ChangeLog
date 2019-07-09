@@ -1,3 +1,9 @@
+2019-07-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* testsuite/lib/gm2.exp:  pass -fno-diagnostics-show-caret,
+          -fno-diagnostics-show-line-numbers and
+          -fdiagnostics-color=never to gm2 when running dejagnu.
+
 2019-07-09      Matthias Klose  <doko@cs.tu-berlin.de>
 
 	* gm2/patches/gcc/9.1.0/11-patches:  New file.
