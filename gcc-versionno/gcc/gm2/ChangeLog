@@ -1,3 +1,8 @@
+2019-07-09      Matthias Klose  <doko@cs.tu-berlin.de>
+
+	* gm2/patches/gcc/9.1.0/11-patches:  New file.
+          Provides langhook patches for Fortran, Go, D, Brig.
+
 2019-07-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/Make-lang.in:  backported gm2/Make-file.in from
