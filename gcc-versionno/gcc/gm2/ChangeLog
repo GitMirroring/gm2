@@ -1,3 +1,9 @@
+2019-07-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/Make-lang.in:  backported gm2/Make-file.in from
+          trunk.  Many changes which allow for parallel builds.
+          Many dependancies added and rules rewritten.
+
 2019-05-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/NEWS:  updated with information about 1.9.1.
