@@ -1,3 +1,13 @@
+2019-07-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/Make-lang.in:  (gm2.common-install) removed gm2m
+          from being installed in bin and rewritten the install
+          shell script.  Tools are installed without transformed
+          names into libexecsubdir.  Compiler is installed with
+          transformed name into bin.
+          Many parallel build fixes backported from trunk and
+	  dependancies fixed.
+
 2019-07-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* testsuite/lib/gm2.exp:  pass -fno-diagnostics-show-caret,

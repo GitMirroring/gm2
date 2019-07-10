@@ -41,6 +41,7 @@ GM2_MAKE_DEBUG=
 
 # Actual names to use when installing a native compiler.
 GM2_INSTALL_NAME = `echo gm2|sed '$(program_transform_name)'`
+GM2_TARGET_INSTALL_NAME = $(target_noncanonical)-$(shell echo gm2|sed '$(program_transform_name)')
 
 # Actual names to use when installing a cross-compiler.
 GM2_CROSS_NAME = `echo gm2|sed '$(program_transform_cross_name)'`
@@ -56,11 +57,10 @@ XGM2BUILD1 = ./stage1/gm2 -g -fm2-g
 XGCC = ./xgcc -B./
 
 # Define the name of target independent tools to be installed in $(bindir)
-# Names are subject to changes
+# Names are subject to change
 
-GM2_TARGET_INDEPENDENT_BIN_TOOLS = stage1/gm2/gm2m$(exeext) # stage1/gm2/h2def$(exeext)
-
-GM2_LINK_TOOLS = gm2lcc$(exeext) gm2l$(exeext) gm2lgen$(exeext) gm2lorder$(exeext)
+GM2_LINK_TOOLS = gm2lcc$(exeext) gm2l$(exeext) gm2lgen$(exeext) \
+                 gm2lorder$(exeext) gm2m$(exeext)
 
 GM2_LINK_TOOLS_BOOT = stage1/gm2/gm2lcc$(exeext) stage1/gm2/gm2l$(exeext) \
                       stage1/gm2/gm2lgen$(exeext) stage1/gm2/gm2lorder$(exeext)
@@ -103,8 +103,7 @@ TEXISRC = $(objdir)/gm2/images/gnu.eps \
 
 # Define the names for selecting GNU Modula-2 in LANGUAGES.
 gm2 m2 modula-2 modula2: xgm2$(exeext) xgcc$(exeext) cc1gm2$(exeext) \
-                 $(GCC_TOOLS_FOR_GM2) \
-                 $(GM2_TARGET_INDEPENDENT_BIN_TOOLS)
+                 $(GCC_TOOLS_FOR_GM2)
 
 GM2_PROG_DEP=xgm2$(exeext) xgcc$(exeext) cc1gm2$(exeext)
 
@@ -200,16 +199,13 @@ GM2_DIRS       = $(objdir)/gm2/gm2-compiler-boot \
 
 # Build hooks:
 
-gm2.all.build: xgm2$(exeext) stage1/gm2/cc1gm2$(exeext) \
-	$(GM2_LINK_TOOLS_BOOT) stage1/gm2/gm2m$(exeext) \
-	$(GM2_TARGET_INDEPENDENT_BIN_TOOLS) \
-	plugin/m2rte$(exeext).so
-
 gm2.all.cross: xgm2-cross$(exeext) stage1/gm2/cc1gm2$(exeext) \
-	$(GM2_LINK_TOOLS_BOOT) stage1/gm2/gm2m$(exeext) \
+	$(GM2_LINK_TOOLS) \
 	plugin/m2rte$(exeext).so
 
-gm2.start.encap: xgm2$(exeext)
+gm2.start.encap: xgm2$(exeext) stage1/gm2/cc1gm2$(exeext) \
+	$(GM2_LINK_TOOLS) \
+	plugin/m2rte$(exeext).so
 gm2.rest.encap:
 gm2.info: $(objdir)/gm2/gm2.info
 gm2.generated-manpages: gm2.man
@@ -365,34 +361,27 @@ $(GM2_LIB_DIR_LOG):
 $(GM2_LIB_DIR_PCO):
 	$(mkinstalldirs) $(GM2_LIB_DIR_PCO)
 
-gm2.install-common: installdirs $(GM2_LINK_TOOLS_BOOT) \
-        $(GM2_TARGET_INDEPENDENT_BIN_TOOLS)
-	if [ -f xgm2$(exeext) ]; then \
-          rm -f $(DESTDIR)$(bindir)/$(GM2_INSTALL_NAME)$(exeext); \
-          $(INSTALL_PROGRAM) xgm2$(exeext) $(DESTDIR)$(bindir)/$(GM2_INSTALL_NAME)$(exeext); \
-          chmod a+x $(DESTDIR)$(bindir)/$(GM2_INSTALL_NAME)$(exeext); \
-          for tool in stage1/gm2/cc1gm2$(exeext) \
-                      $(GM2_LINK_TOOLS_BOOT) stage1/gm2/gm2m$(exeext) ; do \
-            toolbase=`basename $$tool` ; \
-            tool_transformed_name=`echo $$toolbase|sed '$(program_transform_name)'`; \
-            if [ -f $$tool ]; then \
-              rm -f $(DESTDIR)$(libexecsubdir)/$$tool_transformed_name; \
-              $(INSTALL_PROGRAM) $$tool $(DESTDIR)$(libexecsubdir)/$$tool_transformed_name; \
-              chmod a+x $(DESTDIR)$(libexecsubdir)/$$tool_transformed_name; \
-            else \
-              echo "odd cannot find $$tool" ; \
-            fi ; \
-          done ; \
-	fi ; \
-        for tool in $(GM2_TARGET_INDEPENDENT_BIN_TOOLS); do \
-          toolbase=`basename $$tool` ; \
-          tool_transformed_name=`echo $$toolbase|sed '$(program_transform_name)'`; \
-          if [ -f $$tool$(exeext) ]; then \
-            rm -f $(DESTDIR)$(bindir)/$$tool_transformed_name; \
-            $(INSTALL_PROGRAM) $$tool$(exeext) $(DESTDIR)$(bindir)/$$tool_transformed_name; \
-            chmod a+x $(DESTDIR)$(bindir)/$$tool_transformed_name; \
-          fi ; \
-        done
+gm2.install-common: installdirs
+	-rm -f $(DESTDIR)$(bindir)/$(GM2_INSTALL_NAME)$(exeext)
+	$(INSTALL_PROGRAM) xgm2$(exeext) $(DESTDIR)$(bindir)/$(GM2_INSTALL_NAME)$(exeext)
+	-if test -f cc1gm2$(exeext); then \
+	  if test -f gm2-cross$(exeext); then \
+	    :; \
+	  else \
+	    rm -f $(DESTDIR)$(bindir)/$(GM2_TARGET_INSTALL_NAME)$(exeext); \
+	    ( cd $(DESTDIR)$(bindir) && \
+	      $(LN) $(GM2_INSTALL_NAME)$(exeext) $(GM2_TARGET_INSTALL_NAME)$(exeext) ); \
+	  fi; \
+	fi
+	-for tool in cc1gm2$(exeext) $(GM2_LINK_TOOLS); do \
+             if [ -f $$tool ]; then \
+               rm -f $(DESTDIR)$(libexecsubdir)/$$tool; \
+               $(INSTALL_PROGRAM) $$tool $(DESTDIR)$(libexecsubdir)/$$tool; \
+               chmod a+x $(DESTDIR)$(libexecsubdir)/$$tool; \
+             else \
+               echo "cannot find $$tool" ; \
+             fi ; \
+         done
 
 gm2.install-info: installdirs
 	if [ -d gm2$(exeext) ] ; then \
@@ -445,7 +434,6 @@ gm2.install-with-gcc: $(INSTALL_HEADERS) gm2.install $(INSTALL_LIBGCC)
 gm2.uninstall:
 	-rm -rf $(bindir)/$(GM2_INSTALL_NAME)
 	-rm -rf $(bindir)/$(GM2_CROSS_NAME)
-	-rm -f $(bindir)/gm2m$(exeext)
 
 gm2.install-plugin: plugin/m2rte$(exeext).so
 	rm -f $(DESTDIR)$(plugin_bindir)/m2rte$(exeext).so
@@ -542,6 +530,7 @@ MC_ARGS= --olang=c++ \
  -I$(srcdir)/gm2/gm2-compiler \
  -I$(srcdir)/gm2/gm2-libiberty \
  -I$(srcdir)/gm2/gm2-gcc \
+ --quiet \
  $(MC_COPYRIGHT)
 
 MCDEPS=gm2/boot-bin/mc$(exeext)
@@ -630,6 +619,9 @@ gm2lgen$(exeext): stage1/gm2/gm2lgen$(exeext)
 	cp -p $< $@
 
 gm2lorder$(exeext): stage1/gm2/gm2lorder$(exeext)
+	cp -p $< $@
+
+gm2m$(exeext): stage1/gm2/gm2m$(exeext)
 	cp -p $< $@
 
 stage3/gm2/cc1gm2$(exeext): stage2/gm2/cc1gm2$(exeext) gm2/gm2-compiler-paranoid/m2flex.o \
@@ -1006,7 +998,7 @@ gm2/gm2-libs-boot/%.o: $(srcdir)/gm2/gm2-libs/%.mod $(MCDEPS) $(BUILD-BOOT-H)
 gm2/gm2-libs-boot/$(SRC_PREFIX)%.h: $(srcdir)/gm2/gm2-libs/%.def $(MCDEPS)
 	$(MC) -o=$@ $(srcdir)/gm2/gm2-libs/$*.def
 
-gm2/gm2-libs-boot/pthdummy.o: $(srcdir)/gm2/gm2-libs-ch/pthdummy.c
+gm2/gm2-libs-boot/pthdummy.o: $(srcdir)/gm2/gm2-libs-ch/pthdummy.c $(MCDEPS) gm2/gm2-libs/gm2-libs-host.h
 	$(CC) -c -DIN_GCC $(CFLAGS) -Igm2/gm2-libs -I$(srcdir)/gm2 -Igm2 -I. -Igm2/gm2-libs-boot $(INCLUDES) $< -o $@
 
 gm2/gm2-libs-boot/wrapc.o: $(srcdir)/gm2/gm2-libs-ch/wrapc.c gm2/gm2-libs-boot/$(SRC_PREFIX)wrapc.h gm2/gm2-libs/gm2-libs-host.h
@@ -1027,11 +1019,11 @@ gm2/gm2-libs-boot/dtoa.o: $(srcdir)/gm2/gm2-libs-ch/dtoa.c gm2/gm2-libs/gm2-libs
 gm2/gm2-libs-boot/ldtoa.o: $(srcdir)/gm2/gm2-libs-ch/ldtoa.c gm2/gm2-libs/gm2-libs-host.h
 	$(CC) -c $(CFLAGS) -Igm2/gm2-libs -I$(srcdir)/gm2 -Igm2 -I. -Igm2/gm2-libs-boot $(INCLUDES) $< -o $@
 
-gm2/gm2-libs-boot/termios.o: $(srcdir)/gm2/gm2-libs-ch/termios.c gm2/gm2-libs-boot/$(SRC_PREFIX)termios.h
+gm2/gm2-libs-boot/termios.o: $(srcdir)/gm2/gm2-libs-ch/termios.c gm2/gm2-libs-boot/$(SRC_PREFIX)termios.h gm2/gm2-libs/gm2-libs-host.h
 	$(CC) -c $(CFLAGS) -Igm2/gm2-libs -I$(srcdir)/gm2 -Igm2 -I. -Igm2/gm2-libs-boot $(INCLUDES) $< -o $@
 
 gm2/gm2-libs-boot/SysExceptions.o: $(srcdir)/gm2/gm2-libs-ch/SysExceptions.c \
-                                  gm2/gm2-libs-boot/$(SRC_PREFIX)SysExceptions.h
+                                  gm2/gm2-libs-boot/$(SRC_PREFIX)SysExceptions.h gm2/gm2-libs/gm2-libs-host.h
 	$(CC) -c $(CFLAGS) -Igm2/gm2-libs -I$(srcdir)/gm2 -Igm2 -I. -Igm2/gm2-libs-boot $(INCLUDES) $< -o $@
 
 gm2/gm2-libs-boot/SysStorage.o: $(srcdir)/gm2/gm2-libs/SysStorage.mod $(MCDEPS) $(BUILD-BOOT-H)
@@ -1454,19 +1446,19 @@ gm2/boot-bin/mklink$(exeext): $(srcdir)/gm2/tools-src/mklink.c
 	gcc -g -o $@ $<
 
 gm2/gm2-auto/pg.o: gm2/gm2-auto/pg.mod $(MCDEPS)
-	$(MC) -o=gm2/gm2-auto/pg.c gm2/gm2-auto/pg.mod
+	$(MC) --quiet -o=gm2/gm2-auto/pg.c gm2/gm2-auto/pg.mod
 	$(COMPILER) -c $(CFLAGS) -I$(srcdir)/gm2 -Igm2/gm2-libs-boot -Igm2/gm2-compiler-boot -I$(srcdir)/gm2/mc-boot-ch $(INCLUDES) gm2/gm2-auto/pg.c -o $@
 
 gm2/gm2-auto/pge.o: gm2/gm2-auto/pge.mod $(MCDEPS)
-	$(MC) -o=gm2/gm2-auto/pge.c gm2/gm2-auto/pge.mod
+	$(MC) --quiet -o=gm2/gm2-auto/pge.c gm2/gm2-auto/pge.mod
 	$(COMPILER) -c $(CFLAGS) -I$(srcdir)/gm2 -Igm2/gm2-libs-boot -Igm2/gm2-compiler-boot -I$(srcdir)/gm2/mc-boot-ch $(INCLUDES) gm2/gm2-auto/pge.c -o $@
 
 gm2/gm2-auto/%.o: gm2/gm2-auto/%.mod $(MCDEPS)
-	$(MC) -o=gm2/gm2-auto/$*.c gm2/gm2-auto/$*.mod
+	$(MC) --quiet -o=gm2/gm2-auto/$*.c gm2/gm2-auto/$*.mod
 	$(COMPILER) -c $(CFLAGS) -Igm2 -I. -Igm2/gm2-libs-boot -Igm2/gm2-compiler-boot -I$(srcdir)/gm2/mc-boot-ch $(INCLUDES) gm2/gm2-auto/$*.c -o $@
 
 gm2/gm2-compiler-boot/$(SRC_PREFIX)%.h: $(srcdir)/gm2/gm2-compiler-boot/%.def $(MCDEPS)
-	$(MC) -o=$@ $(srcdir)/gm2/gm2-compiler-boot/$*.def
+	$(MC) --quiet -o=$@ $(srcdir)/gm2/gm2-compiler-boot/$*.def
 
 
 #
@@ -1912,10 +1904,10 @@ stage1/gm2/cc1plus$(exeext): cc1plus$(exeext)
 stage1/gm2/gm2l$(exeext): \
      gm2/boot-bin/mklink$(exeext) gm2/boot-bin/mc$(exeext) \
      gm2/gm2-libs-boot/libgm2.a gm2/gm2-compiler-boot/gm2l.o \
-     gm2/gm2-tools/m2flex.o \
-     $(GM2_LIBS_BOOT)
-	unset CC ; $(M2LINK) -s --g++ --exit --name mod_init.c $(srcdir)/gm2/init/gm2linit
-	mv mod_init.c gm2/gm2-compiler-boot/gm2l_init.c
+     gm2/gm2-tools/m2flex.o  \
+     $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS)
+	unset CC ; $(M2LINK) -s --g++ --exit --name gm2l_init.c $(srcdir)/gm2/init/gm2linit
+	mv gm2l_init.c gm2/gm2-compiler-boot/gm2l_init.c
 	$(COMPILER) -c -g gm2/gm2-compiler-boot/gm2l_init.c -o gm2/gm2-compiler-boot/gm2l_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               gm2/gm2-compiler-boot/gm2l_init.o \
@@ -1926,9 +1918,9 @@ stage1/gm2/gm2lcc$(exeext): \
      gm2/boot-bin/mklink$(exeext) gm2/boot-bin/mc$(exeext) \
      gm2/gm2-tools/m2flex.o \
      gm2/gm2-libs-boot/libgm2.a gm2/gm2-compiler-boot/gm2lcc.o \
-     $(GM2_LIBS_BOOT)
-	unset CC ; $(M2LINK) -s --g++ --exit --name mod_init.c $(srcdir)/gm2/init/gm2lccinit
-	mv mod_init.c gm2/gm2-compiler-boot/gm2lcc_init.c
+     $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS)
+	unset CC ; $(M2LINK) -s --g++ --exit --name gm2lcc_init.c $(srcdir)/gm2/init/gm2lccinit
+	mv gm2lcc_init.c gm2/gm2-compiler-boot/gm2lcc_init.c
 	$(COMPILER) -c -g gm2/gm2-compiler-boot/gm2lcc_init.c -o gm2/gm2-compiler-boot/gm2lcc_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               gm2/gm2-compiler-boot/gm2lcc_init.o \
@@ -1938,9 +1930,10 @@ stage1/gm2/gm2lcc$(exeext): \
 stage1/gm2/gm2lgen$(exeext): \
      gm2/boot-bin/mklink$(exeext) gm2/boot-bin/mc$(exeext) \
      gm2/gm2-tools/m2flex.o \
-     gm2/gm2-libs-boot/libgm2.a gm2/gm2-compiler-boot/gm2lgen.o
-	unset CC ; $(M2LINK) -s --g++ --exit --name mod_init.c $(srcdir)/gm2/init/gm2lgeninit
-	mv mod_init.c gm2/gm2-compiler-boot/gm2lgen_init.c
+     gm2/gm2-libs-boot/libgm2.a gm2/gm2-compiler-boot/gm2lgen.o \
+     $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS)
+	unset CC ; $(M2LINK) -s --g++ --exit --name gm2lgen_init.c $(srcdir)/gm2/init/gm2lgeninit
+	mv gm2lgen_init.c gm2/gm2-compiler-boot/gm2lgen_init.c
 	$(COMPILER) -c -g gm2/gm2-compiler-boot/gm2lgen_init.c -o gm2/gm2-compiler-boot/gm2lgen_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               gm2/gm2-compiler-boot/gm2lgen_init.o \
@@ -1951,9 +1944,9 @@ stage1/gm2/gm2lorder$(exeext): \
      gm2/boot-bin/mklink$(exeext) gm2/boot-bin/mc$(exeext) \
      gm2/gm2-libs-boot/libgm2.a gm2/gm2-compiler-boot/gm2lorder.o \
      gm2/gm2-tools/m2flex.o \
-     $(GM2_LIBS_BOOT)
-	unset CC ; $(M2LINK) -s --g++ --exit --name mod_init.c $(srcdir)/gm2/init/gm2lorderinit
-	mv mod_init.c gm2/gm2-compiler-boot/gm2lorder_init.c
+     $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS)
+	unset CC ; $(M2LINK) -s --g++ --exit --name gm2lorder_init.c $(srcdir)/gm2/init/gm2lorderinit
+	mv gm2lorder_init.c gm2/gm2-compiler-boot/gm2lorder_init.c
 	$(COMPILER) -c -g gm2/gm2-compiler-boot/gm2lorder_init.c -o gm2/gm2-compiler-boot/gm2lorder_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               gm2/gm2-compiler-boot/gm2lorder_init.o \
@@ -1964,9 +1957,9 @@ stage1/gm2/gm2m$(exeext): \
      gm2/boot-bin/mklink$(exeext) gm2/boot-bin/mc$(exeext) \
      gm2/gm2-libs-boot/libgm2.a gm2/gm2-compiler-boot/gm2m.o \
      gm2/gm2-tools/m2flex.o \
-     $(GM2_LIBS_BOOT)
-	unset CC ; $(M2LINK) -s --g++ --exit --name mod_init.c $(srcdir)/gm2/init/gm2minit
-	mv mod_init.c gm2/gm2-compiler-boot/gm2m_init.c
+     $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS)
+	unset CC ; $(M2LINK) -s --g++ --exit --name gm2m_init.c $(srcdir)/gm2/init/gm2minit
+	mv gm2m_init.c gm2/gm2-compiler-boot/gm2m_init.c
 	$(COMPILER) -c -g gm2/gm2-compiler-boot/gm2m_init.c -o gm2/gm2-compiler-boot/gm2m_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               gm2/gm2-compiler-boot/gm2m_init.o \
@@ -2081,6 +2074,7 @@ BUILD-PPG-O = $(PPG-INTERFACE-C:%.c=gm2/gm2-ppg-boot/$(SRC_PREFIX)%.o) \
               $(PPG-SRC:%.mod=gm2/gm2-ppg-boot/$(SRC_PREFIX)%.o)
 
 MCC_ARGS= --olang=c \
+ --quiet \
  --h-file-prefix=$(SRC_PREFIX) \
  -I$(srcdir)/gm2/gm2-libs \
  -I$(srcdir)/gm2/gm2-compiler \
