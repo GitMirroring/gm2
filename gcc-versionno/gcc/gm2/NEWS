@@ -1,6 +1,11 @@
 This file describes recent user-visible changes in gm2.  Bug fixes are
 not described.  There are more details in the man and info pages.
 
+VERSION 1.9.2
+=============
+
+* release of GNU Modula-2 with gcc-9.2.
+
 VERSION 1.9.1
 =============
 

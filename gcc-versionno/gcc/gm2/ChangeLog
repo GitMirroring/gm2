@@ -1,5 +1,27 @@
 2019-08-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
+	* New branch gcc_9_2_0_gm2
+	* gm2/configure.in:  changed release number to 1.9.2.
+	* gm2/gm2-libs/config-host.in:  changed release number to 1.9.2.
+	* gm2/version.c:  changed release number to 1.9.2.
+	* gm2/patches/gcc/9.2.0/01-patches:  New file.
+	* gm2/patches/gcc/9.2.0/02-patches:  New file.
+	* gm2/patches/gcc/9.2.0/03-patches:  New file.
+	* gm2/patches/gcc/9.2.0/04-patches:  New file.
+	* gm2/patches/gcc/9.2.0/05-patches:  New file.
+	* gm2/patches/gcc/9.2.0/06-patches:  New file.
+	* gm2/patches/gcc/9.2.0/07-patches:  New file.
+	* gm2/patches/gcc/9.2.0/08-patches:  New file.
+	* gm2/patches/gcc/9.2.0/09-patches:  New file.
+	* gm2/patches/gcc/9.2.0/10-patches:  New file.
+	* gm2/patches/gcc/9.2.0/11-patches:  New file.
+	* gm2/patches/gcc/9.2.0/12-patches:  New file.
+	* gm2/patches/gcc/9.2.0/13-patches:  New file.
+	* gm2/patches/gcc/9.2.0/14-patches:  New file.
+	* gm2/patches/gcc/9.2.0/15-patches:  New file.
+
+2019-08-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
 	* gm2/gm2-libs-iso/SYSTEM.mod:  (RotateVal)
           added extra comment.  RotateCount is truncated to
 	  modulus set size.
@@ -1284,7 +1306,7 @@
 	* gm2/patches/gcc/trunk/09-patches:  New file.
 	* gm2/patches/gcc/trunk/10-patches:  New file.
 	* gm2/patches/gcc/trunk/11-patches:  New file.
-
+`
 2018-07-30      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2spec.c:  (fe_generate_option) do not duplicate the old
