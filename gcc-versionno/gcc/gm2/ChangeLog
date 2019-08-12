@@ -4,6 +4,7 @@
 	* gm2/configure.in:  changed release number to 1.9.2.
 	* gm2/gm2-libs/config-host.in:  changed release number to 1.9.2.
 	* gm2/version.c:  changed release number to 1.9.2.
+	* gm2/NEWS:  added reference to 1.9.2.
 	* gm2/patches/gcc/9.2.0/01-patches:  New file.
 	* gm2/patches/gcc/9.2.0/02-patches:  New file.
 	* gm2/patches/gcc/9.2.0/03-patches:  New file.
