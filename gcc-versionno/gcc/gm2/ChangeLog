@@ -1,4 +1,9 @@
-2019-08-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+2019-08-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/lang-specs.h:  added %d to the temporary
+          assembly file.
+
+2019-08-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* New branch gcc_9_2_0_gm2
 	* gm2/configure.in:  changed release number to 1.9.2.
