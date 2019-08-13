@@ -19,6 +19,7 @@ function checkGCC () {
 	6.4.0 )  BRANCH="gcc_6_4_0_gm2" ;;
 	8.2.0 )  BRANCH="gcc_8_2_0_gm2" ;;
 	9.1.0 )  BRANCH="gcc_9_1_0_gm2" ;;
+	9.2.0 )  BRANCH="gcc_9_2_0_gm2" ;;
 	none  )  BRANCH="" ;;
 	*     )  echo "it is unlikely that GNU Modula-2 will work with gcc-${GCC},"
                  echo "you need to edit produce-gcc-gm2-tree in the gm2 repository on the correct branch" ;;
