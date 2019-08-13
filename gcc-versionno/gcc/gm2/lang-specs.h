@@ -31,7 +31,7 @@ Boston, MA 02110-1301, USA.  */
                        %{MT*} %{MF*} -quiet "
 
 #define GM2CC(INPUT,OUTPUT) \
-  "%{!fno-exceptions:cc1plus;:cc1} " GM2CC_OPTIONS " " INPUT " -o %b_m2.s \n\
+  "%{!fno-exceptions:cc1plus;:cc1} " GM2CC_OPTIONS " " INPUT " -o %d%b_m2.s \n\
   " AS("%b_m2.s",OUTPUT) " "
 
 #define GM2LCC(OBJECT,LST) \
