@@ -1,3 +1,8 @@
+2019-08-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/m2-link-support.h:  (GM2CC) added %d to the
+          temporary assembly file.
+
 2019-06-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/patches/gcc/gcc-trunk/01-02-patches:  (Regenerated).
