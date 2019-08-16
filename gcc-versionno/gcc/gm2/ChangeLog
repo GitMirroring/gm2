@@ -1,3 +1,9 @@
+2019-08-16      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/Make-lang.in:  (gm2/pge) added -lgcov.
+          (gm2/pg) added -lgcov.  (gm2/ppg)
+          added -lgcov.  (gm2/boot-bin/mc) added -lgcov.
+
 2019-08-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/Make-lang.in:  (check-gm2) removed, use inbuilt
