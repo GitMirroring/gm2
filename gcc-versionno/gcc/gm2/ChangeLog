@@ -1,3 +1,8 @@
+2019-09-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/tools-src/def2texi.py:  replaced print((x)) with
+	  print(x).
+
 2019-09-04      Matthias Klose  <doko@cs.tu-berlin.de>
 
 	* gm2/examples/gravity/testsim.py:  python2 to 3 conversion.
