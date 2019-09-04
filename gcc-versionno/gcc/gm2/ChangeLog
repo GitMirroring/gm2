@@ -1,3 +1,17 @@
+2019-09-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/examples/pge/pge2d.py:  removed.
+	* gm2/Make-lang.in:  convert source build rules to use
+          $(STAMP).  (gm2/gm2version.c) rewritten for $(STAMP).
+          (gm2.pod) rewritten for $(STAMP).
+          (gm2/gm2-libs.texi) rewritten for $(STAMP).
+          (gm2/gm2-ebnf.texi) rewritten for $(STAMP).
+          (gm2/SYSTEM-pim.texi) rewritten for $(STAMP).
+          (gm2/SYSTEM-iso.texi) rewritten for $(STAMP).
+          (gm2/Builtins.texi) rewritten for $(STAMP).
+          (gm2/version.texi) rewritten for $(STAMP).
+          (gm2/gm2-libs-boot/pthdummy.o) removed $(MCDEPS).
+
 2019-08-22      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/Make-lang.in:  added $(srcdir) to prevent
