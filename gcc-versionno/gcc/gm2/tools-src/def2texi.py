@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 
 # Copyright (C) 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008 2009,
 #               2010
@@ -24,7 +24,6 @@
 import sys
 import os
 import glob
-import string
 import getopt
 
 libraryClassifications = [['gm2-libs','Base libraries',
@@ -59,12 +58,12 @@ def displayLibraryClass():
     l = libraryClassifications[i]
 
     while True:
-        print "@node " + l[1] + ", " + next + ", " + previous + ", " + up
-        print "@section " + l[1]
-        print ""
+        print(("@node " + l[1] + ", " + next + ", " + previous + ", " + up))
+        print(("@section " + l[1]))
+        print("")
         displayModules(l[1], l[0], buildDir, sourceDir)
-        print ""
-        print "@c ---------------------------------------------------------------------"
+        print("")
+        print("@c ---------------------------------------------------------------------")
         previous = l[1]
         i += 1
         if i == len(libraryClassifications):
@@ -80,14 +79,14 @@ def displayLibraryClass():
 #
 
 def displayMenu():
-    print "@menu"
+    print("@menu")
     for l in libraryClassifications:
-        print "* " + l[1] + "::" + l[2]
-    print "@end menu"
+        print(("* " + l[1] + "::" + l[2]))
+    print("@end menu")
 
-    print "\n"
-    print "@c ====================================================================="
-    print "\n"
+    print("\n")
+    print("@c =====================================================================")
+    print("\n")
 
 
 #
@@ -95,7 +94,7 @@ def displayMenu():
 #
 
 def removeInitialComments (file, line):
-    while (string.find(line, "*)") == -1):
+    while (line.find("*)") == -1):
         line = file.readline()
         
 #
@@ -104,30 +103,29 @@ def removeInitialComments (file, line):
 #
 
 def removeFields (file, line):
-    while (string.find(line, "*)") == -1):
-        if (string.find(line, "Author") != -1) and (string.find(line, ":") != -1):
+    while (line.find("*)") == -1):
+        if (line.find("Author") != -1) and (line.find(":") != -1):
             line = file.readline()
-        elif (string.find(line, "Last edit") != -1) and (string.find(line, ":") != -1):
+        elif (line.find("Last edit") != -1) and (line.find(":") != -1):
             line = file.readline()
-        elif (string.find(line, "LastEdit") != -1) and (string.find(line, ":") != -1):
+        elif (line.find("LastEdit") != -1) and (line.find(":") != -1):
             line = file.readline()
-        elif (string.find(line, "Last update") != -1) and (string.find(line, ":") != -1):
+        elif (line.find("Last update") != -1) and (line.find(":") != -1):
             line = file.readline()
-        elif (string.find(line, "Date") != -1) and (string.find(line, ":") != -1):
+        elif (line.find("Date") != -1) and (line.find(":") != -1):
             line = file.readline()
-        elif (string.find(line, "Title") != -1) and (string.find(line, ":") != -1):
+        elif (line.find("Title") != -1) and (line.find(":") != -1):
             line = file.readline()
-        elif (string.find(line, "Revision") != -1) and (string.find(line, ":") != -1):
+        elif (line.find("Revision") != -1) and (line.find(":") != -1):
             line = file.readline()
-        elif (string.find(line, "System") != -1) and (string.find(line, ":") != -1) and (string.find(line, "Description:") == -1):
+        elif (line.find("System") != -1) and (line.find(":") != -1) and (line.find("Description:") == -1):
             line = file.readline()
-        elif (string.find(line, "SYSTEM") != -1) and (string.find(line, ":") != -1) and (string.find(line, "Description:") == -1):
+        elif (line.find("SYSTEM") != -1) and (line.find(":") != -1) and (line.find("Description:") == -1):
             line = file.readline()
         else:
-	    print string.replace(string.replace(string.rstrip(line),
-                                            "{", "@{"), "}", "@}")
+            print((line.rstrip().replace("{", "@{").replace("}", "@}")))
             line = file.readline()
-    print string.rstrip(line)
+    print((line.rstrip()))
 
 
 #
@@ -137,7 +135,7 @@ def removeFields (file, line):
 def checkIndex (line):
     global inVar, inType, inConst
     
-    words = string.split(line)
+    words = line.split()
     procedure = ""
     if (len(words)>1) and (words[0] == "PROCEDURE"):
         inConst = False
@@ -168,48 +166,48 @@ def checkIndex (line):
         inVar = False
 
     if inVar:
-        words = string.split(line, ',')
+        words = line.split(',')
         for word in words:
-            word = string.lstrip(word)
+            word = word.lstrip()
             if word != "":
-                if string.find(word, ':') == -1:
-                    print "@findex " + word + " (var)"
+                if word.find(':') == -1:
+                    print(("@findex " + word + " (var)"))
                 elif len(word)>0:
-                    var = string.split(word, ':')
+                    var = word.split(':')
                     if len(var)>0:
-                        print "@findex " + var[0] + " (var)"
+                        print(("@findex " + var[0] + " (var)"))
 
     if inType:
-        words = string.lstrip(line)
-        if string.find(words, '=') != -1:
-            word = string.split(words, "=")
+        words = line.lstrip()
+        if words.find('=') != -1:
+            word = words.split("=")
             if (len(word[0])>0) and (word[0][0] != '_'):
-                print "@findex " + string.rstrip(word[0]) + " (type)"
+                print(("@findex " + word[0].rstrip() + " (type)"))
         else:
-            word = string.split(words)
+            word = words.split()
             if (len(word)>1) and (word[1] == ';'):
                 # hidden type
                 if (len(word[0])>0) and (word[0][0] != '_'):
-                    print "@findex " + string.rstrip(word[0]) + " (type)"
+                    print(("@findex " + word[0].rstrip() + " (type)"))
 
     if inConst:
-        words = string.split(line, ';')
+        words = line.split(';')
         for word in words:
-            word = string.lstrip(word)
+            word = word.lstrip()
             if word != "":
-                if string.find(word, '=') != -1:
-                    var = string.split(word, '=')
+                if word.find('=') != -1:
+                    var = word.split('=')
                     if len(var)>0:
-                        print "@findex " + var[0] + " (const)"
+                        print(("@findex " + var[0] + " (const)"))
 
     if procedure != "":
-        name = string.split(procedure, "(")
+        name = procedure.split("(")
         if name[0] != "":
             proc = name[0]
             if proc[-1] == ";":
                 proc = proc[:-1]
             if proc != "":
-                print "@findex " + proc
+                print(("@findex " + proc))
 
 
 #
@@ -217,40 +215,39 @@ def checkIndex (line):
 #
 
 def parseDefinition (dir, source, build, file, needPage):
-    print ""
+    print("")
     f = open(findFile(dir, build, source, file), 'r')
     initState()
     line = f.readline()
-    while (string.find(line, "(*") != -1):
+    while (line.find("(*") != -1):
         removeInitialComments(f, line)
         line = f.readline()
 
-    while (string.find(line, "DEFINITION") == -1):
+    while (line.find("DEFINITION") == -1):
         line = f.readline()
 
-    print "@example"
-    print string.rstrip(line)
+    print("@example")
+    print((line.rstrip()))
     line = f.readline()
-    if len(string.rstrip(line)) == 0:
-        print string.replace(string.replace(string.rstrip(line),
-                                            "{", "@{"), "}", "@}")
+    if len(line.rstrip()) == 0:
+        print((line.rstrip().replace("{", "@{").replace("}", "@}")))
         line = f.readline()
-        if (string.find(line, "(*") != -1):
+        if (line.find("(*") != -1):
             removeFields(f, line)
         else:
-            print string.rstrip(line)
+            print((line.rstrip()))
     else:
-        print string.rstrip(line)
+        print((line.rstrip()))
 
     line = f.readline()
     while line:
-	line = string.rstrip(line)
-	checkIndex(line)
-        print string.replace(string.replace(line, "{", "@{"), "}", "@}")
+        line = line.rstrip()
+        checkIndex(line)
+        print((line.replace("{", "@{").replace("}", "@}")))
         line = f.readline()
-    print "@end example"
+    print("@end example")
     if needPage:
-        print "@page"
+        print("@page")
     f.close()
 
 def parseModules (up, dir, build, source, listOfModules):
@@ -262,10 +259,10 @@ def parseModules (up, dir, build, source, listOfModules):
         next = ""
 
     while i<len(listOfModules):
-       print "@node " + dir + "/" + listOfModules[i][:-4] + ", " + next + ", " + previous + ", " + up
-       print "@subsection " + dir + "/" + listOfModules[i][:-4]
+       print(("@node " + dir + "/" + listOfModules[i][:-4] + ", " + next + ", " + previous + ", " + up))
+       print(("@subsection " + dir + "/" + listOfModules[i][:-4]))
        parseDefinition(dir, source, build, listOfModules[i], True)
-       print "\n"
+       print("\n")
        previous = dir + "/" + listOfModules[i][:-4]
        i = i + 1
        if i+1<len(listOfModules):
@@ -282,7 +279,7 @@ def doCat (name):
     file = open(name, 'r')
     line = file.readline()
     while line:
-        print string.rstrip(line)
+        print((line.rstrip()))
         line = file.readline()
     file.close()
 
@@ -293,20 +290,20 @@ def doCat (name):
 #
 
 def moduleMenu (dir, build, source):
-    print "@menu"
+    print("@menu")
     listOfFiles = []
     if os.path.exists(os.path.join(source, dir)):
         listOfFiles += os.listdir(os.path.join(source, dir))
     if os.path.exists(os.path.join(source, dir)):
         listOfFiles += os.listdir(os.path.join(build, dir))
-    listOfFiles = dict.fromkeys(listOfFiles).keys()
+    listOfFiles = list(dict.fromkeys(listOfFiles).keys())
     listOfFiles.sort()
     for file in listOfFiles:
         if foundFile(dir, build, source, file):
             if (len(file)>4) and (file[-4:] == '.def'):
-                print "* " + dir + "/" + file[:-4] + "::" + file
-    print "@end menu"
-    print "\n"
+                print(("* " + dir + "/" + file[:-4] + "::" + file))
+    print("@end menu")
+    print("\n")
 
 
 #
@@ -347,7 +344,7 @@ def findFile (dir, build, source, file):
     name2 = os.path.join(os.path.join(source, dir), file)
     if os.path.exists(name2):
         return name2
-    print "file cannot be found in either " + name1 + " or " + name2
+    print(("file cannot be found in either " + name1 + " or " + name2))
     os.sys.exit(1)
 
 
@@ -367,7 +364,7 @@ def displayModules(up, dir, build, source):
             listOfFiles += os.listdir(os.path.join(source, dir))
         if os.path.exists(os.path.join(source, dir)):
             listOfFiles += os.listdir(os.path.join(build, dir))
-        listOfFiles = dict.fromkeys(listOfFiles).keys()
+        listOfFiles = list(dict.fromkeys(listOfFiles).keys())
         listOfFiles.sort()
         listOfModules = []
         for file in listOfFiles:
@@ -377,20 +374,20 @@ def displayModules(up, dir, build, source):
         listOfModules.sort()
         parseModules(up, dir, build, source, listOfModules)
     else:
-        print "directory " + dir + " not found in either " + build + " or " + source
+        print(("directory " + dir + " not found in either " + build + " or " + source))
 
 
 def displayCopyright ():
-    print "@c Copyright (C) 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008"
-    print "@c Free Software Foundation, Inc."
-    print """
+    print("@c Copyright (C) 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008")
+    print("@c Free Software Foundation, Inc.")
+    print("""
 @c Permission is granted to copy, distribute and/or modify this document
 @c under the terms of the GNU Free Documentation License, Version 1.2 or
 @c any later version published by the Free Software Foundation.
-"""
+""")
 
 def Usage():
-    print "def2texi.py [-h][-bbuilddir][-uupnode][-ffilename]"
+    print("def2texi.py [-h][-bbuilddir][-uupnode][-ffilename]")
     
 def collectArgs():
     buildDir="."
