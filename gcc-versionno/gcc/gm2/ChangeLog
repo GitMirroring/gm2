@@ -1,3 +1,9 @@
+2019-09-18      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/gm2-libs/FIO.mod:  bugfix via valgrind, off by one
+          error corrected.
+	* (mc) regenerated.
+
 2019-09-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/tools-src/def2texi.py:  replaced print((x)) with
