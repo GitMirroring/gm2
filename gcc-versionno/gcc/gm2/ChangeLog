@@ -1,3 +1,10 @@
+2019-09-21      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/mc/decl.mod:  huge amount of changes as the
+          varient record for intrinsics were being used
+          inconsistently.
+	* gm2/mc-boot:  regenerated.
+
 2019-09-18      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/gm2-libs/FIO.mod:  bugfix via valgrind, off by one
