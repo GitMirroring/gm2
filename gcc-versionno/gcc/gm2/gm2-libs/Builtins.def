@@ -1,3 +1,22 @@
+(* Builtins.def defines all gm2 built-in functions.
+
+Copyright (C) 2001-2019 Free Software Foundation, Inc.
+Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
+
+This file is part of GNU Modula-2.
+
+GNU Modula-2 is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+GNU Modula-2 is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with GNU Modula-2.  If not, see <https://www.gnu.org/licenses/>.  *)
 
 DEFINITION MODULE Builtins ;
 
@@ -176,18 +195,6 @@ PROCEDURE __BUILTIN__ strspn (s, accept: ADDRESS) : CARDINAL ;
 PROCEDURE __BUILTIN__ strcspn (s, accept: ADDRESS) : CARDINAL ;
 PROCEDURE __BUILTIN__ strchr (s: ADDRESS; c: INTEGER) : ADDRESS ;
 PROCEDURE __BUILTIN__ strrchr (s: ADDRESS; c: INTEGER) : ADDRESS ;
-
-(*
-   longjmp - this GCC builtin restricts the val to always 1.
-*)
-(* do not use these two builtins, as gcc, only really
-   anticipates that the Ada front end should use them
-   and it only uses them in its runtime exception handling.
-   We leave them here in the hope that someday they will
-   behave more like their libc counterparts.  *)
-
-PROCEDURE __BUILTIN__ longjmp (env: ADDRESS; val: INTEGER) ;
-PROCEDURE __BUILTIN__ setjmp (env: ADDRESS) : INTEGER ;
 
 
 (*

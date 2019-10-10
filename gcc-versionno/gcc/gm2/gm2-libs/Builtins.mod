@@ -634,17 +634,6 @@ BEGIN
    RETURN -1.0
 END huge_valf ;
 
-PROCEDURE __ATTRIBUTE__  __BUILTIN__ ((__builtin_longjmp)) longjmp (env: ADDRESS; val: INTEGER) ;
-BEGIN
-   (* empty, replaced internally by gcc *)
-END longjmp ;
-
-PROCEDURE __ATTRIBUTE__ __BUILTIN__ ((__builtin_setjmp)) setjmp (env: ADDRESS) : INTEGER ;
-BEGIN
-   (* empty, replaced internally by gcc *)
-   RETURN 0   (* keeps gm2 happy *)
-END setjmp ;
-
 
 (*
    frame_address - returns the address of the frame.
