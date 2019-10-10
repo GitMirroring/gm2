@@ -2,6 +2,8 @@
 
 	* gm2/m2.flex:  use time_t rather than long as the
           parameter type casted to 0.
+	* gm2/lang.opt:  frange, findex, fwholediv re-enabled.
+	* gm2/gm2-lang.c:  frange, findex, fwholediv re-enabled.
 
 2019-09-21      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

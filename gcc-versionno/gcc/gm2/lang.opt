@@ -82,6 +82,18 @@ fcase
 Modula-2
 turns on runtime checking to check whether a CASE statement requires an ELSE clause when on was not specified
 
+frange
+Modula-2
+turns on all range checking for numerical values
+
+findex
+Modula-2
+turns on all range checking for numerical values
+
+fwholediv
+Modula-2
+turns on all division and modulus by zero checking for ordinal values
+
 ffloatvalue
 Modula-2
 turns on runtime checking to check whether a floating point number is about to exceed range
