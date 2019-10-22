@@ -2592,7 +2592,7 @@ m2expr_BuildBinaryForeachWordDo (location_t location, tree type, tree op1,
 }
 
 /* Append DIGIT to NUM, a number of PRECISION bits being read in base
-BASE.  */
+   BASE.  */
 
 static int
 append_digit (unsigned HOST_WIDE_INT *low, HOST_WIDE_INT *high,
@@ -2600,8 +2600,8 @@ append_digit (unsigned HOST_WIDE_INT *low, HOST_WIDE_INT *high,
 {
   unsigned int shift;
   int overflow;
-  HOST_WIDE_INT add_high, res_high;
-  unsigned HOST_WIDE_INT add_low, res_low;
+  HOST_WIDE_INT add_high, res_high, test_high;
+  unsigned HOST_WIDE_INT add_low, res_low, test_low;
 
   switch (base)
     {
@@ -2643,13 +2643,16 @@ append_digit (unsigned HOST_WIDE_INT *low, HOST_WIDE_INT *high,
   else
     add_high = add_low = 0;
 
-  if (add_low + digit < add_low)
+  test_low = add_low + digit;
+  if (test_low < add_low)
     add_high++;
   add_low += digit;
 
-  if (res_low + add_low < res_low)
+  test_low = res_low + add_low;
+  if (test_low < res_low)
     add_high++;
-  if (res_high + add_high < res_high)
+  test_high = res_high + add_high;
+  if (test_high < res_high)
     overflow = TRUE;
 
   *low = res_low + add_low;
@@ -2711,15 +2714,16 @@ m2expr_interpret_integer (const char *str, unsigned int base,
 }
 
 /* Append DIGIT to NUM, a number of PRECISION bits being read in base
-BASE.  */
+   BASE.  */
+
 static int
 append_m2_digit (unsigned int *low, int *high, unsigned int digit,
                  unsigned int base)
 {
   unsigned int shift;
   int overflow;
-  int add_high, res_high;
-  unsigned int add_low, res_low;
+  int add_high, res_high, test_high;
+  unsigned int add_low, res_low, test_low;
 
   switch (base)
     {
@@ -2761,13 +2765,16 @@ append_m2_digit (unsigned int *low, int *high, unsigned int digit,
   else
     add_high = add_low = 0;
 
-  if (add_low + digit < add_low)
+  test_low = add_low + digit;
+  if (test_low < add_low)
     add_high++;
   add_low += digit;
 
-  if (res_low + add_low < res_low)
+  test_low = res_low + add_low;
+  if (test_low < res_low)
     add_high++;
-  if (res_high + add_high < res_high)
+  test_high = res_high + add_high;
+  if (test_high < res_high)
     overflow = TRUE;
 
   *low = res_low + add_low;
@@ -2777,10 +2784,10 @@ append_m2_digit (unsigned int *low, int *high, unsigned int digit,
 }
 
 /* interpret_m2_integer convert an integer constant into two integer
-constants.  Heavily borrowed from gcc/cppexp.c.  Note that this is a
-copy of the above code except that it uses `int' rather than
-HOST_WIDE_INT to allow gm2 to determine what Modula-2 base type to
-use for this constant.  */
+   constants.  Heavily borrowed from gcc/cppexp.c.  Note that this is a
+   copy of the above code except that it uses `int' rather than
+   HOST_WIDE_INT to allow gm2 to determine what Modula-2 base type to
+   use for this constant.  */
 
 int
 m2expr_interpret_m2_integer (const char *str, unsigned int base,

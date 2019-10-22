@@ -1,3 +1,21 @@
+2019-10-22      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/gm2-gcc/m2expr.c:  (append_digit) use temporary
+          variables to hold the intermediate results before testing
+          if they are less than the rhs.
+	* append_m2_digit:  (append_digit) use temporary
+          variables to hold the intermediate results before testing
+          if they are less than the rhs.
+	* gm2/gm2-libs-ch/dtoa.c:  (calcmaxsig) use memmove rather
+	  than strncpy.  (calcsign) use memmove rather
+          than strncpy.
+	* gm2/mc-boot-ch/Gdtoa.c:  (calcmaxsig) use memmove rather
+	  than strncpy.  (calcsign) use memmove rather
+          than strncpy.
+	* libgm2/libpim/dtoa.c:  (calcmaxsig) use memmove rather
+	  than strncpy.  (calcsign) use memmove rather
+          than strncpy.
+
 2019-10-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/m2.flex:  use time_t rather than long as the
