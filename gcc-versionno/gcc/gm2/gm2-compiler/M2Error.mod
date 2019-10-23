@@ -709,7 +709,7 @@ BEGIN
    END ;
    IF FlushAll(head, TRUE)
    THEN
-      ExitOnHalt(1) ;
+      ExitOnHalt (1) ;
       HALT
    END
 END FlushErrors ;
@@ -727,6 +727,7 @@ PROCEDURE FlushWarnings ;
 BEGIN
    IF FlushAll(head, FALSE)
    THEN
+      ExitOnHalt (1)
    END
 END FlushWarnings ;
 

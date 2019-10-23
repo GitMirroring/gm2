@@ -223,9 +223,13 @@ static void Init (void);
 static int Max (int i, int j)
 {
   if (i > j)
-    return i;
+    {
+      return i;
+    }
   else
-    return j;
+    {
+      return j;
+    }
 }
 
 static int Min (int i, int j)
@@ -234,9 +238,13 @@ static int Min (int i, int j)
    Max - returns the minimum: i or j.
   */
   if (i < j)
-    return i;
+    {
+      return i;
+    }
   else
-    return j;
+    {
+      return j;
+    }
 }
 
 
@@ -253,7 +261,9 @@ static Vector FindVector (int fd, VectorType t)
   while (v != NULL)
     {
       if ((v->type == t) && (v->File == fd))
-        return v;
+        {
+          return v;
+        }
       v = v->exists;
     }
   return NULL;
@@ -270,7 +280,9 @@ static Vector FindVectorNo (unsigned int vec)
 
   v = Exists;
   while ((v != NULL) && (v->no != vec))
-    v = v->exists;
+    {
+      v = v->exists;
+    }
   return v;
 }
 
@@ -288,9 +300,13 @@ static Vector FindPendingVector (unsigned int vec)
     {
       v = Pending.array[i-(COROUTINES_UnassignedPriority)];
       while ((v != NULL) && (v->no != vec))
-        v = v->pending;
+        {
+          v = v->pending;
+        }
       if ((v != NULL) && (v->no == vec))
-        return v;
+        {
+          return v;
+        }
     }
   return NULL;
 }
@@ -332,9 +348,12 @@ static void DumpPendingQueue (void)
       while (v != NULL)
         {
           if ((v->type == input) || (v->type == output))
-            libc_printf ((char *) "(fd=%d) (vec=%d)", 16, v->File, v->no);
+            {
+              libc_printf ((char *) "(fd=%d) (vec=%d)", 16, v->File, v->no);
+            }
           else if (v->type == time)
             {
+              /* avoid dangling else.  */
               Selective_GetTime (v->rel, &s, &m);
               Assertion_Assert (m < Microseconds);
               libc_printf ((char *) "time (%d.%6d secs)\\n", 20, s, m);
@@ -449,7 +468,9 @@ static void Init (void)
 
   Exists = NULL;
   for (p=COROUTINES_UnassignedPriority; p<=7; p++)
-    Pending.array[p-(COROUTINES_UnassignedPriority)] = NULL;
+    {
+      Pending.array[p-(COROUTINES_UnassignedPriority)] = NULL;
+    }
 }
 
 
@@ -463,7 +484,9 @@ unsigned int RTint_InitInputVector (int fd, unsigned int pri)
   Vector v;
 
   if (Debugging)
-    libc_printf ((char *) "InitInputVector fd = %d priority = %d\\n", 39, fd, pri);
+    {
+      libc_printf ((char *) "InitInputVector fd = %d priority = %d\\n", 39, fd, pri);
+    }
   v = FindVector (fd, (VectorType) input);
   if (v == NULL)
     {
@@ -480,7 +503,9 @@ unsigned int RTint_InitInputVector (int fd, unsigned int pri)
       return VecNo;
     }
   else
-    return v->no;
+    {
+      return v->no;
+    }
 }
 
 
@@ -509,7 +534,9 @@ unsigned int RTint_InitOutputVector (int fd, unsigned int pri)
       return VecNo;
     }
   else
-    return v->no;
+    {
+      return v->no;
+    }
 }
 
 
@@ -551,9 +578,13 @@ void RTint_ReArmTimeVector (unsigned int vec, unsigned int micro, unsigned int s
   Assertion_Assert (micro < Microseconds);
   v = FindVectorNo (vec);
   if (v == NULL)
-    M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 256, (char *) "ReArmTimeVector", 15, (char *) "cannot find vector supplied", 27);
+    {
+      M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 256, (char *) "ReArmTimeVector", 15, (char *) "cannot find vector supplied", 27);
+    }
   else
-    Selective_SetTime (v->rel, secs+DebugTime, micro);
+    {
+      Selective_SetTime (v->rel, secs+DebugTime, micro);
+    }
 }
 
 
@@ -570,7 +601,9 @@ void RTint_GetTimeVector (unsigned int vec, unsigned int *micro, unsigned int *s
 
   v = FindVectorNo (vec);
   if (v == NULL)
-    M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 280, (char *) "GetTimeVector", 13, (char *) "cannot find vector supplied", 27);
+    {
+      M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 280, (char *) "GetTimeVector", 13, (char *) "cannot find vector supplied", 27);
+    }
   else
     {
       Selective_GetTime (v->rel, secs, micro);
@@ -592,7 +625,9 @@ void * RTint_AttachVector (unsigned int vec, void * p)
 
   v = FindVectorNo (vec);
   if (v == NULL)
-    M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 305, (char *) "AttachVector", 12, (char *) "cannot find vector supplied", 27);
+    {
+      M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 305, (char *) "AttachVector", 12, (char *) "cannot find vector supplied", 27);
+    }
   else
     {
       l = v->arg;
@@ -621,7 +656,9 @@ void RTint_IncludeVector (unsigned int vec)
       /* avoid dangling else.  */
       v = FindVectorNo (vec);
       if (v == NULL)
-        M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 331, (char *) "IncludeVector", 13, (char *) "cannot find vector supplied", 27);
+        {
+          M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 331, (char *) "IncludeVector", 13, (char *) "cannot find vector supplied", 27);
+        }
       else
         {
           /* printf('including vector %d  (fd = %d)
@@ -644,7 +681,9 @@ void RTint_IncludeVector (unsigned int vec)
   else
     {
       if (Debugging)
-        libc_printf ((char *) "odd vector %d (fd %d) is already attached to the pending queue\\n", 64, vec, v->File);
+        {
+          libc_printf ((char *) "odd vector %d (fd %d) is already attached to the pending queue\\n", 64, vec, v->File);
+        }
       stop ();
     }
 }
@@ -662,22 +701,30 @@ void RTint_ExcludeVector (unsigned int vec)
 
   v = FindPendingVector (vec);
   if (v == NULL)
-    M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 372, (char *) "ExcludeVector", 13, (char *) "cannot find pending vector supplied", 35);
+    {
+      M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 372, (char *) "ExcludeVector", 13, (char *) "cannot find pending vector supplied", 35);
+    }
   else
     {
       /* printf('excluding vector %d
       ', vec) ;  */
       if (Pending.array[v->priority-(COROUTINES_UnassignedPriority)] == v)
-        Pending.array[v->priority-(COROUTINES_UnassignedPriority)] = Pending.array[v->priority-(COROUTINES_UnassignedPriority)]->pending;
+        {
+          Pending.array[v->priority-(COROUTINES_UnassignedPriority)] = Pending.array[v->priority-(COROUTINES_UnassignedPriority)]->pending;
+        }
       else
         {
           u = Pending.array[v->priority-(COROUTINES_UnassignedPriority)];
           while (u->pending != v)
-            u = u->pending;
+            {
+              u = u->pending;
+            }
           u->pending = v->pending;
         }
       if (v->type == time)
-        v->queued = FALSE;
+        {
+          v->queued = FALSE;
+        }
     }
 }
 
@@ -713,7 +760,9 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
   if (pri < (7))
     {
       if (Debugging)
-        DumpPendingQueue ();
+        {
+          DumpPendingQueue ();
+        }
       maxFd = -1;
       t = NULL;
       i = NULL;
@@ -742,7 +791,9 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
                         Selective_GetTime (v->abs_, &s, &m);
                         Assertion_Assert (m < Microseconds);
                         if (Debugging)
-                          libc_printf ((char *) "shortest delay is %d.%d\\n", 25, s, m);
+                          {
+                            libc_printf ((char *) "shortest delay is %d.%d\\n", 25, s, m);
+                          }
                         Selective_SetTime (t, s, m);
                         found = TRUE;
                       }
@@ -757,9 +808,13 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
           p -= 1;
         }
       if (! untilInterrupt)
-        Selective_SetTime (t, 0, 0);
+        {
+          Selective_SetTime (t, 0, 0);
+        }
       if (((untilInterrupt && (i == NULL)) && (o == NULL)) && ! found)
-        M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 592, (char *) "Listen", 6, (char *) "deadlock found, no more processes to run and no interrupts active", 65);
+        {
+          M2RTS_Halt ((char *) "../../gcc-versionno/gcc/gm2/gm2-libs/RTint.mod", 46, 592, (char *) "Listen", 6, (char *) "deadlock found, no more processes to run and no interrupts active", 65);
+        }
       /* printf('}
       ') ;  */
       if (((! found && (maxFd == -1)) && (i == NULL)) && (o == NULL))
@@ -778,7 +833,9 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
           SubTime (&s, &m, t, b4);
           Selective_SetTime (t, s, m);
           if (Debugging)
-            libc_printf ((char *) "select waiting for %u.%u seconds\\n", 34, s, m);
+            {
+              libc_printf ((char *) "select waiting for %u.%u seconds\\n", 34, s, m);
+            }
           do {
             r = pth_pth_select (maxFd+1, (void *) i, (void *) o, NULL, (void *) t);
             if (r == -1)
@@ -786,15 +843,23 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
                 libc_perror ((char *) "pth_select", 10);
                 r = pth_pth_select (maxFd+1, (void *) i, (void *) o, NULL, NULL);
                 if (r == -1)
-                  libc_perror ((char *) "pth_select timeout argument is faulty", 37);
+                  {
+                    libc_perror ((char *) "pth_select timeout argument is faulty", 37);
+                  }
                 r = pth_pth_select (maxFd+1, (void *) i, NULL, NULL, (void *) t);
                 if (r == -1)
-                  libc_perror ((char *) "pth_select output fd argument is faulty", 39);
+                  {
+                    libc_perror ((char *) "pth_select output fd argument is faulty", 39);
+                  }
                 r = pth_pth_select (maxFd+1, NULL, (void *) o, NULL, (void *) t);
                 if (r == -1)
-                  libc_perror ((char *) "pth_select input fd argument is faulty", 38);
+                  {
+                    libc_perror ((char *) "pth_select input fd argument is faulty", 38);
+                  }
                 else
-                  libc_perror ((char *) "pth_select maxFD+1 argument is faulty", 37);
+                  {
+                    libc_perror ((char *) "pth_select maxFD+1 argument is faulty", 37);
+                  }
               }
           } while (! (r != -1));
         }
@@ -855,7 +920,10 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
                             (*call.proc) (v->no, v->priority, v->arg);
                           }
                         else if (Debugging)
-                          libc_printf ((char *) "must wait longer as time has not expired\\n", 42);
+                          {
+                            /* avoid dangling else.  */
+                            libc_printf ((char *) "must wait longer as time has not expired\\n", 42);
+                          }
                       }
                     break;
 
@@ -868,15 +936,25 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
           p -= 1;
         }
       if (t != NULL)
-        t = Selective_KillTime (t);
+        {
+          t = Selective_KillTime (t);
+        }
       if (b4 != NULL)
-        t = Selective_KillTime (b4);
+        {
+          t = Selective_KillTime (b4);
+        }
       if (after != NULL)
-        t = Selective_KillTime (after);
+        {
+          t = Selective_KillTime (after);
+        }
       if (i != NULL)
-        i = Selective_KillSet (i);
+        {
+          i = Selective_KillSet (i);
+        }
       if (o != NULL)
-        o = Selective_KillSet (o);
+        {
+          o = Selective_KillSet (o);
+        }
     }
 }
 

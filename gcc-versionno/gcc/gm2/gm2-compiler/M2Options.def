@@ -77,7 +77,9 @@ EXPORT QUALIFIED SetReturnCheck, SetNilCheck, SetCaseCheck,
                  SetStatistics, SetWall,
                  CppProg, CppArg, CppCommandLine, CppRemember,
 		 SetDebugFunctionLineNumbers, DebugFunctionLineNumbers,
-		 SetGenerateStatementNote, GenerateStatementNote ;
+		 SetGenerateStatementNote, GenerateStatementNote,
+                 SetUnusedVariableChecking, SetUnusedParameterChecking,
+                 SetIndex, SetRange, SetWholeDiv ;
 
 
 VAR

@@ -5,20 +5,19 @@ Contributed by Gaius Mulley <gaius@glam.ac.uk>.
 
 This file is part of GNU Modula-2.
 
-GNU Modula-2 is free software; you can redistribute it and/or modify it under
-the terms of the GNU General Public License as published by the Free
-Software Foundation; either version 3, or (at your option) any later
-version.
+GNU Modula-2 is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 3, or (at your option)
+any later version.
 
-GNU Modula-2 is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or
-FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
-for more details.
+GNU Modula-2 is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+General Public License for more details.
 
-You should have received a copy of the GNU General Public License along
-with gm2; see the file COPYING.  If not, write to the Free Software
-Foundation, 51 Franklin Street, Fifth Floor,
-Boston, MA 02110-1301, USA. *)
+You should have received a copy of the GNU General Public License
+along with GNU Modula-2; see the file COPYING3.  If not see
+<http://www.gnu.org/licenses/>.  *)
 
 IMPLEMENTATION MODULE decl ; (*!m2pim*)
 
@@ -71,6 +70,9 @@ CONST
    debugDecl       = FALSE ;
    caseException   = TRUE ;
    returnException = TRUE ;
+   (* this is a work around to avoid ever having to handle dangling else.  *)
+   forceCompoundStatement = TRUE ;    (* TRUE will avoid dangling else, by always using {}.  *)
+
 
 TYPE
    language = (ansiC, ansiCP, pim4) ;
@@ -9080,7 +9082,7 @@ BEGIN
       setindent (p, getindent (p) + indentationC) ;
       outText (p, "{}  /* empty.  */\n") ;
       p := popPretty (p)
-   ELSIF isStatementSequence (s) AND isSingleStatement (s)
+   ELSIF isStatementSequence (s) AND isSingleStatement (s) AND (NOT forceCompoundStatement)
    THEN
       p := pushPretty (p) ;
       setindent (p, getindent (p) + indentationC) ;
@@ -9113,8 +9115,9 @@ BEGIN
    doExprC (p, s^.elsifF.expr) ;
    outText (p, ")\n") ;
    assert ((s^.elsifF.else = NIL) OR (s^.elsifF.elsif = NIL)) ;
-   IF hasIfAndNoElse (s^.elsifF.then) AND
-      ((s^.elsifF.else # NIL) OR (s^.elsifF.elsif # NIL))
+   IF forceCompoundStatement OR
+      (hasIfAndNoElse (s^.elsifF.then) AND
+       ((s^.elsifF.else # NIL) OR (s^.elsifF.elsif # NIL)))
    THEN
       (* avoid dangling else.  *)
       p := pushPretty (p) ;
@@ -9133,7 +9136,22 @@ BEGIN
    IF containsStatement (s^.elsifF.else)
    THEN
       outText (p, "else\n") ;
-      doCompoundStmt (p, s^.elsifF.else)
+      IF forceCompoundStatement
+      THEN
+         (* avoid dangling else.  *)
+         p := pushPretty (p) ;
+         setindent (p, getindent (p) + indentationC) ;
+         outText (p, "{\n") ;
+         p := pushPretty (p) ;
+         setindent (p, getindent (p) + indentationC) ;
+         outText (p, "/* avoid dangling else.  */\n") ;
+         doStatementSequenceC (p, s^.elsifF.else) ;
+         p := popPretty (p) ;
+         outText (p, "}\n") ;
+         p := popPretty (p)
+      ELSE
+         doCompoundStmt (p, s^.elsifF.else)
+      END
    ELSIF (s^.elsifF.elsif#NIL) AND isElsif (s^.elsifF.elsif)
    THEN
       doElsifC (p, s^.elsifF.elsif)
