@@ -16,6 +16,10 @@
           (gm2/gm2-pge/boot/$(SRC_PREFIX)pth.o) explicit rule.
 	* testsuite/gm2/iso/run/pass/unbounded.mod:  added many
           more asserts.
+	* gm2/Make-lang.in:  (gm2/gm2-gcc/%.o) added MCDEPS LIBDEPS.
+          (gm2/gm2-pge-boot/$(SRC_PREFIX)%.o) place C file into
+          gm2/gm2-pge-boot.  (gm2/gm2-pge-boot/%.o) place C file into
+	  gm2/gm2-pge-boot.
 
 2019-10-23      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
