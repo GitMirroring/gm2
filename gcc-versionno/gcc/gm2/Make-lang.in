@@ -461,7 +461,7 @@ gm2.uninstall:
 	-rm -rf $(bindir)/$(GM2_INSTALL_NAME)
 	-rm -rf $(bindir)/$(GM2_CROSS_NAME)
 
-gm2.install-plugin: plugin/m2rte$(exeext).so
+gm2.install-plugin:
 	rm -f $(DESTDIR)$(plugin_bindir)/m2rte$(exeext).so
 	mkdir -p $(DESTDIR)$(plugin_bindir)
 	$(INSTALL_PROGRAM) plugin/m2rte$(exeext).so $(DESTDIR)$(plugin_bindir)/m2rte$(exeext).so
@@ -603,7 +603,7 @@ SO=-O0 -g -fPIC
 # directly to the Modula-2 source.
 
                   # the C implementation module bridging the Modula-2 -> GCC
-GM2_C_OBJS          = gm2/gm2-lang.o \
+GM2_C_OBJS        = gm2/gm2-lang.o \
                     gm2/stor-layout.o \
                     gm2/m2pp.o \
                     gm2/gm2-gcc/m2assert.o \
@@ -2527,7 +2527,7 @@ gm2.maintainer-help: force
 	@echo "make gm2.maintainer-reconfigure    rebuild the configure scripts"
 	@echo "make gm2.maintainer-clean          clean pre-built images and texi files"
 
-GM2DISTFILES = CVS ChangeLog gm2/Make-lang.in README bnf config-lang.in \
+GM2DISTFILES = ChangeLog gm2/Make-lang.in README bnf config-lang.in \
             el gccgdbinit gccgm2.c gm2-gcc \
             gm2-auto gm2-compiler gm2-compiler-boot \
             gm2-gccinit gm2-libs gm2-libs-boot gm2-libs-ch gm2.texi gm2spec.c \
