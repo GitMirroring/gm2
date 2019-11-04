@@ -1,3 +1,13 @@
+2019-11-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libgm2/libcor/Makefile.am: (MULTIOSSUBDIR) quote test.
+	* libgm2/libiso/Makefile.am: (MULTIOSSUBDIR) quote test.
+	* libgm2/libpim/Makefile.am: (MULTIOSSUBDIR) quote test.
+	* libgm2/liblog/Makefile.am: (MULTIOSSUBDIR) quote test.
+	* libgm2/libmin/Makefile.am: (MULTIOSSUBDIR) quote test.
+	* libgm2/libulm/Makefile.am: (MULTIOSSUBDIR) quote test.
+	* libgm2/libpth/Makefile.am: (MULTIOSSUBDIR) quote test.
+
 2019-07-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libgm2/Makefile.am:  use $(MAKE) rather than make.
