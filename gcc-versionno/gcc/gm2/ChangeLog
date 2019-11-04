@@ -1,3 +1,8 @@
+2019-11-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2/Make-lang.in:  (gm2.all.cross) added
+          plugin/m2rte$(exeext).so as a dependency.
+
 2019-10-30      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/Make-lang.in:  pruned old comments.  (GM2_DIRS)
