@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/jit/jit-spec.c	2019-05-28 22:15:27.567416541 +0100
-+++ gcc-versionno/gcc/jit/jit-spec.c	2019-05-29 17:36:49.773426782 +0100
+--- gcc-versionno-orig/gcc/jit/jit-spec.c	2019-11-05 12:26:46.691712277 +0000
++++ gcc-versionno/gcc/jit/jit-spec.c	2019-11-05 12:41:01.570271486 +0000
 @@ -39,3 +39,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

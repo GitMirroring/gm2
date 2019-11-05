@@ -1,6 +1,6 @@
---- gcc-versionno-orig/Makefile.def	2019-05-28 22:33:03.786431313 +0100
-+++ gcc-versionno/Makefile.def	2019-06-06 20:05:25.389064754 +0100
-@@ -284,6 +284,8 @@
+--- gcc-versionno-orig/Makefile.def	2019-11-05 12:31:40.137844706 +0000
++++ gcc-versionno/Makefile.def	2019-11-05 12:41:01.542271664 +0000
+@@ -287,6 +287,8 @@
  flags_to_pass = { flag= GOCFLAGS_FOR_TARGET ; };
  flags_to_pass = { flag= GDC_FOR_TARGET ; };
  flags_to_pass = { flag= GDCFLAGS_FOR_TARGET ; };
@@ -9,7 +9,7 @@
  flags_to_pass = { flag= LD_FOR_TARGET ; };
  flags_to_pass = { flag= LIPO_FOR_TARGET ; };
  flags_to_pass = { flag= LDFLAGS_FOR_TARGET ; };
-@@ -612,6 +614,7 @@
+@@ -626,6 +628,7 @@
  				lib-check-target=check-target-libhsail-rt; };
  languages = { language=d;	gcc-check-target=check-d;
  				lib-check-target=check-target-libphobos; };

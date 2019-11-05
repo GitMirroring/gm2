@@ -1,6 +1,6 @@
---- gcc-versionno-orig/gcc/gcc.h	2019-05-28 22:15:19.368276992 +0100
-+++ gcc-versionno/gcc/gcc.h	2019-06-05 21:56:07.100326079 +0100
-@@ -72,9 +72,14 @@
+--- gcc-versionno-orig/gcc/gcc.h	2019-11-05 12:26:46.043716401 +0000
++++ gcc-versionno/gcc/gcc.h	2019-11-05 12:41:01.542271664 +0000
+@@ -73,9 +73,14 @@
  extern int do_spec (const char *);
  extern void record_temp_file (const char *, int, int);
  extern void set_input (const char *);
@@ -15,7 +15,7 @@
  /* Called before processing to change/add/remove arguments.  */
  extern void lang_specific_driver (struct cl_decoded_option **,
  				  unsigned int *, int *);
-@@ -96,4 +101,12 @@
+@@ -97,4 +102,12 @@
  					      void *user_data),
  				   void *user_data);
  

@@ -1,3 +1,21 @@
+2019-11-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc.c:  (lang_spec_function) declare as a vec.
+	Access methods appropriately changed for this data type.
+	* m2/patches/gcc/gcc-trunk/01-01-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-02-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-03-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-04-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-05-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-06-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-07-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-08-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-09-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-10-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-11-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-12-patches:  regenerated.
+	* m2/patches/gcc/gcc-trunk/01-13-patches:  regenerated.
+
 2019-08-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/m2-link-support.h:  (GM2CC) added %d to the

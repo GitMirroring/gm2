@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/fortran/gfortranspec.c	2019-05-28 22:27:32.773238257 +0100
-+++ gcc-versionno/gcc/fortran/gfortranspec.c	2019-05-29 12:10:01.323261736 +0100
+--- gcc-versionno-orig/gcc/fortran/gfortranspec.c	2019-11-05 12:31:03.350078837 +0000
++++ gcc-versionno/gcc/fortran/gfortranspec.c	2019-11-05 12:41:01.570271486 +0000
 @@ -448,3 +448,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */
