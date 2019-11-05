@@ -1,4 +1,4 @@
-# configure.in provides gm2spec.c with access to config values.
+# configure.ac provides gm2spec.c with access to config values.
 # Copyright (C) 2001-2019 Free Software Foundation, Inc.
 # Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
@@ -16,10 +16,7 @@
 # along with GCC; see the file COPYING3.  If not see
 # <http://www.gnu.org/licenses/>.
 
-# Process this file with autoconf to produce a configure script.
-
-AC_INIT(gm2config.h.in, 1.9.1, gm2@nongnu.org)
-AC_CONFIG_HEADER(gm2config.h:gm2config.h.in)
+AC_INIT(m2, [ ])
 AC_PATH_PROGS(AR_PATH, ${AR}, ar)
 
 AC_CHECK_PROGS(regex_flex, flex)
@@ -27,9 +24,11 @@ if test x$regex_flex = "x" ; then
     AC_MSG_ERROR([flex is required to build GNU Modula-2 (hint install flex).])
 fi
 
-AC_CHECK_FUNCS(stpcpy)
+AC_CHECK_FUNCS([stpcpy])
 
 AC_DEFINE_UNQUOTED(AR_PATH, "$AR_PATH", the path to target archiver)
 AC_PATH_PROGS(RANLIB_PATH, ${RANLIB}, ranlib)
 AC_DEFINE_UNQUOTED(RANLIB_PATH, "$RANLIB_PATH", the path to target ranlib)
+
+AC_CONFIG_HEADERS(gm2config.h, [echo timestamp > stamp-h])
 AC_OUTPUT

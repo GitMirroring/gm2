@@ -40,7 +40,7 @@ use ISO dialect of Modula-2
 
 flibs=
 Modula-2 Joined
-specify the library order, currently legal entries include: logitech, min, pim-coroutine, ulm, iso
+specify the library order using a comma separated list, the legal entries are: cor,iso,log,min,pim
 
 fm2-plugin
 Modula-2
@@ -90,9 +90,9 @@ fpim4
 Modula-2
 use PIM 4 dialect of Modula-2
 
-fno-pth
+fno-pthread
 Modula-2
-do not link against the pth library
+do not link against the pthread library
 
 ftarget-ar=
 Modula-2 Joined

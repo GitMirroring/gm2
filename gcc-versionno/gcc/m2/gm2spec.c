@@ -51,22 +51,6 @@ along with GCC; see the file COPYING3.  If not see
 #define MATH_LIBRARY "m"
 #endif
 
-#ifndef MATH_LIBRARY_PROFILE
-#define MATH_LIBRARY_PROFILE MATH_LIBRARY
-#endif
-
-#ifndef LIBSTDCXX
-#define LIBSTDCXX "stdc++"
-#endif
-
-#ifndef LIBSTDCXX_PROFILE
-#define LIBSTDCXX_PROFILE LIBSTDCXX
-#endif
-
-#ifndef LIBSTDCXX_STATIC
-#define LIBSTDCXX_STATIC NULL
-#endif
-
 #ifndef DIR_SEPARATOR
 #define DIR_SEPARATOR '/'
 #endif
@@ -108,13 +92,13 @@ int lang_specific_extra_outfiles = 0;
 typedef enum { iso, pim, ulm, min, logitech, pimcoroutine, maxlib } libs;
 
 /* The last entry in libraryName must be the longest string in the
-list.  This is the -flibs=name.  */
+   list.  This is the -flibs=name.  */
 static const char *libraryName[maxlib]
-    = { "iso", "pim", "ulm", "min", "log", "cor" };
+    = { "iso", "pim", "min", "log", "cor" };
 
 /* This matches the archive name for example libiso.a, libmin.a.  */
 static const char *archiveName[maxlib]
-    = { "iso", "gm2", "ulm", "min", "log", "cor" };
+    = { "iso", "gm2", "min", "log", "cor" };
 
 int lang_specific_pre_link (void);
 static void add_exec_prefix (void);
@@ -141,8 +125,8 @@ static void insert_option (unsigned int *in_decoded_options_count,
                            struct cl_decoded_option **in_decoded_options,
                            unsigned int position);
 #if defined(DEBUGGING)
-static void printOption (const char *desc,
-                         struct cl_decoded_option **in_decoded_options, int i);
+static void print_option (const char *desc,
+			  struct cl_decoded_option **in_decoded_options, int i);
 #endif
 static const char *gen_link_path (const char *libpath, const char *dialect);
 
@@ -171,18 +155,6 @@ static const char *B_path = NULL;
 #else
 #define TARGET_OBJECT_SUFFIX ".o"
 #endif
-
-/* assert, a simple assertion function.  */
-
-static void
-assert (int b)
-{
-  if (!b)
-    {
-      printf ("assert failed in gm2spec.c");
-      exit (1);
-    }
-}
 
 /* fe_generate_option, wrap up arg and pass it to fe_save_switch.  */
 
@@ -219,12 +191,12 @@ fe_generate_option (size_t opt_index, const char *arg, int joined)
       x[0] = xstrdup (arg);
       x[1] = NULL;
 
-      assert (opt_index != OPT_l);
+      gcc_assert (opt_index != OPT_l);
       fe_save_switch (opt, 1, x, 1, 0);
     }
 }
 
-/* find_executable_path, if argv0 references an executable filename
+/* Find_executable_path, if argv0 references an executable filename
    then use this path.  */
 
 static const char *
@@ -234,7 +206,7 @@ find_executable_path (const char *argv0)
     {
       const char *n = strrchr (argv0, DIR_SEPARATOR);
 
-      /* strip off the program name from argv0, but leave the DIR_SEPARATOR. */
+      /* Strip off the program name from argv0, but leave the DIR_SEPARATOR.  */
       if (n != NULL)
         {
           char *copy = xstrdup (argv0);
@@ -269,7 +241,7 @@ add_B_prefix (unsigned int *in_decoded_options_count ATTRIBUTE_UNUSED,
 
           printf ("going to add -B%s\n", path);
           for (i = 0; i < *in_decoded_options_count; i++)
-            printOption ("before add -B", in_decoded_options, i);
+            print_option ("before add -B", in_decoded_options, i);
 #endif
 
           fe_B_prefix (xstrdup (path));
@@ -277,7 +249,7 @@ add_B_prefix (unsigned int *in_decoded_options_count ATTRIBUTE_UNUSED,
 
 #if defined(DEBUGGING)
           for (i = 0; i < *in_decoded_options_count; i++)
-            printOption ("after add -B", in_decoded_options, i);
+            print_option ("after add -B", in_decoded_options, i);
 #endif
         }
     }
@@ -364,8 +336,8 @@ add_lib (size_t opt_index, const char *lib, int joined)
 
 #if defined(DEBUGGING)
 static void
-printOption (const char *desc, struct cl_decoded_option **in_decoded_options,
-             int i)
+print_option (const char *desc, struct cl_decoded_option **in_decoded_options,
+	      int i)
 {
   printf ("lang_specific_driver ");
   printf (desc);
@@ -417,7 +389,7 @@ insert_option (unsigned int *in_decoded_options_count,
 
   (*in_decoded_options_count)++;
 
-  assert (position <= (*in_decoded_options_count));
+  gcc_assert (position <= (*in_decoded_options_count));
 
   new_decoded_options
       = XNEWVEC (struct cl_decoded_option, (*in_decoded_options_count) + 1);
@@ -452,7 +424,7 @@ add_library (const char *libraryname, unsigned int *in_decoded_options_count,
     printf ("going to add -l%s at position=%d  count=%d\n", libraryname,
             position, *in_decoded_options_count);
     for (i = 0; i < *in_decoded_options_count; i++)
-      printOption ("before add_library", in_decoded_options, i);
+      print_option ("before add_library", in_decoded_options, i);
   }
 #endif
 
@@ -464,7 +436,7 @@ add_library (const char *libraryname, unsigned int *in_decoded_options_count,
     unsigned int i;
 
     for (i = 0; i < *in_decoded_options_count; i++)
-      printOption ("after add_library", in_decoded_options, i);
+      print_option ("after add_library", in_decoded_options, i);
   }
 #endif
   return 1;
@@ -516,7 +488,7 @@ build_archive_path (const char *libpath, const char *library)
 }
 
 /* build_archive, returns a string containing the a path to the
-   archive defined by, libpath, s, and, dialectLib.  */
+   archive defined by libpath and dialectLib.  */
 
 static char *
 build_archive (const char *library)
@@ -535,7 +507,7 @@ build_archive (const char *library)
 }
 
 /* add_default_combination, adds the correct link path and then the
-library name.  */
+   library name.  */
 
 static void
 add_default_combination (const char *libpath, const char *library,
@@ -678,7 +650,7 @@ add_default_includes (const char *libpath, const char *libraries)
 }
 
 /* build_fobject_path, returns a string containing the a path to the
-   objects defined by, libpath, s, and, dialectLib.  */
+   objects defined by libpath and dialectLib.  */
 
 static char *
 build_fobject_path (const char *prev, const char *libpath, const char *library)
@@ -969,9 +941,9 @@ check_gm2_root (void)
     }
   else if (gm2_prefix != NULL && !seen_fmakeall0)
 
-    /* no need to issue a warning if seen_fmakeall0 as the parent will
-    have set COMPILER_PATH and LIBRARY_PATH because of GM2_ROOT and users
-    should not be using -fmakeall0 as it is an internal option.  */
+    /* No need to issue a warning if seen_fmakeall0 as the parent will
+       have set COMPILER_PATH and LIBRARY_PATH because of GM2_ROOT and users
+       should not be using -fmakeall0 as it is an internal option.  */
     fprintf (stderr,
              "warning it is not advisible to set " GM2_PREFIX_ENV
              " as well as either " LIBRARY_PATH_ENV " or COMPILER_PATH\n");
@@ -1033,8 +1005,8 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
   unsigned int i;
 
   /* Nonzero if we saw a `-xfoo' language specification on the command
-  line.  This function will add a -xmodula-2 if the user has not
-  already placed one onto the command line.  */
+     line.  This function will add a -xmodula-2 if the user has not
+     already placed one onto the command line.  */
   int seen_x_flag = FALSE;
   const char *language = NULL;
 
@@ -1049,11 +1021,11 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
   const char *gm2ipath;
   const char *gm2opath;
 
-  /* By default, we throw on the math library if we have one.  */
-  int need_math = (MATH_LIBRARY[0] != '\0');
+  /* By default, we add on the math library if we have one.  */
+  int need_math = (strcmp (MATH_LIBRARY, "") == 0);
 
-  /* True if we should add -lpth to the command-line.  */
-  int need_pth = TRUE;
+  /* True if we should add -lpthread to the command-line.  */
+  int need_pthread = TRUE;
 
   /* True if we should add -fplugin=m2rte to the command-line.  */
   int need_plugin = TRUE;
@@ -1070,7 +1042,7 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
   for (i = 1; i < argc; i++)
     {
       if ((*in_decoded_options)[i].errors & CL_ERR_MISSING_ARG)
-        continue; /* Avoid examining arguments of options missing them.  */
+        continue;  /* Avoid examining arguments of options missing them.  */
 
       switch ((*in_decoded_options)[i].opt_index)
         {
@@ -1090,8 +1062,8 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
           seen_B = TRUE;
           B_path = (*in_decoded_options)[i].arg;
           break;
-        case OPT_fno_pth:
-          need_pth = FALSE;
+        case OPT_fno_pthread:
+          need_pthread = FALSE;
           break;
         case OPT_fno_m2_plugin:
           need_plugin = FALSE;
@@ -1100,8 +1072,8 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
     }
 
   /* -fmakeall implies that the first invoked driver only does the link
-  and should leave all compiles to the makefile otherwise we will try
-  and link two main applications.  */
+     and should leave all compiles to the makefile otherwise we will try
+     and link two main applications.  */
   if (seen_fmakeall && (!seen_fonlylink))
     fe_generate_option (OPT_fonlylink, NULL, FALSE);
 
@@ -1115,7 +1087,7 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
 
 #if defined(DEBUGGING)
   for (i = 0; i < *in_decoded_options_count; i++)
-    printOption ("at beginning", in_decoded_options, i);
+    print_option ("at beginning", in_decoded_options, i);
 #endif
   i = 1;
   for (i = 1; i < *in_decoded_options_count; i++)
@@ -1173,11 +1145,11 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
     return;
 #if defined(DEBUGGING)
   for (i = 0; i < *in_decoded_options_count; i++)
-    printOption ("in the middle", in_decoded_options, i);
+    print_option ("in the middle", in_decoded_options, i);
 #endif
 
   /* If the libraries have not been specified by the user and the
-  dialect has been specified then select the appropriate libraries.  */
+     dialect has been specified then select the appropriate libraries.  */
 
   if (libraries == NULL)
     {
@@ -1206,7 +1178,7 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
 
 #if defined(DEBUGGING)
   for (i = 0; i < *in_decoded_options_count; i++)
-    printOption ("after B prefix", in_decoded_options, i);
+    print_option ("after B prefix", in_decoded_options, i);
 #endif
 
   if (linkPos == -1)
@@ -1241,9 +1213,9 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
             += add_library (MATH_LIBRARY, in_decoded_options_count,
                             in_decoded_options, *in_decoded_options_count);
 
-      if (need_pth)
+      if (need_pthread)
         (*in_added_libraries)
-            += add_library ("pth", in_decoded_options_count,
+            += add_library ("pthread", in_decoded_options_count,
                             in_decoded_options, *in_decoded_options_count);
 
       if (seen_fexceptions)
@@ -1252,7 +1224,7 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
                             in_decoded_options, *in_decoded_options_count);
 
 /* There is no point adding -shared-libgcc if we don't have a shared
-libgcc.  */
+   libgcc.  */
 #if !defined(ENABLE_SHARED_LIBGCC)
       shared_libgcc = 0;
 #endif
@@ -1269,17 +1241,17 @@ libgcc.  */
 
 #if defined(DEBUGGING)
   for (i = 0; i < *in_decoded_options_count; i++)
-    printOption ("before include purge", in_decoded_options, i);
+    print_option ("before include purge", in_decoded_options, i);
 #endif
   purge_include_options (in_decoded_options_count, in_decoded_options);
 #if defined(DEBUGGING)
   for (i = 0; i < *in_decoded_options_count; i++)
-    printOption ("after include purge", in_decoded_options, i);
+    print_option ("after include purge", in_decoded_options, i);
 #endif
 
 #if defined(DEBUGGING)
   for (i = 0; i < *in_decoded_options_count; i++)
-    printOption ("at end", in_decoded_options, i);
+    print_option ("at end", in_decoded_options, i);
 #endif
 }
 
@@ -1315,18 +1287,18 @@ get_objects (int argc ATTRIBUTE_UNUSED, const char *argv[] ATTRIBUTE_UNUSED)
   return result;
 }
 
-/* no_objects return an empty string, but also remove all objects
+/* remove_objects return an empty string, but also remove all objects
    from the command line.  */
 
-extern void fe_remove_infile (const char *);
+extern void fe_mark_compiled (const char *);
 
 static const char *
-no_objects (int argc ATTRIBUTE_UNUSED, const char *argv[] ATTRIBUTE_UNUSED)
+remove_objects (int argc ATTRIBUTE_UNUSED, const char *argv[] ATTRIBUTE_UNUSED)
 {
   object_list *o;
 
   for (o = head_objects; o != NULL; o = o->next)
-    fe_remove_infile (o->name);
+    fe_mark_compiled (o->name);
 
   return NULL;
 }
@@ -1415,7 +1387,7 @@ lang_register_spec_functions (void)
 {
   fe_add_spec_function ("objects", get_objects);
   fe_add_spec_function ("nolink", no_link);
-  fe_add_spec_function ("noobjects", no_objects);
+  fe_add_spec_function ("noobjects", remove_objects);
   fe_add_spec_function ("linkargs", get_link_args);
   fe_add_spec_function ("exec_prefix", add_exec_dir);
   fe_add_spec_function ("exec_name", add_exec_name);

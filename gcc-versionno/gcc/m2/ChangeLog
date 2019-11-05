@@ -15,6 +15,20 @@
 	* m2/patches/gcc/gcc-trunk/01-11-patches:  regenerated.
 	* m2/patches/gcc/gcc-trunk/01-12-patches:  regenerated.
 	* m2/patches/gcc/gcc-trunk/01-13-patches:  regenerated.
+	* m2/configure:  regenerated.
+	* m2/configure.ac:  converted from (m2/configure.in).
+	* m2/gm2spec.c:  (removed unused macro definitions).
+	Removed ulm library.
+	(printOption) renamed to print_option.
+	(assert) removed, gcc_assert used instead.
+	Tidied up comments.
+	(OPT_fno_pthread) replaces (OPT_fno_pth).
+	(need_pthread) replaces (need_pth).
+	(fe_remove_infile) renamed as (fe_mark_compiled).
+	(noobjects) registered with remove_objects.
+	* m2/lang.opt:  removed ulm and corrected names of libraries.
+	Generate an accurate description for flibs=.
+	(fno-pth) replaced by fno-pthread.
 
 2019-08-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
