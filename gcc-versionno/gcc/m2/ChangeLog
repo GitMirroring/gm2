@@ -1,7 +1,7 @@
 2019-11-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc.c:  (lang_spec_function) declare as a vec.
-	Access methods appropriately changed for this data type.
+          Access methods appropriately changed for this data type.
 	* m2/patches/gcc/gcc-trunk/01-01-patches:  regenerated.
 	* m2/patches/gcc/gcc-trunk/01-02-patches:  regenerated.
 	* m2/patches/gcc/gcc-trunk/01-03-patches:  regenerated.
@@ -18,17 +18,17 @@
 	* m2/configure:  regenerated.
 	* m2/configure.ac:  converted from (m2/configure.in).
 	* m2/gm2spec.c:  (removed unused macro definitions).
-	Removed ulm library.
-	(printOption) renamed to print_option.
-	(assert) removed, gcc_assert used instead.
-	Tidied up comments.
-	(OPT_fno_pthread) replaces (OPT_fno_pth).
-	(need_pthread) replaces (need_pth).
-	(fe_remove_infile) renamed as (fe_mark_compiled).
-	(noobjects) registered with remove_objects.
+          Removed ulm library.
+	  (printOption) renamed to print_option.
+	  (assert) removed, gcc_assert used instead.
+          Tidied up comments.
+	  (OPT_fno_pthread) replaces (OPT_fno_pth).
+	  (need_pthread) replaces (need_pth).
+	  (fe_remove_infile) renamed as (fe_mark_compiled).
+	  (noobjects) registered with remove_objects.
 	* m2/lang.opt:  removed ulm and corrected names of libraries.
-	Generate an accurate description for flibs=.
-	(fno-pth) replaced by fno-pthread.
+          Generate an accurate description for flibs=.
+	  (fno-pth) replaced by fno-pthread.
 
 2019-08-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
