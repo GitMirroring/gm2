@@ -9,7 +9,8 @@
           library checking code.  Removed library synonyms.
           (check_valid_list) added.  (check_valid_library) added.
           (library_installed) added.  Changed all boolean ints
-	  to bool.  Tidied up formatting to GNU Coding standards.
+          to bool.  Tidied up formatting to GNU Coding standards.
+	* m2/gm2spec.c:  moved include file.
 
 2019-11-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

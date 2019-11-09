@@ -31,7 +31,9 @@ along with GCC; see the file COPYING3.  If not see
 #include "gcc.h"
 #include "opts.h"
 #include "vec.h"
-#include "gm2config.h"
+
+#include "m2/gm2version.h"
+#include "m2/gm2config.h"
 
 #ifdef HAVE_STDLIB_H
 #include <stdlib.h>
@@ -89,9 +91,6 @@ along with GCC; see the file COPYING3.  If not see
 #endif
 
 int lang_specific_extra_outfiles = 0;
-
-#include "m2/gm2version.h"
-#include "m2/gm2config.h"
 
 #define DEBUGGING
 #undef DEBUGGING
