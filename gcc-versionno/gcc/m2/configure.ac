@@ -30,5 +30,8 @@ AC_DEFINE_UNQUOTED(AR_PATH, "$AR_PATH", the path to target archiver)
 AC_PATH_PROGS(RANLIB_PATH, ${RANLIB}, ranlib)
 AC_DEFINE_UNQUOTED(RANLIB_PATH, "$RANLIB_PATH", the path to target ranlib)
 
+AC_CHECK_HEADERS(sys/types.h)
+AC_HEADER_DIRENT
+AC_CHECK_LIB([c],[opendir],[AC_DEFINE([HAVE_OPENDIR],[1],[found opendir])])
 AC_CONFIG_HEADERS(gm2config.h, [echo timestamp > stamp-h])
 AC_OUTPUT

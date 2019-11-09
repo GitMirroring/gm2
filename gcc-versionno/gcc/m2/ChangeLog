@@ -1,3 +1,16 @@
+2019-11-11      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/configure:  regnerated.
+	* m2/configure.ac:  (opendir) checked.
+          (dirent.h) checked.  (sys/types.h) checked.
+        * m2/gm2config.h.in:  (HAVE_DIRENT_H) added.
+          (HAVE_OPENDIR) added.  (HAVE_SYS_TYPES_H) added.
+	* m2/gm2spec.c:  removed unused macros.  Added
+          library checking code.  Removed library synonyms.
+          (check_valid_list) added.  (check_valid_library) added.
+          (library_installed) added.  Changed all boolean ints
+	  to bool.  Tidied up formatting to GNU Coding standards.
+
 2019-11-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc.c:  (lang_spec_function) declare as a vec.

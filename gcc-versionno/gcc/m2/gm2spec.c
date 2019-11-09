@@ -31,6 +31,7 @@ along with GCC; see the file COPYING3.  If not see
 #include "gcc.h"
 #include "opts.h"
 #include "vec.h"
+#include "gm2config.h"
 
 #ifdef HAVE_STDLIB_H
 #include <stdlib.h>
@@ -40,12 +41,23 @@ along with GCC; see the file COPYING3.  If not see
 #include <string.h>
 #endif
 
-/* This bit is set if we saw a `-xfoo' language specification.  */
-#define LANGSPEC (1 << 1)
-/* This bit is set if they did `-lm' or `-lmath'.  */
-#define MATHLIB (1 << 2)
-/* This bit is set if they did `-lc'.  */
-#define WITHLIBC (1 << 3)
+#ifdef HAVE_SYS_TYPES_H
+#include <sys/types.h>
+#endif
+
+#ifdef HAVE_DIRENT_H
+#include <dirent.h>
+#else
+#ifdef HAVE_SYS_NDIR_H
+#include <sys/ndir.h>
+#endif
+#ifdef HAVE_SYS_DIR_H
+#include <sys/dir.h>
+#endif
+#ifdef HAVE_NDIR_H
+#include <ndir.h>
+#endif
+#endif
 
 #ifndef MATH_LIBRARY
 #define MATH_LIBRARY "m"
@@ -89,16 +101,21 @@ int lang_specific_extra_outfiles = 0;
 
 #define DEFAULT_DIALECT "pim"
 
-typedef enum { iso, pim, ulm, min, logitech, pimcoroutine, maxlib } libs;
+typedef enum { iso, pim, min, logitech, pimcoroutine, maxlib } libs;
 
-/* The last entry in libraryName must be the longest string in the
-   list.  This is the -flibs=name.  */
+/* These are the library names which are installed as part of gm2 and reflect
+   -flibs=name.  The -flibs= option provides the user with a short cut to add
+   libraries without having to know the include and link path.  */
+
 static const char *libraryName[maxlib]
-    = { "iso", "pim", "min", "log", "cor" };
+    = { "m2iso", "m2pim", "m2min", "m2log", "m2cor" };
 
-/* This matches the archive name for example libiso.a, libmin.a.  */
-static const char *archiveName[maxlib]
-    = { "iso", "gm2", "min", "log", "cor" };
+/* They match the installed archive name for example libm2iso.a,
+   libm2pim.a, libm2min.a, libm2log.a and libm2cor.a.  They also match a
+   subdirectory name where the definition modules are kept.  The driver
+   checks the argument to -flibs= for an entry in libraryName or alternatively
+   the existance of the subdirectory (to allow for third party libraries
+   to coexist).  */
 
 int lang_specific_pre_link (void);
 static void add_exec_prefix (void);
@@ -143,10 +160,10 @@ static object_list *head_objects = NULL;
 static object_list *head_link_args = NULL;
 static int inclPos = -1;
 static int linkPos = -1;
-static int seen_fonlylink = FALSE;
-static int seen_fmakeall0 = FALSE;
-static int seen_fmakeall = FALSE;
-static int seen_B = FALSE;
+static bool seen_fonlylink = false;
+static bool seen_fmakeall0 = false;
+static bool seen_fmakeall = false;
+static bool seen_B = false;
 static const char *B_path = NULL;
 
 /* By default, the suffix for target object files is ".o".  */
@@ -159,7 +176,7 @@ static const char *B_path = NULL;
 /* fe_generate_option, wrap up arg and pass it to fe_save_switch.  */
 
 static void
-fe_generate_option (size_t opt_index, const char *arg, int joined)
+fe_generate_option (size_t opt_index, const char *arg, bool joined)
 {
   const struct cl_option *option = &cl_options[opt_index];
   char *opt;
@@ -264,8 +281,8 @@ add_exec_prefix (void)
   const char *ar = AR_PATH;
   const char *ranlib = RANLIB_PATH;
 
-  fe_generate_option (OPT_ftarget_ar_, ar, TRUE);
-  fe_generate_option (OPT_ftarget_ranlib_, ranlib, TRUE);
+  fe_generate_option (OPT_ftarget_ar_, ar, true);
+  fe_generate_option (OPT_ftarget_ranlib_, ranlib, true);
 }
 
 static const char *
@@ -320,7 +337,7 @@ add_link_from_include (struct cl_decoded_option **in_options, int include)
   struct cl_decoded_option *options = *in_options;
   const char *arg = options[include].arg;
 
-  fe_generate_option (OPT_fobject_path_, arg, TRUE);
+  fe_generate_option (OPT_fobject_path_, arg, true);
 }
 
 /* add_lib, add lib to the end of the command line.  */
@@ -442,22 +459,8 @@ add_library (const char *libraryname, unsigned int *in_decoded_options_count,
   return 1;
 }
 
-/* get_archive_name, return the corresponding archive name given the library
-   name.  */
-
-static const char *
-get_archive_name (const char *library)
-{
-  libs i;
-
-  for (i = iso; i < maxlib; i = (libs) ((int)i + 1))
-    if (strcmp (libraryName[i], library) == 0)
-      return archiveName[i];
-  return NULL;
-}
-
 /* build_archive_path returns a string containing the a path to the
-   archive defined by, libpath, s, and, dialectLib.  */
+   archive defined by libpath and dialectLib.  */
 
 static const char *
 build_archive_path (const char *libpath, const char *library)
@@ -487,22 +490,13 @@ build_archive_path (const char *libpath, const char *library)
   return NULL;
 }
 
-/* build_archive, returns a string containing the a path to the
-   archive defined by libpath and dialectLib.  */
+/* safe_strdup, safely duplicates a string.  */
 
 static char *
-build_archive (const char *library)
+safe_strdup (const char *s)
 {
-  if (library != NULL)
-    {
-      const char *a = get_archive_name (library);
-      if (a != NULL)
-        {
-          char *s = (char *)xmalloc (strlen (a) + 1);
-          strcpy (s, a);
-          return s;
-        }
-    }
+  if (s != NULL)
+    return xstrdup (s);
   return NULL;
 }
 
@@ -517,8 +511,8 @@ add_default_combination (const char *libpath, const char *library,
 {
   if (library != NULL)
     {
-      add_lib (OPT_L, build_archive_path (libpath, library), TRUE);
-      add_library (build_archive (library), in_decoded_options_count,
+      add_lib (OPT_L, build_archive_path (libpath, library), true);
+      add_library (safe_strdup (library), in_decoded_options_count,
                    in_decoded_options, position);
     }
 }
@@ -569,7 +563,7 @@ add_default_archives (const char *libpath, const char *libraries,
       libcount++;
       prev = gen_link_path (libpath, c);
 
-      fe_generate_option (OPT_L, prev, TRUE);
+      fe_generate_option (OPT_L, prev, true);
       free (c);
     }
   while ((l != NULL) && (l[0] != (char)0));
@@ -644,7 +638,7 @@ add_default_includes (const char *libpath, const char *libraries)
           l = e + 1;
         }
       path = add_include (libpath, c);
-      fe_generate_option (OPT_I, path, TRUE);
+      fe_generate_option (OPT_I, path, true);
     }
   while ((l != NULL) && (l[0] != (char)0));
 }
@@ -696,7 +690,7 @@ add_fobject_path (const char *prev, const char *libpath, const char *library)
 {
   if (library != NULL)
     fe_generate_option (OPT_fobject_path_,
-                        build_fobject_path (prev, libpath, library), TRUE);
+                        build_fobject_path (prev, libpath, library), true);
 }
 
 /* add_default_fobjects, add the appropriate default include paths
@@ -942,12 +936,84 @@ check_gm2_root (void)
   else if (gm2_prefix != NULL && !seen_fmakeall0)
 
     /* No need to issue a warning if seen_fmakeall0 as the parent will
-       have set COMPILER_PATH and LIBRARY_PATH because of GM2_ROOT and users
-       should not be using -fmakeall0 as it is an internal option.  */
-    fprintf (stderr,
-             "warning it is not advisible to set " GM2_PREFIX_ENV
-             " as well as either " LIBRARY_PATH_ENV " or COMPILER_PATH\n");
+       have set COMPILER_PATH and LIBRARY_PATH because of GM2_ROOT.
+       Also users should not be using -fmakeall0 as it is an internal
+       option.  */
+    error ("it is not advisible to set %qs as well as either %qs or %qs",
+           GM2_PREFIX_ENV, LIBRARY_PATH_ENV, "COMPILER_PATH");
 }
+
+/* library_installed returns true if directory library is found under
+   libpath.  */
+
+static bool
+library_installed (const char *libpath, const char *library)
+{
+#if defined(HAVE_OPENDIR) && defined(HAVE_DIRENT_H)
+  const char *complete = build_archive_path (libpath, library);
+  DIR *directory = opendir (complete);
+
+  if (directory == NULL || (errno == ENOENT))
+    return false;
+  /* Directory exists and therefore the library also exists.  */
+  closedir (directory);
+  return true;
+#else
+  return false;
+#endif
+}
+
+/* check_valid check to see that the library is valid.
+   It check the library against the default library set in gm2 and
+   also against any additional libraries installed in the prefix tree.  */
+
+static bool
+check_valid_library (const char *libpath, const char *library)
+{
+  /* firstly check against the default libraries (which might not be
+     installed yet).  */
+  for (int i = 0; i < maxlib; i++)
+    if (strcmp (library, libraryName[i]) == 0)
+      return true;
+  /* secondly check whether it is installed (a third party library).  */
+  return library_installed (libpath, library);
+}
+
+/* check_valid_list check to see that the libraries specified are valid.
+   It checks against the default library set in gm2 and also against
+   any additional libraries installed in the libpath tree.  */
+
+static bool
+check_valid_list (const char *libpath, const char *libraries)
+{
+  const char *start = libraries;
+  const char *end;
+  const char *copy;
+
+  do
+    {
+      end = index (start, ',');
+      if (end == NULL)
+        {
+          copy = xstrdup (start);
+          start = NULL;
+        }
+      else
+        {
+          copy = xstrndup (start, end - start);
+          start = end + 1;
+        }
+      if (! check_valid_library (libpath, copy))
+	{
+	  error ("library specified %sq is either not installed or does not exist",
+		 copy);
+	  return false;
+	}
+    }
+  while ((start != NULL) && (start[0] != (char)0));
+  return true;
+}
+
 
 /* add_env_option append multiple options, one for each element in
    the path.  */
@@ -972,7 +1038,7 @@ add_env_option (const char *path, size_t option)
               arg = (char *)xmalloc (n + 1);
               strncpy (arg, s, n);
               arg[n] = (char)0;
-              fe_generate_option (option, arg, TRUE);
+              fe_generate_option (option, arg, true);
               n++;
               s = &p[i];
               n = 0;
@@ -988,7 +1054,7 @@ add_env_option (const char *path, size_t option)
           arg = (char *)xmalloc (n + 1);
           strncpy (arg, s, n);
           arg[n] = (char)0;
-          fe_generate_option (option, arg, TRUE);
+          fe_generate_option (option, arg, true);
         }
     }
 }
@@ -1007,31 +1073,31 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
   /* Nonzero if we saw a `-xfoo' language specification on the command
      line.  This function will add a -xmodula-2 if the user has not
      already placed one onto the command line.  */
-  int seen_x_flag = FALSE;
+  bool seen_x_flag = false;
   const char *language = NULL;
 
   const char *libraries = NULL;
   const char *dialect = DEFAULT_DIALECT;
 
-  int seen_module_extension = -1;
-  int linking = TRUE;
-  int seen_source = FALSE;
-  int seen_fexceptions = TRUE;
+  bool seen_module_extension = -1;
+  bool linking = true;
+  bool seen_source = false;
+  bool seen_fexceptions = true;
   const char *libpath;
   const char *gm2ipath;
   const char *gm2opath;
 
   /* By default, we add on the math library if we have one.  */
-  int need_math = (strcmp (MATH_LIBRARY, "") == 0);
+  bool need_math = (strcmp (MATH_LIBRARY, "") == 0);
 
   /* True if we should add -lpthread to the command-line.  */
-  int need_pthread = TRUE;
+  bool need_pthread = true;
 
   /* True if we should add -fplugin=m2rte to the command-line.  */
-  int need_plugin = TRUE;
+  bool need_plugin = true;
 
   /* True if we should add -shared-libgcc to the command-line.  */
-  int shared_libgcc = TRUE;
+  bool shared_libgcc = true;
 
   /* The total number of arguments with the new stuff.  */
   unsigned int argc;
@@ -1050,23 +1116,23 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
           seen_fexceptions = ((*in_decoded_options)[i].value);
           break;
         case OPT_fonlylink:
-          seen_fonlylink = TRUE;
+          seen_fonlylink = true;
           break;
         case OPT_fmakeall:
-          seen_fmakeall = TRUE;
+          seen_fmakeall = true;
           break;
         case OPT_fmakeall0:
-          seen_fmakeall0 = TRUE;
+          seen_fmakeall0 = true;
           break;
         case OPT_B:
-          seen_B = TRUE;
+          seen_B = true;
           B_path = (*in_decoded_options)[i].arg;
           break;
         case OPT_fno_pthread:
-          need_pthread = FALSE;
+          need_pthread = false;
           break;
         case OPT_fno_m2_plugin:
-          need_plugin = FALSE;
+          need_plugin = false;
           break;
         }
     }
@@ -1075,7 +1141,7 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
      and should leave all compiles to the makefile otherwise we will try
      and link two main applications.  */
   if (seen_fmakeall && (!seen_fonlylink))
-    fe_generate_option (OPT_fonlylink, NULL, FALSE);
+    fe_generate_option (OPT_fonlylink, NULL, false);
 
   check_gm2_root ();
   libpath = getenv (LIBRARY_PATH_ENV);
@@ -1099,10 +1165,10 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
       printf ("argument: %s, %d\n", arg, opt);
 #endif
       if ((opt == OPT_c) || (opt == OPT_S))
-        linking = FALSE;
+        linking = false;
       if (opt == OPT_I)
         {
-          fe_generate_option (OPT_I, arg, TRUE);
+          fe_generate_option (OPT_I, arg, true);
           inclPos = i;
         }
       if (opt == OPT_fobject_path_)
@@ -1120,14 +1186,14 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
       if (opt == OPT_flibs_)
         libraries = xstrdup (arg);
       if (opt == OPT_fmod_)
-        seen_module_extension = TRUE;
+        seen_module_extension = true;
       if (opt == OPT_version)
-        gm2_version (TRUE);
+        gm2_version (true);
       if (opt == OPT_fm2_version)
-        gm2_version (FALSE);
+        gm2_version (false);
       if (opt == OPT_x)
         {
-          seen_x_flag = TRUE;
+          seen_x_flag = true;
           language = arg;
         }
       if (opt == OPT_SPECIAL_input_file)
@@ -1135,11 +1201,11 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
           if (is_object (arg))
             remember_object (arg);
           else
-            seen_source = TRUE;
+            seen_source = true;
         }
     }
   if (linking && (!seen_source))
-    linking = FALSE;
+    linking = false;
 
   if (language != NULL && (strcmp (language, "modula-2") != 0))
     return;
@@ -1154,19 +1220,20 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
   if (libraries == NULL)
     {
       if (strncmp (dialect, "pim", 3) == 0)
-        libraries = xstrdup ("pim");
+        libraries = xstrdup ("m2pim");
       else if (strcmp (dialect, "iso") == 0)
-        libraries = xstrdup ("iso,pim");
+        libraries = xstrdup ("m2iso,m2pim");
     }
+
+  if (! check_valid_list (libpath, libraries))
+    return;
 
   if (inclPos != -1 && linkPos == -1)
     {
 #if defined(DEBUGGING)
       printf ("inclPos = %d,  linkPos = %d\n", inclPos, linkPos);
 #endif
-
       linkPos = 1;
-
       convert_include_into_link (in_decoded_options, in_decoded_options_count);
     }
   add_env_option (gm2ipath, OPT_I);
@@ -1196,10 +1263,10 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
     }
 
   if ((!seen_x_flag) && seen_module_extension)
-    fe_generate_option (OPT_x, "modula-2", FALSE);
+    fe_generate_option (OPT_x, "modula-2", false);
 
   if (need_plugin)
-    fe_generate_option (OPT_fplugin_, "m2rte", TRUE);
+    fe_generate_option (OPT_fplugin_, "m2rte", true);
 
   if (linking)
     {
@@ -1223,15 +1290,15 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
             += add_library ("stdc++", in_decoded_options_count,
                             in_decoded_options, *in_decoded_options_count);
 
-/* There is no point adding -shared-libgcc if we don't have a shared
-   libgcc.  */
-#if !defined(ENABLE_SHARED_LIBGCC)
-      shared_libgcc = 0;
-#endif
 
+      /* There is no point adding -shared-libgcc if we don't have a shared
+	 libgcc.  */
+#if !defined(ENABLE_SHARED_LIBGCC)
+      shared_libgcc = false;
+#endif
       if (shared_libgcc)
         {
-          fe_generate_option (OPT_shared_libgcc, NULL, FALSE);
+          fe_generate_option (OPT_shared_libgcc, NULL, false);
           (*in_added_libraries)
               += add_library ("gcc_eh", in_decoded_options_count,
                               in_decoded_options, *in_decoded_options_count);
@@ -1375,7 +1442,7 @@ add_exec_name (int argc, const char *argv[])
 static const char *
 no_link (int argc ATTRIBUTE_UNUSED, const char *argv[] ATTRIBUTE_UNUSED)
 {
-  allow_linker = FALSE;
+  allow_linker = false;
   return xstrdup ("");
 }
 
