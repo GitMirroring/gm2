@@ -12,9 +12,12 @@
           to bool.  Tidied up formatting to GNU Coding standards.
 	* m2/gm2spec.c:  moved include file.
 	* m2/gm2spec.c:  (libraryName) renamed as library_name.
-	(library_abbrev) added.  (add_word) new function.
-	(convert_abbreviation) new function.  (convert_abbreviations)
-	 new function.  (lang_specific_driver) call convert_abbreviations.
+          (library_abbrev) added.  (add_word) new function.
+          (convert_abbreviation) new function.  (convert_abbreviations)
+          new function.  (lang_specific_driver) call
+          convert_abbreviations.
+	* m2/patches/gcc/gcc-trunk/01-02-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-11-patches:  (regenerated).
 
 2019-11-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

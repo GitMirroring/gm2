@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/gcc/gcc.c	2019-11-05 12:26:46.043716401 +0000
-+++ gcc-versionno/gcc/gcc.c	2019-11-05 13:33:45.414102473 +0000
++++ gcc-versionno/gcc/gcc.c	2019-11-05 17:47:25.402865879 +0000
 @@ -305,6 +305,9 @@
  static const char *cross_compile = "0";
  #endif
@@ -83,10 +83,10 @@
 +	      PREFIX_PRIORITY_B_OPT, 0, 0);
 +}
 +
-+/* Mark a source file as compiled.  */
++/* Mark a file as compiled.  */
 +
 +void
-+fe_remove_infile (const char *name)
++fe_mark_compiled (const char *name)
 +{
 +  int max = n_infiles + lang_specific_extra_outfiles;
 +  int i;
