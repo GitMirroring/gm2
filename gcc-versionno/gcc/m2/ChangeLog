@@ -18,6 +18,11 @@
           convert_abbreviations.
 	* m2/patches/gcc/gcc-trunk/01-02-patches:  (regenerated).
 	* m2/patches/gcc/gcc-trunk/01-11-patches:  (regenerated).
+	* m2/gm2spec.c:  (fe_save_switch) call save_switch instead.
+          Calls to save_switch pass true/false as parameters.
+          Declare int i in C style rather than C++.
+	* m2/patches/gcc/gcc-trunk/01-02-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-03-patches:  (regenerated).
 
 2019-11-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

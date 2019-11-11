@@ -153,9 +153,6 @@ static void print_option (const char *desc,
 #endif
 static const char *gen_link_path (const char *libpath, const char *dialect);
 
-void fe_save_switch (const char *opt, size_t n_args, const char *const *args,
-                     bool validated, bool known);
-
 typedef struct object_list
 {
   char *name;
@@ -179,7 +176,7 @@ static const char *B_path = NULL;
 #define TARGET_OBJECT_SUFFIX ".o"
 #endif
 
-/* fe_generate_option, wrap up arg and pass it to fe_save_switch.  */
+/* fe_generate_option, wrap up arg and pass it to save_switch.  */
 
 static void
 fe_generate_option (size_t opt_index, const char *arg, bool joined)
@@ -206,7 +203,7 @@ fe_generate_option (size_t opt_index, const char *arg, bool joined)
 #endif
 
   if (arg == NULL || joined)
-    fe_save_switch (opt, 0, NULL, 1, 0);
+    save_switch (opt, 0, NULL, true, false);
   else
     {
       const char **x = (const char **)XCNEWVEC (const char **, 2);
@@ -215,7 +212,7 @@ fe_generate_option (size_t opt_index, const char *arg, bool joined)
       x[1] = NULL;
 
       gcc_assert (opt_index != OPT_l);
-      fe_save_switch (opt, 1, x, 1, 0);
+      save_switch (opt, 1, x, true, false);
     }
 }
 
@@ -976,9 +973,10 @@ library_installed (const char *libpath, const char *library)
 static bool
 check_valid_library (const char *libpath, const char *library)
 {
+  int i;
   /* firstly check against the default libraries (which might not be
      installed yet).  */
-  for (int i = 0; i < maxlib; i++)
+  for (i = 0; i < maxlib; i++)
     if (strcmp (library, library_name[i]) == 0)
       return true;
   /* secondly check whether it is installed (a third party library).  */
@@ -1083,14 +1081,15 @@ add_word (const char *list, const char *lib)
 }
 
 /* convert_abbreviation checks abbreviation against known library abbreviations.
-   If an abbreviations is found it converts the element to the full
+   If an abbreviation is found then it converts the element to the full
    library name, otherwise the user supplied name is added to the full_libraries list.
    A new string is returned.  */
 
 static const char *
 convert_abbreviation (const char *full_libraries, const char *abbreviation)
 {
-  for (int i = 0; i < maxlib; i++)
+  int i;
+  for (i = 0; i < maxlib; i++)
     if (strcmp (abbreviation, library_abbrev[i]) == 0)
       return add_word (full_libraries, library_name[i]);
   /* No abbreviation found therefore assume user specified full library name.  */
@@ -1425,8 +1424,6 @@ get_objects (int argc ATTRIBUTE_UNUSED, const char *argv[] ATTRIBUTE_UNUSED)
 
 /* remove_objects return an empty string, but also remove all objects
    from the command line.  */
-
-extern void fe_mark_compiled (const char *);
 
 static const char *
 remove_objects (int argc ATTRIBUTE_UNUSED, const char *argv[] ATTRIBUTE_UNUSED)

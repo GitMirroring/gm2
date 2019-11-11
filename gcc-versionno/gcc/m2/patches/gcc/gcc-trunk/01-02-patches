@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/gcc/gcc.c	2019-11-05 12:26:46.043716401 +0000
-+++ gcc-versionno/gcc/gcc.c	2019-11-05 17:47:25.402865879 +0000
++++ gcc-versionno/gcc/gcc.c	2019-11-11 22:07:41.778659992 +0000
 @@ -305,6 +305,9 @@
  static const char *cross_compile = "0";
  #endif
@@ -28,20 +28,19 @@
  static int processing_spec_function;
  
  /* Add appropriate libgcc specs to OBSTACK, taking into account
-@@ -3725,6 +3732,70 @@
+@@ -3680,7 +3687,7 @@
+ /* Save an option OPT with N_ARGS arguments in array ARGS, marking it
+    as validated if VALIDATED and KNOWN if it is an internal switch.  */
+ 
+-static void
++void
+ save_switch (const char *opt, size_t n_args, const char *const *args,
+ 	     bool validated, bool known)
+ {
+@@ -3725,6 +3732,60 @@
    setenv ("SOURCE_DATE_EPOCH", source_date_epoch, 0);
  }
  
-+/* Save an option OPT with N_ARGS arguments in array ARGS, marking it
-+   as validated if VALIDATED.  */
-+
-+void
-+fe_save_switch (const char *opt, size_t n_args, const char *const *args,
-+		bool validated, bool known)
-+{
-+  save_switch (opt, n_args, args, validated, known);
-+}
-+
 +/* fe_B_prefix allow the front end to add its own -B option.  */
 +
 +void
@@ -99,7 +98,7 @@
  /* Handle an option DECODED that is unknown to the option-processing
     machinery.  */
  
-@@ -4208,33 +4279,7 @@
+@@ -4208,33 +4269,7 @@
        break;
  
      case OPT_B:
@@ -134,7 +133,7 @@
        validated = true;
        break;
  
-@@ -6073,17 +6118,39 @@
+@@ -6073,17 +6108,39 @@
    return 0;
  }
  
@@ -174,7 +173,7 @@
    return NULL;
  }
  
-@@ -7573,6 +7640,8 @@
+@@ -7573,6 +7630,8 @@
  			   accel_dir_suffix, dir_separator_str, NULL);
    just_machine_suffix = concat (spec_machine, dir_separator_str, NULL);
  
@@ -183,7 +182,7 @@
    specs_file = find_a_file (&startfile_prefixes, "specs", R_OK, true);
    /* Read the specs file unless it is a default one.  */
    if (specs_file != 0 && strcmp (specs_file, "specs"))
-@@ -8269,7 +8338,8 @@
+@@ -8269,7 +8328,8 @@
  
    /* Run ld to link all the compiler output files.  */
  
@@ -193,7 +192,7 @@
      {
        int tmp = execution_count;
  
-@@ -8338,7 +8408,7 @@
+@@ -8338,7 +8398,7 @@
    /* If options said don't run linker,
       complain about input files to be given to the linker.  */
  

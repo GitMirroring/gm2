@@ -1,12 +1,14 @@
 --- gcc-versionno-orig/gcc/gcc.h	2019-11-05 12:26:46.043716401 +0000
-+++ gcc-versionno/gcc/gcc.h	2019-11-05 12:41:01.542271664 +0000
-@@ -73,9 +73,14 @@
++++ gcc-versionno/gcc/gcc.h	2019-11-11 22:55:42.607208248 +0000
+@@ -73,9 +73,16 @@
  extern int do_spec (const char *);
  extern void record_temp_file (const char *, int, int);
  extern void set_input (const char *);
-+extern void fe_save_switch (const char *opt, size_t n_args,
-+			    const char *const *args, bool validated);
++extern void save_switch (const char *opt, size_t n_args,
++			 const char *const *args,
++			 bool validated, bool known);
 +extern void fe_B_prefix (const char *arg);
++extern void fe_mark_compiled (const char *);
  
  /* Spec files linked with gcc.c must provide definitions for these.  */
  
@@ -15,7 +17,7 @@
  /* Called before processing to change/add/remove arguments.  */
  extern void lang_specific_driver (struct cl_decoded_option **,
  				  unsigned int *, int *);
-@@ -97,4 +102,12 @@
+@@ -97,4 +104,13 @@
  					      void *user_data),
  				   void *user_data);
  
@@ -23,6 +25,7 @@
 +   front end to prohibit the linker from being invoked.  */
 +extern int allow_linker;
 +
++/* Allow the front end to register a spec function.  */
 +extern void
 +fe_add_spec_function (const char *name,
 +		      const char *(*func) (int, const char **));
