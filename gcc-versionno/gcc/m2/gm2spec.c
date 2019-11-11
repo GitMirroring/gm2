@@ -106,15 +106,22 @@ typedef enum { iso, pim, min, logitech, pimcoroutine, maxlib } libs;
    -flibs=name.  The -flibs= option provides the user with a short cut to add
    libraries without having to know the include and link path.  */
 
-static const char *libraryName[maxlib]
+static const char *library_name[maxlib]
     = { "m2iso", "m2pim", "m2min", "m2log", "m2cor" };
 
 /* They match the installed archive name for example libm2iso.a,
    libm2pim.a, libm2min.a, libm2log.a and libm2cor.a.  They also match a
    subdirectory name where the definition modules are kept.  The driver
-   checks the argument to -flibs= for an entry in libraryName or alternatively
+   checks the argument to -flibs= for an entry in library_name or alternatively
    the existance of the subdirectory (to allow for third party libraries
    to coexist).  */
+
+static const char *library_abbrev[maxlib]
+    = { "iso", "pim", "min", "log", "cor" };
+
+/* Users may specifiy -flibs=pim,iso etc which are mapped onto
+   -flibs=m2pim,m2iso respectively.  This provides a match between
+   the dialect of Modula-2 and the library set.  */
 
 int lang_specific_pre_link (void);
 static void add_exec_prefix (void);
@@ -972,7 +979,7 @@ check_valid_library (const char *libpath, const char *library)
   /* firstly check against the default libraries (which might not be
      installed yet).  */
   for (int i = 0; i < maxlib; i++)
-    if (strcmp (library, libraryName[i]) == 0)
+    if (strcmp (library, library_name[i]) == 0)
       return true;
   /* secondly check whether it is installed (a third party library).  */
   return library_installed (libpath, library);
@@ -1056,6 +1063,68 @@ add_env_option (const char *path, size_t option)
           fe_generate_option (option, arg, true);
         }
     }
+}
+
+/* add_word returns a new string which has the contents of lib appended to list.
+   If list is NULL then lib is duplicated and returned otherwise the list is
+   appended by "," and the contents of lib.  */
+
+static const char *
+add_word (const char *list, const char *lib)
+{
+  char *copy;
+  if (list == NULL)
+    return xstrdup (lib);
+  copy = (char *) xmalloc (strlen (list) + strlen (lib) + 1 + 1);
+  strcpy (copy, list);
+  strcat (copy, ",");
+  strcat (copy, lib);
+  return copy;
+}
+
+/* convert_abbreviation checks abbreviation against known library abbreviations.
+   If an abbreviations is found it converts the element to the full
+   library name, otherwise the user supplied name is added to the full_libraries list.
+   A new string is returned.  */
+
+static const char *
+convert_abbreviation (const char *full_libraries, const char *abbreviation)
+{
+  for (int i = 0; i < maxlib; i++)
+    if (strcmp (abbreviation, library_abbrev[i]) == 0)
+      return add_word (full_libraries, library_name[i]);
+  /* No abbreviation found therefore assume user specified full library name.  */
+  return add_word (full_libraries, abbreviation);
+}
+
+/* convert_abbreviations checks each element in the library list to see if an
+   a known library abbreviation was used.  If found it converts the element to the full
+   library name, otherwise the element is copied into the list.
+   A new string is returned.  */
+
+static const char *
+convert_abbreviations (const char *libraries)
+{
+  const char *start = libraries;
+  const char *end;
+  const char *full_libraries = NULL;
+
+  do
+    {
+      end = index (start, ',');
+      if (end == NULL)
+        {
+          full_libraries = convert_abbreviation (full_libraries, start);
+          start = NULL;
+        }
+      else
+        {
+          full_libraries = convert_abbreviation (full_libraries, xstrndup (start, end - start));
+          start = end + 1;
+        }
+    }
+  while ((start != NULL) && (start[0] != (char)0));
+  return full_libraries;
 }
 
 /* lang_specific_driver is invoked if we are compiling/linking a
@@ -1224,6 +1293,7 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
         libraries = xstrdup ("m2iso,m2pim");
     }
 
+  libraries = convert_abbreviations (libraries);
   if (! check_valid_list (libpath, libraries))
     return;
 
