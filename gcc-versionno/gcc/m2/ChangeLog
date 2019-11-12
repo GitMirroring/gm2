@@ -2,7 +2,9 @@
 
 	* m2/patches/gcc/gcc-trunk/01-01-patches:  (regenerated).
           Added gm2version.o to be excluded from the bootstrap
-	  compare.
+          compare.
+	* m2/patches/gcc/gcc-trunk/01-01-patches:  (regenerated).
+	  GM2_FOR_TARGET is substituted in directory m2.
 
 2019-11-11      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

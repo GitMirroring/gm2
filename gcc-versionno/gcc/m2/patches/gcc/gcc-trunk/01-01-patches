@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/configure.ac	2019-11-05 12:26:31.483809063 +0000
-+++ gcc-versionno/configure.ac	2019-11-12 00:20:38.711937261 +0000
++++ gcc-versionno/configure.ac	2019-11-12 00:37:52.959793797 +0000
 @@ -1329,6 +1329,7 @@
    GFORTRAN_FOR_BUILD=${GFORTRAN_FOR_BUILD-gfortran}
    GOC_FOR_BUILD=${GOC_FOR_BUILD-gccgo}
@@ -37,7 +37,7 @@
  GCC_TARGET_TOOL(gdc, GDC_FOR_TARGET, GDC,
  		[gcc/gdc -B$$r/$(HOST_SUBDIR)/gcc/], d)
 +GCC_TARGET_TOOL(gm2, GM2_FOR_TARGET, GM2,
-+		[gcc/xgm2 -B$$r/$(HOST_SUBDIR)/gcc/], gm2)
++		[gcc/xgm2 -B$$r/$(HOST_SUBDIR)/gcc/], m2)
  GCC_TARGET_TOOL(ld, LD_FOR_TARGET, LD, [ld/ld-new])
  GCC_TARGET_TOOL(lipo, LIPO_FOR_TARGET, LIPO)
  GCC_TARGET_TOOL(nm, NM_FOR_TARGET, NM, [binutils/nm-new])
