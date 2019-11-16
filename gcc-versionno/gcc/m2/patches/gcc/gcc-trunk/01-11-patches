@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/fortran/gfortranspec.c	2019-11-05 12:31:03.350078837 +0000
-+++ gcc-versionno/gcc/fortran/gfortranspec.c	2019-11-16 12:58:29.601090738 +0000
+--- gcc-versionno-orig/gcc/fortran/gfortranspec.c	2019-11-16 19:49:45.657640192 +0000
++++ gcc-versionno/gcc/fortran/gfortranspec.c	2019-11-16 19:31:07.541349571 +0000
 @@ -447,4 +447,12 @@
  }
  

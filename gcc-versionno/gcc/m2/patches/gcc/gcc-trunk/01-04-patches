@@ -1,5 +1,5 @@
---- gcc-versionno-orig/Makefile.def	2019-11-05 12:31:40.137844706 +0000
-+++ gcc-versionno/Makefile.def	2019-11-16 17:47:43.595970761 +0000
+--- gcc-versionno-orig/Makefile.def	2019-11-16 19:53:44.140002522 +0000
++++ gcc-versionno/Makefile.def	2019-11-16 19:31:07.169352156 +0000
 @@ -169,6 +169,7 @@
  target_modules = { module= zlib; };
  target_modules = { module= rda; };

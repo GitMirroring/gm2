@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/go/gospec.c	2019-11-05 12:30:45.638191561 +0000
-+++ gcc-versionno/gcc/go/gospec.c	2019-11-16 12:58:29.605090710 +0000
+--- gcc-versionno-orig/gcc/go/gospec.c	2019-11-16 19:47:58.686375101 +0000
++++ gcc-versionno/gcc/go/gospec.c	2019-11-16 19:31:07.545349543 +0000
 @@ -440,3 +440,11 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

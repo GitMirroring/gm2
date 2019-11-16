@@ -1,5 +1,5 @@
---- gcc-versionno-orig/configure.ac	2019-11-05 12:26:31.483809063 +0000
-+++ gcc-versionno/configure.ac	2019-11-16 12:58:29.581090874 +0000
+--- gcc-versionno-orig/configure.ac	2019-11-16 19:39:50.601732918 +0000
++++ gcc-versionno/configure.ac	2019-11-16 19:29:29.098034391 +0000
 @@ -162,6 +162,7 @@
  		target-libffi \
  		target-libobjc \
@@ -37,30 +37,6 @@
    DLLTOOL_FOR_BUILD="\$(DLLTOOL)"
    LD_FOR_BUILD="\$(LD)"
    NM_FOR_BUILD="\$(NM)"
-@@ -1601,12 +1610,12 @@
-     AC_MSG_CHECKING([for the correct version of mpfr.h])
-     AC_TRY_COMPILE([#include <gmp.h>
-     #include <mpfr.h>],[
--    #if MPFR_VERSION < MPFR_VERSION_NUM(2,4,0)
-+    #if MPFR_VERSION < MPFR_VERSION_NUM(3,1,0)
-     choke me
-     #endif
-     ], [AC_TRY_COMPILE([#include <gmp.h>
-     #include <mpfr.h>],[
--    #if MPFR_VERSION < MPFR_VERSION_NUM(2,4,2)
-+    #if MPFR_VERSION < MPFR_VERSION_NUM(3,1,6)
-     choke me
-     #endif
-     ], [AC_MSG_RESULT([yes])], [AC_MSG_RESULT([buggy but acceptable])])],
-@@ -1661,7 +1670,7 @@
- # The library versions listed in the error message below should match
- # the HARD-minimums enforced above.
-   if test x$have_gmp != xyes; then
--    AC_MSG_ERROR([Building GCC requires GMP 4.2+, MPFR 2.4.0+ and MPC 0.8.0+.
-+    AC_MSG_ERROR([Building GCC requires GMP 4.2+, MPFR 3.1.0+ and MPC 0.8.0+.
- Try the --with-gmp, --with-mpfr and/or --with-mpc options to specify
- their locations.  Source code for these libraries can be found at
- their respective hosting sites as well as at
 @@ -3353,6 +3362,7 @@
  AC_SUBST(GFORTRAN_FOR_BUILD)
  AC_SUBST(GOC_FOR_BUILD)
