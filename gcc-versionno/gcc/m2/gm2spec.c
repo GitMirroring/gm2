@@ -1117,10 +1117,12 @@ lang_specific_driver (struct cl_decoded_option **in_decoded_options,
         continue;  /* Avoid examining arguments of options missing them.  */
       switch ((*in_decoded_options)[i].opt_index)
         {
+#if 0
 	case OPT_fuselist:
 	  /* Modula-2 link time option, which is used to direct the specs.  */
 	  (*in_decoded_options)[i].errors = 0;
 	  break;
+#endif
         case OPT_fexceptions:
           seen_fexceptions = ((*in_decoded_options)[i].value);
           break;
