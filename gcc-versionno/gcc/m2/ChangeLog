@@ -1,3 +1,23 @@
+2019-11-16      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	removed libgm2 from being build.
+	* m2/configure:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-01-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-02-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-03-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-04-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-05-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-06-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-07-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-08-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-09-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-10-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-11-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-12-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-13-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-14-patches:  (regenerated).
+	* m2/patches/gcc/gcc-trunk/01-15-patches:  (regenerated).
+
 2019-11-15      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2spec.c:  LIBSTDCXX added and used instead of

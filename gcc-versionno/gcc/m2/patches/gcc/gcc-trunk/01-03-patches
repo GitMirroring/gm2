@@ -1,12 +1,39 @@
---- gcc-versionno-orig/gcc/c/gccspec.c	2019-11-14 20:40:44.000000000 +0000
-+++ gcc-versionno/gcc/c/gccspec.c	2019-11-14 21:27:29.403107994 +0000
-@@ -105,3 +105,9 @@
+--- gcc-versionno-orig/gcc/gcc.h	2019-11-05 12:26:46.043716401 +0000
++++ gcc-versionno/gcc/gcc.h	2019-11-16 12:58:29.585090846 +0000
+@@ -73,9 +73,27 @@
+ extern int do_spec (const char *);
+ extern void record_temp_file (const char *, int, int);
+ extern void set_input (const char *);
++extern void save_switch (const char *opt, size_t n_args,
++			 const char *const *args,
++			 bool validated, bool known);
++void handle_OPT_B (const char *arg);
++extern void fe_add_infile (const char *infile, const char *lang);
++extern void fe_add_linker_option (const char *option);
++extern void fe_add_spec_function (const char *name, const char *(*func) (int, const char **));
++extern void xputenv (const char *value);
++extern const char *xgetenv (const char *key);
++extern void print_options (const char *desc,
++			   unsigned int in_decoded_options_count,
++			   struct cl_decoded_option *in_decoded_options);
++extern void print_option (const char *desc, unsigned int i,
++			  struct cl_decoded_option *in_decoded_options);
++extern void dbg_options (unsigned int in_decoded_options_count,
++			 struct cl_decoded_option *in_decoded_options);
  
- /* Number of extra output files that lang_specific_pre_link may generate.  */
- int lang_specific_extra_outfiles = 0;  /* Not used for C.  */
+ /* Spec files linked with gcc.c must provide definitions for these.  */
+ 
++extern void lang_register_spec_functions (void);
 +
-+/* lang_register_spec_functions.  Not used for C.  */
-+void
-+lang_register_spec_functions (void)
-+{
-+}
+ /* Called before processing to change/add/remove arguments.  */
+ extern void lang_specific_driver (struct cl_decoded_option **,
+ 				  unsigned int *, int *);
+@@ -97,4 +115,8 @@
+ 					      void *user_data),
+ 				   void *user_data);
+ 
++/* Default setting is true, but can be overridden by the language
++   front end to prohibit the linker from being invoked.  */
++extern int allow_linker;
++
+ #endif /* ! GCC_GCC_H */
