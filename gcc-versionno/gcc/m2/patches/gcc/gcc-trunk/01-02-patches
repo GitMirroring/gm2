@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/gcc/gcc.c	2019-11-16 19:41:24.653085080 +0000
-+++ gcc-versionno/gcc/gcc.c	2019-11-16 20:49:25.549334601 +0000
++++ gcc-versionno/gcc/gcc.c	2019-11-16 21:01:40.740855454 +0000
 @@ -304,6 +304,9 @@
  static const char *cross_compile = "0";
  #endif
@@ -51,6 +51,15 @@
  /* Build a list of search directories from PATHS.
     PREFIX is a string to prepend to the list.
     If CHECK_DIR_P is true we ensure the directory exists.
+@@ -3679,7 +3693,7 @@
+ /* Save an option OPT with N_ARGS arguments in array ARGS, marking it
+    as validated if VALIDATED and KNOWN if it is an internal switch.  */
+ 
+-static void
++void
+ save_switch (const char *opt, size_t n_args, const char *const *args,
+ 	     bool validated, bool known)
+ {
 @@ -3724,6 +3738,66 @@
    setenv ("SOURCE_DATE_EPOCH", source_date_epoch, 0);
  }
@@ -222,26 +231,30 @@
  /* Create the vector `switches' and its contents.
     Store its length in `n_switches'.  */
  
-@@ -6072,6 +6182,33 @@
+@@ -6072,6 +6182,37 @@
    return 0;
  }
  
 +/* Allow the front end to register a spec function.  */
 +
-+void fe_add_spec_function (const char *name, const char *(*func) (int, const char **))
++void
++fe_add_spec_function (const char *name,
++		      const char *(*func) (int, const char **))
 +{
 +  const struct spec_function *f = lookup_spec_function (name);
 +  struct spec_function *fl;
 +  unsigned int i;
 +
 +  if (f != NULL)
-+    fatal_error (input_location, "spec function (%s) already registered", name);
++    fatal_error (input_location, "spec function (%s) already registered",
++		 name);
 +
 +  if (lang_spec_functions == NULL)
 +    lang_spec_functions_length = 1;
 +
 +  lang_spec_functions_length++;
-+  fl = (struct spec_function *) xmalloc (sizeof (const struct spec_function)*lang_spec_functions_ength);
++  fl = (struct spec_function *) xmalloc (sizeof (const struct spec_function)
++					 * lang_spec_functions_length);
 +  for (i=0; i<lang_spec_functions_length-2; i++)
 +    fl[i] = lang_spec_functions[i];
 +  free (lang_spec_functions);
@@ -256,7 +269,7 @@
  /* Look up a spec function.  */
  
  static const struct spec_function *
-@@ -6083,6 +6220,11 @@
+@@ -6083,6 +6224,11 @@
      if (strcmp (sf->name, name) == 0)
        return sf;
  
@@ -268,7 +281,7 @@
    return NULL;
  }
  
-@@ -7568,6 +7710,8 @@
+@@ -7568,6 +7714,8 @@
  			   accel_dir_suffix, dir_separator_str, NULL);
    just_machine_suffix = concat (spec_machine, dir_separator_str, NULL);
  
@@ -277,7 +290,7 @@
    specs_file = find_a_file (&startfile_prefixes, "specs", R_OK, true);
    /* Read the specs file unless it is a default one.  */
    if (specs_file != 0 && strcmp (specs_file, "specs"))
-@@ -8264,7 +8408,8 @@
+@@ -8264,7 +8412,8 @@
  
    /* Run ld to link all the compiler output files.  */
  
@@ -287,7 +300,7 @@
      {
        int tmp = execution_count;
  
-@@ -8333,7 +8478,7 @@
+@@ -8333,7 +8482,7 @@
    /* If options said don't run linker,
       complain about input files to be given to the linker.  */
  
