@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/gcc/gcc.c	2019-11-16 19:41:24.653085080 +0000
-+++ gcc-versionno/gcc/gcc.c	2019-11-16 20:21:50.809420330 +0000
++++ gcc-versionno/gcc/gcc.c	2019-11-16 20:49:25.549334601 +0000
 @@ -304,6 +304,9 @@
  static const char *cross_compile = "0";
  #endif
@@ -10,7 +10,15 @@
  /* Greatest exit code of sub-processes that has been encountered up to
     now.  */
  static int greatest_status = 1;
-@@ -1654,6 +1657,10 @@
+@@ -332,7 +335,6 @@
+ static struct compiler *lookup_compiler (const char *, size_t, const char *);
+ static char *build_search_list (const struct path_prefix *, const char *,
+ 				bool, bool);
+-static void xputenv (const char *);
+ static void putenv_from_prefixes (const struct path_prefix *, const char *,
+ 				  bool);
+ static int access_check (const char *, int);
+@@ -1654,6 +1656,10 @@
    { 0, 0 }
  };
  
@@ -21,7 +29,7 @@
  static int processing_spec_function;
  
  /* Add appropriate libgcc specs to OBSTACK, taking into account
-@@ -2745,12 +2752,20 @@
+@@ -2745,12 +2751,20 @@
  
  /* Add or change the value of an environment variable, outputting the
     change to standard error if in verbose mode.  */
@@ -43,7 +51,7 @@
  /* Build a list of search directories from PATHS.
     PREFIX is a string to prepend to the list.
     If CHECK_DIR_P is true we ensure the directory exists.
-@@ -3724,6 +3739,66 @@
+@@ -3724,6 +3738,66 @@
    setenv ("SOURCE_DATE_EPOCH", source_date_epoch, 0);
  }
  
@@ -110,7 +118,7 @@
  /* Handle an option DECODED that is unknown to the option-processing
     machinery.  */
  
-@@ -4207,33 +4282,7 @@
+@@ -4207,33 +4281,7 @@
        break;
  
      case OPT_B:
@@ -145,7 +153,7 @@
        validated = true;
        break;
  
-@@ -4319,6 +4368,68 @@
+@@ -4319,6 +4367,68 @@
    handlers->handlers[2].mask = CL_TARGET;
  }
  
@@ -214,7 +222,7 @@
  /* Create the vector `switches' and its contents.
     Store its length in `n_switches'.  */
  
-@@ -6072,6 +6183,33 @@
+@@ -6072,6 +6182,33 @@
    return 0;
  }
  
@@ -248,7 +256,7 @@
  /* Look up a spec function.  */
  
  static const struct spec_function *
-@@ -6083,6 +6221,11 @@
+@@ -6083,6 +6220,11 @@
      if (strcmp (sf->name, name) == 0)
        return sf;
  
@@ -260,7 +268,7 @@
    return NULL;
  }
  
-@@ -7568,6 +7711,8 @@
+@@ -7568,6 +7710,8 @@
  			   accel_dir_suffix, dir_separator_str, NULL);
    just_machine_suffix = concat (spec_machine, dir_separator_str, NULL);
  
@@ -269,7 +277,7 @@
    specs_file = find_a_file (&startfile_prefixes, "specs", R_OK, true);
    /* Read the specs file unless it is a default one.  */
    if (specs_file != 0 && strcmp (specs_file, "specs"))
-@@ -8264,7 +8409,8 @@
+@@ -8264,7 +8408,8 @@
  
    /* Run ld to link all the compiler output files.  */
  
@@ -279,7 +287,7 @@
      {
        int tmp = execution_count;
  
-@@ -8333,7 +8479,7 @@
+@@ -8333,7 +8478,7 @@
    /* If options said don't run linker,
       complain about input files to be given to the linker.  */
  
