@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/gcc/gcc.h	2019-11-16 19:41:24.657085054 +0000
-+++ gcc-versionno/gcc/gcc.h	2019-11-16 19:31:07.169352156 +0000
++++ gcc-versionno/gcc/gcc.h	2019-11-16 21:14:25.339946029 +0000
 @@ -73,9 +73,27 @@
  extern int do_spec (const char *);
  extern void record_temp_file (const char *, int, int);
@@ -7,8 +7,8 @@
 +extern void save_switch (const char *opt, size_t n_args,
 +			 const char *const *args,
 +			 bool validated, bool known);
-+void handle_OPT_B (const char *arg);
-+extern void fe_add_infile (const char *infile, const char *lang);
++extern void handle_OPT_B (const char *arg);
++extern void fe_mark_compiled (const char *);
 +extern void fe_add_linker_option (const char *option);
 +extern void fe_add_spec_function (const char *name, const char *(*func) (int, const char **));
 +extern void xputenv (const char *value);

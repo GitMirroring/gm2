@@ -1365,8 +1365,6 @@ get_objects (int argc ATTRIBUTE_UNUSED, const char *argv[] ATTRIBUTE_UNUSED)
 /* remove_objects return an empty string, but also remove all objects
    from the command line.  */
 
-extern void fe_mark_compiled (const char *);
-
 static const char *
 remove_objects (int argc ATTRIBUTE_UNUSED, const char *argv[] ATTRIBUTE_UNUSED)
 {

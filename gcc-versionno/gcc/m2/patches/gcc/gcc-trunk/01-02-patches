@@ -1,5 +1,5 @@
 --- gcc-versionno-orig/gcc/gcc.c	2019-11-16 19:41:24.653085080 +0000
-+++ gcc-versionno/gcc/gcc.c	2019-11-16 21:01:40.740855454 +0000
++++ gcc-versionno/gcc/gcc.c	2019-11-16 21:10:17.581547801 +0000
 @@ -304,6 +304,9 @@
  static const char *cross_compile = "0";
  #endif
@@ -51,6 +51,15 @@
  /* Build a list of search directories from PATHS.
     PREFIX is a string to prepend to the list.
     If CHECK_DIR_P is true we ensure the directory exists.
+@@ -3651,7 +3665,7 @@
+ /* Store an input file with the given NAME and LANGUAGE in
+    infiles.  */
+ 
+-static void
++void
+ add_infile (const char *name, const char *language)
+ {
+   alloc_infile ();
 @@ -3679,7 +3693,7 @@
  /* Save an option OPT with N_ARGS arguments in array ARGS, marking it
     as validated if VALIDATED and KNOWN if it is an internal switch.  */
@@ -60,7 +69,7 @@
  save_switch (const char *opt, size_t n_args, const char *const *args,
  	     bool validated, bool known)
  {
-@@ -3724,6 +3738,66 @@
+@@ -3724,6 +3738,58 @@
    setenv ("SOURCE_DATE_EPOCH", source_date_epoch, 0);
  }
  
@@ -103,14 +112,6 @@
 +	      PREFIX_PRIORITY_B_OPT, 0, 0);
 +}
 +
-+/* Save the infile.  */
-+
-+void
-+fe_add_infile (const char *infile, const char *lang)
-+{
-+  add_infile (infile, lang);
-+}
-+
 +/* Mark a file as compiled.  */
 +
 +void
@@ -127,7 +128,7 @@
  /* Handle an option DECODED that is unknown to the option-processing
     machinery.  */
  
-@@ -4207,33 +4281,7 @@
+@@ -4207,33 +4273,7 @@
        break;
  
      case OPT_B:
@@ -162,7 +163,7 @@
        validated = true;
        break;
  
-@@ -4319,6 +4367,68 @@
+@@ -4319,6 +4359,68 @@
    handlers->handlers[2].mask = CL_TARGET;
  }
  
@@ -231,7 +232,7 @@
  /* Create the vector `switches' and its contents.
     Store its length in `n_switches'.  */
  
-@@ -6072,6 +6182,37 @@
+@@ -6072,6 +6174,37 @@
    return 0;
  }
  
@@ -269,7 +270,7 @@
  /* Look up a spec function.  */
  
  static const struct spec_function *
-@@ -6083,6 +6224,11 @@
+@@ -6083,6 +6216,11 @@
      if (strcmp (sf->name, name) == 0)
        return sf;
  
@@ -281,7 +282,7 @@
    return NULL;
  }
  
-@@ -7568,6 +7714,8 @@
+@@ -7568,6 +7706,8 @@
  			   accel_dir_suffix, dir_separator_str, NULL);
    just_machine_suffix = concat (spec_machine, dir_separator_str, NULL);
  
@@ -290,7 +291,7 @@
    specs_file = find_a_file (&startfile_prefixes, "specs", R_OK, true);
    /* Read the specs file unless it is a default one.  */
    if (specs_file != 0 && strcmp (specs_file, "specs"))
-@@ -8264,7 +8412,8 @@
+@@ -8264,7 +8404,8 @@
  
    /* Run ld to link all the compiler output files.  */
  
@@ -300,7 +301,7 @@
      {
        int tmp = execution_count;
  
-@@ -8333,7 +8482,7 @@
+@@ -8333,7 +8474,7 @@
    /* If options said don't run linker,
       complain about input files to be given to the linker.  */
  

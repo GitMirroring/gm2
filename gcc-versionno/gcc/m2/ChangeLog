@@ -18,8 +18,9 @@
 	* m2/patches/gcc/gcc-trunk/01-14-patches:  (regenerated).
 	* m2/patches/gcc/gcc-trunk/01-15-patches:  (regenerated).
 	* corrected patch set.
-	* remove xputenv static
-	* remove save_switch static.
+	* gcc.c:  (patches) remove xputenv static.
+	  Remove save_switch static.  fe_add_file removed.
+	  add_file extern.  Added extern for handle_B_opt.
 
 2019-11-15      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
