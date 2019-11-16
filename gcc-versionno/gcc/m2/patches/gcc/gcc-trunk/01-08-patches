@@ -1,12 +1,27 @@
---- gcc-versionno-orig/gcc/c-family/cppspec.c	2019-11-05 12:26:43.287733940 +0000
-+++ gcc-versionno/gcc/c-family/cppspec.c	2019-11-05 12:41:01.550271613 +0000
-@@ -198,3 +198,9 @@
- 
- /* Number of extra output files that lang_specific_pre_link may generate.  */
- int lang_specific_extra_outfiles = 0;  /* Not used for cpp.  */
-+
-+/* lang_register_spec_functions.  Not used for cpp.  */
-+void
-+lang_register_spec_functions (void)
-+{
-+}
+--- gcc-versionno-orig/Makefile.def	2019-11-14 21:23:46.000000000 +0000
++++ gcc-versionno/Makefile.def	2019-11-14 21:27:29.707106131 +0000
+@@ -169,6 +169,7 @@
+ target_modules = { module= zlib; };
+ target_modules = { module= rda; };
+ target_modules = { module= libada; };
++target_modules = { module= libgm2; lib_path=.libs; };
+ target_modules = { module= libgomp; bootstrap= true; lib_path=.libs; };
+ target_modules = { module= libitm; lib_path=.libs; };
+ target_modules = { module= libatomic; lib_path=.libs; };
+@@ -287,6 +288,8 @@
+ flags_to_pass = { flag= GOCFLAGS_FOR_TARGET ; };
+ flags_to_pass = { flag= GDC_FOR_TARGET ; };
+ flags_to_pass = { flag= GDCFLAGS_FOR_TARGET ; };
++flags_to_pass = { flag= GM2_FOR_TARGET ; };
++flags_to_pass = { flag= GM2FLAGS_FOR_TARGET ; };
+ flags_to_pass = { flag= LD_FOR_TARGET ; };
+ flags_to_pass = { flag= LIPO_FOR_TARGET ; };
+ flags_to_pass = { flag= LDFLAGS_FOR_TARGET ; };
+@@ -622,6 +625,7 @@
+ languages = { language=go;	gcc-check-target=check-go;
+ 				lib-check-target=check-target-libgo;
+ 				lib-check-target=check-gotools; };
++languages = { language=m2;	gcc-check-target=check-m2; };
+ languages = { language=brig;	gcc-check-target=check-brig;
+ 				lib-check-target=check-target-libhsail-rt; };
+ languages = { language=d;	gcc-check-target=check-d;

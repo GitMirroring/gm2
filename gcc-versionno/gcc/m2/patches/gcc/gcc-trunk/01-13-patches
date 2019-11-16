@@ -1,11 +1,12 @@
---- gcc-versionno-orig/gcc/jit/jit-spec.c	2019-11-05 12:26:46.691712277 +0000
-+++ gcc-versionno/gcc/jit/jit-spec.c	2019-11-05 12:41:01.570271486 +0000
-@@ -39,3 +39,9 @@
+--- gcc-versionno-orig/gcc/d/d-spec.cc	2019-11-14 20:40:53.000000000 +0000
++++ gcc-versionno/gcc/d/d-spec.cc	2019-11-14 21:27:29.787105639 +0000
+@@ -514,3 +514,10 @@
  
- /* Number of extra output files that lang_specific_pre_link may generate.  */
- int lang_specific_extra_outfiles = 0;  /* Not used for jit.  */
+ int lang_specific_extra_outfiles = 0;  /* Not used for D.  */
+ 
++/* lang_register_spec_functions register the D associated spec
++   functions.  Not used for D.  */
 +
-+/* lang_register_spec_functions.  Not used for jit.  */
 +void
 +lang_register_spec_functions (void)
 +{

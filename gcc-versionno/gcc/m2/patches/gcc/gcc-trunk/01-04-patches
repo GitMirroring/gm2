@@ -1,19 +1,12 @@
---- gcc-versionno-orig/Makefile.def	2019-11-05 12:31:40.137844706 +0000
-+++ gcc-versionno/Makefile.def	2019-11-05 12:41:01.542271664 +0000
-@@ -287,6 +287,8 @@
- flags_to_pass = { flag= GOCFLAGS_FOR_TARGET ; };
- flags_to_pass = { flag= GDC_FOR_TARGET ; };
- flags_to_pass = { flag= GDCFLAGS_FOR_TARGET ; };
-+flags_to_pass = { flag= GM2_FOR_TARGET ; };
-+flags_to_pass = { flag= GM2FLAGS_FOR_TARGET ; };
- flags_to_pass = { flag= LD_FOR_TARGET ; };
- flags_to_pass = { flag= LIPO_FOR_TARGET ; };
- flags_to_pass = { flag= LDFLAGS_FOR_TARGET ; };
-@@ -626,6 +628,7 @@
- 				lib-check-target=check-target-libhsail-rt; };
- languages = { language=d;	gcc-check-target=check-d;
- 				lib-check-target=check-target-libphobos; };
-+languages = { language=m2;	gcc-check-target=check-m2; };
+--- gcc-versionno-orig/gcc/c-family/cppspec.c	2019-11-14 20:40:37.000000000 +0000
++++ gcc-versionno/gcc/c-family/cppspec.c	2019-11-14 21:27:29.427107847 +0000
+@@ -198,3 +198,9 @@
  
- // Toplevel bootstrap
- bootstrap_stage = { id=1 ; };
+ /* Number of extra output files that lang_specific_pre_link may generate.  */
+ int lang_specific_extra_outfiles = 0;  /* Not used for cpp.  */
++
++/* lang_register_spec_functions.  Not used for cpp.  */
++void
++lang_register_spec_functions (void)
++{
++}

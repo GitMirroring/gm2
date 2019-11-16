@@ -1,3 +1,14 @@
+2019-11-15      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2spec.c:  LIBSTDCXX added and used instead of
+          hardwired string.  DEBUGOPTIONS removed.
+          LOCALDEBUGGING added and used to enable automatic
+          B prefix adding (used in development only).
+          Moved many of the debugging routines into gcc.c.
+          Replaced calls to putenv/getenv with xputenv/xgetenv.
+          Many debugging loops replaced by calls to
+	  print_options.
+
 2019-11-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/patches/gcc/gcc-trunk/01-01-patches:  (regenerated).

@@ -1,11 +1,15 @@
---- gcc-versionno-orig/gcc/go/gospec.c	2019-11-05 12:30:45.638191561 +0000
-+++ gcc-versionno/gcc/go/gospec.c	2019-11-05 12:41:01.570271486 +0000
-@@ -440,3 +440,9 @@
+--- gcc-versionno-orig/gcc/fortran/gfortranspec.c	2019-11-14 21:09:08.000000000 +0000
++++ gcc-versionno/gcc/fortran/gfortranspec.c	2019-11-14 21:27:29.719106057 +0000
+@@ -447,4 +447,12 @@
+ }
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */
- int lang_specific_extra_outfiles = 0;  /* Not used for Go.  */
+-int lang_specific_extra_outfiles = 0;	/* Not used for F77.  */
++int lang_specific_extra_outfiles = 0;	/* Not used for Fortran.  */
 +
-+/* lang_register_spec_functions.  Not used for Go.  */
++/* lang_register_spec_functions register the Fortran associated spec
++   functions.  */
++
 +void
 +lang_register_spec_functions (void)
 +{
