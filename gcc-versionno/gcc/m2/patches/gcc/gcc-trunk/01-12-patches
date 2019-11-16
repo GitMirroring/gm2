@@ -1,0 +1,14 @@
+--- gcc-versionno-orig/gcc/go/gospec.c	2019-11-16 19:47:58.686375101 +0000
++++ gcc-versionno/gcc/go/gospec.c	2019-11-16 19:31:07.545349543 +0000
+@@ -440,3 +440,11 @@
+ 
+ /* Number of extra output files that lang_specific_pre_link may generate.  */
+ int lang_specific_extra_outfiles = 0;  /* Not used for Go.  */
++
++/* lang_register_spec_functions register the Go associated spec
++   functions.  Not used for Go.  */
++
++void
++lang_register_spec_functions (void)
++{
++}
