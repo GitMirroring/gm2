@@ -25,7 +25,8 @@
 	  for handle_B_opt.
 	* m2/configure:  (regenerated).
 	* m2/patches/gcc/gcc-trunk/01-01-patches: removed libgm2
-	  from the configure.ac patch.
+          from the configure.ac patch.
+	* testsuite/lib/gm2.exp:  added GPLv3.
 
 2019-11-15      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
