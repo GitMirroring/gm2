@@ -16,20 +16,11 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with GNU Modula-2; see the file COPYING.  If not,
-see <https://www.gnu.org/licenses/>.  *)
+along with GNU Modula-2; see the file COPYING3.  If not see
+<http://www.gnu.org/licenses/>.  *)
 
 DEFINITION MODULE nameKey ;
 
-(*
-    Title      : nameKey
-    Author     : Gaius Mulley
-    System     : GNU Modula-2
-    Date       : Wed Nov 25 17:55:32 2015
-    Revision   : $Version$
-    Description: nameKey provides a dynamic binary tree name to key
-                 interface for the Modula-2 compiler.
-*)
 
 FROM SYSTEM IMPORT ADDRESS ;
 

@@ -107,7 +107,7 @@ FROM SymbolTable IMPORT NulSym,
                         GetDeclaredMod, GetVarBackEndType,
                         GetProcedureBeginEnd,
                         GetString, GetStringLength, IsConstString,
-                        IsConstStringRequiresNul, GetConstStringNullTerminated,
+                        IsConstStringRequiresNul, GetConstStringNullTerminated, IsCString,
                         GetAlignment, IsDeclaredPacked, PutDeclaredPacked,
                         GetDefaultRecordFieldAlignment, IsDeclaredPackedResolved,
                         GetPackedEquivalent,
@@ -1589,7 +1589,7 @@ VAR
    symtree : Tree ;
 BEGIN
    location := TokenToLocation(GetDeclaredMod(sym)) ;
-   IF IsConstStringRequiresNul(sym)
+   IF IsConstStringRequiresNul(sym) OR IsCString (sym)
    THEN
       symtree := BuildCStringConstant(KeyToCharStar(GetString(sym)),
                                       GetStringLength(sym))

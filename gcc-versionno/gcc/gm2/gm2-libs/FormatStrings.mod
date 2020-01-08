@@ -1,20 +1,28 @@
-(* Copyright (C) 2005, 2006, 2007, 2008, 2009, 2010
-                 Free Software Foundation, Inc. *)
-(* This file is part of GNU Modula-2.
+(* FormatStrings.mod provides a pseudo printf capability.
 
-This library is free software; you can redistribute it and/or
-modify it under the terms of the GNU Lesser General Public
-License as published by the Free Software Foundation; either
-version 2.1 of the License, or (at your option) any later version.
+Copyright (C) 2005-2019 Free Software Foundation, Inc.
+Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
-This library is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
+This file is part of GNU Modula-2.
+
+GNU Modula-2 is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 3, or (at your option)
+any later version.
+
+GNU Modula-2 is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-Lesser General Public License for more details.
+General Public License for more details.
 
-You should have received a copy of the GNU Lesser General Public
-License along with this library; if not, write to the Free Software
-Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA *)
+Under Section 7 of GPL version 3, you are granted additional
+permissions described in the GCC Runtime Library Exception, version
+3.1, as published by the Free Software Foundation.
+
+You should have received a copy of the GNU General Public License and
+a copy of the GCC Runtime Library Exception along with this program;
+see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
+<http://www.gnu.org/licenses/>.  *)
 
 IMPLEMENTATION MODULE FormatStrings ;
 
@@ -130,35 +138,35 @@ VAR
    ch  : CHAR ;
 BEGIN
    DSdbEnter ;
-   d := InitString('') ;
-   i := Index(s, '\', 0) ;
+   d := InitString ('') ;
+   i := Index (s, '\', 0) ;
    j := 0 ;
    WHILE i>=0 DO
       IF i>0
       THEN
-         (* initially i might be zero which means the end of the string, which is not what we want *)
-         d := ConCat(d, Slice(s, j, i))
+         (* initially i might be zero which means the end of the string, which is not what we want.  *)
+         d := ConCat (d, Slice (s, j, i))
       END ;
-      ch := char(s, i+1) ;
+      ch := char (s, i+1) ;
       IF ch='n'
       THEN
-         (* requires a newline *)
-         d := ConCat(d, Mark(InitStringChar(nl)))
+         (* requires a newline.  *)
+         d := ConCat (d, Mark (InitStringChar (nl)))
       ELSIF ch='t'
       THEN
-         (* requires a tab (yuck) *)
-         d := ConCat(d, Mark(InitStringChar(tab)))
+         (* requires a tab.  *)
+         d := ConCat (d, Mark (InitStringChar (tab)))
       ELSE
-         (* copy escaped character *)
-         d := ConCat(d, Mark(InitStringChar(ch)))
+         (* copy escaped character.  *)
+         d := ConCat (d, Mark (InitStringChar (ch)))
       END ;
-      INC(i, 2) ;
+      INC (i, 2) ;
       j := i ;
-      i := Index(s, '\', CARDINAL(i))
+      i := Index (s, '\', CARDINAL (i))
    END ;
    (*   s := Assign(s, Mark(ConCat(d, Mark(Slice(s, j, 0))))) ;   (* dont Mark(s) in the Slice as we Assign contents *) *)
    s := ConCat (d, Mark (Slice (Mark (s), j, 0))) ;
-   DSdbExit(s) ;
+   DSdbExit (s) ;
    RETURN s
 END HandleEscape ;
 
@@ -235,7 +243,7 @@ BEGIN
                Cast (p, w) ;
                p := Dup (p)
             END ;
-            IF (width>0) AND (VAL(INTEGER, Length (p)) < width)
+            IF (width>0) AND (VAL (INTEGER, Length (p)) < width)
             THEN
                IF left
                THEN

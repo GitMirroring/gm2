@@ -16,19 +16,11 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with GNU Modula-2; see the file COPYING.  If not,
-see <https://www.gnu.org/licenses/>.  *)
+along with GNU Modula-2; see the file COPYING3.  If not see
+<http://www.gnu.org/licenses/>.  *)
 
 DEFINITION MODULE mcLexBuf ;
 
-(*
-    Title      : mcLexBuf
-    Author     : Gaius Mulley
-    System     : GNU Modula-2
-    Date       : Fri Nov 20 11:05:05 2015
-    Revision   : $Version$
-    Description: provides a buffer for the all the tokens created by m2.lex.
-*)
 
 FROM SYSTEM IMPORT ADDRESS ;
 FROM mcReserved IMPORT toktype ;

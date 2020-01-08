@@ -90,7 +90,7 @@ BEGIN
    printf0 (" [--olang=c++] [--olang=m2] [--debug-top]") ;
    printf0 (' [--gpl-header] [--glpl-header] [--summary="foo"]') ;
    printf0 (' [--contributed="foo"] [--project="foo"]') ;
-   printf0 (" [--h-file-prefix=foo] [-o=foo] filename\n") ;
+   printf0 (" [--h-file-prefix=foo] [--automatic] [-o=foo] filename\n") ;
 
    printf0 ("  --cpp               preprocess through the C preprocessor\n") ;
    printf0 ("  -g                  emit debugging directives in the output language") ;
@@ -114,6 +114,7 @@ BEGIN
    printf0 ('  --summary="foo"     generate a one line summary comment at the top of the file\n') ;
    printf0 ('  --contributed="foo" generate a one line contribution comment near the top of the file\n') ;
    printf0 ('  --project="foo"     include the project name within the GPL3 or GLPL3 header\n') ;
+   printf0 ('  --automatic         generate a comment at the start of the file warning not to edit as it was automatically generated\n') ;
    printf0 ("  filename            the source file must be the last option\n") ;
    exit (0)
 END displayHelp ;
@@ -229,17 +230,34 @@ BEGIN
    projectContents := SFIO.WriteS (f, projectContents) ;
    FIO.WriteString (f, ".") ;
    FIO.WriteLine (f) ; FIO.WriteLine (f) ;
+
+   projectContents := SFIO.WriteS (f, projectContents) ;
+   comment (f, " is free software; you can redistribute it and/or modify") ;
+   comment (f, "it under the terms of the GNU General Public License as published by") ;
+   comment (f, "the Free Software Foundation; either version 3, or (at your option)") ;
+   comment (f, "any later version.") ;
+   FIO.WriteLine (f) ;
+
    projectContents := SFIO.WriteS (f, projectContents) ;
    comment (f, " is software; you can redistribute it and/or modify") ;
    comment (f, "it under the terms of the GNU Lesser General Public License") ;
    comment (f, "as published by the Free Software Foundation; either version 3,") ;
    comment (f, "or (at your option) any later version.") ;
    FIO.WriteLine (f) ;
+
    projectContents := SFIO.WriteS (f, projectContents) ;
    comment (f, " is distributed in the hope that it will be useful, but") ;
    comment (f, "WITHOUT ANY WARRANTY; without even the implied warranty of") ;
    comment (f, "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU") ;
-   comment (f, "Lesser General Public License for more details.") ;
+   comment (f, "General Public License for more details.") ;
+   FIO.WriteLine (f) ;
+
+   comment (f, "You should have received a copy of the GNU General Public License") ;
+   FIO.WriteString (f, "along with ") ;
+   projectContents := SFIO.WriteS (f, projectContents) ;
+   comment (f, "; see the file COPYING3.  If not see") ;
+   comment (f, "<http://www.gnu.org/licenses/>.") ;
+
    FIO.WriteLine (f) ;
    comment (f, "You should have received a copy of the GNU Lesser General Public License") ;
    FIO.WriteString (f, "along with ") ;
