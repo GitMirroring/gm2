@@ -193,7 +193,7 @@ VAR
    old: PROTECTION ;
 BEGIN
    localInit ;
-   old := turnInterrupts (to);
+   old := VAL (PROTECTION, turnInterrupts (VAL (CARDINAL, to))) ;
    Listen (FALSE, IOTransferHandler, to) ;
    (* printf ("interrupt level is %d\n", currentIntValue); *)
    RETURN old

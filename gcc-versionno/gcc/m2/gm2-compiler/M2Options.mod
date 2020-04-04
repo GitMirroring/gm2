@@ -314,6 +314,16 @@ END SetUnusedParameterChecking ;
 
 
 (*
+   SetStrictTypeChecking - assigns the StrictTypeChecking flag to value.
+*)
+
+PROCEDURE SetStrictTypeChecking (value: BOOLEAN) ;
+BEGIN
+   StrictTypeChecking := value
+END SetStrictTypeChecking ;
+
+
+(*
    SetVerboseUnbounded - sets the VerboseUnbounded flag to, value.
 *)
 
@@ -1021,5 +1031,6 @@ BEGIN
    GenerateStatementNote        := FALSE ;
    LowerCaseKeywords            := FALSE ;
    UnusedVariableChecking       := FALSE ;
-   UnusedParameterChecking      := FALSE
+   UnusedParameterChecking      := FALSE ;
+   StrictTypeChecking           := TRUE
 END M2Options.

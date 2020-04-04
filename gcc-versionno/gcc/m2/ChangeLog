@@ -1,5 +1,18 @@
 2020-03-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
+	gcc/m2/gm2-compiler/M2Check.def:
+	(AssignmentTypeCompatible) New procedure function.
+	gcc/m2/gm2-compiler/M2Check.mod:  major rewrite.
+	gcc/m2/gm2-compiler/M2GenGCC.mod:  call M2Check.
+	gcc/m2/gm2-compiler/M2Options.def:  add new option.
+	gcc/m2/gm2-compiler/M2Options.mod:  add new option.
+	gcc/m2/gm2-gcc/m2options.h:  add new option.
+	gcc/m2/gm2-lang.c:  add new option -fm2-strict-type.
+	gcc/m2/gm2-libs-coroutines/SYSTEM.mod:  convert types.
+	gcc/m2/lang.opt:  add new option -fm2-strict-type.
+
+2020-03-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
 	* gcc/m2/gm2-compiler/M2Check.mod:  intermin checkin
 	  clean compile for stage1 and stage2.
 	* gcc/m2/init/gm2-gccinit:  add M2Check to the list

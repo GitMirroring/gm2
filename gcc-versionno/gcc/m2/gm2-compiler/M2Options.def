@@ -51,7 +51,7 @@ EXPORT QUALIFIED SetReturnCheck, SetNilCheck, SetCaseCheck,
 		 SetFloatValueCheck, GetFloatValueCheck,
 		 SetWholeValueCheck, GetWholeValueCheck,
                  SetLowerCaseKeywords,
-                 SetIndex, SetRange, SetWholeDiv,
+                 SetIndex, SetRange, SetWholeDiv, SetStrictTypeChecking,
 
                  Iso, Pim, Pim2, Pim3, Pim4,
                  PositiveModFloorDiv,
@@ -68,7 +68,8 @@ EXPORT QUALIFIED SetReturnCheck, SetNilCheck, SetCaseCheck,
                  VariantValueChecking,
                  UnusedVariableChecking, UnusedParameterChecking,
                  SetUnusedVariableChecking, SetUnusedParameterChecking,
-                 Quiet, LineDirectives, CPreProcessor, Xcode, ExtendedOpaque,
+                 Quiet, LineDirectives, StrictTypeChecking,
+                 CPreProcessor, Xcode, ExtendedOpaque,
                  LowerCaseKeywords,
                  PedanticParamNames, PedanticCast,
       	       	 DisplayQuadruples, DebugTraceQuad, DebugTraceAPI,
@@ -132,6 +133,7 @@ VAR
    Quiet,                        (* -fquiet option specified.                *)
    LineDirectives,               (* should compiler understand preprocessor  *)
                                  (* # linenumber "filename" markers?         *)
+   StrictTypeChecking,           (* -fm2-strict-type experimental checker.   *)
    CPreProcessor,                (* must we run the cpp on the source?       *)
    Xcode,                        (* should errors follow Xcode format?       *)
    ExtendedOpaque,               (* do we allow non pointer opaque types?    *)
@@ -496,6 +498,13 @@ PROCEDURE SetUnusedVariableChecking (value: BOOLEAN) ;
 *)
 
 PROCEDURE SetUnusedParameterChecking (value: BOOLEAN) ;
+
+
+(*
+   SetStrictTypeChecking - assigns the StrictTypeChecking flag to value.
+*)
+
+PROCEDURE SetStrictTypeChecking (value: BOOLEAN) ;
 
 
 (*

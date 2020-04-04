@@ -39,7 +39,15 @@ DEFINITION MODULE M2Check ;
 *)
 
 PROCEDURE ParameterTypeCompatible (format: ARRAY OF CHAR;
-                                   procedure, formal, actual, nth: CARDINAL) : BOOLEAN ;
+                                   procedure, formal, actual, nth: CARDINAL;
+                                   isvar: BOOLEAN) : BOOLEAN ;
+
+
+(*
+   AssignmentTypeCompatible - returns TRUE if the des and the expr are assignment compatible.
+*)
+
+PROCEDURE AssignmentTypeCompatible (format: ARRAY OF CHAR; des, expr: CARDINAL) : BOOLEAN ;
 
 
 END M2Check.

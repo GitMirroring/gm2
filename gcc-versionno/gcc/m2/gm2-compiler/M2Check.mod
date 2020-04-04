@@ -32,16 +32,26 @@ IMPLEMENTATION MODULE M2Check ;
                  is complete.
 *)
 
-FROM M2Base IMPORT IsParameterCompatible, IsAssignmentCompatible, IsExpressionCompatible ;
+FROM M2System IMPORT IsSystemType ;
+FROM M2Base IMPORT IsParameterCompatible, IsAssignmentCompatible, IsExpressionCompatible, IsBaseType, IsMathType ;
 FROM Indexing IMPORT Index, InitIndex, GetIndice, PutIndice, KillIndex, HighIndice, LowIndice, IncludeIndiceIntoIndex ;
 FROM M2Error IMPORT Error, InternalError ;
+FROM M2MetaError IMPORT MetaErrorStringT2, MetaErrorStringT3 ;
 FROM M2Debug IMPORT Assert ;
-FROM SymbolTable IMPORT NulSym, IsRecord, IsSet, GetDType, GetSType, IsType, SkipType ;
+FROM SymbolTable IMPORT NulSym, IsRecord, IsSet, GetDType, GetSType, IsType, SkipType, IsProcedure, NoOfParam, IsVarParam, GetNth, GetNthParam, IsProcType, IsVar, IsEnumeration, IsArray, GetDeclaredMod, IsSubrange, GetArraySubscript, IsConst, IsReallyPointer, IsPointer, IsParameter, ModeOfAddr, GetMode ;
 FROM M2GCCDeclare IMPORT GetTypeMin, GetTypeMax ;
+FROM M2System IMPORT Address ;
+FROM M2ALU IMPORT Equ, PushIntegerTree ;
 FROM m2expr IMPORT AreConstantsEqual ;
 FROM SymbolConversion IMPORT Mod2Gcc ;
+FROM DynamicStrings IMPORT String, InitString, KillString ;
+FROM M2LexBuf IMPORT GetTokenNo ;
 FROM Storage IMPORT ALLOCATE ;
+FROM libc IMPORT printf ;
 
+
+CONST
+   debugging = FALSE ;
 
 TYPE
    pair = POINTER TO RECORD
@@ -55,13 +65,16 @@ TYPE
    checkType = (parameter, assignment, expression) ;
 
    tInfo = POINTER TO RECORD
+                         format    : String ;
                          kind      : checkType ;
+                         token,
                          actual,
                          formal,
                          left,
                          right,
                          procedure,
                          nth       : CARDINAL ;
+                         isvar     : BOOLEAN ;
                          error     : Error ;
                          checkFunc : typeCheckFunction ;
                          visited,
@@ -89,6 +102,26 @@ END isKnown ;
 
 
 (*
+   isTrue - returns BOOLEAN:TRUE if result is status:true
+*)
+
+PROCEDURE isTrue (result: status) : BOOLEAN ;
+BEGIN
+   RETURN result = true
+END isTrue ;
+
+
+(*
+   isFalse - returns BOOLEAN:TRUE if result is status:false
+*)
+
+PROCEDURE isFalse (result: status) : BOOLEAN ;
+BEGIN
+   RETURN result = false
+END isFalse ;
+
+
+(*
    checkTypeEquivalence -
 *)
 
@@ -96,41 +129,92 @@ PROCEDURE checkTypeEquivalence (result: status; tinfo: tInfo; left, right: CARDI
 VAR
    leftT, rightT: CARDINAL ;
 BEGIN
-   IF isKnown (result)
+   IF isFalse (result)
    THEN
       RETURN result
    ELSE
-      leftT := left ;
-      WHILE (leftT # NulSym) AND IsType (leftT) DO
-         rightT := right ;
-         WHILE (rightT # NulSym) AND IsType (rightT) DO
-            IF leftT = rightT
-            THEN
-               RETURN true
-            END ;
-            rightT := GetDType (rightT)
-         END ;
-         leftT := GetDType (leftT)
-      END ;
-      RETURN result
-   END
+      IF (left = NulSym) OR (right = NulSym)
+      THEN
+         RETURN true
+      ELSE
+         leftT := SkipType (left) ;
+         rightT := SkipType (right) ;
+         IF leftT = rightT
+         THEN
+            RETURN true
+         ELSIF IsType (leftT) AND IsType (rightT)
+         THEN
+            (* the fundamental types are definitely different.  *)
+            RETURN false
+         END
+      END
+   END ;
+   RETURN result
 END checkTypeEquivalence ;
 
 
 (*
-   checkArrayOfTypeEquivalence -
+   checkSubscript -
 *)
 
-PROCEDURE checkArrayOfTypeEquivalence (result: status; tinfo: tInfo;
-                                       left, right: CARDINAL) : status ;
+PROCEDURE checkSubscript (result: status; tinfo: tInfo;
+                          left, right: CARDINAL) : status ;
+VAR
+   lLow,  rLow,
+   lHigh, rHigh: CARDINAL ;
 BEGIN
-   IF isKnown (result)
+   Assert (IsSubrange (left)) ;
+   Assert (IsSubrange (right)) ;
+   lLow := GetTypeMin (SkipType (GetSType (left))) ;
+   lHigh := GetTypeMax (SkipType (GetSType (left))) ;
+   rLow := GetTypeMin (SkipType (GetSType (right))) ;
+   rHigh := GetTypeMax (SkipType (GetSType (right))) ;
+   PushIntegerTree (Mod2Gcc (lLow)) ;
+   PushIntegerTree (Mod2Gcc (rLow)) ;
+   IF NOT Equ (GetDeclaredMod (tinfo^.token))
+   THEN
+      RETURN false
+   END ;
+   PushIntegerTree (Mod2Gcc (lHigh)) ;
+   PushIntegerTree (Mod2Gcc (rHigh)) ;
+   IF NOT Equ (GetDeclaredMod (tinfo^.token))
+   THEN
+      RETURN false
+   END ;
+   RETURN true
+END checkSubscript ;
+
+
+(*
+   checkArrayTypeEquivalence -
+*)
+
+PROCEDURE checkArrayTypeEquivalence (result: status; tinfo: tInfo;
+                                     left, right: CARDINAL) : status ;
+VAR
+   lSub , rSub : CARDINAL ;
+   lType, rType: CARDINAL ;
+BEGIN
+   IF isFalse (result)
    THEN
       RETURN result
-   ELSE
-
-   END
-END checkArrayOfTypeEquivalence ;
+   ELSIF IsArray (left) AND IsArray (right)
+   THEN
+      lType := GetSType (left) ;
+      rType := GetSType (right) ;
+      IF IsArray (lType) AND IsArray (rType)
+      THEN
+         lSub := GetArraySubscript (lType) ;
+         rSub := GetArraySubscript (rType) ;
+         result := checkPair (unknown, tinfo, lType, rType) ;
+         IF (lSub # NulSym) AND (rSub # NulSym)
+         THEN
+            result := checkSubscript (unknown, tinfo, lSub, rSub)
+         END
+      END
+   END ;
+   RETURN result
+END checkArrayTypeEquivalence ;
 
 
 (*
@@ -140,13 +224,42 @@ END checkArrayOfTypeEquivalence ;
 PROCEDURE checkGenericTypeEquivalence (result: status; tinfo: tInfo;
                                        left, right: CARDINAL) : status ;
 BEGIN
-   IF isKnown (result)
+   IF isFalse (result)
    THEN
       RETURN result
+   ELSIF left = right
+   THEN
+      RETURN true
    ELSE
-
+      RETURN result
    END
 END checkGenericTypeEquivalence ;
+
+
+(*
+   issueError -
+*)
+
+PROCEDURE issueError (result: BOOLEAN; tinfo: tInfo; left, right: CARDINAL) : status ;
+BEGIN
+   IF result
+   THEN
+      RETURN true
+   ELSE
+      CASE tinfo^.kind OF
+
+      parameter :  MetaErrorStringT3 (tinfo^.token, tinfo^.format,
+                                      tinfo^.left, tinfo^.right, tinfo^.procedure) |
+      assignment:  MetaErrorStringT2 (tinfo^.token, tinfo^.format,
+                                      tinfo^.left, tinfo^.right) |
+      expression:  MetaErrorStringT2 (tinfo^.token, tinfo^.format,
+                                      tinfo^.left, tinfo^.right)
+
+      END ;
+      tinfo^.format := NIL ;   (* string is used by MetaError now.  *)
+      RETURN false
+   END
+END issueError ;
 
 
 (*
@@ -163,25 +276,407 @@ BEGIN
    ELSE
       CASE tinfo^.kind OF
 
-      parameter :  IF IsParameterCompatible (left, right)
+      parameter :  IF tinfo^.isvar
                    THEN
-                      RETURN true
+                      RETURN issueError (IsParameterCompatible (left, right),
+                                         tinfo, left, right)
+                   ELSE
+                      RETURN issueError (IsAssignmentCompatible (left, right),
+                                         tinfo, left, right)
                    END |
-      assignment:  IF IsAssignmentCompatible (left, right)
-                   THEN
-                      RETURN true
-                   END |
-      expression:  IF IsExpressionCompatible (left, right)
-                   THEN
-                      RETURN true
-                   END
+      assignment:  RETURN issueError (IsAssignmentCompatible (left, right),
+                                      tinfo, left, right) |
+      expression:  RETURN issueError (IsExpressionCompatible (left, right),
+                                      tinfo, left, right)
 
       ELSE
          InternalError ('unexpected kind value', __FILE__, __LINE__)
       END
-   END ;
-   RETURN false
+   END
+   (* should never reach here.  *)
 END checkBaseEquivalence ;
+
+
+(*
+   checkPair -
+*)
+
+PROCEDURE checkPair (result: status; tinfo: tInfo;
+                     left, right: CARDINAL) : status ;
+BEGIN
+   IF isFalse (result)
+   THEN
+      exclude (tinfo^.visited, left, right) ;
+      RETURN result
+   ELSE
+      IF in (tinfo^.resolved, left, right)
+      THEN
+         exclude (tinfo^.visited, left, right) ;
+         RETURN getStatus (tinfo^.resolved, left, right)
+      ELSIF in (tinfo^.visited, left, right)
+      THEN
+         RETURN visited
+      ELSE
+         IF debugging
+         THEN
+            printf ("   marked as visited (%d, %d)\n", left, right)
+         END ;
+         include (tinfo^.visited, left, right, unknown) ;
+         include (tinfo^.unresolved, left, right, unknown)
+      END ;
+      RETURN doCheckPair (result, tinfo, left, right)
+   END
+END checkPair ;
+
+
+(*
+   useBaseCheck -
+*)
+
+PROCEDURE useBaseCheck (sym: CARDINAL) : BOOLEAN ;
+BEGIN
+   RETURN IsBaseType (sym) OR IsSystemType (sym) OR IsMathType (sym)
+END useBaseCheck ;
+
+
+(*
+   checkBaseTypeEquivalence -
+*)
+
+PROCEDURE checkBaseTypeEquivalence (result: status; tinfo: tInfo;
+                                     left, right: CARDINAL) : status ;
+BEGIN
+   IF isFalse (result)
+   THEN
+      RETURN result
+   ELSIF useBaseCheck (left) AND useBaseCheck (right)
+   THEN
+      RETURN checkBaseEquivalence (result, tinfo, left, right)
+   ELSE
+      RETURN result
+   END
+END checkBaseTypeEquivalence ;
+
+
+(*
+   IsTyped -
+*)
+
+PROCEDURE IsTyped (sym: CARDINAL) : BOOLEAN ;
+BEGIN
+   RETURN IsVar (sym) OR IsVar (sym) OR IsParameter (sym)
+END IsTyped ;
+
+
+(*
+   isLValue -
+*)
+
+PROCEDURE isLValue (sym: CARDINAL) : BOOLEAN ;
+BEGIN
+   RETURN IsVar (sym) AND (GetMode (sym) = LeftValue)
+END isLValue ;
+
+
+(*
+   checkVarEquivalence - this test must be done first as it checks the symbol mode.
+                         An LValue is treated as a pointer during assignment and the
+                         LValue is attached to a variable.  This function skips the variable
+                         and checks the types - after it has considered a possible LValue.
+*)
+
+PROCEDURE checkVarEquivalence (result: status; tinfo: tInfo;
+                               left, right: CARDINAL) : status ;
+BEGIN
+   IF isFalse (result)
+   THEN
+      RETURN result
+   ELSIF IsTyped (left) OR IsTyped (right)
+   THEN
+      IF tinfo^.kind = assignment
+      THEN
+         (* LValues are only relevant during assignment.  *)
+         IF isLValue (left) AND (NOT isLValue (right))
+         THEN
+            IF SkipType (getType (right)) = Address
+            THEN
+               RETURN true
+            ELSIF IsPointer (SkipType (getType (right)))
+            THEN
+               right := GetDType (SkipType (getType (right)))
+            END
+         ELSIF isLValue (right) AND (NOT isLValue (left))
+         THEN
+            IF SkipType (getType (left)) = Address
+            THEN
+               RETURN true
+            ELSIF IsPointer (SkipType (getType (left)))
+            THEN
+               left := GetDType (SkipType (getType (left)))
+            END
+         END
+      END ;
+      RETURN doCheckPair (result, tinfo, getType (left), getType (right))
+   ELSE
+      RETURN result
+   END
+END checkVarEquivalence ;
+
+
+(*
+   checkSubrangeTypeEquivalence -
+*)
+
+PROCEDURE checkSubrangeTypeEquivalence (result: status; tinfo: tInfo;
+                                        left, right: CARDINAL) : status ;
+BEGIN
+   IF isFalse (result)
+   THEN
+      RETURN result
+   ELSE
+      IF IsSubrange (left)
+      THEN
+         RETURN doCheckPair (result, tinfo, GetDType (left), right)
+      END ;
+      IF IsSubrange (right)
+      THEN
+         RETURN doCheckPair (result, tinfo, left, GetDType (right))
+      END ;
+      IF left = right
+      THEN
+         RETURN true
+      ELSE
+         RETURN result
+      END
+   END
+END checkSubrangeTypeEquivalence ;
+
+
+(*
+   doCheckPair -
+*)
+
+PROCEDURE doCheckPair (result: status; tinfo: tInfo;
+                       left, right: CARDINAL) : status ;
+BEGIN
+   IF isFalse (result) OR (result = visited)
+   THEN
+      RETURN return (result, tinfo, left, right)
+   ELSIF left = right
+   THEN
+      RETURN return (true, tinfo, left, right)
+   ELSE
+      result := checkVarEquivalence (unknown, tinfo, left, right) ;
+      IF NOT isKnown (result)
+      THEN
+         result := checkSubrangeTypeEquivalence (unknown, tinfo, left, right) ;
+         IF NOT isKnown (result)
+         THEN
+            result := checkBaseTypeEquivalence (unknown, tinfo, left, right) ;
+            IF NOT isKnown (result)
+            THEN
+               result := checkTypeEquivalence (unknown, tinfo, left, right) ;
+               IF NOT isKnown (result)
+               THEN
+                  result := checkArrayTypeEquivalence (result, tinfo, left, right) ;
+                  IF NOT isKnown (result)
+                  THEN
+                     result := checkGenericTypeEquivalence (result, tinfo, left, right) ;
+                     IF NOT isKnown (result)
+                     THEN
+                        result := checkTypeKindEquivalence (result, tinfo, left, right)
+                     END
+                  END
+               END
+            END
+         END
+      END
+   END ;
+   RETURN return (result, tinfo, left, right)
+END doCheckPair ;
+
+
+(*
+   checkProcType -
+*)
+
+PROCEDURE checkProcType (result: status; tinfo: tInfo;
+                         left, right: CARDINAL) : status ;
+VAR
+   i, n  : CARDINAL ;
+   lt, rt: CARDINAL ;
+BEGIN
+   Assert (IsProcType (right)) ;
+   Assert (IsProcType (left)) ;
+   IF isFalse (result)
+   THEN
+      RETURN result
+   ELSE
+      lt := GetDType (left) ;
+      rt := GetDType (right) ;
+      IF (lt = NulSym) AND (rt = NulSym)
+      THEN
+         result := unknown
+      ELSIF lt = NulSym
+      THEN
+         MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} does not have a {%kRETURN} type whereas procedure type {%2ad} has a {%kRETURN} type {%3ad}"), left, right, rt) ;
+         RETURN return (false, tinfo, left, right)
+      ELSIF rt = NulSym
+      THEN
+         MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} does not have a {%kRETURN} type whereas procedure type {%2ad} has a {%kRETURN} type {%3ad}"), right, left, lt) ;
+         RETURN return (false, tinfo, left, right)
+      ELSE
+         (* two return type seen so we check them.  *)
+         result := checkPair (unknown, tinfo, lt, rt)
+      END ;
+
+      IF NoOfParam (left) # NoOfParam (right)
+      THEN
+         MetaErrorStringT2 (tinfo^.token, InitString ("procedure type {%1a} has a different number of parameters from procedure type {%2ad}"), right, left) ;
+         RETURN return (false, tinfo, left, right)
+      END ;
+      i := 1 ;
+      n := NoOfParam (left) ;
+      WHILE i <= n DO
+         IF IsVarParam (left, i) # IsVarParam (right, i)
+         THEN
+            IF IsVarParam (left, i)
+            THEN
+               MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%2a} {%3n} parameter was declared as a {%kVAR} whereas procedure type {%1ad} {%3n} parameter was not"), right, left, i)
+            ELSE
+               MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} {%3n} parameter was declared as a {%kVAR} whereas procedure type {%2ad} {%3n} parameter was not"), right, left, i)
+            END ;
+            RETURN return (false, tinfo, left, right)
+         END ;
+         result := checkPair (result, tinfo, GetDType (GetNthParam (left, i)), GetDType (GetNthParam (right, i))) ;
+         INC (i)
+      END
+   END ;
+   RETURN return (result, tinfo, left, right)
+END checkProcType ;
+
+
+(*
+   checkProcedureProcType -
+*)
+
+PROCEDURE checkProcedureProcType (result: status; tinfo: tInfo;
+                                  left, right: CARDINAL) : status ;
+VAR
+   i, n  : CARDINAL ;
+   lt, rt: CARDINAL ;
+BEGIN
+   Assert (IsProcedure (right)) ;
+   Assert (IsProcType (left)) ;
+   IF NOT isFalse (result)
+   THEN
+      lt := GetDType (left) ;
+      rt := GetDType (right) ;
+      IF (lt = NulSym) AND (rt = NulSym)
+      THEN
+         (* nothing.  *)
+      ELSIF lt = NulSym
+      THEN
+         MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} does not have a {%kRETURN} type whereas procedure {%2ad} has a {%kRETURN} type {%3ad}"), left, right, rt) ;
+         RETURN return (false, tinfo, left, right)
+      ELSIF rt = NulSym
+      THEN
+         MetaErrorStringT3 (tinfo^.token, InitString ("procedure {%1a} does not have a {%kRETURN} type whereas procedure type {%2ad} has a {%kRETURN} type {%3ad}"), right, left, lt) ;
+         RETURN return (false, tinfo, left, right)
+      ELSE
+         (* two return type seen so we check them.  *)
+         result := checkPair (result, tinfo, lt, rt)
+      END ;
+
+      IF NoOfParam (left) # NoOfParam (right)
+      THEN
+         MetaErrorStringT2 (tinfo^.token, InitString ("procedure {%1a} has a different number of parameters from procedure type {%2ad}"), right, left) ;
+         RETURN return (false, tinfo, left, right)
+      END ;
+      i := 1 ;
+      n := NoOfParam (left) ;
+      WHILE i <= n DO
+         IF IsVarParam (left, i) # IsVarParam (right, i)
+         THEN
+            IF IsVarParam (left, i)
+            THEN
+               MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%2a} {%3n} parameter was declared as a {%kVAR} whereas procedure {%1ad} {%3n} parameter was not"), right, left, i)
+            ELSE
+               MetaErrorStringT3 (tinfo^.token, InitString ("procedure {%1a} {%3n} parameter was declared as a {%kVAR} whereas procedure type {%2ad} {%3n} parameter was not"), right, left, i)
+            END ;
+            RETURN return (false, tinfo, left, right)
+         END ;
+         result := checkPair (result, tinfo, GetDType (GetNthParam (left, i)), GetDType (GetNthParam (right, i))) ;
+         INC (i)
+      END
+   END ;
+   RETURN return (result, tinfo, left, right)
+END checkProcedureProcType ;
+
+
+(*
+   checkProcedure -
+*)
+
+PROCEDURE checkProcedure (result: status; tinfo: tInfo;
+                          left, right: CARDINAL) : status ;
+BEGIN
+   Assert (IsProcedure (right)) ;
+   IF isFalse (result)
+   THEN
+      RETURN result
+   ELSIF IsVar (left)
+   THEN
+      RETURN checkProcedure (result, tinfo,
+                             GetDType (left), right)
+   ELSIF left = Address
+   THEN
+      RETURN true
+   ELSIF IsProcType (left)
+   THEN
+      RETURN checkProcedureProcType (result, tinfo, left, right)
+   ELSE
+      RETURN result
+   END
+END checkProcedure ;
+
+
+(*
+   checkEnumerationEquivalence -
+*)
+
+PROCEDURE checkEnumerationEquivalence (result: status; tinfo: tInfo;
+                                       left, right: CARDINAL) : status ;
+BEGIN
+   IF isFalse (result)
+   THEN
+      RETURN result
+   ELSIF left = right
+   THEN
+      RETURN true
+   ELSE
+      RETURN false
+   END
+END checkEnumerationEquivalence ;
+
+
+(*
+   checkPointerType -
+*)
+
+PROCEDURE checkPointerType (result: status; tinfo: tInfo;
+                            left, right: CARDINAL) : status ;
+BEGIN
+   IF isFalse (result)
+   THEN
+      RETURN result
+   ELSIF (left = right) OR (left = Address) OR (right = Address)
+   THEN
+      RETURN true
+   ELSE
+      RETURN false
+   END
+END checkPointerType ;
 
 
 (*
@@ -191,7 +686,7 @@ END checkBaseEquivalence ;
 PROCEDURE checkTypeKindEquivalence (result: status; tinfo: tInfo;
                                     left, right: CARDINAL) : status ;
 BEGIN
-   IF isKnown (result)
+   IF isFalse (result)
    THEN
       RETURN result
    ELSIF (left = NulSym) OR (right = NulSym)
@@ -202,16 +697,29 @@ BEGIN
       IF IsSet (left) AND IsSet (right)
       THEN
          RETURN checkSetEquivalent (result, tinfo, left, right)
-(*
       ELSIF IsArray (left) AND IsArray (right)
       THEN
-         RETURN checkArrayEquivalence (result, info, left, right)
-*)
+         RETURN checkArrayTypeEquivalence (result, tinfo, left, right)
       ELSIF IsRecord (left) AND IsRecord (right)
       THEN
          RETURN checkRecordEquivalence (result, tinfo, left, right)
+      ELSIF IsEnumeration (left) AND IsEnumeration (right)
+      THEN
+         RETURN checkEnumerationEquivalence (result, tinfo, left, right)
+      ELSIF IsProcedure (left) AND IsProcType (right)
+      THEN
+         RETURN checkProcedure (result, tinfo, right, left)
+      ELSIF IsProcType (left) AND IsProcedure (right)
+      THEN
+         RETURN checkProcedure (result, tinfo, left, right)
+      ELSIF IsProcType (left) OR IsProcType (right)
+      THEN
+         RETURN checkProcType (result, tinfo, left, right)
+      ELSIF IsReallyPointer (left) AND IsReallyPointer (right)
+      THEN
+         RETURN checkPointerType (result, tinfo, left, right)
       ELSE
-         RETURN checkBaseEquivalence (result, tinfo, left, right)
+         RETURN result
       END
    END
 END checkTypeKindEquivalence ;
@@ -275,7 +783,6 @@ PROCEDURE checkTypeRangeEquivalence (result: status; tinfo: tInfo;
 VAR
    result2, result3: status ;
 BEGIN
-   result := visit (result, tinfo, left, right) ;
    result := checkSkipEquivalence (result, tinfo, left, right) ;
    result2 := checkValueEquivalence (result, tinfo, GetTypeMin (left), GetTypeMin (right)) ;
    result3 := checkValueEquivalence (result, tinfo, GetTypeMax (left), GetTypeMax (right)) ;
@@ -357,10 +864,11 @@ BEGIN
    THEN
       IF isKnown (result)
       THEN
-         include (tinfo^.resolved, left, right, result)
+         include (tinfo^.resolved, left, right, result) ;
+         exclude (tinfo^.unresolved, left, right) ;
+         exclude (tinfo^.visited, left, right)   (* no longer visiting as it is resolved.  *)
       END
    END ;
-   exclude (tinfo^.visited, left, right) ;
    RETURN result
 END return ;
 
@@ -411,7 +919,6 @@ END checkSkipEquivalence ;
 PROCEDURE checkSetEquivalent (result: status; tinfo: tInfo;
                               left, right: CARDINAL) : status ;
 BEGIN
-   result := visit (result, tinfo, left, right) ;
    result := checkSkipEquivalence (result, tinfo, left, right) ;
    result := checkTypeKindEquivalence (result, tinfo, GetDType (left), GetDType (right)) ;
    result := checkTypeRangeEquivalence (result, tinfo, GetDType (left), GetDType (right)) ;
@@ -426,23 +933,42 @@ END checkSetEquivalent ;
 PROCEDURE checkRecordEquivalence (result: status; tinfo: tInfo;
                                   left, right: CARDINAL) : status ;
 BEGIN
-   RETURN result
+   IF isFalse (result)
+   THEN
+      RETURN result
+   ELSIF left = right
+   THEN
+      RETURN true
+   ELSE
+      RETURN false
+   END
 END checkRecordEquivalence ;
 
 
 (*
-   determineParameterCompatible - check for parameter compatibility by checking
-                                  equivalence, array, generic and type kind.
+   getType - only returns the type of symbol providing it is not a procedure.
 *)
 
-PROCEDURE determineParameterCompatible (result: status; tinfo: tInfo; left, right: CARDINAL) : status ;
+PROCEDURE getType (sym: CARDINAL) : CARDINAL ;
 BEGIN
-   result := checkTypeEquivalence (result, tinfo, GetDType (left), GetDType (right)) ;
-   result := checkArrayOfTypeEquivalence (result, tinfo, GetSType (left), GetSType (right)) ;
-   result := checkGenericTypeEquivalence (result, tinfo, GetSType (left), GetSType (right)) ;
-   result := checkTypeKindEquivalence (result, tinfo, GetSType (left), GetSType (right)) ;
-   RETURN result
-END determineParameterCompatible ;
+   IF IsTyped (sym)
+   THEN
+      RETURN GetDType (sym)
+   ELSE
+      RETURN sym
+   END
+END getType ;
+
+
+(*
+   determineCompatible - check for compatibility by checking
+                         equivalence, array, generic and type kind.
+*)
+
+PROCEDURE determineCompatible (result: status; tinfo: tInfo; left, right: CARDINAL) : status ;
+BEGIN
+   RETURN checkPair (result, tinfo, left, right)
+END determineCompatible ;
 
 
 (*
@@ -499,15 +1025,42 @@ VAR
    left, right: CARDINAL ;
 BEGIN
    WHILE get (tinfo^.unresolved, left, right, unknown) DO
-      IF NOT in (tinfo^.visited, left, right)
+      IF debugging
       THEN
-         result := tinfo^.checkFunc (unknown, tinfo, left, right) ;
-         IF isKnown (result)
+         printf ("doCheck (%d, %d)\n", left, right)
+      END ;
+      (*
+      IF in (tinfo^.visited, left, right)
+      THEN
+         IF debugging
          THEN
-            (* remove this pair from the unresolved list.  *)
-            exclude (tinfo^.unresolved, left, right) ;
-            include (tinfo^.resolved, left, right, result) ;  (* is this needed?  *)
-            RETURN result = true
+            printf ("   already visited (%d, %d)\n", left, right)
+         END ;
+      ELSE
+         IF debugging
+         THEN
+            printf ("   not visited (%d, %d)\n", left, right)
+         END ;
+      *)
+      result := tinfo^.checkFunc (unknown, tinfo, left, right) ;
+      IF isKnown (result)
+      THEN
+         (* remove this pair from the unresolved list.  *)
+         exclude (tinfo^.unresolved, left, right) ;
+         (* add it to the resolved list.  *)
+         include (tinfo^.resolved, left, right, result) ;
+         IF result = false
+         THEN
+            IF debugging
+            THEN
+               printf ("   known (%d, %d)  false\n", left, right)
+            END ;
+            RETURN FALSE
+         ELSE
+            IF debugging
+            THEN
+               printf ("   known (%d, %d)  true\n", left, right)
+            END
          END
       END
    END ;
@@ -598,6 +1151,7 @@ END deconstructIndex ;
 
 PROCEDURE deconstruct (tinfo: tInfo) ;
 BEGIN
+   tinfo^.format := KillString (tinfo^.format) ;
    tinfo^.visited := deconstructIndex (tinfo^.visited) ;
    tinfo^.resolved := deconstructIndex (tinfo^.resolved) ;
    tinfo^.unresolved := deconstructIndex (tinfo^.unresolved)
@@ -624,12 +1178,49 @@ END newtInfo ;
 
 
 (*
+   AssignmentTypeCompatible - returns TRUE if the des and the expr are assignment compatible.
+*)
+
+PROCEDURE AssignmentTypeCompatible (format: ARRAY OF CHAR; des, expr: CARDINAL) : BOOLEAN ;
+VAR
+   tinfo: tInfo ;
+BEGIN
+   tinfo := newtInfo () ;
+   tinfo^.format := InitString (format) ;
+   tinfo^.token := GetTokenNo () ;
+   tinfo^.kind := assignment ;
+   tinfo^.actual := NulSym ;
+   tinfo^.formal := NulSym ;
+   tinfo^.procedure := NulSym ;
+   tinfo^.nth := 0 ;
+   tinfo^.isvar := FALSE ;
+   tinfo^.error := NIL ;
+   tinfo^.left := des ;
+   tinfo^.right := expr ;
+   tinfo^.checkFunc := determineCompatible ;
+   tinfo^.visited := InitIndex (1) ;
+   tinfo^.resolved := InitIndex (1) ;
+   tinfo^.unresolved := InitIndex (1) ;
+   include (tinfo^.unresolved, des, expr, unknown) ;
+   IF doCheck (tinfo)
+   THEN
+      deconstruct (tinfo) ;
+      RETURN TRUE
+   ELSE
+      deconstruct (tinfo) ;
+      RETURN FALSE
+   END
+END AssignmentTypeCompatible ;
+
+
+(*
    ParameterTypeCompatible - returns TRUE if the nth procedure parameter formal
                              is compatible with actual.
 *)
 
 PROCEDURE ParameterTypeCompatible (format: ARRAY OF CHAR;
-                                   procedure, formal, actual, nth: CARDINAL) : BOOLEAN ;
+                                   procedure, formal, actual, nth: CARDINAL;
+                                   isvar: BOOLEAN) : BOOLEAN ;
 VAR
    formalT, actualT: CARDINAL ;
    tinfo           : tInfo ;
@@ -637,15 +1228,18 @@ BEGIN
    tinfo := newtInfo () ;
    formalT := GetSType (formal) ;
    actualT := GetSType (actual) ;
+   tinfo^.format := InitString (format) ;
+   tinfo^.token := GetTokenNo () ;
    tinfo^.kind := parameter ;
    tinfo^.actual := actual ;
    tinfo^.formal := formal ;
    tinfo^.procedure := procedure ;
    tinfo^.nth := nth ;
+   tinfo^.isvar := isvar ;
    tinfo^.error := NIL ;
    tinfo^.left := formalT ;
    tinfo^.right := actualT ;
-   tinfo^.checkFunc := determineParameterCompatible ;
+   tinfo^.checkFunc := determineCompatible ;
    tinfo^.visited := InitIndex (1) ;
    tinfo^.resolved := InitIndex (1) ;
    tinfo^.unresolved := InitIndex (1) ;

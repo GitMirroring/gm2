@@ -87,6 +87,7 @@ FROM M2MetaError IMPORT MetaErrorT0, MetaErrorT1, MetaErrorT2, MetaError1, MetaE
 
 FROM M2Options IMPORT DisplayQuadruples, UnboundedByReference, PedanticCast,
                       VerboseUnbounded, Iso, Pim, DebugBuiltins, WholeProgram,
+                      StrictTypeChecking,
                       DebugTraceQuad, DebugTraceAPI ;
 
 FROM M2Printf IMPORT printf0, printf1, printf2, printf4 ;
@@ -236,6 +237,8 @@ FROM M2Quads IMPORT QuadOperator, GetQuad, IsReferenced, GetNextQuad,
                     SubQuad, PutQuad, MustCheckOverflow,
                     QuadToTokenNo, DisplayQuad,
                     DisplayQuadList ;
+
+FROM M2Check IMPORT ParameterTypeCompatible, AssignmentTypeCompatible ;
 
 
 CONST
@@ -2256,7 +2259,7 @@ PROCEDURE CodeBuiltinFunction (q: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF (op1=0) AND (op3=MakeAdr)
    THEN
-      CodeMakeAdr(q, op1, op2, op3)
+      CodeMakeAdr (q, op1, op2, op3)
    END
 END CodeBuiltinFunction ;
 
@@ -2462,25 +2465,49 @@ END FoldBuiltinFunction ;
                NOTE that we CAN ignore ModeOfAddr though
 *)
 
-PROCEDURE CodeParam (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
+PROCEDURE CodeParam (quad: CARDINAL; nth, procedure, parameter: CARDINAL) ;
 BEGIN
-   IF op1=0
+   IF nth=0
    THEN
-      CodeBuiltinFunction (quad, op1, op2, op3)
+      CodeBuiltinFunction (quad, nth, procedure, parameter)
    ELSE
-      IF (op1 <= NoOfParam (op2)) AND
-         IsVarParam (op2, op1) AND IsConst (op3)
+      IF StrictTypeChecking
+      THEN
+         IF (nth <= NoOfParam (procedure))
+         THEN
+            IF IsVarParam (procedure, nth) AND
+               (NOT ParameterTypeCompatible ('parameter incompatibility when attempting to pass actual parameter {%3Ead} to a {%kVAR} formal parameter {%2ad} during call to procedure {%1ad}',
+                                             procedure, GetNthParam (procedure, nth), parameter, nth, TRUE))
+            THEN
+
+            ELSIF (NOT IsVarParam (procedure, nth)) AND
+               (NOT ParameterTypeCompatible ('parameter incompatibility when attempting to pass actual parameter {%3Ead} to a formal parameter {%2ad} during call to procedure {%1ad}',
+                                              procedure, GetNthParam (procedure, nth), parameter, nth, FALSE))
+            THEN
+               (* use the AssignmentTypeCompatible as the rules are for assignment for non var parameters.  *)
+            ELSE
+               (* doParam (quad, nth, procedure, parameter) *)    (* --fixme--  enable when M2Check works.  *)
+            END
+         END
+      ELSE
+         (* doParam (quad, nth, procedure, parameter)     *)    (* --fixme--  enable when M2Check works.  *)
+      END ;
+
+      (* --fixme  remove B EGIN  *)
+      IF (nth <= NoOfParam (procedure)) AND
+         IsVarParam (procedure, nth) AND IsConst (parameter)
       THEN
          MetaErrorT1 (CurrentQuadToken,
-                      'cannot pass a constant {%1Ead} as a VAR parameter', op3)
-      ELSIF IsAModula2Type (op3)
+                      'cannot pass a constant {%1Ead} as a VAR parameter', parameter)
+      ELSIF IsAModula2Type (parameter)
       THEN
          MetaErrorT2 (CurrentQuadToken,
                       'cannot pass a type {%1Ead} as a parameter to procedure {%2ad}',
-                      op3, op2)
+                      parameter, procedure)
       ELSE
-         doParam (quad, op1, op2, op3)
+         doParam (quad, nth, procedure, parameter)
       END
+      (* --fixme  remove E ND  once M2Check works.  *)
    END
 END CodeParam ;
 
@@ -3052,6 +3079,13 @@ BEGIN
    DeclareConstructor(CurrentQuadToken, quad, op3) ;
    location := TokenToLocation(CurrentQuadToken) ;
 
+   IF StrictTypeChecking AND (NOT AssignmentTypeCompatible ("assignment of {%1ad} with {%2ad}",
+                                                            op1, op3))
+   THEN
+      MetaErrorT2 (CurrentQuadToken,
+                   'assignment check caught mismatch, actual parameter {%1Ead} and {%2ad}',
+                   op1, op3)
+   END ;
    IF IsConst(op1) AND (NOT GccKnowsAbout(op1))
    THEN
       ConstantKnownAndUsed(op1, CheckConstant(CurrentQuadToken, op1, op3))
@@ -3078,13 +3112,13 @@ BEGIN
                                               BuildAddr(location, Mod2Gcc(op3), FALSE),
                                               BuildSize(location, Mod2Gcc(op1), FALSE)))
       ELSE
-         IF checkBecomes(quad, op1, op3)
+         IF checkBecomes (quad, op1, op3)
          THEN
-            t := BuildAssignmentTree(location,
-                                     Mod2Gcc(op1),
-                                     FoldConstBecomes(CurrentQuadToken, op1, op3))
+            t := BuildAssignmentTree (location,
+                                      Mod2Gcc (op1),
+                                      FoldConstBecomes (CurrentQuadToken, op1, op3))
          ELSE
-            SubQuad(quad)  (* we don't want multiple errors for the quad.  *)
+            SubQuad (quad)  (* we don't want multiple errors for the quad.  *)
          END
       END
    END

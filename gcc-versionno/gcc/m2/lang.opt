@@ -242,6 +242,10 @@ fm2-lower-case
 Modula-2
 generate error messages which render keywords in lower case
 
+fm2-strict-type
+Modula-2
+experimental flag to turn on the new strict type checker
+
 fswig
 Modula-2
 create a swig interface file for the module
