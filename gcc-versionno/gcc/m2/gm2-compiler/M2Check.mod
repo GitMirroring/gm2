@@ -32,13 +32,13 @@ IMPLEMENTATION MODULE M2Check ;
                  is complete.
 *)
 
-FROM M2System IMPORT IsSystemType ;
-FROM M2Base IMPORT IsParameterCompatible, IsAssignmentCompatible, IsExpressionCompatible, IsBaseType, IsMathType ;
+FROM M2System IMPORT IsSystemType, IsGenericSystemType, IsSameSize ;
+FROM M2Base IMPORT IsParameterCompatible, IsAssignmentCompatible, IsExpressionCompatible, IsBaseType, IsMathType, ZType ;
 FROM Indexing IMPORT Index, InitIndex, GetIndice, PutIndice, KillIndex, HighIndice, LowIndice, IncludeIndiceIntoIndex ;
 FROM M2Error IMPORT Error, InternalError ;
 FROM M2MetaError IMPORT MetaErrorStringT2, MetaErrorStringT3 ;
 FROM M2Debug IMPORT Assert ;
-FROM SymbolTable IMPORT NulSym, IsRecord, IsSet, GetDType, GetSType, IsType, SkipType, IsProcedure, NoOfParam, IsVarParam, GetNth, GetNthParam, IsProcType, IsVar, IsEnumeration, IsArray, GetDeclaredMod, IsSubrange, GetArraySubscript, IsConst, IsReallyPointer, IsPointer, IsParameter, ModeOfAddr, GetMode ;
+FROM SymbolTable IMPORT NulSym, IsRecord, IsSet, GetDType, GetSType, IsType, SkipType, IsProcedure, NoOfParam, IsVarParam, GetNth, GetNthParam, IsProcType, IsVar, IsEnumeration, IsArray, GetDeclaredMod, IsSubrange, GetArraySubscript, IsConst, IsReallyPointer, IsPointer, IsParameter, ModeOfAddr, GetMode, GetType, IsUnbounded ;
 FROM M2GCCDeclare IMPORT GetTypeMin, GetTypeMax ;
 FROM M2System IMPORT Address ;
 FROM M2ALU IMPORT Equ, PushIntegerTree ;
@@ -154,35 +154,35 @@ END checkTypeEquivalence ;
 
 
 (*
-   checkSubscript -
+   checkSubrange -
 *)
 
-PROCEDURE checkSubscript (result: status; tinfo: tInfo;
-                          left, right: CARDINAL) : status ;
+PROCEDURE checkSubrange (result: status; tinfo: tInfo;
+                         left, right: CARDINAL) : status ;
 VAR
    lLow,  rLow,
    lHigh, rHigh: CARDINAL ;
 BEGIN
    Assert (IsSubrange (left)) ;
    Assert (IsSubrange (right)) ;
-   lLow := GetTypeMin (SkipType (GetSType (left))) ;
-   lHigh := GetTypeMax (SkipType (GetSType (left))) ;
-   rLow := GetTypeMin (SkipType (GetSType (right))) ;
-   rHigh := GetTypeMax (SkipType (GetSType (right))) ;
+   lLow := GetTypeMin (left) ;
+   lHigh := GetTypeMax (left) ;
+   rLow := GetTypeMin (right) ;
+   rHigh := GetTypeMax (right) ;
    PushIntegerTree (Mod2Gcc (lLow)) ;
    PushIntegerTree (Mod2Gcc (rLow)) ;
-   IF NOT Equ (GetDeclaredMod (tinfo^.token))
+   IF NOT Equ (tinfo^.token)
    THEN
       RETURN false
    END ;
    PushIntegerTree (Mod2Gcc (lHigh)) ;
    PushIntegerTree (Mod2Gcc (rHigh)) ;
-   IF NOT Equ (GetDeclaredMod (tinfo^.token))
+   IF NOT Equ (tinfo^.token)
    THEN
       RETURN false
    END ;
    RETURN true
-END checkSubscript ;
+END checkSubrange ;
 
 
 (*
@@ -200,17 +200,20 @@ BEGIN
       RETURN result
    ELSIF IsArray (left) AND IsArray (right)
    THEN
-      lType := GetSType (left) ;
-      rType := GetSType (right) ;
-      IF IsArray (lType) AND IsArray (rType)
+      lSub := GetArraySubscript (left) ;
+      rSub := GetArraySubscript (right) ;
+      result := checkPair (result, tinfo, GetType (left), GetType (right)) ;
+      IF (lSub # NulSym) AND (rSub # NulSym)
       THEN
-         lSub := GetArraySubscript (lType) ;
-         rSub := GetArraySubscript (rType) ;
-         result := checkPair (unknown, tinfo, lType, rType) ;
-         IF (lSub # NulSym) AND (rSub # NulSym)
-         THEN
-            result := checkSubscript (unknown, tinfo, lSub, rSub)
-         END
+         result := checkSubrange (result, tinfo, GetSType (lSub), GetSType (rSub))
+      END
+   ELSIF IsUnbounded (left) AND (IsArray (right) OR IsUnbounded (right))
+   THEN
+      IF IsGenericSystemType (GetSType (left)) OR IsGenericSystemType (GetSType (right))
+      THEN
+         RETURN true
+      ELSE
+         result := checkPair (result, tinfo, GetType (left), GetType (right))
       END
    END ;
    RETURN result
@@ -453,6 +456,55 @@ END checkSubrangeTypeEquivalence ;
 
 
 (*
+   isSameSizeConst -
+
+*)
+
+PROCEDURE isSameSizeConst (a, b: CARDINAL) : BOOLEAN ;
+BEGIN
+   IF IsConst (a)
+   THEN
+      RETURN (GetType (a) = ZType) OR (GetType (a) = b)
+   ELSIF IsConst (b)
+   THEN
+      RETURN (GetType (b) = ZType) OR (GetType (b) = a)
+   END ;
+   RETURN FALSE
+END isSameSizeConst ;
+
+
+(*
+   isSameSize - should only be called if either a or b are WORD, BYTE, etc.
+*)
+
+PROCEDURE isSameSize (a, b: CARDINAL) : BOOLEAN ;
+BEGIN
+   RETURN isSameSizeConst (a, b) OR IsSameSize (a, b)
+END isSameSize ;
+
+
+(*
+   checkSystemEquivalence -
+*)
+
+PROCEDURE checkSystemEquivalence (result: status; tinfo: tInfo;
+                                  left, right: CARDINAL) : status ;
+BEGIN
+   IF isFalse (result) OR (result = visited)
+   THEN
+      RETURN result
+   ELSE
+      IF (IsGenericSystemType (left) OR IsGenericSystemType (right)) AND
+         isSameSize (left, right)
+      THEN
+         RETURN true
+      END
+   END ;
+   RETURN result
+END checkSystemEquivalence ;
+
+
+(*
    doCheckPair -
 *)
 
@@ -469,22 +521,26 @@ BEGIN
       result := checkVarEquivalence (unknown, tinfo, left, right) ;
       IF NOT isKnown (result)
       THEN
-         result := checkSubrangeTypeEquivalence (unknown, tinfo, left, right) ;
+         result := checkSystemEquivalence (unknown, tinfo, left, right) ;
          IF NOT isKnown (result)
          THEN
-            result := checkBaseTypeEquivalence (unknown, tinfo, left, right) ;
+            result := checkSubrangeTypeEquivalence (unknown, tinfo, left, right) ;
             IF NOT isKnown (result)
             THEN
-               result := checkTypeEquivalence (unknown, tinfo, left, right) ;
+               result := checkBaseTypeEquivalence (unknown, tinfo, left, right) ;
                IF NOT isKnown (result)
                THEN
-                  result := checkArrayTypeEquivalence (result, tinfo, left, right) ;
+                  result := checkTypeEquivalence (unknown, tinfo, left, right) ;
                   IF NOT isKnown (result)
                   THEN
-                     result := checkGenericTypeEquivalence (result, tinfo, left, right) ;
+                     result := checkArrayTypeEquivalence (result, tinfo, left, right) ;
                      IF NOT isKnown (result)
                      THEN
-                        result := checkTypeKindEquivalence (result, tinfo, left, right)
+                        result := checkGenericTypeEquivalence (result, tinfo, left, right) ;
+                        IF NOT isKnown (result)
+                        THEN
+                           result := checkTypeKindEquivalence (result, tinfo, left, right)
+                        END
                      END
                   END
                END

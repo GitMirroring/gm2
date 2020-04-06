@@ -1,3 +1,13 @@
+2020-04-06      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2Check.mod:  completed
+          implementation of Array/subrange checking.
+	  Many bugfixes applied.
+	* gcc/m2/gm2-compiler/M2System.def:  IsSameSize
+	  exported.
+	* gcc/testsuite/gm2/switches/makeall/pass/gm2.exp:
+	  corrected search path so regression test passes.
+
 2020-03-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	gcc/m2/gm2-compiler/M2Check.def:

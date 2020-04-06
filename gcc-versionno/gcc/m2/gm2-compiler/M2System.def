@@ -65,7 +65,7 @@ EXPORT QUALIFIED
                  IsIntegerN, IsCardinalN, IsWordN,
                  IsRealN, IsSetN, IsComplexN,
                  IsGenericSystemType,
-                 IsSameSizePervasiveType,
+                 IsSameSizePervasiveType, IsSameSize,
                  InitSystem ;
 
 
@@ -241,6 +241,13 @@ PROCEDURE IsGenericSystemType (sym: CARDINAL) : BOOLEAN ;
 *)
 
 PROCEDURE IsSameSizePervasiveType (a, b: CARDINAL) : BOOLEAN ;
+
+
+(*
+   IsSameSize - return TRUE if SIZE(a)=SIZE(b)
+*)
+
+PROCEDURE IsSameSize (a, b: CARDINAL) : BOOLEAN ;
 
 
 END M2System.
