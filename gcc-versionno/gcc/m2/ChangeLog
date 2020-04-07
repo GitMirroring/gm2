@@ -1,3 +1,10 @@
+2020-04-07      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2Check.mod:  (isSameSizeConst)
+          use isZRC.  (isZRC)  New function procedure to test
+          if operands are constant and using the ZType, CType
+          or RType.
+
 2020-04-06      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.mod:  completed

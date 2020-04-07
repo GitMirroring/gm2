@@ -32,13 +32,13 @@ IMPLEMENTATION MODULE M2Check ;
                  is complete.
 *)
 
-FROM M2System IMPORT IsSystemType, IsGenericSystemType, IsSameSize ;
-FROM M2Base IMPORT IsParameterCompatible, IsAssignmentCompatible, IsExpressionCompatible, IsBaseType, IsMathType, ZType ;
+FROM M2System IMPORT IsSystemType, IsGenericSystemType, IsSameSize, IsComplexN ;
+FROM M2Base IMPORT IsParameterCompatible, IsAssignmentCompatible, IsExpressionCompatible, IsBaseType, IsMathType, ZType, CType, RType, IsAComplexType ;
 FROM Indexing IMPORT Index, InitIndex, GetIndice, PutIndice, KillIndex, HighIndice, LowIndice, IncludeIndiceIntoIndex ;
 FROM M2Error IMPORT Error, InternalError ;
 FROM M2MetaError IMPORT MetaErrorStringT2, MetaErrorStringT3 ;
 FROM M2Debug IMPORT Assert ;
-FROM SymbolTable IMPORT NulSym, IsRecord, IsSet, GetDType, GetSType, IsType, SkipType, IsProcedure, NoOfParam, IsVarParam, GetNth, GetNthParam, IsProcType, IsVar, IsEnumeration, IsArray, GetDeclaredMod, IsSubrange, GetArraySubscript, IsConst, IsReallyPointer, IsPointer, IsParameter, ModeOfAddr, GetMode, GetType, IsUnbounded ;
+FROM SymbolTable IMPORT NulSym, IsRecord, IsSet, GetDType, GetSType, IsType, SkipType, IsProcedure, NoOfParam, IsVarParam, GetNth, GetNthParam, IsProcType, IsVar, IsEnumeration, IsArray, GetDeclaredMod, IsSubrange, GetArraySubscript, IsConst, IsReallyPointer, IsPointer, IsParameter, ModeOfAddr, GetMode, GetType, IsUnbounded, IsComposite ;
 FROM M2GCCDeclare IMPORT GetTypeMin, GetTypeMax ;
 FROM M2System IMPORT Address ;
 FROM M2ALU IMPORT Equ, PushIntegerTree ;
@@ -456,6 +456,24 @@ END checkSubrangeTypeEquivalence ;
 
 
 (*
+   isZRC -
+*)
+
+PROCEDURE isZRC (zrc, sym: CARDINAL) : BOOLEAN ;
+BEGIN
+   IF IsConst (sym)
+   THEN
+      sym := SkipType (GetType (sym))
+   END ;
+   IF (zrc = CType) AND (IsComplexN (sym) OR IsAComplexType (sym))
+   THEN
+      RETURN TRUE
+   END ;
+   RETURN (zrc = sym) OR ((zrc = ZType) OR (zrc = RType) AND (NOT IsComposite (sym)))
+END isZRC ;
+
+
+(*
    isSameSizeConst -
 
 *)
@@ -464,10 +482,12 @@ PROCEDURE isSameSizeConst (a, b: CARDINAL) : BOOLEAN ;
 BEGIN
    IF IsConst (a)
    THEN
-      RETURN (GetType (a) = ZType) OR (GetType (a) = b)
+      a := SkipType (GetType (a)) ;
+      RETURN isZRC (a, b) OR (a = b) OR ((a # NulSym) AND isSameSize (a, b))
    ELSIF IsConst (b)
    THEN
-      RETURN (GetType (b) = ZType) OR (GetType (b) = a)
+      b := SkipType (GetType (b)) ;
+      RETURN isZRC (b, a) OR (a = b) OR ((b # NulSym) AND isSameSize (a, b))
    END ;
    RETURN FALSE
 END isSameSizeConst ;
