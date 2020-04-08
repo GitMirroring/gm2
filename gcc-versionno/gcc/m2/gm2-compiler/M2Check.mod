@@ -54,6 +54,12 @@ CONST
    debugging = FALSE ;
 
 TYPE
+   errorSig = POINTER TO RECORD
+                            token:  CARDINAL ;
+                            left,
+                            right:  CARDINAL ;
+                         END ;
+
    pair = POINTER TO RECORD
                         left, right: CARDINAL ;
                         pairStatus : status ;
@@ -89,6 +95,7 @@ TYPE
 VAR
    pairFreeList : pair ;
    tinfoFreeList: tInfo ;
+   errors       : Index ;
 
 
 (*
@@ -240,6 +247,34 @@ END checkGenericTypeEquivalence ;
 
 
 (*
+   firstTime - returns TRUE if the triple (token, left, right) has not been seen before.
+*)
+
+PROCEDURE firstTime (token: CARDINAL; left, right: CARDINAL) : BOOLEAN ;
+VAR
+   p   : errorSig ;
+   i, n: CARDINAL ;
+BEGIN
+   i := 1 ;
+   n := HighIndice (errors) ;
+   WHILE i <= n DO
+      p := GetIndice (errors, i) ;
+      IF (p^.token = token) AND (p^.left = left) AND (p^.right = right)
+      THEN
+         RETURN FALSE
+      END ;
+      INC (i)
+   END ;
+   NEW (p) ;
+   p^.token := token ;
+   p^.left := left ;
+   p^.right := right ;
+   IncludeIndiceIntoIndex (errors, p) ;
+   RETURN TRUE
+END firstTime ;
+
+
+(*
    issueError -
 *)
 
@@ -249,17 +284,21 @@ BEGIN
    THEN
       RETURN true
    ELSE
-      CASE tinfo^.kind OF
+      IF firstTime (tinfo^.token, left, right)
+      THEN
+         CASE tinfo^.kind OF
 
-      parameter :  MetaErrorStringT3 (tinfo^.token, tinfo^.format,
-                                      tinfo^.left, tinfo^.right, tinfo^.procedure) |
-      assignment:  MetaErrorStringT2 (tinfo^.token, tinfo^.format,
-                                      tinfo^.left, tinfo^.right) |
-      expression:  MetaErrorStringT2 (tinfo^.token, tinfo^.format,
-                                      tinfo^.left, tinfo^.right)
+         parameter :  MetaErrorStringT4 (tinfo^.token, tinfo^.format,
+                                         tinfo^.left, tinfo^.right,
+                                         tinfo^.procedure, tinfo^.nth) |
+         assignment:  MetaErrorStringT2 (tinfo^.token, tinfo^.format,
+                                         tinfo^.left, tinfo^.right) |
+         expression:  MetaErrorStringT2 (tinfo^.token, tinfo^.format,
+                                         tinfo^.left, tinfo^.right)
 
+         END ;
+         tinfo^.format := NIL    (* string is used by MetaError now.  *)
       END ;
-      tinfo^.format := NIL ;   (* string is used by MetaError now.  *)
       RETURN false
    END
 END issueError ;
@@ -367,7 +406,7 @@ END checkBaseTypeEquivalence ;
 
 PROCEDURE IsTyped (sym: CARDINAL) : BOOLEAN ;
 BEGIN
-   RETURN IsVar (sym) OR IsVar (sym) OR IsParameter (sym)
+   RETURN IsVar (sym) OR IsVar (sym) OR IsParameter (sym) OR (IsConst (sym) AND IsConstructor (sym)) OR IsParameter (sym)
 END IsTyped ;
 
 
@@ -453,6 +492,24 @@ BEGIN
       END
    END
 END checkSubrangeTypeEquivalence ;
+
+
+(*
+   isZRC -
+*)
+
+PROCEDURE isZRC (zrc, sym: CARDINAL) : BOOLEAN ;
+BEGIN
+   IF IsConst (sym)
+   THEN
+      sym := SkipType (GetType (sym))
+   END ;
+   IF (zrc = CType) AND (IsComplexN (sym) OR IsAComplexType (sym))
+   THEN
+      RETURN TRUE
+   END ;
+   RETURN (zrc = sym) OR ((zrc = ZType) OR (zrc = RType) AND (NOT IsComposite (sym)))
+END isZRC ;
 
 
 (*
@@ -1338,7 +1395,8 @@ END ParameterTypeCompatible ;
 PROCEDURE init ;
 BEGIN
    pairFreeList  := NIL ;
-   tinfoFreeList := NIL
+   tinfoFreeList := NIL ;
+   errors        := InitIndex (1)
 END init ;
 
 

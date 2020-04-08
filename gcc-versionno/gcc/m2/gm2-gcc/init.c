@@ -98,9 +98,11 @@ EXTERN void _M2_PCBuild_init (int argc, char *argv[]);
 EXTERN void _M2_Sets_init (int argc, char *argv[]);
 EXTERN void _M2_dtoa_init (int argc, char *argv[]);
 EXTERN void _M2_ldtoa_init (int argc, char *argv[]);
+EXTERN void _M2_M2Check_init (int argc, char *argv[]);
 EXTERN void exit (int);
 EXTERN void M2Comp_compile (const char *filename);
 EXTERN void RTExceptions_DefaultErrorCatch (void);
+
 
 /* FrontEndInit - initialise the modules, this is a global
    initialisation.  This is called once.  */
@@ -186,5 +188,6 @@ init_PerCompilationInit (const char *filename)
   _M2_PCSymBuild_init (0, NULL);
   _M2_PCBuild_init (0, NULL);
   _M2_Sets_init (0, NULL);
+  _M2_M2Check_init (0, NULL);
   M2Comp_compile (filename);
 }

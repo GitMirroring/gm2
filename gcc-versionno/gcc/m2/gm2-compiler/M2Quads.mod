@@ -4706,7 +4706,7 @@ BEGIN
          BuildRange(InitTypesParameterCheck(CheckedProcedure, i,
                                             GetParam(CheckedProcedure, i),
                                             GetParam(ProcType, i))) ;
-         CheckParameter(tokpos, GetParam(CheckedProcedure, i), 0, GetParam(ProcType, i), call, i, TypeList) ;
+         (* CheckParameter(tokpos, GetParam(CheckedProcedure, i), 0, GetParam(ProcType, i), call, i, TypeList) ; *)
          INC(i)
       END
    END

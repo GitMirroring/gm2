@@ -28,7 +28,7 @@ FROM SymbolTable IMPORT NulSym, GetLowestType, PutReadQuad, RemoveReadQuad,
                         IsRecord, IsPointer, IsArray, IsProcType, IsConstLit,
                         IsAModula2Type, IsUnbounded, IsEnumeration, GetMode,
                         IsConstString, MakeConstLit, SkipType, IsProcedure,
-                        IsParameter, GetDeclaredMod,
+                        IsParameter, GetDeclaredMod, IsVarParam, GetNthParam,
                         ModeOfAddr ;
 
 FROM m2tree IMPORT Tree ;
@@ -78,12 +78,13 @@ FROM M2GenGCC IMPORT GetHighFromUnbounded, StringToChar, LValueToGenericPtr, ZCo
 FROM M2System IMPORT Address, Word, Loc, Byte, IsWordN, IsRealN, IsComplexN ;
 FROM FormatStrings IMPORT Sprintf0, Sprintf1, Sprintf2 ;
 
+FROM M2Check IMPORT ParameterTypeCompatible ;
+
 FROM M2Base IMPORT Nil, IsRealType, GetBaseTypeMinMax,
                    Cardinal, Integer, ZType, IsAComplexType,
                    IsAssignmentCompatible,
-                   IsParameterCompatible,
                    IsExpressionCompatible,
-                   IsValidParameter,
+                   IsParameterCompatible,
                    ExceptionAssign,
                    ExceptionReturn,
                    ExceptionInc, ExceptionDec,
@@ -1571,15 +1572,16 @@ END FoldTypeAssign ;
 
 PROCEDURE FoldTypeParam (q: CARDINAL; tokenNo: CARDINAL; formal, actual, procedure: CARDINAL; paramNo: CARDINAL; r: CARDINAL) ;
 BEGIN
-   IF IsValidParameter(formal, actual)
+   IF ParameterTypeCompatible ('{%4EN} type failure between actual parameter {%3ad} and the formal {%2ad}',
+                               procedure, formal, actual, paramNo, IsVarParam (procedure, paramNo))
    THEN
       SubQuad(q)
    ELSE
       IF FirstMention(r)
       THEN
          MetaErrorsT4(tokenNo,
-                     '{%3EN} actual parameter type {%2tasd} is incompatible with the formal parameter type {%1tasd}',
-                     '{%3EN} parameter in procedure {%4Da} {%1a} has a type of {%1tad}',
+                     '{%3EN} actual parameter {%2ad} is incompatible with the formal parameter {%1ad}',
+                     '{%3EN} parameter in procedure {%4Da}',
                      formal, actual, paramNo, procedure) ;
          (* FlushErrors *)
       END
@@ -1649,13 +1651,14 @@ END CodeTypeAssign ;
 
 PROCEDURE CodeTypeParam (tokenNo: CARDINAL; formal, actual, procedure: CARDINAL; paramNo: CARDINAL; r: CARDINAL) ;
 BEGIN
-   IF NOT IsValidParameter(formal, actual)
+   IF NOT ParameterTypeCompatible ('{%4EN} type failure between actual parameter {%3ad} and the formal {%2ad}',
+                                   procedure, formal, actual, paramNo, IsVarParam (procedure, paramNo))
    THEN
       IF FirstMention(r)
       THEN
          MetaErrorsT4(tokenNo,
-                      '{%3EN} actual parameter type {%2tasd} is incompatible with the formal parameter type {%1tasd}',
-                      '{%3EN} parameter of procedure {%4Da} {%1a} has a type of {%1tad}',
+                      '{%3EN} type failure between actual parameter {%2ad} and the formal parameter {%1ad}',
+                      '{%3EN} parameter of procedure {%4Da} {%1a} has a type of {%1ad}',
                       formal, actual, paramNo, procedure) ;
          (* FlushErrors *)
       END
