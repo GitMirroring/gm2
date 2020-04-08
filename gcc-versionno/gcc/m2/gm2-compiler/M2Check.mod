@@ -320,7 +320,7 @@ BEGIN
 
       parameter :  IF tinfo^.isvar
                    THEN
-                      RETURN issueError (IsParameterCompatible (left, right),
+                      RETURN issueError (IsExpressionCompatible (left, right),
                                          tinfo, left, right)
                    ELSE
                       RETURN issueError (IsAssignmentCompatible (left, right),
