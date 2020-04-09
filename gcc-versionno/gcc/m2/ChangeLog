@@ -7,7 +7,10 @@
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (ParameterTypeCompatible)
 	  introduce extra token parameter.
 	* gcc/m2/gm2-compiler/M2Range.mod:  (ParameterTypeCompatible)
-	  introduce extra token parameter.
+          introduce extra token parameter.
+	* m2/gm2-compiler/M2Check.mod:   (return) corrected first
+          parameter to FALSE.  (determineCompatible) always check
+	  to see if an error should be emitted.
 
 2020-04-08      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

@@ -1073,7 +1073,7 @@ BEGIN
    END ;
    IF result = false
    THEN
-      RETURN issueError (result, tinfo, left, right)
+      RETURN issueError (FALSE, tinfo, left, right)
    END ;
    RETURN result
 END return ;
@@ -1173,7 +1173,8 @@ END getType ;
 
 PROCEDURE determineCompatible (result: status; tinfo: tInfo; left, right: CARDINAL) : status ;
 BEGIN
-   RETURN checkPair (result, tinfo, left, right)
+   result := checkPair (result, tinfo, left, right) ;
+   RETURN return (result, tinfo, left, right)
 END determineCompatible ;
 
 
