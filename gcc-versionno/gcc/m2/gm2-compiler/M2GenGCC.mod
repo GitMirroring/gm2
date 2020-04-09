@@ -2476,13 +2476,15 @@ BEGIN
          IF (nth <= NoOfParam (procedure))
          THEN
             IF IsVarParam (procedure, nth) AND
-               (NOT ParameterTypeCompatible ('parameter incompatibility when attempting to pass actual parameter {%3Ead} to a {%kVAR} formal parameter {%2ad} during call to procedure {%1ad}',
+               (NOT ParameterTypeCompatible (CurrentQuadToken,
+                                             'parameter incompatibility when attempting to pass actual parameter {%3Ead} to a {%kVAR} formal parameter {%2ad} during call to procedure {%1ad}',
                                              procedure, GetNthParam (procedure, nth), parameter, nth, TRUE))
             THEN
 
             ELSIF (NOT IsVarParam (procedure, nth)) AND
-               (NOT ParameterTypeCompatible ('parameter incompatibility when attempting to pass actual parameter {%3Ead} to a formal parameter {%2ad} during call to procedure {%1ad}',
-                                              procedure, GetNthParam (procedure, nth), parameter, nth, FALSE))
+               (NOT ParameterTypeCompatible (CurrentQuadToken,
+                                             'parameter incompatibility when attempting to pass actual parameter {%3Ead} to a formal parameter {%2ad} during call to procedure {%1ad}',
+                                             procedure, GetNthParam (procedure, nth), parameter, nth, FALSE))
             THEN
                (* use the AssignmentTypeCompatible as the rules are for assignment for non var parameters.  *)
             ELSE
@@ -3079,7 +3081,8 @@ BEGIN
    DeclareConstructor(CurrentQuadToken, quad, op3) ;
    location := TokenToLocation(CurrentQuadToken) ;
 
-   IF StrictTypeChecking AND (NOT AssignmentTypeCompatible ("assignment of {%1ad} with {%2ad}",
+   IF StrictTypeChecking AND (NOT AssignmentTypeCompatible (CurrentQuadToken,
+                                                            "assignment of {%1ad} with {%2ad}",
                                                             op1, op3))
    THEN
       MetaErrorT2 (CurrentQuadToken,

@@ -1572,11 +1572,13 @@ END FoldTypeAssign ;
 
 PROCEDURE FoldTypeParam (q: CARDINAL; tokenNo: CARDINAL; formal, actual, procedure: CARDINAL; paramNo: CARDINAL; r: CARDINAL) ;
 BEGIN
-   IF ParameterTypeCompatible ('{%4EN} type failure between actual parameter {%3ad} and the formal {%2ad}',
+   IF ParameterTypeCompatible (tokenNo,
+                               '{%4EN} type failure between actual {%3ad} and the {%2ad}',
                                procedure, formal, actual, paramNo, IsVarParam (procedure, paramNo))
    THEN
       SubQuad(q)
    ELSE
+      (*
       IF FirstMention(r)
       THEN
          MetaErrorsT4(tokenNo,
@@ -1585,6 +1587,7 @@ BEGIN
                      formal, actual, paramNo, procedure) ;
          (* FlushErrors *)
       END
+      *)
    END
 END FoldTypeParam ;
 
@@ -1651,9 +1654,11 @@ END CodeTypeAssign ;
 
 PROCEDURE CodeTypeParam (tokenNo: CARDINAL; formal, actual, procedure: CARDINAL; paramNo: CARDINAL; r: CARDINAL) ;
 BEGIN
-   IF NOT ParameterTypeCompatible ('{%4EN} type failure between actual parameter {%3ad} and the formal {%2ad}',
+   IF NOT ParameterTypeCompatible (tokenNo,
+                                   '{%4EN} type failure between actual {%3ad} and the formal {%2ad}',
                                    procedure, formal, actual, paramNo, IsVarParam (procedure, paramNo))
    THEN
+      (*
       IF FirstMention(r)
       THEN
          MetaErrorsT4(tokenNo,
@@ -1662,6 +1667,7 @@ BEGIN
                       formal, actual, paramNo, procedure) ;
          (* FlushErrors *)
       END
+      *)
    END
 END CodeTypeParam ;
 

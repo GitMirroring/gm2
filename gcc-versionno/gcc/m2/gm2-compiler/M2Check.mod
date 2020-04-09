@@ -35,10 +35,11 @@ IMPLEMENTATION MODULE M2Check ;
 FROM M2System IMPORT IsSystemType, IsGenericSystemType, IsSameSize, IsComplexN ;
 FROM M2Base IMPORT IsParameterCompatible, IsAssignmentCompatible, IsExpressionCompatible, IsBaseType, IsMathType, ZType, CType, RType, IsAComplexType ;
 FROM Indexing IMPORT Index, InitIndex, GetIndice, PutIndice, KillIndex, HighIndice, LowIndice, IncludeIndiceIntoIndex ;
-FROM M2Error IMPORT Error, InternalError ;
-FROM M2MetaError IMPORT MetaErrorStringT2, MetaErrorStringT3 ;
+FROM M2Error IMPORT Error, InternalError, NewError, ChainError, ErrorString ;
+FROM M2MetaError IMPORT MetaErrorStringT2, MetaErrorStringT3, MetaErrorStringT4, MetaString2, MetaString3, MetaString4 ;
+FROM StrLib IMPORT StrEqual ;
 FROM M2Debug IMPORT Assert ;
-FROM SymbolTable IMPORT NulSym, IsRecord, IsSet, GetDType, GetSType, IsType, SkipType, IsProcedure, NoOfParam, IsVarParam, GetNth, GetNthParam, IsProcType, IsVar, IsEnumeration, IsArray, GetDeclaredMod, IsSubrange, GetArraySubscript, IsConst, IsReallyPointer, IsPointer, IsParameter, ModeOfAddr, GetMode, GetType, IsUnbounded, IsComposite ;
+FROM SymbolTable IMPORT NulSym, IsRecord, IsSet, GetDType, GetSType, IsType, SkipType, IsProcedure, NoOfParam, IsVarParam, GetNth, GetNthParam, IsProcType, IsVar, IsEnumeration, IsArray, GetDeclaredMod, IsSubrange, GetArraySubscript, IsConst, IsReallyPointer, IsPointer, IsParameter, ModeOfAddr, GetMode, GetType, IsUnbounded, IsComposite, IsConstructor, IsParameter ;
 FROM M2GCCDeclare IMPORT GetTypeMin, GetTypeMax ;
 FROM M2System IMPORT Address ;
 FROM M2ALU IMPORT Equ, PushIntegerTree ;
@@ -275,6 +276,65 @@ END firstTime ;
 
 
 (*
+   buildError4 -
+*)
+
+PROCEDURE buildError4 (tinfo: tInfo; left, right: CARDINAL) ;
+VAR
+   s: String ;
+BEGIN
+   IF firstTime (tinfo^.token, left, right)
+   THEN
+      IF tinfo^.error = NIL
+      THEN
+         (* need to create top level error message first.  *)
+         tinfo^.error := NewError (tinfo^.token) ;
+         s := MetaString4 (tinfo^.format,
+                           tinfo^.left, tinfo^.right,
+                           tinfo^.procedure, tinfo^.nth) ;
+         ErrorString (tinfo^.error, s)
+      END ;
+      (* and also generate a sub error containing detail.  *)
+      IF (left # tinfo^.left) OR (right # tinfo^.right)
+      THEN
+         tinfo^.error := ChainError (tinfo^.token, tinfo^.error) ;
+         s := MetaString2 (InitString ("{%1Ead} and {%2ad} are incompatible in this context"), left, right) ;
+         ErrorString (tinfo^.error, s)
+      END
+   END
+END buildError4 ;
+
+
+(*
+   buildError2 -
+*)
+
+PROCEDURE buildError2 (tinfo: tInfo; left, right: CARDINAL) ;
+VAR
+   s: String ;
+BEGIN
+   IF firstTime (tinfo^.token, left, right)
+   THEN
+      IF tinfo^.error = NIL
+      THEN
+         (* need to create top level error message first.  *)
+         tinfo^.error := NewError (tinfo^.token) ;
+         s := MetaString2 (tinfo^.format,
+                           tinfo^.left, tinfo^.right) ;
+         ErrorString (tinfo^.error, s)
+      END ;
+      (* and also generate a sub error containing detail.  *)
+      IF (left # tinfo^.left) OR (right # tinfo^.right)
+      THEN
+         tinfo^.error := ChainError (tinfo^.token, tinfo^.error) ;
+         s := MetaString2 (InitString ("{%1Ead} and {%2ad} are incompatible in this context"), left, right) ;
+         ErrorString (tinfo^.error, s)
+      END
+   END
+END buildError2 ;
+
+
+(*
    issueError -
 *)
 
@@ -284,17 +344,14 @@ BEGIN
    THEN
       RETURN true
    ELSE
-      IF firstTime (tinfo^.token, left, right)
+      (* check whether errors are required.  *)
+      IF tinfo^.format # NIL
       THEN
          CASE tinfo^.kind OF
 
-         parameter :  MetaErrorStringT4 (tinfo^.token, tinfo^.format,
-                                         tinfo^.left, tinfo^.right,
-                                         tinfo^.procedure, tinfo^.nth) |
-         assignment:  MetaErrorStringT2 (tinfo^.token, tinfo^.format,
-                                         tinfo^.left, tinfo^.right) |
-         expression:  MetaErrorStringT2 (tinfo^.token, tinfo^.format,
-                                         tinfo^.left, tinfo^.right)
+         parameter :  buildError4 (tinfo, left, right) |
+         assignment:  buildError2 (tinfo, left, right) |
+         expression:  buildError2 (tinfo, left, right)
 
          END ;
          tinfo^.format := NIL    (* string is used by MetaError now.  *)
@@ -513,24 +570,6 @@ END isZRC ;
 
 
 (*
-   isZRC -
-*)
-
-PROCEDURE isZRC (zrc, sym: CARDINAL) : BOOLEAN ;
-BEGIN
-   IF IsConst (sym)
-   THEN
-      sym := SkipType (GetType (sym))
-   END ;
-   IF (zrc = CType) AND (IsComplexN (sym) OR IsAComplexType (sym))
-   THEN
-      RETURN TRUE
-   END ;
-   RETURN (zrc = sym) OR ((zrc = ZType) OR (zrc = RType) AND (NOT IsComposite (sym)))
-END isZRC ;
-
-
-(*
    isSameSizeConst -
 
 *)
@@ -652,11 +691,17 @@ BEGIN
          result := unknown
       ELSIF lt = NulSym
       THEN
-         MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} does not have a {%kRETURN} type whereas procedure type {%2ad} has a {%kRETURN} type {%3ad}"), left, right, rt) ;
+         IF tinfo^.format # NIL
+         THEN
+            MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} does not have a {%kRETURN} type whereas procedure type {%2ad} has a {%kRETURN} type {%3ad}"), left, right, rt)
+         END ;
          RETURN return (false, tinfo, left, right)
       ELSIF rt = NulSym
       THEN
-         MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} does not have a {%kRETURN} type whereas procedure type {%2ad} has a {%kRETURN} type {%3ad}"), right, left, lt) ;
+         IF tinfo^.format # NIL
+         THEN
+            MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} does not have a {%kRETURN} type whereas procedure type {%2ad} has a {%kRETURN} type {%3ad}"), right, left, lt)
+         END ;
          RETURN return (false, tinfo, left, right)
       ELSE
          (* two return type seen so we check them.  *)
@@ -665,7 +710,10 @@ BEGIN
 
       IF NoOfParam (left) # NoOfParam (right)
       THEN
-         MetaErrorStringT2 (tinfo^.token, InitString ("procedure type {%1a} has a different number of parameters from procedure type {%2ad}"), right, left) ;
+         IF tinfo^.format # NIL
+         THEN
+            MetaErrorStringT2 (tinfo^.token, InitString ("procedure type {%1a} has a different number of parameters from procedure type {%2ad}"), right, left)
+         END ;
          RETURN return (false, tinfo, left, right)
       END ;
       i := 1 ;
@@ -675,9 +723,15 @@ BEGIN
          THEN
             IF IsVarParam (left, i)
             THEN
-               MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%2a} {%3n} parameter was declared as a {%kVAR} whereas procedure type {%1ad} {%3n} parameter was not"), right, left, i)
+               IF tinfo^.format # NIL
+               THEN
+                  MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%2a} {%3n} parameter was declared as a {%kVAR} whereas procedure type {%1ad} {%3n} parameter was not"), right, left, i)
+               END
             ELSE
-               MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} {%3n} parameter was declared as a {%kVAR} whereas procedure type {%2ad} {%3n} parameter was not"), right, left, i)
+               IF tinfo^.format # NIL
+               THEN
+                  MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} {%3n} parameter was declared as a {%kVAR} whereas procedure type {%2ad} {%3n} parameter was not"), right, left, i)
+               END
             END ;
             RETURN return (false, tinfo, left, right)
          END ;
@@ -710,11 +764,17 @@ BEGIN
          (* nothing.  *)
       ELSIF lt = NulSym
       THEN
-         MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} does not have a {%kRETURN} type whereas procedure {%2ad} has a {%kRETURN} type {%3ad}"), left, right, rt) ;
+         IF tinfo^.format # NIL
+         THEN
+            MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%1a} does not have a {%kRETURN} type whereas procedure {%2ad} has a {%kRETURN} type {%3ad}"), left, right, rt)
+         END ;
          RETURN return (false, tinfo, left, right)
       ELSIF rt = NulSym
       THEN
-         MetaErrorStringT3 (tinfo^.token, InitString ("procedure {%1a} does not have a {%kRETURN} type whereas procedure type {%2ad} has a {%kRETURN} type {%3ad}"), right, left, lt) ;
+         IF tinfo^.format # NIL
+         THEN
+            MetaErrorStringT3 (tinfo^.token, InitString ("procedure {%1a} does not have a {%kRETURN} type whereas procedure type {%2ad} has a {%kRETURN} type {%3ad}"), right, left, lt)
+         END ;
          RETURN return (false, tinfo, left, right)
       ELSE
          (* two return type seen so we check them.  *)
@@ -723,7 +783,10 @@ BEGIN
 
       IF NoOfParam (left) # NoOfParam (right)
       THEN
-         MetaErrorStringT2 (tinfo^.token, InitString ("procedure {%1a} has a different number of parameters from procedure type {%2ad}"), right, left) ;
+         IF tinfo^.format # NIL
+         THEN
+            MetaErrorStringT2 (tinfo^.token, InitString ("procedure {%1a} has a different number of parameters from procedure type {%2ad}"), right, left)
+         END ;
          RETURN return (false, tinfo, left, right)
       END ;
       i := 1 ;
@@ -733,9 +796,15 @@ BEGIN
          THEN
             IF IsVarParam (left, i)
             THEN
-               MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%2a} {%3n} parameter was declared as a {%kVAR} whereas procedure {%1ad} {%3n} parameter was not"), right, left, i)
+               IF tinfo^.format # NIL
+               THEN
+                  MetaErrorStringT3 (tinfo^.token, InitString ("procedure type {%2a} {%3n} parameter was declared as a {%kVAR} whereas procedure {%1ad} {%3n} parameter was not"), right, left, i)
+               END
             ELSE
-               MetaErrorStringT3 (tinfo^.token, InitString ("procedure {%1a} {%3n} parameter was declared as a {%kVAR} whereas procedure type {%2ad} {%3n} parameter was not"), right, left, i)
+               IF tinfo^.format # NIL
+               THEN
+                  MetaErrorStringT3 (tinfo^.token, InitString ("procedure {%1a} {%3n} parameter was declared as a {%kVAR} whereas procedure type {%2ad} {%3n} parameter was not"), right, left, i)
+               END
             END ;
             RETURN return (false, tinfo, left, right)
          END ;
@@ -1001,6 +1070,10 @@ BEGIN
          exclude (tinfo^.unresolved, left, right) ;
          exclude (tinfo^.visited, left, right)   (* no longer visiting as it is resolved.  *)
       END
+   END ;
+   IF result = false
+   THEN
+      RETURN issueError (result, tinfo, left, right)
    END ;
    RETURN result
 END return ;
@@ -1311,16 +1384,33 @@ END newtInfo ;
 
 
 (*
+   collapseString - if the string, a, is "" then return NIL otherwise create
+                    and return a dynamic string.
+*)
+
+PROCEDURE collapseString (a: ARRAY OF CHAR) : String ;
+BEGIN
+   IF StrEqual (a, "")
+   THEN
+      RETURN NIL
+   ELSE
+      RETURN InitString (a)
+   END
+END collapseString ;
+
+
+(*
    AssignmentTypeCompatible - returns TRUE if the des and the expr are assignment compatible.
 *)
 
-PROCEDURE AssignmentTypeCompatible (format: ARRAY OF CHAR; des, expr: CARDINAL) : BOOLEAN ;
+PROCEDURE AssignmentTypeCompatible (token: CARDINAL; format: ARRAY OF CHAR;
+                                    des, expr: CARDINAL) : BOOLEAN ;
 VAR
    tinfo: tInfo ;
 BEGIN
    tinfo := newtInfo () ;
-   tinfo^.format := InitString (format) ;
-   tinfo^.token := GetTokenNo () ;
+   tinfo^.format := collapseString (format) ;
+   tinfo^.token := token ;
    tinfo^.kind := assignment ;
    tinfo^.actual := NulSym ;
    tinfo^.formal := NulSym ;
@@ -1351,7 +1441,7 @@ END AssignmentTypeCompatible ;
                              is compatible with actual.
 *)
 
-PROCEDURE ParameterTypeCompatible (format: ARRAY OF CHAR;
+PROCEDURE ParameterTypeCompatible (token: CARDINAL; format: ARRAY OF CHAR;
                                    procedure, formal, actual, nth: CARDINAL;
                                    isvar: BOOLEAN) : BOOLEAN ;
 VAR
@@ -1361,8 +1451,8 @@ BEGIN
    tinfo := newtInfo () ;
    formalT := GetSType (formal) ;
    actualT := GetSType (actual) ;
-   tinfo^.format := InitString (format) ;
-   tinfo^.token := GetTokenNo () ;
+   tinfo^.format := collapseString (format) ;
+   tinfo^.token := token ;
    tinfo^.kind := parameter ;
    tinfo^.actual := actual ;
    tinfo^.formal := formal ;

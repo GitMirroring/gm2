@@ -1,3 +1,31 @@
+2020-04-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2Check.def:
+	* gcc/m2/gm2-compiler/M2Check.mod:  create errors at
+          tokens and chain errors.  All errors are created
+	  within the module if non empty format string is used.
+	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (ParameterTypeCompatible)
+	  introduce extra token parameter.
+	* gcc/m2/gm2-compiler/M2Range.mod:  (ParameterTypeCompatible)
+	  introduce extra token parameter.
+
+2020-04-08      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2Check.mod:  (errorSig) New data
+          structure to prevent multiple errors occurring about the
+          same message at the same location.  (IsTyped) allow
+          IsConstructor to be detected.  (isZRC) detect RType,
+          ZType and CTypes.
+	* gcc/m2/gm2-compiler/M2Quads.mod:  (CheckProcTypeAndProcedure)
+          disable CheckParameter from being used during
+	  proctype comparisons.
+	* gcc/m2/gm2-compiler/M2Range.mod:  use
+	  (ParameterTypeCompatible) instead of (IsValidParameter).
+	* gcc/m2/gm2-gcc/init.c:  (init_PerCompilationInit)
+          initialize M2Check before each file is compiled.
+	* gcc/m2/gm2-compiler/M2Check.mod:  (checkBaseEquivalence)
+	  use IsExpressionCompatible instead of IsParameterCompatible.
+
 2020-04-07      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.mod:  (errorSig) New data
