@@ -83,7 +83,7 @@ FROM M2LexBuf IMPORT FindFileNameFromToken, TokenToLineNo, TokenToLocation, GetT
 FROM M2Code IMPORT CodeBlock ;
 FROM M2Debug IMPORT Assert ;
 FROM M2Error IMPORT InternalError, WriteFormat0, WriteFormat1, WriteFormat2, ErrorStringAt, WarnStringAt ;
-FROM M2MetaError IMPORT MetaErrorT0, MetaErrorT1, MetaErrorT2, MetaError1, MetaError2 ;
+FROM M2MetaError IMPORT MetaErrorT0, MetaErrorT1, MetaErrorT2, MetaErrorT3, MetaError1, MetaError2 ;
 
 FROM M2Options IMPORT DisplayQuadruples, UnboundedByReference, PedanticCast,
                       VerboseUnbounded, Iso, Pim, DebugBuiltins, WholeProgram,
@@ -195,7 +195,6 @@ FROM m2expr IMPORT GetIntegerZero, GetIntegerOne,
                    BuildAddAddress,
                    BuildIfInRangeGoto, BuildIfNotInRangeGoto ;
 
-FROM m2convert IMPORT BuildConvert ;
 FROM m2tree IMPORT Tree ;
 FROM m2linemap IMPORT location_t ;
 
@@ -6061,7 +6060,24 @@ BEGIN
       ConstantKnownAndUsed(lhs,
                            BuildConvert(location, tl, Mod2Gcc(rhs), TRUE))
    ELSE
-      t := BuildAssignmentTree(location, Mod2Gcc(lhs), BuildConvert(location, tl, tr, TRUE))
+      IF IsGenericSystemType (SkipType (type)) OR IsGenericSystemType (SkipType (GetType (rhs)))
+      THEN
+         IF (CompareTrees(FindSize(CurrentQuadToken, type),
+                          FindSize(CurrentQuadToken, lhs)) # 0)
+         THEN
+            MetaErrorT2 (CurrentQuadToken,
+                         '{%1Ead} is not the same size as {%2ad} to allow for generic casting', lhs, type)
+         ELSIF (CompareTrees(FindSize(CurrentQuadToken, type),
+                             FindSize(CurrentQuadToken, rhs)) # 0)
+         THEN
+            MetaErrorT2 (CurrentQuadToken,
+                         '{%1Ead} is not the same size as {%2ad} to allow for generic casting', rhs, type)
+         ELSE
+            t := BuildAssignmentTree(location, Mod2Gcc(lhs), BuildConvert(location, tl, tr, TRUE))
+         END
+      ELSE
+         t := BuildAssignmentTree(location, Mod2Gcc(lhs), BuildConvert(location, tl, tr, TRUE))
+      END
    END
 END CodeConvert ;
 

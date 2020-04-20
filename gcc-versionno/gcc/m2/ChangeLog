@@ -1,3 +1,19 @@
+2020-04-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeConvert)
+          checks to see if a generic type is specified then the
+	  src and destination operands must be of the same size.
+	* gcc/m2/gm2-compiler/M2MetaError.mod:  (symDesc) detect
+	  unknown symbols during production of descriptive string.
+	* gcc/m2/gm2-compiler/M2Quads.mod:  (CheckParameter)
+          now detects and allows any generic system data type.
+	* gcc/testsuite/gm2/iso/fail/cast3.mod:  test moved into
+	  failure category as the type checked has been tightened.
+	* gcc/testsuite/gm2/pimlib/logitech/run/pass/inta.mod:
+	  (New test).
+	* gcc/testsuite/gm2/pimlib/logitech/run/pass/intb.mod:
+	  Use PACKEDSET to allow BYTE and SET to be interchanged.
+
 2020-04-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.def:

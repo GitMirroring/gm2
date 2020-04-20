@@ -159,7 +159,6 @@ FROM M2Base IMPORT True, False, Boolean, Cardinal, Integer, Char,
                    Re, Im, Cmplx,
                    NegateType, ComplexToScalar, GetCmplxReturnType,
                    IsAssignmentCompatible, IsExpressionCompatible,
-                   IsParameterCompatible,
                    AssignmentRequiresWarning,
                    CannotCheckTypeInPass3, ScalarToComplex, MixTypes,
                    CheckAssignmentCompatible, CheckExpressionCompatible,
@@ -4791,10 +4790,9 @@ BEGIN
          END
       END
    END ;
-   IF ((FormalType=Word) OR (ActualType=Word)) OR
-      ((FormalType=Byte) OR (ActualType=Byte)) OR
-      ((FormalType=Loc)  OR (ActualType=Loc))  OR
-      IsParameterCompatible(FormalType, ActualType)
+   IF IsGenericSystemType (FormalType) OR
+      IsGenericSystemType (ActualType) OR
+      IsAssignmentCompatible (FormalType, ActualType)
    THEN
       (* we think it is legal, but we ask post pass 3 to check as
          not all types are known at this point *)
@@ -4886,8 +4884,12 @@ BEGIN
                           'the return result of the procedure variable parameter may not be compatible on other targets with the return result of the item being passed',
                           Actual, Formal, ProcSym, i) ;
             RETURN
-         ELSIF NOT IsParameterCompatible(GetSType(ActualType), GetSType(FormalType))
+         ELSIF IsGenericSystemType (GetSType(FormalType)) OR
+               IsGenericSystemType (GetSType(ActualType)) OR
+               IsAssignmentCompatible(GetSType(ActualType), GetSType(FormalType))
          THEN
+            (* pass *)
+         ELSE
             FailParameter(tokpos,
                           'the return result of the procedure variable parameter is not compatible with the return result of the item being passed',
                           Actual, Formal, ProcSym, i) ;
@@ -4924,7 +4926,9 @@ BEGIN
             WarnParameter(tokpos,
                           'identifier being passed to this procedure may contain a possibly incompatible type when compiling for a different target',
                           Actual, Formal, ProcSym, i)
-         ELSIF IsParameterCompatible(FormalType, ActualType)
+         ELSIF IsGenericSystemType (FormalType) OR
+               IsGenericSystemType (ActualType) OR
+               IsAssignmentCompatible(ActualType, FormalType)
          THEN
             (* we think it is legal, but we ask post pass 3 to check as
                not all types are known at this point *)
@@ -6354,7 +6358,7 @@ BEGIN
          CheckRangeIncDec (TempSym, OperandSym, PlusTok) ;  (* TempSym + OperandSym *)
          BuildAssignmentWithoutBounds (FALSE, TRUE)   (* VarSym := TempSym + OperandSym *)
       ELSE
-         MetaError1 ('base procedure {%EkINC} expects a variable as a parameter but was given {%E1d}', VarSym)
+         MetaError1 ('base procedure {%EkINC} expects a variable as a parameter but was given {%1Ed}', VarSym)
       END
    ELSE
       MetaError0 ('the base procedure {%EkINC} expects 1 or 2 parameters')
@@ -6421,7 +6425,7 @@ BEGIN
          CheckRangeIncDec (TempSym, OperandSym, MinusTok) ;  (* TempSym - OperandSym *)
          BuildAssignmentWithoutBounds (FALSE, TRUE)   (* VarSym := TempSym - OperandSym *)
       ELSE
-         MetaError1 ('base procedure {%EkDEC} expects a variable as a parameter but was given {%E1d}', VarSym)
+         MetaError1 ('base procedure {%EkDEC} expects a variable as a parameter but was given {%1Ed}', VarSym)
       END
    ELSE
       MetaError0 ('the base procedure {%EkDEC} expects 1 or 2 parameters')

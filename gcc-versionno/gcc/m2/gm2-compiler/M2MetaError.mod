@@ -1082,6 +1082,9 @@ BEGIN
    ELSIF IsSet(sym)
    THEN
       RETURN InitString('set')
+   ELSIF IsUnknown(sym)
+   THEN
+      RETURN InitString('an unknown')
    ELSIF IsSubrange(sym)
    THEN
       RETURN InitString('subrange')

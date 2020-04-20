@@ -22,6 +22,9 @@ FROM SYSTEM IMPORT ADDRESS, BYTE, WORD, SIZE, ADR, SHIFT ;
 FROM libc IMPORT exit, printf ;
 FROM StrLib IMPORT StrEqual ;
 
+TYPE
+   BYTESET = PACKEDSET OF [0..7] ;
+
 
 PROCEDURE Assert (v: BOOLEAN; f: ARRAY OF CHAR; l: CARDINAL; e: ARRAY OF CHAR) ;
 VAR
@@ -54,11 +57,11 @@ PROCEDURE byteTest ;
 VAR
    byte, lo: BYTE ;
 BEGIN
-   byte := VAL(BYTE, BITSET{0, 3, 5, 7}) ;
-   lo := VAL(BYTE, SHIFT(VAL(BITSET, byte), -1)) ;
-   Assert(lo=VAL(BYTE, BITSET{2, 4, 6}), __FILE__, __LINE__, 'SHIFT on BYTE') ;
-   lo := VAL(BYTE, SHIFT(VAL(BITSET, lo), 1)) ;
-   Assert(lo=VAL(BYTE, BITSET{3, 5, 7}), __FILE__, __LINE__, 'SHIFT on BYTE') ;
+   byte := VAL(BYTE, BYTESET {0, 3, 5, 7}) ;
+   lo := VAL(BYTE, SHIFT(VAL(BYTESET, byte), -1)) ;
+   Assert(lo=VAL(BYTE, BYTESET {2, 4, 6}), __FILE__, __LINE__, 'SHIFT on BYTE') ;
+   lo := VAL(BYTE, SHIFT(VAL(BYTESET, lo), 1)) ;
+   Assert(lo=VAL(BYTE, BYTESET {3, 5, 7}), __FILE__, __LINE__, 'SHIFT on BYTE') ;
 END byteTest ;
 
 
@@ -78,6 +81,7 @@ VAR
    res: INTEGER ;
 BEGIN
    res := 0 ;
+   Assert (SIZE (BYTESET) = 1, __FILE__, __LINE__, 'set size should be a byte') ;
    byteTest ;
    bitsetTest ;
    exit(res)
