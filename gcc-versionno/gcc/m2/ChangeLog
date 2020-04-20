@@ -12,7 +12,16 @@
 	* gcc/testsuite/gm2/pimlib/logitech/run/pass/inta.mod:
 	  (New test).
 	* gcc/testsuite/gm2/pimlib/logitech/run/pass/intb.mod:
-	  Use PACKEDSET to allow BYTE and SET to be interchanged.
+          Use PACKEDSET to allow BYTE and SET to be interchanged.
+	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeConvert)
+	  removed check for generics.
+	* gcc/m2/gm2-libs-pim/BitBlockOps.mod:  simplied the
+	  code by using BITSET8 and friends.
+	* gcc/m2/gm2-libs-pim/BitByteOps.mod:  simplied the
+	  code by using BITSET8 and friends.
+	* gcc/m2/gm2-libs-pim/BitWordOps.mod:  simplied the
+	  code by using BITSET8 and friends.
+	* gcc/m2/gm2-libs-pim/Random.mod: tidied up formatting.
 
 2020-04-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

@@ -31,24 +31,24 @@ FROM SYSTEM IMPORT BYTE, ADR, SHIFT, ROTATE, TSIZE, BITSET8, CARDINAL8 ;
 
 PROCEDURE GetBits (source: BYTE; firstBit, lastBit: CARDINAL) : BYTE ;
 VAR
-   si  : CARDINAL ;
-   sb  : BITSET ;
-   mask: BITSET ;
+   si  : CARDINAL8 ;
+   sb  : BITSET8 ;
+   mask: BITSET8 ;
    i   : CARDINAL ;
 BEGIN
-   sb := VAL(BITSET, source) ;
-   mask := {} ;
+   sb := VAL (BITSET8, source) ;
+   mask := BITSET8 {} ;
    FOR i := firstBit TO lastBit DO
-      INCL(mask, i)
+      INCL (mask, i)
    END ;
-   sb := VAL(BITSET, source) * mask ;
+   sb := VAL (BITSET8, source) * mask ;
    i := 1 ;
-   WHILE firstBit>0 DO
-      DEC(firstBit) ;
+   WHILE firstBit > 0 DO
+      DEC (firstBit) ;
       i := i*2
    END ;
-   si := VAL(CARDINAL, sb) ;
-   RETURN VAL(BYTE, si DIV i)
+   si := VAL (CARDINAL8, sb) ;
+   RETURN VAL (BYTE, si DIV VAL (CARDINAL8, i))
 END GetBits ;
 
 
@@ -61,22 +61,22 @@ END GetBits ;
 PROCEDURE SetBits (VAR byte: BYTE; firstBit, lastBit: CARDINAL;
                    pattern: BYTE) ;
 VAR
-   pb, pp: BITSET ;
+   pb, pp: BITSET8 ;
    i, j  : CARDINAL ;
 BEGIN
-   pb := VAL(BITSET, byte) ;
-   pp := VAL(BITSET, pattern) ;
+   pb := VAL (BITSET8, byte) ;
+   pp := VAL (BITSET8, pattern) ;
    j := 0 ;
    FOR i := firstBit TO lastBit DO
       IF j IN pp
       THEN
-         INCL(pb, i)
+         INCL (pb, i)
       ELSE
-         EXCL(pb, i)
+         EXCL (pb, i)
       END ;
-      INC(j)
+      INC (j)
    END ;
-   byte := VAL(BYTE, pb)
+   byte := VAL (BYTE, pb)
 END SetBits ;
 
 
@@ -86,7 +86,7 @@ END SetBits ;
 
 PROCEDURE ByteAnd (left, right: BYTE) : BYTE ;
 BEGIN
-   RETURN VAL(BYTE, VAL(BITSET, left)*VAL(BITSET, right))
+   RETURN VAL (BYTE, VAL (BITSET8, left) * VAL (BITSET8, right))
 END ByteAnd ;
 
 
@@ -96,7 +96,7 @@ END ByteAnd ;
 
 PROCEDURE ByteOr (left, right: BYTE) : BYTE ;
 BEGIN
-   RETURN VAL(BYTE, VAL(BITSET, left)+VAL(BITSET, right))
+   RETURN VAL (BYTE, VAL (BITSET8, left) + VAL (BITSET8, right))
 END ByteOr ;
 
 
@@ -106,7 +106,7 @@ END ByteOr ;
 
 PROCEDURE ByteXor (left, right: BYTE) : BYTE ;
 BEGIN
-   RETURN VAL(BYTE, VAL(BITSET, left) DIV VAL(BITSET, right))
+   RETURN VAL (BYTE, VAL (BITSET8, left) DIV VAL (BITSET8, right))
 END ByteXor ;
 
 
@@ -116,7 +116,7 @@ END ByteXor ;
 
 PROCEDURE ByteNot (byte: BYTE) : BYTE ;
 BEGIN
-   RETURN VAL(BYTE, -VAL(BITSET, byte))
+   RETURN VAL (BYTE, -VAL (BITSET8, byte))
 END ByteNot ;
 
 
@@ -127,7 +127,7 @@ END ByteNot ;
 
 PROCEDURE ByteShr (byte: BYTE; count: CARDINAL) : BYTE ;
 BEGIN
-   RETURN VAL(BYTE, SHIFT(VAL(BITSET, byte), count))
+   RETURN VAL (BYTE, SHIFT (VAL (BITSET8, byte), count))
 END ByteShr ;
 
 
@@ -138,13 +138,13 @@ END ByteShr ;
 
 PROCEDURE ByteShl (byte: BYTE; count: CARDINAL) : BYTE ;
 BEGIN
-   RETURN VAL(BYTE, SHIFT(VAL(BITSET, byte), -VAL(INTEGER, count)))
+   RETURN VAL (BYTE, SHIFT (VAL (BITSET8, byte), -VAL (INTEGER, count)))
 END ByteShl ;
 
 
 (*
    ByteSar - shift byte arthemetic right.  Preserves the top
-             end bit and as the value is shifted right.
+             end bit as the value is shifted right.
 *)
 
 PROCEDURE ByteSar (byte: BYTE; count: CARDINAL) : BYTE ;
@@ -153,10 +153,10 @@ VAR
 BEGIN
    IF MAX(BITSET8) IN VAL(BITSET8, byte)
    THEN
-      b := VAL(BYTE, SHIFT(VAL(BITSET, byte), count)+BITSET{MAX(BITSET8)}) ;
+      b := VAL (BYTE, SHIFT (VAL (BITSET8, byte), count) + BITSET8 {MAX (BITSET8)}) ;
       RETURN b
    ELSE
-      RETURN VAL(BYTE, SHIFT(VAL(BITSET, byte), count))
+      RETURN VAL (BYTE, SHIFT (VAL (BITSET8, byte), count))
    END
 END ByteSar ;
 
@@ -168,7 +168,7 @@ END ByteSar ;
 
 PROCEDURE ByteRor (byte: BYTE; count: CARDINAL) : BYTE ;
 BEGIN
-   RETURN VAL(BYTE, ROTATE(VAL(BITSET, byte), count))
+   RETURN VAL (BYTE, ROTATE (VAL (BITSET8, byte), count))
 END ByteRor ;
 
 
@@ -179,7 +179,7 @@ END ByteRor ;
 
 PROCEDURE ByteRol (byte: BYTE; count: CARDINAL) : BYTE ;
 BEGIN
-   RETURN VAL(BYTE, ROTATE(VAL(BITSET, byte), -VAL(INTEGER, count)))
+   RETURN VAL (BYTE, ROTATE (VAL (BITSET8, byte), -VAL (INTEGER, count)))
 END ByteRol ;
 
 
@@ -190,7 +190,7 @@ END ByteRol ;
 
 PROCEDURE HighNibble (byte: BYTE) : BYTE ;
 BEGIN
-   RETURN VAL(BYTE, VAL(CARDINAL8, byte) DIV 16)
+   RETURN VAL (BYTE, VAL (CARDINAL8, byte) DIV 16)
 END HighNibble ;
 
 
@@ -201,7 +201,7 @@ END HighNibble ;
 
 PROCEDURE LowNibble (byte: BYTE) : BYTE ;
 BEGIN
-   RETURN VAL(BYTE, VAL(BITSET, byte) * BITSET{0..3})
+   RETURN VAL (BYTE, VAL (BITSET8, byte) * BITSET8 {0..3})
 END LowNibble ;
 
 
@@ -212,10 +212,10 @@ END LowNibble ;
 PROCEDURE Swap (byte: BYTE) : BYTE ;
 BEGIN
    RETURN VAL(BYTE,
-              VAL(BITSET, VAL(CARDINAL,
-                              VAL(BITSET, byte) *
-                              BITSET{4..7}) DIV 16) +
-              VAL(BITSET, byte) * BITSET{0..3})
+              VAL(BITSET8, VAL (CARDINAL8,
+                                VAL (BITSET8, byte) *
+                                BITSET8 {4..7}) DIV 16) +
+              VAL(BITSET8, byte) * BITSET8 {0..3})
 END Swap ;
 
 

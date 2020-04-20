@@ -22,11 +22,11 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 IMPLEMENTATION MODULE BitBlockOps ;
 
 
-FROM SYSTEM IMPORT BITSPERBYTE, SHIFT, BYTE, TSIZE ;
+FROM SYSTEM IMPORT BITSPERBYTE, SHIFT, BYTE, BITSET8, TSIZE ;
 FROM Builtins IMPORT memmove, memset ;
 
 TYPE
-   ptrToByte = POINTER TO BYTE ;
+   ptrToByte = POINTER TO BITSET8 ;
    ptrToBitset = POINTER TO BITSET ;
 
 
@@ -43,16 +43,16 @@ VAR
 BEGIN
    bitsetDest := dest ;
    bitsetSrc  := src ;
-   WHILE size>TSIZE(BITSET) DO
+   WHILE size > TSIZE (BITSET) DO
       bitsetDest^ := bitsetDest^ * bitsetSrc^ ;
-      INC(bitsetDest, TSIZE(BITSET)) ;
-      INC(bitsetSrc, TSIZE(BITSET)) ;
-      DEC(size, TSIZE(BITSET))
+      INC (bitsetDest, TSIZE (BITSET)) ;
+      INC (bitsetSrc, TSIZE (BITSET)) ;
+      DEC (size, TSIZE (BITSET))
    END ;
-   byteDest := VAL(ptrToByte, bitsetDest) ;
-   byteSrc  := VAL(ptrToByte, bitsetSrc) ;
-   WHILE size>0 DO
-      byteDest^ := VAL(BYTE, VAL(BITSET, byteDest^) * VAL(BITSET, byteSrc^)) ;
+   byteDest := VAL (ptrToByte, bitsetDest) ;
+   byteSrc  := VAL (ptrToByte, bitsetSrc) ;
+   WHILE size > 0 DO
+      byteDest^ := byteDest^ * byteSrc^ ;
       INC(byteDest) ;
       INC(byteSrc) ;
       DEC(size)
@@ -73,19 +73,19 @@ VAR
 BEGIN
    bitsetDest := dest ;
    bitsetSrc  := src ;
-   WHILE size>TSIZE(BITSET) DO
+   WHILE size > TSIZE (BITSET) DO
       bitsetDest^ := bitsetDest^ + bitsetSrc^ ;
-      INC(bitsetDest, TSIZE(BITSET)) ;
-      INC(bitsetSrc, TSIZE(BITSET)) ;
-      DEC(size, TSIZE(BITSET))
+      INC (bitsetDest, TSIZE (BITSET)) ;
+      INC (bitsetSrc, TSIZE (BITSET)) ;
+      DEC (size, TSIZE (BITSET))
    END ;
-   byteDest := VAL(ptrToByte, bitsetDest) ;
-   byteSrc  := VAL(ptrToByte, bitsetSrc) ;
-   WHILE size>0 DO
-      byteDest^ := VAL(BYTE, VAL(BITSET, byteDest^) + VAL(BITSET, byteSrc^)) ;
-      INC(byteDest) ;
-      INC(byteSrc) ;
-      DEC(size)
+   byteDest := VAL (ptrToByte, bitsetDest) ;
+   byteSrc  := VAL (ptrToByte, bitsetSrc) ;
+   WHILE size > 0 DO
+      byteDest^ := byteDest^ + byteSrc^ ;
+      INC (byteDest) ;
+      INC (byteSrc) ;
+      DEC (size)
    END
 END BlockOr ;
 
@@ -112,7 +112,7 @@ BEGIN
    byteDest := VAL(ptrToByte, bitsetDest) ;
    byteSrc  := VAL(ptrToByte, bitsetSrc) ;
    WHILE size>0 DO
-      byteDest^ := VAL(BYTE, VAL(BITSET, byteDest^) - VAL(BITSET, byteSrc^)) ;
+      byteDest^ := byteDest^ - byteSrc^ ;
       INC(byteDest) ;
       INC(byteSrc) ;
       DEC(size)
@@ -138,9 +138,9 @@ BEGIN
    END ;
    byteDest := VAL(ptrToByte, bitsetDest) ;
    WHILE size>0 DO
-      byteDest^ := VAL(BYTE, -VAL(BITSET, byteDest^)) ;
-      INC(byteDest) ;
-      DEC(size)
+      byteDest^ := - byteDest^ ;
+      INC (byteDest) ;
+      DEC (size)
    END
 END BlockNot ;
 
@@ -160,40 +160,40 @@ END BlockNot ;
 
 PROCEDURE BlockShr (dest: ADDRESS; size, count: CARDINAL) ;
 VAR
-   p         : POINTER TO BYTE ;
+   p         : ptrToByte ;
    carry,
-   hi, lo    : BYTE ;
+   hi, lo    : BITSET8 ;
    byteOffset,
    bitOffset : CARDINAL ;
 BEGIN
    byteOffset := count DIV BITSPERBYTE ;
-   IF byteOffset>=size
+   IF byteOffset >= size
    THEN
       (* shifted all data out, nothing left *)
       p := dest ;
-      dest := memset(p, 0, size)
+      dest := memset (p, 0, size)
    ELSE
       bitOffset := count MOD BITSPERBYTE ;
-      IF byteOffset>0
+      IF byteOffset > 0
       THEN
          (* move whole bytes using memmove *)
          p := dest ;
-         dest := memmove(dest, dest+VAL(ADDRESS, byteOffset), size-byteOffset) ;
+         dest := memmove (dest, dest+VAL(ADDRESS, byteOffset), size-byteOffset) ;
          (* zero leading bytes *)
-         dest := memset(p, 0, byteOffset)
+         dest := memset (p, 0, byteOffset)
       END ;
-      IF bitOffset>0
+      IF bitOffset > 0
       THEN
          (* some real shifting is necessary *)
-         p := dest+VAL(ADDRESS, byteOffset) ;
-         hi := BYTE(0) ;
+         p := dest + VAL (ADDRESS, byteOffset) ;
+         hi := BITSET8 {} ;
          WHILE size>byteOffset DO
-            lo := VAL(BYTE, SHIFT(VAL(BITSET, p^), -bitOffset)) ;
-            carry := VAL(BYTE, SHIFT(VAL(BITSET, p^), (BITSPERBYTE - bitOffset))) ;
-            p^ := VAL(BYTE, VAL(BITSET, lo) + VAL(BITSET, hi)) ;
-            INC(p) ;
+            lo := SHIFT (p^, -bitOffset) ;
+            carry := SHIFT (p^, BITSPERBYTE - bitOffset) ;
+            p^ := lo + hi ;
+            INC (p) ;
             hi := carry ;
-            DEC(size)
+            DEC (size)
          END
       END
    END
@@ -215,9 +215,9 @@ END BlockShr ;
 
 PROCEDURE BlockShl (dest: ADDRESS; size, count: CARDINAL) ;
 VAR
-   p         : POINTER TO BYTE ;
+   p         : ptrToByte ;
    carry,
-   hi, lo    : BYTE ;
+   hi, lo    : BITSET8 ;
    byteOffset,
    bitOffset : CARDINAL ;
 BEGIN
@@ -233,22 +233,22 @@ BEGIN
       THEN
          (* move whole bytes using memmove *)
          p := dest ;
-         dest := memmove(dest, dest+VAL(ADDRESS, byteOffset), size-byteOffset) ;
+         dest := memmove (dest, dest + VAL (ADDRESS, byteOffset), size - byteOffset) ;
          (* zero leading bytes *)
-         dest := memset(p, 0, byteOffset)
+         dest := memset (p, 0, byteOffset)
       END ;
       IF bitOffset>0
       THEN
          (* some real shifting is necessary *)
-         p := dest+VAL(ADDRESS, byteOffset) ;
-         hi := BYTE(0) ;
-         WHILE size>byteOffset DO
-            lo := VAL(BYTE, SHIFT(VAL(BITSET, p^), -bitOffset)) ;
-            carry := VAL(BYTE, SHIFT(VAL(BITSET, p^), (BITSPERBYTE - bitOffset))) ;
-            p^ := VAL(BYTE, VAL(BITSET, lo) + VAL(BITSET, hi)) ;
-            INC(p) ;
+         p := dest + VAL (ADDRESS, byteOffset) ;
+         hi := BITSET8 {} ;
+         WHILE size > byteOffset DO
+            lo := SHIFT (p^, -bitOffset) ;
+            carry := SHIFT (p^, (BITSPERBYTE - bitOffset)) ;
+            p^ := lo + hi ;
+            INC (p) ;
             hi := carry ;
-            DEC(size)
+            DEC (size)
          END
       END
    END

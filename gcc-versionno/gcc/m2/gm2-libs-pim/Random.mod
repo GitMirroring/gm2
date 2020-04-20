@@ -35,13 +35,13 @@ VAR
    t        : Timeval ;
    sec, usec: CARDINAL ;
 BEGIN
-   t := InitTime(0, 0) ;
-   IF GetTimeOfDay(t)=0
+   t := InitTime (0, 0) ;
+   IF GetTimeOfDay (t) = 0
    THEN
    END ;
-   GetTime(t, sec, usec) ;
-   RandomInit(usec) ;
-   t := KillTime(t)
+   GetTime (t, sec, usec) ;
+   RandomInit (usec) ;
+   t := KillTime (t)
 END Randomize ;
 
 
@@ -51,7 +51,7 @@ END Randomize ;
 
 PROCEDURE RandomInit (seed: CARDINAL) ;
 BEGIN
-   srand(seed)
+   srand (seed)
 END RandomInit ;
 
 
@@ -63,11 +63,11 @@ PROCEDURE RandomBytes (VAR a: ARRAY OF BYTE) ;
 VAR
    i, h: CARDINAL ;
 BEGIN
-   h := HIGH(a) ;
+   h := HIGH (a) ;
    i := 0 ;
-   WHILE i<=h DO
-      a[i] := VAL(BYTE, rand()) ;
-      INC(i)
+   WHILE i <= h DO
+      a[i] := VAL (BYTE, rand ()) ;
+      INC (i)
    END
 END RandomBytes ;
 
@@ -80,9 +80,9 @@ PROCEDURE RandomInt (bound: INTEGER) : INTEGER ;
 BEGIN
    IF bound=0
    THEN
-      RETURN rand()
+      RETURN rand ()
    ELSE
-      RETURN rand() MOD bound
+      RETURN rand () MOD bound
    END
 END RandomInt ;
 
@@ -95,7 +95,7 @@ PROCEDURE RandomCard (bound: CARDINAL) : CARDINAL ;
 VAR
    c: CARDINAL ;
 BEGIN
-   RandomBytes(c) ;
+   RandomBytes (c) ;
    RETURN c MOD bound
 END RandomCard ;
 
@@ -106,7 +106,7 @@ END RandomCard ;
 
 PROCEDURE RandomReal () : REAL ;
 BEGIN
-   RETURN RandomLongReal()
+   RETURN RandomLongReal ()
 END RandomReal ;
 
 
@@ -118,8 +118,8 @@ PROCEDURE RandomLongReal () : LONGREAL ;
 VAR
    l: LONGCARD ;
 BEGIN
-   RandomBytes(l) ;
-   RETURN VAL(LONGREAL, l)/VAL(LONGREAL, MAX(LONGCARD))
+   RandomBytes (l) ;
+   RETURN VAL (LONGREAL, l) / VAL (LONGREAL, MAX (LONGCARD))
 END RandomLongReal ;
 
 

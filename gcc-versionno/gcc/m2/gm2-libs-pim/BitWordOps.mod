@@ -36,19 +36,19 @@ VAR
    mask: BITSET ;
    i   : CARDINAL ;
 BEGIN
-   sb := VAL(BITSET, source) ;
+   sb := VAL (BITSET, source) ;
    mask := {} ;
    FOR i := firstBit TO lastBit DO
-      INCL(mask, i)
+      INCL (mask, i)
    END ;
-   sb := VAL(BITSET, source) * mask ;
+   sb := VAL (BITSET, source) * mask ;
    i := 1 ;
-   WHILE firstBit>0 DO
-      DEC(firstBit) ;
+   WHILE firstBit > 0 DO
+      DEC (firstBit) ;
       i := i*2
    END ;
-   si := VAL(CARDINAL, sb) ;
-   RETURN VAL(WORD, si DIV i)
+   si := VAL (CARDINAL, sb) ;
+   RETURN VAL (WORD, si DIV i)
 END GetBits ;
 
 
@@ -64,19 +64,19 @@ VAR
    pw, pp: BITSET ;
    i, j  : CARDINAL ;
 BEGIN
-   pw := VAL(BITSET, word) ;
-   pp := VAL(BITSET, pattern) ;
+   pw := VAL (BITSET, word) ;
+   pp := VAL (BITSET, pattern) ;
    j := 0 ;
    FOR i := firstBit TO lastBit DO
       IF j IN pp
       THEN
-         INCL(pw, i)
+         INCL (pw, i)
       ELSE
-         EXCL(pw, i)
+         EXCL (pw, i)
       END ;
-      INC(j)
+      INC (j)
    END ;
-   word := VAL(WORD, pw)
+   word := VAL (WORD, pw)
 END SetBits ;
 
 
@@ -86,7 +86,7 @@ END SetBits ;
 
 PROCEDURE WordAnd (left, right: WORD) : WORD ;
 BEGIN
-   RETURN VAL(WORD, VAL(BITSET, left)*VAL(BITSET, right))
+   RETURN VAL (WORD, VAL (BITSET, left) * VAL (BITSET, right))
 END WordAnd ;
 
 
@@ -96,7 +96,7 @@ END WordAnd ;
 
 PROCEDURE WordOr (left, right: WORD) : WORD ;
 BEGIN
-   RETURN VAL(WORD, VAL(BITSET, left)+VAL(BITSET, right))
+   RETURN VAL (WORD, VAL (BITSET, left) + VAL (BITSET, right))
 END WordOr ;
 
 
@@ -106,7 +106,7 @@ END WordOr ;
 
 PROCEDURE WordXor (left, right: WORD) : WORD ;
 BEGIN
-   RETURN VAL(WORD, VAL(BITSET, left) DIV VAL(BITSET, right))
+   RETURN VAL (WORD, VAL (BITSET, left) DIV VAL (BITSET, right))
 END WordXor ;
 
 
@@ -116,7 +116,7 @@ END WordXor ;
 
 PROCEDURE WordNot (word: WORD) : WORD ;
 BEGIN
-   RETURN VAL(WORD, -VAL(BITSET, word))
+   RETURN VAL (WORD, -VAL (BITSET, word))
 END WordNot ;
 
 
@@ -127,7 +127,7 @@ END WordNot ;
 
 PROCEDURE WordShr (word: WORD; count: CARDINAL) : WORD ;
 BEGIN
-   RETURN SHIFT(VAL(BITSET, word), count)
+   RETURN SHIFT (VAL (BITSET, word), count)
 END WordShr ;
 
 
@@ -138,7 +138,7 @@ END WordShr ;
 
 PROCEDURE WordShl (word: WORD; count: CARDINAL) : WORD ;
 BEGIN
-   RETURN SHIFT(VAL(BITSET, word), -VAL(INTEGER, count))
+   RETURN SHIFT (VAL (BITSET, word), -VAL (INTEGER, count))
 END WordShl ;
 
 
@@ -151,10 +151,10 @@ PROCEDURE WordSar (word: WORD; count: CARDINAL) : WORD ;
 VAR
    w: WORD ;
 BEGIN
-   IF MAX(BITSET) IN VAL(BITSET, word)
+   IF MAX (BITSET) IN VAL (BITSET, word)
    THEN
-      w := VAL(WORD, SHIFT(VAL(BITSET, word), count)) ;
-      SetBits(w, MAX(BITSET)-count, MAX(BITSET), -BITSET{}) ;
+      w := VAL (WORD, SHIFT (VAL (BITSET, word), count)) ;
+      SetBits(w, MAX (BITSET) - count, MAX (BITSET), -BITSET{}) ;
       RETURN w
    ELSE
       RETURN SHIFT(VAL(BITSET, word), count)
@@ -169,7 +169,7 @@ END WordSar ;
 
 PROCEDURE WordRor (word: WORD; count: CARDINAL) : WORD ;
 BEGIN
-   RETURN ROTATE(VAL(BITSET, word), count)
+   RETURN ROTATE (VAL (BITSET, word), count)
 END WordRor ;
 
 
@@ -180,7 +180,7 @@ END WordRor ;
 
 PROCEDURE WordRol (word: WORD; count: CARDINAL) : WORD ;
 BEGIN
-   RETURN ROTATE(VAL(BITSET, word), -VAL(INTEGER, count))
+   RETURN ROTATE (VAL (BITSET, word), -VAL (INTEGER, count))
 END WordRol ;
 
 
@@ -192,10 +192,14 @@ END WordRol ;
 
 PROCEDURE HighByte (word: WORD) : WORD ;
 VAR
-   p: POINTER TO ARRAY [0..TSIZE(WORD)-1] OF BYTE ;
+   p, q  : POINTER TO ARRAY [0..TSIZE(WORD)-1] OF BYTE ;
+   result: WORD ;
 BEGIN
-   p := ADR(word) ;
-   RETURN VAL(WORD, p^[TSIZE(WORD)-1])
+   p := ADR (word) ;
+   q := ADR (result) ;
+   result := 0 ;
+   q^[0] := p^[TSIZE(WORD)-1] ;
+   RETURN result
 END HighByte ;
 
 
@@ -207,10 +211,14 @@ END HighByte ;
 
 PROCEDURE LowByte (word: WORD) : WORD ;
 VAR
-   p: POINTER TO ARRAY [0..TSIZE(WORD)-1] OF BYTE ;
+   p, q  : POINTER TO ARRAY [0..TSIZE(WORD)-1] OF BYTE ;
+   result: WORD ;
 BEGIN
-   p := ADR(word) ;
-   RETURN VAL(WORD, p^[0])
+   p := ADR (word) ;
+   q := ADR (result) ;
+   result := 0 ;
+   q^[0] := p^[0] ;
+   RETURN result
 END LowByte ;
 
 
@@ -224,13 +232,13 @@ VAR
    i, j: CARDINAL ;
    b   : BYTE ;
 BEGIN
-   p := ADR(word) ;
-   j := TSIZE(WORD)-1 ;
-   FOR i := 0 TO (TSIZE(WORD) DIV 2)-1 DO
+   p := ADR (word) ;
+   j := TSIZE (WORD)-1 ;
+   FOR i := 0 TO (TSIZE (WORD) DIV 2)-1 DO
       b := p^[i] ;
       p^[i] := p^[j] ;
       p^[j] := b ;
-      DEC(j)
+      DEC (j)
    END ;
    RETURN word
 END Swap ;
