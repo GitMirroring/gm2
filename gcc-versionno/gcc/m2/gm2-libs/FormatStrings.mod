@@ -29,7 +29,7 @@ FROM DynamicStrings IMPORT String, InitString, InitStringChar, Mark,
                            InitStringCharDB, MultDB, DupDB, SliceDB,
                            KillString, ConCatChar ;
 
-FROM StringConvert IMPORT IntegerToString, CardinalToString ;
+FROM StringConvert IMPORT IntegerToString, CardinalToString, hstoc ;
 FROM ASCII IMPORT nul, nl, tab ;
 FROM SYSTEM IMPORT ADDRESS ;
 
@@ -123,7 +123,37 @@ END Cast ;
 
 
 (*
-   HandleEscape - translates \n and \t into their respective ascii codes.
+   isHex -
+*)
+
+PROCEDURE isHex (ch: CHAR) : BOOLEAN ;
+BEGIN
+   RETURN ( ((ch >= '0') AND (ch <= '9')) OR
+            ((ch >= 'A') AND (ch <= 'F')) OR
+            ((ch >= 'a') AND (ch <= 'f')) )
+END isHex ;
+
+
+(*
+   toCard -
+*)
+
+PROCEDURE toCard (ch: CHAR) : CARDINAL ;
+BEGIN
+   IF ((ch >= '0') AND (ch <= '9'))
+   THEN
+      RETURN ORD (ch) - ORD ('0')
+   ELSIF (ch >= 'A') AND (ch <= 'F')
+   THEN
+      RETURN ORD (ch) - ORD ('A') + 10
+   ELSE
+      RETURN ORD (ch) - ORD ('a') + 10
+   END
+END toCard ;
+
+
+(*
+   HandleEscape - translates \n, \x and \t into their respective ascii codes.
 *)
 
 PROCEDURE HandleEscape (s: String) : String ;
@@ -131,6 +161,7 @@ VAR
    d   : String ;
    i, j: INTEGER ;
    ch  : CHAR ;
+   b   : BYTE ;
 BEGIN
    DSdbEnter ;
    d := InitString ('') ;
@@ -151,6 +182,19 @@ BEGIN
       THEN
          (* requires a tab.  *)
          d := ConCat (d, Mark (InitStringChar (tab)))
+      ELSIF ch='x'
+      THEN
+         INC (i) ;
+         IF isHex (char (s, i+1))
+         THEN
+            b := VAL (BYTE, toCard (char (s, i+1))) ;
+            INC (i) ;
+            IF isHex (char (s, i+1))
+            THEN
+               b := VAL (BYTE, VAL (CARDINAL, b) * 010H + toCard (char (s, i+1))) ;
+               d := ConCat (d, Mark (InitStringChar (VAL (CHAR, b))))
+            END
+         END
       ELSE
          (* copy escaped character.  *)
          d := ConCat (d, Mark (InitStringChar (ch)))
