@@ -4,6 +4,11 @@
 	  updated comment reflecting additional functionality.
 	* gcc/m2/gm2-libs/FormatStrings.mod:  (HandleEscape)
 	  handle the \x escape in a C string.
+	* gcc/m2/gm2-libs/FormatStrings.def:  (HandleEscape)
+	  updated comment reflecting additional functionality.
+	* gcc/m2/gm2-libs/FormatStrings.mod:  (HandleEscape)
+	  handle the \a, \b, \e, \f, \n, \r, \[octal] into
+          their respective ascii codes.
 
 2020-04-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

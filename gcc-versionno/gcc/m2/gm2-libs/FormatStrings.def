@@ -65,9 +65,9 @@ PROCEDURE Sprintf4 (fmt: String; w1, w2, w3, w4: ARRAY OF BYTE) : String ;
 
 
 (*
-   HandleEscape - translates \n, \x and \t into their respective ascii codes.
-                  It also converts \\ into a single \.
-                  It leaves all other characters alone.
+   HandleEscape - translates \a, \b, \e, \f, \n, \r, \x[hex] \[octal] into
+                  their respective ascii codes.  It also converts \[any] into
+                  a single [any] character.
 *)
 
 PROCEDURE HandleEscape (s: String) : String ;

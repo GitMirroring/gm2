@@ -30,8 +30,9 @@ FROM DynamicStrings IMPORT String, InitString, InitStringChar, Mark,
                            KillString, ConCatChar ;
 
 FROM StringConvert IMPORT IntegerToString, CardinalToString, hstoc ;
-FROM ASCII IMPORT nul, nl, tab ;
 FROM SYSTEM IMPORT ADDRESS ;
+
+IMPORT ASCII ;
 
 
 (*
@@ -135,10 +136,10 @@ END isHex ;
 
 
 (*
-   toCard -
+   toHex -
 *)
 
-PROCEDURE toCard (ch: CHAR) : CARDINAL ;
+PROCEDURE toHex (ch: CHAR) : CARDINAL ;
 BEGIN
    IF ((ch >= '0') AND (ch <= '9'))
    THEN
@@ -149,11 +150,33 @@ BEGIN
    ELSE
       RETURN ORD (ch) - ORD ('a') + 10
    END
-END toCard ;
+END toHex ;
 
 
 (*
-   HandleEscape - translates \n, \x and \t into their respective ascii codes.
+   toOct -
+*)
+
+PROCEDURE toOct (ch: CHAR) : CARDINAL ;
+BEGIN
+   RETURN ORD (ch) - ORD ('0')
+END toOct ;
+
+
+(*
+   isOct -
+*)
+
+PROCEDURE isOct (ch: CHAR) : BOOLEAN ;
+BEGIN
+   RETURN (ch >= '0') AND (ch <= '8')
+END isOct ;
+
+
+(*
+   HandleEscape - translates \a, \b, \e, \f, \n, \r, \x[hex] \[octal] into
+                  their respective ascii codes.  It also converts \[any] into
+                  a single [any] character.
 *)
 
 PROCEDURE HandleEscape (s: String) : String ;
@@ -174,27 +197,61 @@ BEGIN
          d := ConCat (d, Slice (s, j, i))
       END ;
       ch := char (s, i+1) ;
-      IF ch='n'
+      IF ch='a'
+      THEN
+         (* requires a bell.  *)
+         d := ConCat (d, Mark (InitStringChar (ASCII.bel)))
+      ELSIF ch='b'
+      THEN
+         (* requires a backspace.  *)
+         d := ConCat (d, Mark (InitStringChar (ASCII.bs)))
+      ELSIF ch='e'
+      THEN
+         (* requires a escape.  *)
+         d := ConCat (d, Mark (InitStringChar (ASCII.esc)))
+      ELSIF ch='f'
+      THEN
+         (* requires a formfeed.  *)
+         d := ConCat (d, Mark (InitStringChar (ASCII.ff)))
+      ELSIF ch='n'
       THEN
          (* requires a newline.  *)
-         d := ConCat (d, Mark (InitStringChar (nl)))
+         d := ConCat (d, Mark (InitStringChar (ASCII.nl)))
+      ELSIF ch='r'
+      THEN
+         (* requires a carriage return.  *)
+         d := ConCat (d, Mark (InitStringChar (ASCII.cr)))
       ELSIF ch='t'
       THEN
          (* requires a tab.  *)
-         d := ConCat (d, Mark (InitStringChar (tab)))
+         d := ConCat (d, Mark (InitStringChar (ASCII.tab)))
       ELSIF ch='x'
       THEN
          INC (i) ;
          IF isHex (char (s, i+1))
          THEN
-            b := VAL (BYTE, toCard (char (s, i+1))) ;
+            b := VAL (BYTE, toHex (char (s, i+1))) ;
             INC (i) ;
             IF isHex (char (s, i+1))
             THEN
-               b := VAL (BYTE, VAL (CARDINAL, b) * 010H + toCard (char (s, i+1))) ;
+               b := VAL (BYTE, VAL (CARDINAL, b) * 010H + toHex (char (s, i+1))) ;
                d := ConCat (d, Mark (InitStringChar (VAL (CHAR, b))))
             END
          END
+      ELSIF isOct (ch)
+      THEN
+         b := VAL (BYTE, toOct (ch)) ;
+         INC (i) ;
+         IF isOct (char (s, i+1))
+         THEN
+            b := VAL (BYTE, VAL (CARDINAL, b) * 8 + toOct (char (s, i+1))) ;
+            INC (i) ;
+            IF isOct (char (s, i+1))
+            THEN
+               b := VAL (BYTE, VAL (CARDINAL, b) * 8 + toOct (char (s, i+1)))
+            END
+         END ;
+         d := ConCat (d, Mark (InitStringChar (VAL (CHAR, b))))
       ELSE
          (* copy escaped character.  *)
          d := ConCat (d, Mark (InitStringChar (ch)))
