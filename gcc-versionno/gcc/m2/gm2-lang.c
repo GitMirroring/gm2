@@ -802,10 +802,10 @@ convert_loc (location_t location, tree type, tree expr)
     case ENUMERAL_TYPE:
       return fold (convert_to_integer (type, expr));
     default:
+      error_at (location, "cannot convert expression, only base types can be converted");
       break;
     }
-
-  gcc_unreachable ();
+  return error_mark_node;
 }
 
 /* Functions called directly by the generic backend.  */

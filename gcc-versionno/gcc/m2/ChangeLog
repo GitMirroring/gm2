@@ -1,3 +1,8 @@
+2020-04-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-lang.c:  (convert_loc) added a default catch
+          all to stop any attempt to convert an aggregate type.
+
 2020-04-22      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-libs/FormatStrings.def:  (HandleEscape)
