@@ -37,6 +37,14 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #include <stdio.h>
 #endif
 
+#if defined(HAVE_SYS_TYPES_H)
+#include <sys/types.h>
+#endif
+
+#if defined(HAVE_TIME_H)
+#include <time.h>
+#endif
+
 /* Define FALSE if one hasn't already been defined.  */
 
 #if !defined(FALSE)

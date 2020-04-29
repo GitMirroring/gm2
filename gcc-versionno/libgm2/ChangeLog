@@ -1,3 +1,9 @@
+2020-04-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libm2pim/wrapc.c:  (HAVE_SYS_TYPES_H) checked to include
+          sys/types.h.  (HAVE_TIME_H) checked to include time.h.
+	  Fixes missing prototype errors.
+
 2020-01-08      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libm2min/libc.c:  (exit) noreturn added.
