@@ -2,7 +2,8 @@
 
 	* libm2pim/wrapc.c:  (HAVE_SYS_TYPES_H) checked to include
           sys/types.h.  (HAVE_TIME_H) checked to include time.h.
-	  Fixes missing prototype errors.
+          Fixes missing prototype errors.  (HAVE_UNISTD_H) checked
+	  to include unistd.h to fix getuid missing prototype.
 
 2020-01-08      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
