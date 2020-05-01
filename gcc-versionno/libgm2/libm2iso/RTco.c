@@ -27,6 +27,7 @@ see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 #include "config.h"
 #include <unistd.h>
 #include <pthread.h>
+#include <sys/select.h>
 
 extern void M2RTS_Halt (const char *, int, const char *, const char *);
 int RTco_init (void);

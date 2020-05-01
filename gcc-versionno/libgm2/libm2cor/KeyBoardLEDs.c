@@ -25,6 +25,8 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <linux/kd.h>
+#include <sys/ioctl.h>
+#include <stdio.h>
 
 #if !defined(TRUE)
 #   define TRUE (1==1)
@@ -86,14 +88,16 @@ KeyBoardLEDs_SwitchLeds (int numlock, int capslock, int scrolllock)
 void
 _M2_KeyBoardLEDs_init (void)
 {
-  if (! initialized) {
-    initialized = TRUE;
-    fd = open ("/dev/tty", O_RDONLY);
-    if (fd == -1) {
-      perror ("unable to open /dev/tty");
-      exit (1);
+  if (! initialized)
+    {
+      initialized = TRUE;
+      fd = open ("/dev/tty", O_RDONLY);
+      if (fd == -1)
+	{
+	  perror ("unable to open /dev/tty");
+	  exit (1);
+	}
     }
-  }
 }
 
 #else

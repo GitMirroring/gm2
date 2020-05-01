@@ -1,3 +1,12 @@
+2020-05-01      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libgm2/libm2cor/KeyBoardLEDs.c:  include sys/ioctl.h
+          and stdio.h to fix implicit declarations of ioctl and
+	  perror.
+	* libgm2/libm2iso/RTco.c:   include <sys/select.h>.
+	* libgm2/libm2pim/SysExceptions.c:  (HAVE_STDIO_H) checked
+	  and stdio.h included to fix perror implicit declaration.
+
 2020-04-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libm2pim/wrapc.c:  (HAVE_SYS_TYPES_H) checked to include

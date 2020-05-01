@@ -33,6 +33,11 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #include <sys/errno.h>
 #endif
 
+#if defined(HAVE_STDIO_H)
+#include <stdio.h>
+#endif
+
+
 #if 0
 /* Signals.  */
 #define SIGHUP 1       /* Hangup (POSIX).  */
