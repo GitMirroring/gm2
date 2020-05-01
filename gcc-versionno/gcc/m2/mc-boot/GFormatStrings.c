@@ -42,8 +42,8 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 
 #   include "GDynamicStrings.h"
 #   include "GStringConvert.h"
-#   include "GASCII.h"
 #   include "GSYSTEM.h"
+#   include "GASCII.h"
 #   include "GM2RTS.h"
 
 
@@ -80,8 +80,10 @@ DynamicStrings_String FormatStrings_Sprintf3 (DynamicStrings_String fmt, unsigne
 DynamicStrings_String FormatStrings_Sprintf4 (DynamicStrings_String fmt, unsigned char *w1_, unsigned int _w1_high, unsigned char *w2_, unsigned int _w2_high, unsigned char *w3_, unsigned int _w3_high, unsigned char *w4_, unsigned int _w4_high);
 
 /*
-   HandleEscape - translates 
- and \t into their respective ascii codes.
+   HandleEscape - translates \a, \b, \e, \f, 
+, \r, \x[hex] \[octal] into
+                  their respective ascii codes.  It also converts \[any] into
+                  a single [any] character.
 */
 
 DynamicStrings_String FormatStrings_HandleEscape (DynamicStrings_String s);
@@ -121,6 +123,30 @@ static unsigned int IsDigit (char ch);
 */
 
 static void Cast (unsigned char *a, unsigned int _a_high, unsigned char *b_, unsigned int _b_high);
+
+/*
+   isHex -
+*/
+
+static unsigned int isHex (char ch);
+
+/*
+   toHex -
+*/
+
+static unsigned int toHex (char ch);
+
+/*
+   toOct -
+*/
+
+static unsigned int toOct (char ch);
+
+/*
+   isOct -
+*/
+
+static unsigned int isOct (char ch);
 
 /*
    FormatString - returns a String containing, s, together with encapsulated
@@ -227,6 +253,67 @@ static void Cast (unsigned char *a, unsigned int _a_high, unsigned char *b_, uns
       M2RTS_HALT (-1);
       __builtin_unreachable ();
     }
+}
+
+
+/*
+   isHex -
+*/
+
+static unsigned int isHex (char ch)
+{
+  return (((ch >= '0') && (ch <= '9')) || ((ch >= 'A') && (ch <= 'F'))) || ((ch >= 'a') && (ch <= 'f'));
+  /* static analysis guarentees a RETURN statement will be used before here.  */
+  __builtin_unreachable ();
+}
+
+
+/*
+   toHex -
+*/
+
+static unsigned int toHex (char ch)
+{
+  if ((ch >= '0') && (ch <= '9'))
+    {
+      return ((unsigned int) (ch))- ((unsigned int) ('0'));
+    }
+  else if ((ch >= 'A') && (ch <= 'F'))
+    {
+      /* avoid dangling else.  */
+      return ( ((unsigned int) (ch))- ((unsigned int) ('A')))+10;
+    }
+  else
+    {
+      /* avoid dangling else.  */
+      return ( ((unsigned int) (ch))- ((unsigned int) ('a')))+10;
+    }
+  /* static analysis guarentees a RETURN statement will be used before here.  */
+  __builtin_unreachable ();
+}
+
+
+/*
+   toOct -
+*/
+
+static unsigned int toOct (char ch)
+{
+  return ((unsigned int) (ch))- ((unsigned int) ('0'));
+  /* static analysis guarentees a RETURN statement will be used before here.  */
+  __builtin_unreachable ();
+}
+
+
+/*
+   isOct -
+*/
+
+static unsigned int isOct (char ch)
+{
+  return (ch >= '0') && (ch <= '8');
+  /* static analysis guarentees a RETURN statement will be used before here.  */
+  __builtin_unreachable ();
 }
 
 
@@ -625,8 +712,10 @@ DynamicStrings_String FormatStrings_Sprintf4 (DynamicStrings_String fmt, unsigne
 
 
 /*
-   HandleEscape - translates 
- and \t into their respective ascii codes.
+   HandleEscape - translates \a, \b, \e, \f, 
+, \r, \x[hex] \[octal] into
+                  their respective ascii codes.  It also converts \[any] into
+                  a single [any] character.
 */
 
 DynamicStrings_String FormatStrings_HandleEscape (DynamicStrings_String s)
@@ -635,6 +724,7 @@ DynamicStrings_String FormatStrings_HandleEscape (DynamicStrings_String s)
   int i;
   int j;
   char ch;
+  unsigned char b;
 
   DSdbEnter ();
   d = DynamicStrings_InitString ((char *) "", 0);
@@ -648,16 +738,77 @@ DynamicStrings_String FormatStrings_HandleEscape (DynamicStrings_String s)
           d = DynamicStrings_ConCat (d, DynamicStrings_Slice (s, j, i));
         }
       ch = DynamicStrings_char (s, i+1);
-      if (ch == 'n')
+      if (ch == 'a')
         {
+          /* requires a bell.  */
+          d = DynamicStrings_ConCat (d, DynamicStrings_Mark (DynamicStrings_InitStringChar (ASCII_bel)));
+        }
+      else if (ch == 'b')
+        {
+          /* avoid dangling else.  */
+          /* requires a backspace.  */
+          d = DynamicStrings_ConCat (d, DynamicStrings_Mark (DynamicStrings_InitStringChar (ASCII_bs)));
+        }
+      else if (ch == 'e')
+        {
+          /* avoid dangling else.  */
+          /* requires a escape.  */
+          d = DynamicStrings_ConCat (d, DynamicStrings_Mark (DynamicStrings_InitStringChar (ASCII_esc)));
+        }
+      else if (ch == 'f')
+        {
+          /* avoid dangling else.  */
+          /* requires a formfeed.  */
+          d = DynamicStrings_ConCat (d, DynamicStrings_Mark (DynamicStrings_InitStringChar (ASCII_ff)));
+        }
+      else if (ch == 'n')
+        {
+          /* avoid dangling else.  */
           /* requires a newline.  */
           d = DynamicStrings_ConCat (d, DynamicStrings_Mark (DynamicStrings_InitStringChar (ASCII_nl)));
+        }
+      else if (ch == 'r')
+        {
+          /* avoid dangling else.  */
+          /* requires a carriage return.  */
+          d = DynamicStrings_ConCat (d, DynamicStrings_Mark (DynamicStrings_InitStringChar (ASCII_cr)));
         }
       else if (ch == 't')
         {
           /* avoid dangling else.  */
           /* requires a tab.  */
           d = DynamicStrings_ConCat (d, DynamicStrings_Mark (DynamicStrings_InitStringChar (ASCII_tab)));
+        }
+      else if (ch == 'x')
+        {
+          /* avoid dangling else.  */
+          i += 1;
+          if (isHex (DynamicStrings_char (s, i+1)))
+            {
+              b = (unsigned char ) (toHex (DynamicStrings_char (s, i+1)));
+              i += 1;
+              if (isHex (DynamicStrings_char (s, i+1)))
+                {
+                  b = (unsigned char ) ((((unsigned int ) (b))*0x010)+(toHex (DynamicStrings_char (s, i+1))));
+                  d = DynamicStrings_ConCat (d, DynamicStrings_Mark (DynamicStrings_InitStringChar ((char ) (b))));
+                }
+            }
+        }
+      else if (isOct (ch))
+        {
+          /* avoid dangling else.  */
+          b = (unsigned char ) (toOct (ch));
+          i += 1;
+          if (isOct (DynamicStrings_char (s, i+1)))
+            {
+              b = (unsigned char ) ((((unsigned int ) (b))*8)+(toOct (DynamicStrings_char (s, i+1))));
+              i += 1;
+              if (isOct (DynamicStrings_char (s, i+1)))
+                {
+                  b = (unsigned char ) ((((unsigned int ) (b))*8)+(toOct (DynamicStrings_char (s, i+1))));
+                }
+            }
+          d = DynamicStrings_ConCat (d, DynamicStrings_Mark (DynamicStrings_InitStringChar ((char ) (b))));
         }
       else
         {

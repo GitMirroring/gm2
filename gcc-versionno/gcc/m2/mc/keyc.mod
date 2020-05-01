@@ -590,7 +590,8 @@ PROCEDURE checkThrow (p: pretty) ;
 BEGIN
    IF seenThrow
    THEN
-      print (p, '#   include "sys/cdefs.h"\n')
+      print (p, '#   include "sys/cdefs.h"\n') ;
+      print (p, 'extern void throw (int);\n')
    END
 END checkThrow ;
 

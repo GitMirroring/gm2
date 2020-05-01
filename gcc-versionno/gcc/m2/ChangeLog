@@ -1,3 +1,12 @@
+2020-05-01      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/mc-boot/GFormatStrings.c:  rebuilt
+	* gcc/m2/mc-boot/GFormatStrings.h:  rebuilt
+	* gcc/m2/mc-boot/GRTExceptions.c:  rebuilt
+	* gcc/m2/mc-boot/Gkeyc.c:  rebuilt
+	* gcc/m2/mc/keyc.mod:  (checkThrow) provide external
+	  prototype for the m2 use of throw.
+
 2020-04-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-lang.c:  (convert_loc) added a default catch
