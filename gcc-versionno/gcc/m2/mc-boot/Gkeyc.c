@@ -682,8 +682,9 @@ static void checkThrow (mcPretty_pretty p)
   if (seenThrow)
     {
       mcPretty_print (p, (char *) "#   include \"sys/cdefs.h\"\\n", 27);
-      mcPretty_print (p, (char *) "extern void throw (int);\\n", 26);
     }
+  /* print (p, 'extern void throw (int);
+  ')  */
 }
 
 

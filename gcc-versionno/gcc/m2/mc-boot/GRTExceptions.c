@@ -38,7 +38,6 @@ see <https://www.gnu.org/licenses/>.  */
 #   include "Gmcrts.h"
 #include <unistd.h>
 #   include "sys/cdefs.h"
-extern void throw (int);
 #define _RTExceptions_H
 #define _RTExceptions_C
 
