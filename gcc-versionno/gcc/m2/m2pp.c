@@ -153,9 +153,6 @@ static int begin_printed (tree t);
 static void m2pp_decl_list (pretty *s, tree t);
 static void m2pp_loc (pretty *s, tree t);
 
-static void ps (tree t);
-static void pl (tree t);
-
 void pet (tree t);
 void m2pp_integer (pretty *s, tree t);
 
@@ -369,29 +366,9 @@ pv (tree t)
     }
 }
 
-/* ps - print statement list.  Expected to be printed interactively
-   from the debugger: print ps(expr), or to be called from code.  */
-
-#if 0
-void
-ps (tree t)
-{
-  pf (t);
-}
-#endif
-
-#if 0
-void
-ptc (tree t)
-{
-  pt (t);
-  dump_node(t, -1, stderr);
-}
-#endif
-
 /* */
 
-#if 0
+#if defined(GM2_MAINTAINER)
 static tree rememberF = NULL;
 
 static void

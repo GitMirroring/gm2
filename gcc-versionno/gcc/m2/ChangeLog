@@ -1,3 +1,10 @@
+2020-05-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/man:  (removed) as the manual page is now
+          generated automatically from the gm2.texi.
+	* gcc/m2/config-lang.in:  removed reference to man/Makefile.in.
+	* gcc/m2/m2pp.c:  use GM2_MAINTAINER to hide debugging functions.
+
 2020-05-01      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/mc-boot/GFormatStrings.c:  rebuilt

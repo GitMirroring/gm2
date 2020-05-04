@@ -72,7 +72,6 @@ outputs=" \
          m2/examples/swig/strio/Makefile \
          m2/examples/swig/tiny/Makefile \
          m2/examples/swig/dual/Makefile \
-         m2/man/Makefile \
          m2/www/Makefile \
         "
 
