@@ -1,3 +1,16 @@
+2020-05-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/gm2/gm2-libs/config-host:  corrected file permissions.
+	* gcc/gm2/tools-src/array2index.py:  corrected file permissions.
+	* gcc/gm2/tools-src/buildpg:  corrected file permissions.
+	* gcc/gm2/tools-src/buildsyntax:  corrected file permissions.
+	* gcc/gm2/tools-src/createUlmSys:  corrected file permissions.
+	* gcc/gm2/tools-src/def2texi.py:  corrected file permissions.
+	* gcc/gm2/tools-src/gensum.py:  corrected file permissions.
+	* gcc/gm2/tools-src/makeSystem:  corrected file permissions.
+	* gcc/gm2/tools-src/makeversion:  corrected file permissions.
+	* gcc/gm2/tools-src/tidydates.py:  corrected file permissions.
+
 2020-01-08      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* updated all copyright dates for 2020.
