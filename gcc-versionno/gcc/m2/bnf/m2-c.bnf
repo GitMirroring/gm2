@@ -726,10 +726,6 @@ ConstAttributeExpression :=
                                                                            % PopNothing ; PopNothing %
                           =:
 
--- Set := [ Qualident ] "{" [ Element { "," Element } ] "}" =:
-
-Element := ConstExpression [ ".." ConstExpression ] =:
-
 ByteAlignment := '<*' AttributeExpression '*>' =:
 
 OptAlignmentExpression := [ AlignmentExpression ] =:

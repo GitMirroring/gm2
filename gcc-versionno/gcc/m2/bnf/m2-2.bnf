@@ -667,10 +667,6 @@ ConstAttribute := "__ATTRIBUTE__" "__BUILTIN__" "(" "(" ConstAttributeExpression
 
 ConstAttributeExpression := Ident | "<" Qualident ',' Ident ">" =:
 
--- Set := [ Qualident ] "{" [ Element { "," Element } ] "}" =:
-
-Element := ConstExpression [ ".." ConstExpression ] =:
-
 ByteAlignment := '<*'                                                      % PushAutoOn %
                                 AttributeExpression                        % BuildAligned %
                                                                            % PopAuto %

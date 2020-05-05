@@ -441,16 +441,6 @@ static void ConstAttribute (SetOfStop0 stopset0, SetOfStop1 stopset1, SetOfStop2
 static void ConstAttributeExpression (SetOfStop0 stopset0, SetOfStop1 stopset1, SetOfStop2 stopset2);
 
 /*
-   Element := ConstExpression [ '..' ConstExpression  ] 
-
-   first  symbols:stringtok, lcbratok, identtok, attributetok, realtok, integertok, lparatok, nottok, plustok, minustok
-   
-   cannot reachend
-*/
-
-static void Element (SetOfStop0 stopset0, SetOfStop1 stopset1, SetOfStop2 stopset2);
-
-/*
    ByteAlignment := '' 
 
    first  symbols:ldirectivetok
@@ -3723,25 +3713,6 @@ static void ConstAttributeExpression (SetOfStop0 stopset0, SetOfStop1 stopset1, 
     {
       /* avoid dangling else.  */
       ErrorArray ((char *) "expecting one of: < identifier", 30);
-    }
-}
-
-
-/*
-   Element := ConstExpression [ '..' ConstExpression  ] 
-
-   first  symbols:stringtok, lcbratok, identtok, attributetok, realtok, integertok, lparatok, nottok, plustok, minustok
-   
-   cannot reachend
-*/
-
-static void Element (SetOfStop0 stopset0, SetOfStop1 stopset1, SetOfStop2 stopset2)
-{
-  ConstExpression (stopset0|(SetOfStop0) ((1 << (mcReserved_periodperiodtok-mcReserved_eoftok))), stopset1, stopset2);
-  if (mcLexBuf_currenttoken == mcReserved_periodperiodtok)
-    {
-      Expect ((mcReserved_toktype) mcReserved_periodperiodtok, stopset0|(SetOfStop0) ((1 << (mcReserved_minustok-mcReserved_eoftok)) | (1 << (mcReserved_plustok-mcReserved_eoftok)) | (1 << (mcReserved_lparatok-mcReserved_eoftok)) | (1 << (mcReserved_lcbratok-mcReserved_eoftok))), stopset1|(SetOfStop1) ((1 << (mcReserved_nottok-mcReserved_arraytok))), stopset2|(SetOfStop2) ((1 << (mcReserved_integertok-mcReserved_recordtok)) | (1 << (mcReserved_realtok-mcReserved_recordtok)) | (1 << (mcReserved_attributetok-mcReserved_recordtok)) | (1 << (mcReserved_identtok-mcReserved_recordtok)) | (1 << (mcReserved_stringtok-mcReserved_recordtok))));
-      ConstExpression (stopset0, stopset1, stopset2);
     }
 }
 

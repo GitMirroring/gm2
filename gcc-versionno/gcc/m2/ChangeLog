@@ -1,3 +1,18 @@
+2020-05-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/bnf/gm2l.bnf:  removed redundant Element rule.
+	* gcc/m2/bnf/gm2m.bnf:  removed redundant Element rule.
+	* gcc/m2/bnf/m2-1.bnf:  removed redundant Element rule.
+	* gcc/m2/bnf/m2-2.bnf:  removed redundant Element rule.
+	* gcc/m2/bnf/m2-3.bnf:  removed redundant Element rule.
+	* gcc/m2/bnf/m2-c.bnf:  removed redundant Element rule.
+	* gcc/m2/bnf/m2-h.bnf:  removed redundant Element rule.
+	* gcc/m2/bnf/m2.bnf:  removed redundant Element rule.
+	* gcc/m2/bnf/mc-1.bnf:  removed redundant Element rule.
+	* gcc/m2/bnf/mc-2.bnf:  removed redundant Element rule.
+	* gcc/m2/mc-boot/Gmcp1.c:  rebuilt.
+	* gcc/m2/mc-boot/Gmcp2.c:  rebuilt.
+
 2020-05-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/man:  (removed) as the manual page is now

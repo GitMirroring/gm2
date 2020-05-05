@@ -624,11 +624,6 @@ ConstAttributeExpression :=
                                                               ">"
                           =:
 
--- Set := [ Qualident ] "{" [ Element { "," Element } ] "}" =:
-
-Element := ConstExpression [ ".." ConstExpression ]
-         =:
-
 ByteAlignment := '<*' AttributeExpression '*>'
                =:
 

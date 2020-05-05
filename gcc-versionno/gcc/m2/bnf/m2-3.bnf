@@ -759,12 +759,6 @@ ConstAttributeExpression :=
                                                               ">"
                           =:
 
--- Set := [ Qualident ] "{" [ Element { "," Element } ] "}" =:
-
-Element := ConstExpression ( ".." ConstExpression                          % BuildInclRange %
-                             |                                             % BuildInclBit (* epsilon *) %
-                           ) =:
-
 ByteAlignment := '<*'                                                      % PushAutoOn %
                       AttributeExpression                                  % BuildAlignment %
                                           '*>'                             % PopAuto %
