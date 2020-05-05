@@ -2493,8 +2493,8 @@ END EndBuildVarient ;
 
 PROCEDURE BuildNulName ;
 BEGIN
-   PushT(NulName) ;
-   Annotate("%1n||BuildNulName")
+   PushTtok (NulName, GetTokenNo ()) ;
+   Annotate ("%1n|%3d||NulName|token no")
 END BuildNulName ;
 
 

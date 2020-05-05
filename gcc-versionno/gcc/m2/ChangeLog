@@ -12,6 +12,10 @@
 	* gcc/m2/bnf/mc-2.bnf:  removed redundant Element rule.
 	* gcc/m2/mc-boot/Gmcp1.c:  rebuilt.
 	* gcc/m2/mc-boot/Gmcp2.c:  rebuilt.
+	* gcc/m2/gm2-compiler/M2GCCDeclare.mod:  (BuildIndex)
+	  improve detail of the range exceeded error.
+	* gcc/m2/gm2-compiler/P2SymBuild.mod:  (BuildNulName)
+	  include token number to be pushed onto the stack.
 
 2020-05-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
