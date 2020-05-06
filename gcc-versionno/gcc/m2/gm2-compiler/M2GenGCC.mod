@@ -6227,18 +6227,12 @@ BEGIN
    THEN
       CodeCoerce(quad, op1, op2, op3)
    ELSE
-      IF CanConvert(op2, op3)
+      IF PedanticCast AND (NOT CanConvert(op2, op3))
       THEN
-         IF PedanticCast
-         THEN
-            WarnStringAt(InitString('CAST is converting a variable to a different sized type'),
-                         CurrentQuadToken)
-         END ;
-         CodeConvert(quad, op1, op2, op3)
-      ELSE
-         MetaError2 ('{%kCAST} cannot copy a variable src {%2Dad} to a destination {%1Dad} as they are of different sizes and are not ordinal or real types',
+         MetaError2 ('{%WkCAST} cannot copy a variable src {%2Dad} to a destination {%1Dad} as they are of different sizes and are not ordinal or real types',
                      op1, op3)
-      END
+      END ;
+      CodeConvert(quad, op1, op2, op3)
    END
 END CodeCast ;
 

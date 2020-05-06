@@ -1,3 +1,9 @@
+2020-05-06      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeCast)
+          create warning if the sizes differ and -Wpedantic-cast
+          is set, otherwise use CodeConvert as per ISO standard.
+
 2020-05-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/bnf/gm2l.bnf:  removed redundant Element rule.
