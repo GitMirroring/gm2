@@ -25,7 +25,7 @@ FROM FIO IMPORT File ;
 FROM DynamicStrings IMPORT String ;
 
 EXPORT QUALIFIED Open, PutCh, GetCh, Error, WarnError, WarnString,
-                 Close, SetDebug, GetExitStatus,
+                 Close, SetDebug, GetExitStatus, PutStr,
                  PutString, GetColumnPosition, GetCurrentLine ;
 
 
@@ -49,14 +49,22 @@ PROCEDURE GetCh (f: File) : CHAR ;
            returns the character which has been pushed.
 *)
 
-PROCEDURE PutCh (f: File; ch: CHAR) : CHAR ;
+PROCEDURE PutCh (ch: CHAR) : CHAR ;
 
 
 (*
    PutString - pushes a string onto the push back stack.
 *)
 
-PROCEDURE PutString (f: File; a: ARRAY OF CHAR) ;
+PROCEDURE PutString (a: ARRAY OF CHAR) ;
+
+
+(*
+   PutStr - pushes a dynamic string onto the push back stack.
+            The string, s, is not deallocated.
+*)
+
+PROCEDURE PutStr (s: String) ;
 
 
 (*

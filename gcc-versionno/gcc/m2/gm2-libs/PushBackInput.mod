@@ -23,7 +23,7 @@ IMPLEMENTATION MODULE PushBackInput ;
 
 
 FROM FIO IMPORT ReadChar, IsNoError, EOF, OpenToRead, WriteChar, StdErr ;
-FROM DynamicStrings IMPORT string ;
+FROM DynamicStrings IMPORT string, Length, char ;
 FROM ASCII IMPORT nul, cr, lf ;
 FROM Debug IMPORT Halt ;
 FROM StrLib IMPORT StrCopy, StrLen ;
@@ -92,19 +92,39 @@ END GetCh ;
 
 
 (*
-   PutString - pushes a string onto the push back stack., it also
+   PutStr - pushes a dynamic string onto the push back stack.
+            The string, s, is not deallocated.
 *)
 
-PROCEDURE PutString (f: File; a: ARRAY OF CHAR) ;
+PROCEDURE PutStr (s: String) ;
+VAR
+   i: CARDINAL ;
+BEGIN
+   i := Length (s) ;
+   WHILE i > 0 DO
+      DEC (i) ;
+      IF PutCh (char (s, i)) # char (s, i)
+      THEN
+         Halt('assert failed', __LINE__, __FILE__)
+      END
+   END
+END PutStr ;
+
+
+(*
+   PutString - pushes a string onto the push back stack.
+*)
+
+PROCEDURE PutString (a: ARRAY OF CHAR) ;
 VAR
    l: CARDINAL ;
 BEGIN
-   l := StrLen(a) ;
-   WHILE l>0 DO
-      DEC(l) ;
-      IF PutCh(f, a[l])#a[l]
+   l := StrLen (a) ;
+   WHILE l > 0 DO
+      DEC (l) ;
+      IF PutCh (a[l]) # a[l]
       THEN
-         Halt('assert failed', __LINE__, __FILE__)
+         Halt ('assert failed', __LINE__, __FILE__)
       END
    END
 END PutString ;
@@ -115,7 +135,7 @@ END PutString ;
            returns the character which has been pushed.
 *)
 
-PROCEDURE PutCh (f: File; ch: CHAR) : CHAR ;
+PROCEDURE PutCh (ch: CHAR) : CHAR ;
 BEGIN
    IF StackPtr<MaxPushBackStack
    THEN

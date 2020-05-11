@@ -87,7 +87,7 @@ END GetChar ;
 
 PROCEDURE PutChar (ch: CHAR) : CHAR ;
 BEGIN
-   RETURN( PushBackInput.PutCh(f, ch) )
+   RETURN( PushBackInput.PutCh(ch) )
 END PutChar ;
 
 
@@ -343,7 +343,7 @@ VAR
    a: ARRAY [0..MaxNameLength] OF CHAR ;
 BEGIN
    GetKey(t, a) ;
-   PutString(f, a)
+   PutString(a)
 END PushBackToken ;
 
 

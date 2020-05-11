@@ -1,3 +1,11 @@
+2020-05-11      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/bnflex.mod
+	* gcc/m2/gm2-libs/PushBackInput.def:  (PutCh) no longer
+	  uses the first parameter.  (PutStr) New procedure.
+	* gcc/m2/gm2-libs/PushBackInput.mod:  (PutCh) no longer
+	  uses the first parameter.  (PutStr) New procedure.
+
 2020-05-06      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeCast)
