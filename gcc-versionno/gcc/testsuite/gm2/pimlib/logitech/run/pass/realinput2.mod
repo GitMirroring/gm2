@@ -1,4 +1,4 @@
-(* Copyright (C) 2009 Free Software Foundation, Inc. *)
+(* Copyright (C) 2009-2020 Free Software Foundation, Inc. *)
 (* This file is part of GNU Modula-2.
 
 GNU Modula-2 is free software; you can redistribute it and/or modify it under
@@ -38,7 +38,7 @@ END Assert ;
 
 
 (*
-   MyRead - 
+   MyRead -
 *)
 
 PROCEDURE MyRead (VAR ch: CHAR) ;
@@ -58,8 +58,8 @@ VAR
    ok: BOOLEAN ;
 BEGIN
    AssignRead(MyRead, Status, ok) ;
-   ch := PutCh(StdIn, lf) ;
-   PutString(StdIn, "0.0123") ;
+   ch := PutCh(lf) ;
+   PutString("0.0123") ;
    ReadReal(x) ;
    Assert(x=0.0123, __LINE__)
 END realinput2.

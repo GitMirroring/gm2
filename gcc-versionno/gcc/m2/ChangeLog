@@ -1,3 +1,15 @@
+2020-05-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/testsuite/gm2/pimlib/logitech/run/pass/realinput.mod:
+          (PutString), (PutCh) removed actual parameter 1 as per
+	  PushBackInput specification change.
+	* gcc/testsuite/gm2/pimlib/logitech/run/pass/realinput2.mod
+          (PutString), (PutCh) removed actual parameter 1 as per
+	  PushBackInput specification change.
+	* gcc/testsuite/gm2/pimlib/logitech/run/pass/realinput3.mod
+          (PutString), (PutCh) removed actual parameter 1 as per
+	  PushBackInput specification change.
+
 2020-05-11      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/bnflex.mod:  (PutChar) and
