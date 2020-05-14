@@ -1,3 +1,9 @@
+2020-05-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2ALU.mod:  (GetConstructorElement)
+          use tokenno for the location of the error and improve error
+          message to include the array name.
+
 2020-05-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/testsuite/gm2/pimlib/logitech/run/pass/realinput.mod:

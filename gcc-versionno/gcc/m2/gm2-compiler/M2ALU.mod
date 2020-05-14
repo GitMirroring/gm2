@@ -47,7 +47,8 @@ FROM M2Printf IMPORT printf0, printf2 ;
 FROM M2Base IMPORT MixTypes, GetBaseTypeMinMax, Char, IsRealType, IsAComplexType, ZType ;
 FROM DynamicStrings IMPORT String, InitString, Mark, ConCat, Slice, InitStringCharStar, KillString, InitStringChar, string ;
 FROM M2LexBuf IMPORT TokenToLineNo, FindFileNameFromToken, TokenToLocation ;
-FROM M2MetaError IMPORT MetaError0, MetaError1, MetaError2, MetaErrorStringT0, MetaErrorT0 ;
+FROM M2MetaError IMPORT MetaError0, MetaError1, MetaError2, MetaErrorStringT0,
+                        MetaErrorT0, MetaErrorT2 ;
 
 FROM SymbolTable IMPORT NulSym, IsEnumeration, IsSubrange, IsValueSolved, PushValue,
                         ForeachFieldEnumerationDo, MakeTemporary, PutVar, PopValue, GetType,
@@ -4639,7 +4640,8 @@ BEGIN
                THEN
                   RETURN( MakeConstLit(MakeKey('0'), Char) )
                ELSE
-                  MetaError1 ('the {%1EN} element does not exist in the array declaration used by the compound literal', i) ;
+                  MetaErrorT2 (tokenno,
+                               'the {%1EN} element does not exist in the {%2ad} array declaration used by the compound literal', i, constructorType) ;
                   RETURN( NulSym )
                END
             END
