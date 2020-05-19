@@ -1,3 +1,9 @@
+2020-05-19      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-libs-iso/RTentity.mod:  external procedures
+          all protected by a mutex semaphore to ensure they
+	  are all thread safe.  Reformatted.
+
 2020-05-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2ALU.mod:  (GetConstructorElement)

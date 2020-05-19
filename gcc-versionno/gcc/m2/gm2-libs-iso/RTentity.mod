@@ -23,7 +23,7 @@ IMPLEMENTATION MODULE RTentity ;
 
 FROM libc IMPORT malloc, free ;
 FROM M2RTS IMPORT Halt ;
-
+FROM RTco IMPORT init, initSemaphore, wait, signal ;
 
 TYPE
    Group = POINTER TO RECORD
@@ -37,28 +37,45 @@ PROCEDURE InitGroup () : Group ;
 VAR
    g: Group ;
 BEGIN
-   g := malloc(SIZE(g^)) ;
+   checkInitialised ;
+   wait (mutex) ;
+   g := malloc (SIZE (g^)) ;
    WITH g^ DO
       left := NIL ;
       right := NIL ;
       entity := NIL ;
       entityKey := 0
    END ;
-   RETURN( g )
+   signal (mutex) ;
+   RETURN g
 END InitGroup ;
+
+
+(*
+   killGroup -
+*)
+
+PROCEDURE killGroup (g: Group) : Group ;
+BEGIN
+   IF g # NIL
+   THEN
+      WITH g^ DO
+         left := killGroup (left) ;
+         right := killGroup (right)
+      END ;
+      free (g)
+   END ;
+   RETURN NIL
+END killGroup ;
+
 
 
 PROCEDURE KillGroup (g: Group) : Group ;
 BEGIN
-   IF g#NIL
-   THEN
-      WITH g^ DO
-         left := KillGroup (left) ;
-         right := KillGroup (right)
-      END ;
-      free (g)
-   END ;
-   RETURN( NIL )
+   wait (mutex) ;
+   g := killGroup (g) ;
+   signal (mutex) ;
+   RETURN g
 END KillGroup ;
 
 
@@ -67,12 +84,14 @@ VAR
    parent,
    child : Group ;
 BEGIN
+   wait (mutex) ;
    findChildAndParent (g, a, child, parent) ;
-   IF child=NIL
+   signal (mutex) ;
+   IF child = NIL
    THEN
-      RETURN( 0 )
+      RETURN 0
    ELSE
-      RETURN( child^.entityKey )
+      RETURN child^.entityKey
    END
 END GetKey ;
 
@@ -82,22 +101,23 @@ VAR
    parent,
    child : Group ;
 BEGIN
+   wait (mutex) ;
    findChildAndParent (g, a, child, parent) ;
-   IF child=NIL
+   IF child = NIL
    THEN
       (* no child found, now is, a, less than parent or greater? *)
-      IF parent=g
+      IF parent = g
       THEN
          (* empty tree, add it to the left branch of t *)
          child := malloc (SIZE (child^)) ;
          parent^.left := child
       ELSE
          (* parent is a leaf node *)
-         IF a<parent^.entity
+         IF a < parent^.entity
          THEN
             child := malloc (SIZE (child^)) ;
             parent^.left := child
-         ELSIF a>parent^.entity
+         ELSIF a > parent^.entity
          THEN
             child := malloc (SIZE (child^)) ;
             parent^.right := child
@@ -112,7 +132,8 @@ BEGIN
    ELSE
       Halt (__FILE__, __LINE__, __FUNCTION__,
             'internal runtime error, entity already stored')
-   END
+   END ;
+   signal (mutex)
 END PutKey ;
 
 
@@ -120,8 +141,10 @@ PROCEDURE IsIn (g: Group; a: SYSTEM.ADDRESS) : BOOLEAN ;
 VAR
    child, parent: Group ;
 BEGIN
+   wait (mutex) ;
    findChildAndParent (g, a, child, parent) ;
-   RETURN (child#NIL)
+   signal (mutex) ;
+   RETURN child # NIL
 END IsIn ;
 
 
@@ -137,23 +160,24 @@ PROCEDURE DelKey (g: Group; a: SYSTEM.ADDRESS) ;
 VAR
    i, child, parent: Group ;
 BEGIN
+   wait (mutex) ;
    (* find parent and child of the node *)
    findChildAndParent (g, a, child, parent) ;
-   IF (child#NIL) AND (child^.entity=a)
+   IF (child # NIL) AND (child^.entity = a)
    THEN
       (* Have found the node to be deleted *)
-      IF parent^.right=child
+      IF parent^.right = child
       THEN
          (* Node is child and this is greater than the parent. *)
          (* Greater being on the right.                        *)
          (* Connect child^.left onto the parent^.right.        *)
          (* Connect child^.right onto the end of the right     *)
          (* most branch of child^.left.                        *)
-         IF child^.left#NIL
+         IF child^.left # NIL
          THEN
             (* Scan for right most node of child^.left *)
             i := child^.left ;
-            WHILE i^.right#NIL DO
+            WHILE i^.right # NIL DO
                i := i^.right
             END ;
             i^.right      := child^.right ;
@@ -171,11 +195,11 @@ BEGIN
          (* Connect child^.right onto the parent^.left.        *)
          (* Connect child^.left onto the end of the left most  *)
          (* branch of child^.right                             *)
-         IF child^.right#NIL
+         IF child^.right # NIL
          THEN
             (* Scan for left most node of child^.right *)
             i := child^.right ;
-            WHILE i^.left#NIL DO
+            WHILE i^.left # NIL DO
                i := i^.left
             END ;
             i^.left      := child^.left ;
@@ -190,7 +214,8 @@ BEGIN
    ELSE
       Halt(__FILE__, __LINE__, __FUNCTION__,
            'internal runtime error, trying to delete an entity which is not in the tree')
-   END
+   END ;
+   signal (mutex)
 END DelKey ;
 
 
@@ -201,31 +226,53 @@ END DelKey ;
 *)
 
 PROCEDURE findChildAndParent (t: Group; a: SYSTEM.ADDRESS;
-                             VAR child, parent: Group) ;
+                              VAR child, parent: Group) ;
 BEGIN
    (* remember to skip the sentinal value and assign parent and child *)
    parent := t ;
-   IF t=NIL
+   IF t = NIL
    THEN
       Halt (__FILE__, __LINE__, __FUNCTION__,
             'internal runtime error, RTentity is either corrupt or the module storage has not been initialized yet')
    END ;
    child := t^.left ;
-   IF child#NIL
+   IF child # NIL
    THEN
       REPEAT
-         IF a<child^.entity
+         IF a < child^.entity
          THEN
             parent := child ;
             child := child^.left
-         ELSIF a>child^.entity
+         ELSIF a > child^.entity
          THEN
             parent := child ;
             child := child^.right
          END
-      UNTIL (child=NIL) OR (a=child^.entity)
+      UNTIL (child = NIL) OR (a = child^.entity)
    END
 END findChildAndParent ;
 
 
+(*
+   checkInitialised -
+*)
+
+PROCEDURE checkInitialised ;
+VAR
+   result: INTEGER ;
+BEGIN
+   IF NOT initialized
+   THEN
+      initialized := TRUE ;
+      result := init () ;
+      mutex := initSemaphore (1)
+   END
+END checkInitialised ;
+
+
+VAR
+   initialized: BOOLEAN ;
+   mutex      : INTEGER ;
+BEGIN
+   initialized := FALSE
 END RTentity.

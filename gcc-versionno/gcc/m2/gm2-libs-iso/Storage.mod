@@ -98,7 +98,7 @@ END StorageException ;
 
 
 (*
-   VerifyDeallocate - 
+   VerifyDeallocate -
 *)
 
 PROCEDURE VerifyDeallocate (addr: SYSTEM.ADDRESS; amount: CARDINAL) : BOOLEAN ;
@@ -128,7 +128,7 @@ END VerifyDeallocate ;
 
 
 (*
-   Init - 
+   Init -
 *)
 
 PROCEDURE Init ;
