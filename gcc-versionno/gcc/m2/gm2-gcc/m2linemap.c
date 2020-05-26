@@ -52,7 +52,7 @@ m2linemap_StartFile (void *filename, unsigned int linebegin)
 {
   if (inFile)
     m2linemap_EndFile ();
-  linemap_add (line_table, LC_ENTER, 0,
+  linemap_add (line_table, LC_ENTER, false,
                xstrdup (reinterpret_cast<char *> (filename)), linebegin);
   inFile = TRUE;
 }
@@ -102,14 +102,43 @@ m2linemap_GetLocationRange (unsigned int start, unsigned int end)
   return make_location (caret, where);
 }
 
+
+static
+int
+isSrcLocation (location_t location)
+{
+  return (location != BUILTINS_LOCATION) && (location != UNKNOWN_LOCATION);
+}
+
+
+/* GetLocationBinary, returns a location based on the expression
+   start caret finish locations.  */
+
+EXTERN
+location_t
+m2linemap_GetLocationBinary (location_t caret, location_t start, location_t finish)
+{
+#if 1
+  if (isSrcLocation (start) && isSrcLocation (finish) && isSrcLocation (caret)
+    && (m2linemap_GetFilenameFromLocation (start) != NULL))
+    {
+      linemap_add (line_table, LC_ENTER, false, xstrdup (m2linemap_GetFilenameFromLocation (start)), 1);
+      gcc_assert (inFile);
+      location_t location = make_location (caret, start, finish);
+      /* error_at (location, "testing here"); */
+      return location;
+    }
+#endif
+  return caret;
+}
+
 /* GetLineNoFromLocation - returns the lineno given a location.  */
 
 EXTERN
 int
 m2linemap_GetLineNoFromLocation (location_t location)
 {
-  if ((location != BUILTINS_LOCATION) && (location != UNKNOWN_LOCATION)
-      && (!M2Options_GetCpp ()))
+  if (isSrcLocation (location) && (!M2Options_GetCpp ()))
     {
       expanded_location xl = expand_location (location);
       return xl.line;
@@ -123,8 +152,7 @@ EXTERN
 int
 m2linemap_GetColumnNoFromLocation (location_t location)
 {
-  if ((location != BUILTINS_LOCATION) && (location != UNKNOWN_LOCATION)
-      && (!M2Options_GetCpp ()))
+  if (isSrcLocation (location) && (!M2Options_GetCpp ()))
     {
       expanded_location xl = expand_location (location);
       return xl.column;
@@ -138,8 +166,7 @@ EXTERN
 const char *
 m2linemap_GetFilenameFromLocation (location_t location)
 {
-  if ((location != BUILTINS_LOCATION) && (location != UNKNOWN_LOCATION)
-      && (!M2Options_GetCpp ()))
+  if (isSrcLocation (location) && (!M2Options_GetCpp ()))
     {
       expanded_location xl = expand_location (location);
       return xl.file;

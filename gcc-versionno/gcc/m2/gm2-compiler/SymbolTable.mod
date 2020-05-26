@@ -935,7 +935,7 @@ VAR
    pSym: PtrToSymbol ;
 BEGIN
    sym := FreeSymbol ;
-   IF sym=835
+   IF sym=1271
    THEN
       stop
    END ;
@@ -6201,7 +6201,8 @@ BEGIN
                      Var.list := Indexing.InitIndex(1) ;
                      PutIntoIndex(Var.list, 1, record)
                   END ;
-                  InitWhereDeclared(Var.At)  (* Declared here               *)
+                  InitWhereDeclaredTok(tok, Var.At) ;    (* Declared here             *)
+                  InitWhereFirstUsedTok(tok, Var.At) ;   (* Where symbol first used.  *)
 
          ELSE
             InternalError('expecting a Var symbol', __FILE__, __LINE__)

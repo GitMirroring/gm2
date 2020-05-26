@@ -33,6 +33,7 @@ PROCEDURE EndFile ;
 PROCEDURE StartLine (linenumber: CARDINAL; linesize: CARDINAL) ;
 PROCEDURE GetLocationColumn (column: CARDINAL) : location_t ;
 PROCEDURE GetLocationRange (start, end: CARDINAL) : location_t ;
+PROCEDURE GetLocationBinary (caret, left, right: location_t) : location_t ;
 
 PROCEDURE UnknownLocation () : location_t ;
 PROCEDURE BuiltinsLocation () : location_t ;

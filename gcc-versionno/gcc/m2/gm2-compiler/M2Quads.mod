@@ -128,7 +128,7 @@ FROM M2Comp IMPORT CompilingImplementationModule,
                    CompilingProgramModule ;
 
 FROM M2LexBuf IMPORT currenttoken, UnknownTokenNo, BuiltinTokenNo,
-                     GetToken,
+                     GetToken, MakeVirtualTok,
                      GetFileName, TokenToLineNo, GetTokenName,
                      GetTokenNo, GetLineNo, GetPreviousTokenLineNo, PrintTokenNo ;
 
@@ -2374,12 +2374,12 @@ END BuildError ;
                             thus allowing limited compile time checking.
 *)
 
-PROCEDURE CheckPointerThroughNil (sym: CARDINAL) ;
+PROCEDURE CheckPointerThroughNil (tokpos: CARDINAL; sym: CARDINAL) ;
 BEGIN
-   IF IsVar(sym) AND GetVarPointerCheck(sym)
+   IF IsVar (sym) AND GetVarPointerCheck (sym)
    THEN
       (* PutVarPointerCheck(sym, FALSE) ;  (* so we do not detect this again *) *)
-      BuildRange(InitPointerRangeCheck(sym, GetMode(sym)=LeftValue))
+      BuildRange(InitPointerRangeCheck (tokpos, sym, GetMode (sym) = LeftValue))
    END
 END CheckPointerThroughNil ;
 
@@ -2601,8 +2601,8 @@ BEGIN
       THEN
          IF GetMode(Exp)=LeftValue
          THEN
-            CheckPointerThroughNil(Exp) ;  (*    Des = *Exp    *)
-            doIndrX(tokno, Des, Exp)
+            CheckPointerThroughNil (tokno, Exp) ;  (*    Des = *Exp    *)
+            doIndrX (tokno, Des, Exp)
          ELSE
             GenQuad(BecomesOp, Des, NulSym, Exp)
          END
@@ -2613,12 +2613,12 @@ BEGIN
          THEN
             t := MakeTemporary (tokno, RightValue) ;
             PutVar(t, GetSType(Exp)) ;
-            CheckPointerThroughNil(Exp) ;
+            CheckPointerThroughNil (tokno, Exp) ;
             doIndrX(tokno, t, Exp) ;
-            CheckPointerThroughNil(Des) ;  (*    *Des = Exp    *)
+            CheckPointerThroughNil (tokno, Des) ;  (*    *Des = Exp    *)
             GenQuad (XIndrOp, Des, GetSType(Des), doVal(GetSType(Des), t))
          ELSE
-            CheckPointerThroughNil(Des) ;  (*    *Des = Exp    *)
+            CheckPointerThroughNil (tokno, Des) ;  (*    *Des = Exp    *)
             GenQuad(XIndrOp, Des, GetSType(Des), doVal(GetSType(Des), Exp))
          END
       ELSE
@@ -2835,7 +2835,7 @@ BEGIN
       THEN
          GenQuadO(tokno, BecomesOp, Des, NulSym, True, checkOverflow)
       ELSE
-         CheckPointerThroughNil(Des) ;
+         CheckPointerThroughNil (tokno, Des) ;
          GenQuad(XIndrOp, Des, Boolean, True)
       END ;
       GenQuad(GotoOp, NulSym, NulSym, NextQuad+2) ;
@@ -2844,7 +2844,7 @@ BEGIN
       THEN
          GenQuadO(tokno, BecomesOp, Des, NulSym, False, checkOverflow)
       ELSE
-         CheckPointerThroughNil(Des) ;
+         CheckPointerThroughNil (tokno, Des) ;
          GenQuad(XIndrOp, Des, Boolean, False)
       END
    ELSE
@@ -3846,9 +3846,9 @@ BEGIN
    IF GetMode(IdSym)=LeftValue
    THEN
       (* index variable is a LeftValue, therefore we must dereference it *)
-      tsym := MakeTemporary (GetTokenNo(), RightValue) ;
+      tsym := MakeTemporary (GetTokenNo (), RightValue) ;
       PutVar(tsym, GetSType(IdSym)) ;
-      CheckPointerThroughNil(IdSym) ;
+      CheckPointerThroughNil (GetTokenNo (), IdSym) ;
       doIndrX(tokno, tsym, IdSym) ;
       BuildRange(InitForLoopEndRangeCheck(tsym, BySym)) ;
       IncQuad := NextQuad ;
@@ -3858,7 +3858,7 @@ BEGIN
          precise error message, so we suppress overflow detection
          here.  *)
       GenQuadO(UnknownTokenNo, AddOp, tsym, tsym, BySym, FALSE) ;
-      CheckPointerThroughNil(IdSym) ;
+      CheckPointerThroughNil (tokno, IdSym) ;
       GenQuad(XIndrOp, IdSym, GetSType(IdSym), tsym)
    ELSE
       BuildRange(InitForLoopEndRangeCheck(IdSym, BySym)) ;
@@ -5275,7 +5275,7 @@ BEGIN
    ELSE
       t := MakeTemporary (tok, RightValue) ;
       PutVar (t, type) ;
-      CheckPointerThroughNil (Sym) ;
+      CheckPointerThroughNil (tok, Sym) ;
       doIndrX (tok, t, Sym) ;
       RETURN t
    END
@@ -5506,7 +5506,7 @@ BEGIN
                (* must dereference LeftValue (even if we are passing variable as a vararg) *)
                t := MakeTemporary (OperandTok (pi), RightValue) ;
                PutVar(t, GetSType(OperandT(pi))) ;
-               CheckPointerThroughNil(OperandT(pi)) ;
+               CheckPointerThroughNil (tokpos, OperandT(pi)) ;
                doIndrX (OperandTok(pi), t, OperandT(pi)) ;
                f^.TrueExit := t
             END
@@ -5577,7 +5577,7 @@ BEGIN
          (* must dereference LeftValue *)
          t := MakeTemporary (OperandTok (pi), RightValue) ;
          PutVar(t, GetSType(OperandT(pi))) ;
-         CheckPointerThroughNil(OperandT(pi)) ;
+         CheckPointerThroughNil (tokpos, OperandT(pi)) ;
          doIndrX (OperandTok(pi), t, OperandT(pi)) ;
          f^.TrueExit := t ;
          MarkAsRead(rw)
@@ -8387,7 +8387,7 @@ BEGIN
          THEN
             t := MakeTemporary (tok, RightValue) ;
             PutVar (t, GetSType(Var)) ;
-            CheckPointerThroughNil (Var) ;
+            CheckPointerThroughNil (tok, Var) ;
             doIndrX (tok, t, Var) ;
             Var := t
          END ;
@@ -9944,7 +9944,7 @@ BEGIN
          t2 := GetSType(CurrentProc) ;
          e2 := MakeTemporary(tokno, RightValue) ;
          PutVar(e2, t2) ;
-         CheckPointerThroughNil(e1) ;
+         CheckPointerThroughNil (tokno, e1) ;
          doIndrX(tokno, e2, e1) ;
 	 (* here we check the data contents to ensure no overflow.  *)
          BuildRange(InitReturnRangeCheck(tokno, CurrentProc, e2)) ;
@@ -10263,7 +10263,7 @@ BEGIN
       THEN
          Base := MakeTemporary(tok, RightValue) ;
          PutVar(Base, Address) ;           (* has type ADDRESS *)
-         CheckPointerThroughNil(PtrToBase) ;
+         CheckPointerThroughNil (tok, PtrToBase) ;
          GenQuad(IndrXOp, Base, Address, PtrToBase)           (* Base = *PtrToBase *)
       ELSE
          Assert(GetMode(PtrToBase)#ImmediateValue) ;
@@ -10373,12 +10373,12 @@ BEGIN
       IF GetMode(Sym1)=LeftValue
       THEN
          rw := NulSym ;
-         CheckPointerThroughNil(Sym1) ;
-         PutLeftValueFrontBackType(Sym2, Type2, Type1) ;
-         GenQuad(IndrXOp, Sym2, Type1, Sym1)            (* Sym2 := *Sym1 *)
+         CheckPointerThroughNil (tok, Sym1) ;
+         PutLeftValueFrontBackType (Sym2, Type2, Type1) ;
+         GenQuad (IndrXOp, Sym2, Type1, Sym1)            (* Sym2 := *Sym1 *)
       ELSE
-         PutLeftValueFrontBackType(Sym2, Type2, NulSym) ;
-         GenQuad(BecomesOp, Sym2, NulSym, Sym1)         (* Sym2 :=  Sym1 *)
+         PutLeftValueFrontBackType (Sym2, Type2, NulSym) ;
+         GenQuad (BecomesOp, Sym2, NulSym, Sym1)         (* Sym2 :=  Sym1 *)
       END ;
 
       PutVarPointerCheck(Sym2, TRUE) ;       (* we should check this for *)
@@ -10839,7 +10839,7 @@ BEGIN
       THEN
          t := MakeTemporary(tok, RightValue) ;
          PutVar(t, GetSType(el)) ;
-         CheckPointerThroughNil(el) ;
+         CheckPointerThroughNil (tok, el) ;
          doIndrX(tok, t, el) ;
          el := t
       END ;
@@ -11314,12 +11314,14 @@ VAR
    s     : String ;
    NewTok,
    Tok   : Name ;
+   OldPos,
    TokPos,
    r1, r2,
    t1, f1,
    t2, f2,
    e1, e2,
-   t     : CARDINAL ;
+   leftpos, rightpos: CARDINAL ;
+   t                : CARDINAL ;
 BEGIN
    Tok := OperandT(2) ;
    IF Tok=OrTok
@@ -11339,13 +11341,13 @@ BEGIN
       Assert(t2=0) ;
       PushBool(t1, Merge(f1, f2))
    ELSE
-      PopTFrw(e1, t1, r1) ;
+      PopTFrwtok (e1, t1, r1, rightpos) ;
       PopTtok(Tok, TokPos) ;
-      PopTFrw(e2, t2, r2) ;
-      MarkAsRead(r1) ;
-      MarkAsRead(r2) ;
-      NewTok := CheckForLogicalOperator(Tok, e1, t1, e2, t2) ;
-      IF NewTok=Tok
+      PopTFrwtok (e2, t2, r2, leftpos) ;
+      MarkAsRead (r1) ;
+      MarkAsRead (r2) ;
+      NewTok := CheckForLogicalOperator (Tok, e1, t1, e2, t2) ;
+      IF NewTok = Tok
       THEN
          (*
             BinaryOps and UnaryOps only work with immediate and
@@ -11357,20 +11359,20 @@ BEGIN
             However the set operators will dereference LValues
             (to optimize large set arithemetic)
          *)
-         IF GetMode(e1)=LeftValue
+         IF GetMode (e1) = LeftValue
          THEN
-            t := MakeTemporary(TokPos, RightValue) ;
-            PutVar(t, t1) ;
-            CheckPointerThroughNil(e1) ;
-            doIndrX(TokPos, t, e1) ;
+            t := MakeTemporary (rightpos, RightValue) ;
+            PutVar (t, t1) ;
+            CheckPointerThroughNil (rightpos, e1) ;
+            doIndrX (rightpos, t, e1) ;
             e1 := t
          END ;
          IF GetMode(e2)=LeftValue
          THEN
-            t := MakeTemporary(TokPos, RightValue) ;
-            PutVar(t, t2) ;
-            CheckPointerThroughNil(e2) ;
-            doIndrX(TokPos, t, e2) ;
+            t := MakeTemporary(leftpos, RightValue) ;
+            PutVar (t, t2) ;
+            CheckPointerThroughNil(leftpos, e2) ;
+            doIndrX (leftpos, t, e2) ;
             e2 := t
          END
       ELSE
@@ -11384,27 +11386,40 @@ BEGIN
          t := MakeConstLitString(TokPos, makekey(string(s))) ;
          s := KillString(s)
       ELSE
+         OldPos := TokPos ;
+         TokPos := MakeVirtualTok (TokPos, leftpos, rightpos) ;
          IF checkTypes
          THEN
-            CheckExpressionCompatible(t1, t2) ;
-            IF CannotCheckTypeInPass3(e1) OR CannotCheckTypeInPass3(e2)
+            CheckExpressionCompatible (t1, t2) ;
+            IF CannotCheckTypeInPass3 (e1) OR CannotCheckTypeInPass3 (e2)
             THEN
-               BuildRange(InitTypesExpressionCheck(TokPos, e1, e2))
+               BuildRange (InitTypesExpressionCheck (TokPos, e1, e2))
             END
          END ;
-         t := MakeTemporaryFromExpressions(TokPos, e1, e2,
-                                           AreConstant(IsConst(e1) AND IsConst(e2))) ;
-         CheckDivModRem(TokPos, NewTok, t, e1) ;
+         t := MakeTemporaryFromExpressions (TokPos,
+                                            e1, e2,
+                                            AreConstant(IsConst(e1) AND IsConst(e2))) ;
+
+         CheckDivModRem (TokPos, NewTok, t, e1) ;
 
          IF DebugTokPos
          THEN
-            s := InitStringCharStar (KeyToCharStar (GetTokenName (TokPos))) ;
-            WarnStringAt (s, TokPos)
+            s := InitStringCharStar (KeyToCharStar (GetTokenName (Tok))) ;
+            WarnStringAt (s, OldPos) ;
+            s := InitString ('left') ;
+            WarnStringAt (s, leftpos) ;
+            s := InitString ('right') ;
+            WarnStringAt (s, rightpos) ;
+            s := InitString ('caret') ;
+            WarnStringAt (s, OldPos) ;
+            s := InitString ('combined') ;
+            WarnStringAt (s, TokPos) ;
+            (* MetaErrorT1 (GetDeclaredMod (t), 'in binary with a {%1a}', t) *)
          END ;
 
          GenQuadO (TokPos, MakeOp(NewTok), t, e2, e1, checkOverflow)
       END ;
-      PushTF(t, GetSType(t))
+      PushTFtok (t, GetSType(t), TokPos)
    END
 END doBuildBinaryOp ;
 
@@ -11433,18 +11448,21 @@ END doBuildBinaryOp ;
 
 PROCEDURE BuildUnaryOp ;
 VAR
+   sympos,
    tokpos    : CARDINAL ;
    Tok       : Name ;
    type,
    Sym,
    SymT, r, t: CARDINAL ;
 BEGIN
-   PopTrw(Sym, r) ;
-   PopTtok(Tok, tokpos) ;
+   PopTrwtok (Sym, r, sympos) ;
+   PopTtok (Tok, tokpos) ;
    IF Tok=MinusTok
    THEN
       MarkAsRead(r) ;
-      type := NegateType (GetSType(Sym), tokpos) ;
+      type := NegateType (GetSType(Sym), sympos) ;
+      tokpos := MakeVirtualTok (tokpos, tokpos, sympos) ;
+
       t := MakeTemporary (tokpos, AreConstant(IsConst(Sym))) ;
       PutVar(t, type) ;
 
@@ -11462,18 +11480,19 @@ BEGIN
          THEN
             (* dereference symbols which are not sets and which are variables *)
 
-            SymT := MakeTemporary (tokpos, RightValue) ;
-            PutVar(SymT, GetSType(Sym)) ;
-            CheckPointerThroughNil(Sym) ;
-            doIndrX(tokpos, SymT, Sym) ;
+            SymT := MakeTemporary (sympos, RightValue) ;
+            PutVar (SymT, GetSType (Sym)) ;
+            CheckPointerThroughNil (sympos, Sym) ;
+            doIndrX (sympos, SymT, Sym) ;
             Sym := SymT
          END
       END ;
       GenQuadO (tokpos, NegateOp, t, NulSym, Sym, TRUE) ;
-      PushTtok(t, tokpos)
+      PushTtok (t, tokpos)
    ELSIF Tok=PlusTok
    THEN
-      PushTrwtok(Sym, r, tokpos)
+      tokpos := MakeVirtualTok (tokpos, tokpos, sympos) ;
+      PushTrwtok (Sym, r, tokpos)
    ELSE
       MetaErrorNT1 (tokpos,
                     'expecting an unary operator, seen {%Ek%a}', Tok)
@@ -11781,20 +11800,20 @@ BEGIN
       END ;
 
       (* must dereference LeftValue operands *)
-      IF GetMode(e1)=LeftValue
+      IF GetMode(e1) = LeftValue
       THEN
-         t := MakeTemporary(tokpos, RightValue) ;
+         t := MakeTemporary (tokpos, RightValue) ;
          PutVar(t, GetSType(e1)) ;
-         CheckPointerThroughNil(e1) ;
-         doIndrX(tokpos, t, e1) ;
+         CheckPointerThroughNil (tokpos, e1) ;
+         doIndrX (tokpos, t, e1) ;
          e1 := t
       END ;
-      IF GetMode(e2)=LeftValue
+      IF GetMode(e2) = LeftValue
       THEN
-         t := MakeTemporary(tokpos, RightValue) ;
-         PutVar(t, GetSType(e2)) ;
-         CheckPointerThroughNil(e2) ;
-         doIndrX(tokpos, t, e2) ;
+         t := MakeTemporary (tokpos, RightValue) ;
+         PutVar (t, GetSType(e2)) ;
+         CheckPointerThroughNil (tokpos, e2) ;
+         doIndrX (tokpos, t, e2) ;
          e2 := t
       END ;
       GenQuad(MakeOp(Op), e2, e1, 0) ;      (* True  Exit *)
@@ -13506,6 +13525,25 @@ BEGIN
    END ;
    DISPOSE(f)
 END PopTrw ;
+
+
+(*
+   PopTrwtok - Pop a True field and rw symbol from the stack.
+*)
+
+PROCEDURE PopTrwtok (VAR True, rw: WORD; VAR tok: CARDINAL) ;
+VAR
+   f: BoolFrame ;
+BEGIN
+   f := PopAddress(BoolStack) ;
+   WITH f^ DO
+      True := TrueExit ;
+      Assert(NOT BooleanOp) ;
+      rw := ReadWrite ;
+      tok := tokenno
+   END ;
+   DISPOSE(f)
+END PopTrwtok ;
 
 
 (*

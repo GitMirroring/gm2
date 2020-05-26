@@ -3084,9 +3084,15 @@ BEGIN
                                                             "assignment of {%1ad} with {%2ad}",
                                                             op1, op3))
    THEN
-      MetaErrorT2 (CurrentQuadToken,
-                   'assignment check caught mismatch, actual parameter {%1Ead} and {%2ad}',
-                   op1, op3)
+      IF IsTemporary (op3)
+      THEN
+         MetaError2 ('assignment check caught mismatch between {%1ad} and {%2EMad}',
+                     op1, op3)
+      ELSE
+         MetaErrorT2 (CurrentQuadToken,
+                      'assignment check caught mismatch between {%1Ead} and {%2ad}',
+                      op1, op3)
+      END
    END ;
    IF IsConst(op1) AND (NOT GccKnowsAbout(op1))
    THEN

@@ -33,7 +33,7 @@ FROM M2Reserved IMPORT toktype, tokToTok ;
 FROM M2Printf IMPORT printf0, printf1, printf2, printf3 ;
 FROM M2Debug IMPORT Assert ;
 FROM NameKey IMPORT makekey ;
-FROM m2linemap IMPORT location_t ;
+FROM m2linemap IMPORT location_t, GetLocationBinary ;
 FROM M2Emit IMPORT UnknownLocation, BuiltinsLocation ;
 FROM M2Error IMPORT WarnStringAt ;
 
@@ -241,8 +241,8 @@ BEGIN
    IF (CurrentSource#NIL) AND (CurrentSource^.left#CurrentSource)
    THEN
       l := CurrentSource^.left ;  (* last element *)
-      SubFrom(l) ;
-      DISPOSE(l) ;
+      SubFrom (l) ;
+      DISPOSE (l) ;
       IF (CurrentSource^.left#CurrentSource) AND
          (NOT Equal(CurrentSource^.name, Mark(InitStringCharStar(filename))))
       THEN
@@ -730,7 +730,7 @@ BEGIN
       ELSE
          IF depth=0
          THEN
-            RETURN( b^.buf[TokenNo].line )
+            RETURN( b^.buf[TokenNo].line)
          ELSE
             l := b^.buf[TokenNo].file^.left ;
             WHILE depth>0 DO
@@ -874,7 +874,8 @@ PROCEDURE stop ; BEGIN END stop ;
 *)
 
 PROCEDURE AddTokToList (t: toktype; n: Name;
-                        i: INTEGER; l: CARDINAL; c: CARDINAL; f: SourceList; location: location_t) ;
+                        i: INTEGER; l: CARDINAL; c: CARDINAL;
+                        f: SourceList; location: location_t) ;
 BEGIN
    IF ListOfTokens.head=NIL
    THEN
@@ -959,6 +960,58 @@ BEGIN
    printf1 ("%s\n", s) ;
    s := KillString (s)
 END PrintTokenNo ;
+
+
+(*
+   isSrcToken -
+*)
+
+PROCEDURE isSrcToken (tokenno: CARDINAL) : BOOLEAN ;
+BEGIN
+   RETURN (tokenno # UnknownTokenNo) AND (tokenno # BuiltinTokenNo)
+END isSrcToken ;
+
+
+(*
+   MakeVirtualTok - providing caret, left, right are associated with a source file
+                    and exist on the same src line then
+                    create and return a new tokenno which is created from
+                    tokenno range1 and range2.  Otherwise return caret.
+*)
+
+PROCEDURE MakeVirtualTok (caret, left, right: CARDINAL) : CARDINAL ;
+VAR
+   bufLeft, bufRight: TokenBucket ;
+   lc, ll, lr       : location_t ;
+BEGIN
+   IF FALSE
+   THEN
+      RETURN caret
+   END ;
+   IF isSrcToken (caret) AND isSrcToken (left) AND isSrcToken (right)
+   THEN
+      lc := TokenToLocation (caret) ;
+      ll := TokenToLocation (left) ;
+      lr := TokenToLocation (right) ;
+      bufLeft := FindTokenBucket (left) ;   (* left maybe changed now.  *)
+      bufRight := FindTokenBucket (right) ;  (* right maybe changed now.  *)
+
+      IF (bufLeft^.buf[left].line = bufRight^.buf[right].line) AND
+         (bufLeft^.buf[left].file = bufRight^.buf[right].file)
+      THEN
+         (* on the same line, create a new token and location.  *)
+         AddTokToList (virtualrangetok, NulName, 0,
+                       bufLeft^.buf[left].line, bufLeft^.buf[left].col, bufLeft^.buf[left].file,
+                       GetLocationBinary (lc, ll, lr)) ;
+         IF ListOfTokens.LastBucketOffset + ListOfTokens.tail^.len - 1 = 2862
+         THEN
+            stop
+         END ;
+         RETURN ListOfTokens.LastBucketOffset + ListOfTokens.tail^.len - 1
+      END
+   END ;
+   RETURN caret
+END MakeVirtualTok ;
 
 
 (* ***********************************************************************

@@ -1,5 +1,42 @@
 2020-05-19      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
+	* gcc/m2/Make-lang.in:  (m2/gm2-tools-boot/m2linemap.o)
+          New rule.  (m2/gm2-tools/m2linemap.o)  New rule.
+          Add m2linemap.o to all tool and cc1gm2 binaries for
+	  linking.
+	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeBecomes)
+	  correct error message and detect temporary variable.
+	* gcc/m2/gm2-compiler/M2LexBuf.def:  (MakeVirtualTok)
+	  New procedure function.
+	* gcc/m2/gm2-compiler/M2LexBuf.mod:  (isSrcToken)
+          New procedure function.  (MakeVirtualTok)
+	  New procedure function.
+	* gcc/m2/gm2-compiler/M2MetaError.mod:  (symDesc)
+          detect a temporary variable and emit expression
+	  string.
+	* gcc/m2/gm2-compiler/M2Quads.mod:
+          (CheckPointerThroughNil) new parameter tokpos.
+          (doBuildBinaryOp) create a virtual token for the expression
+	  and temporary variable.  Change all calls to
+          CheckPointerThroughNil to pass the token number.
+          (doBuildUnaryOp) create a virtual token for the expression.
+	  (PopTrwtok) New procedure.
+	* gcc/m2/gm2-compiler/M2Range.def:  (InitPointerRangeCheck)
+	  new parameter tokno.
+	* gcc/m2/gm2-compiler/M2Range.mod:  (InitPointerRangeCheck)
+	  new parameter tokno.  (PutRangePointer) new parameter tokenpos.
+	* gcc/m2/gm2-compiler/M2Reserved.def:  (virtualrangetok) new token.
+	* gcc/m2/gm2-compiler/SymbolTable.mod:  (buildTemporary) use tok
+	  parameter.
+	* gcc/m2/gm2-gcc/m2linemap.c:  (isSrcLocation) New function.
+          (GetLocationBinary) New function.  (GetLineNoFromLocation)
+	  use isSrcLocation.  (GetFilenameFromLocation) use isSrcLocation.
+	* gcc/m2/gm2-gcc/m2linemap.def:  (GetLocationBinary) New procedure
+          function.
+	* gcc/m2/gm2-gcc/m2linemap.h:  (GetLocationBinary) New function.
+
+2020-05-19      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
 	* m2/gm2-libs-iso/RTentity.mod:  external procedures
           all protected by a mutex semaphore to ensure they
 	  are all thread safe.  Reformatted.

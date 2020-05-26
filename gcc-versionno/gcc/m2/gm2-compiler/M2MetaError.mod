@@ -1034,7 +1034,12 @@ BEGIN
       RETURN InitString('array')
    ELSIF IsVar(sym)
    THEN
-      RETURN InitString('variable')
+      IF IsTemporary (sym)
+      THEN
+         RETURN InitString('expression')
+      ELSE
+         RETURN InitString('variable')
+      END
    ELSIF IsEnumeration(sym)
    THEN
       RETURN InitString('enumeration type')

@@ -56,7 +56,6 @@ EXPORT QUALIFIED IsReserved, tokToTok,
    (* additional tokens which extend PIM Modula-2 slightly *)
    EofTok, AsmTok, VolatileTok, DateTok, LineTok, FileTok,
    AttributeTok, BuiltinTok, InlineTok,
-
    toktype ;
 
 TYPE
@@ -83,7 +82,8 @@ TYPE
               asmtok, volatiletok, periodperiodperiodtok,
               datetok, linetok, filetok,
               attributetok, builtintok, inlinetok,
-              integertok, identtok, realtok, stringtok) ;
+              integertok, identtok, realtok, stringtok,
+              virtualrangetok) ;
 
 VAR
    NulTok, PlusTok, MinusTok, TimesTok, DivideTok, BecomesTok,

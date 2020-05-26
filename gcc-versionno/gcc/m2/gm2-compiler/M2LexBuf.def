@@ -42,7 +42,7 @@ EXPORT QUALIFIED OpenSource, CloseSource, ReInitialize, GetToken, InsertToken,
                  FindFileNameFromToken, GetFileName,
                  ResetForNewPass,
                  currenttoken, currentstring, currentinteger,
-                 AddTok, AddTokCharStar, AddTokInteger,
+                 AddTok, AddTokCharStar, AddTokInteger, MakeVirtualTok,
                  SetFile, PushFile, PopFile,
                  PrintTokenNo,
                  BuiltinTokenNo, UnknownTokenNo ;
@@ -193,6 +193,14 @@ PROCEDURE FindFileNameFromToken (TokenNo: CARDINAL; depth: CARDINAL) : String ;
 *)
 
 PROCEDURE GetFileName () : String ;
+
+
+(*
+   MakeVirtualTok - creates and return a new tokenno which is created from
+                    tokenno range1 and range2.
+*)
+
+PROCEDURE MakeVirtualTok (caret, left, right: CARDINAL) : CARDINAL ;
 
 
 (* ***********************************************************************

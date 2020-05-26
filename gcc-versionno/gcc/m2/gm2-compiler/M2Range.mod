@@ -387,7 +387,8 @@ END PutRangeNoLow ;
                      and returns, p.
 *)
 
-PROCEDURE PutRangePointer (p: Range; d: CARDINAL; isLeft: BOOLEAN) : Range ;
+PROCEDURE PutRangePointer (tokenpos: CARDINAL;
+                           p: Range; d: CARDINAL; isLeft: BOOLEAN) : Range ;
 BEGIN
    WITH p^ DO
       type           := pointernil ;
@@ -396,7 +397,7 @@ BEGIN
       desLowestType  := GetLowestType(GetType(d)) ;
       exprLowestType := NulSym ;
       isLeftValue    := isLeft ;
-      tokenNo        := GetTokenNo()
+      tokenNo        := tokenpos
    END ;
    RETURN( p )
 END PutRangePointer ;
@@ -830,13 +831,14 @@ END InitForLoopEndRangeCheck ;
    InitPointerRangeCheck - creates a pointer # NIL check.
 *)
 
-PROCEDURE InitPointerRangeCheck (d: CARDINAL; isLeft: BOOLEAN) : CARDINAL ;
+PROCEDURE InitPointerRangeCheck (tokno: CARDINAL;
+                                 d: CARDINAL; isLeft: BOOLEAN) : CARDINAL ;
 VAR
    p: Range ;
    r: CARDINAL ;
 BEGIN
-   r := InitRange() ;
-   p := PutRangePointer(GetIndice(RangeIndex, r), d, isLeft) ;
+   r := InitRange () ;
+   p := PutRangePointer (tokno, GetIndice (RangeIndex, r), d, isLeft) ;
    RETURN( r )
 END InitPointerRangeCheck ;
 
