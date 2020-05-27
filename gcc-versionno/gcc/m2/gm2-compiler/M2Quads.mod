@@ -2350,7 +2350,7 @@ END GetCurrentFunctionName ;
 
 PROCEDURE BuildRange (r: CARDINAL) ;
 BEGIN
-   GenQuad(RangeCheckOp, WORD(GetLineNo()), NulSym, r)
+   GenQuad (RangeCheckOp, WORD (GetLineNo ()), NulSym, r)
 END BuildRange ;
 
 
@@ -2362,7 +2362,7 @@ END BuildRange ;
 
 PROCEDURE BuildError (r: CARDINAL) ;
 BEGIN
-   GenQuad(ErrorOp, WORD(GetLineNo()), NulSym, r)
+   GenQuad (ErrorOp, WORD (GetLineNo ()), NulSym, r)
 END BuildError ;
 
 
@@ -2594,8 +2594,8 @@ VAR
 BEGIN
    IF IsConstString(Exp) AND IsConst(Des)
    THEN
-      GenQuadO(tokno, BecomesOp, Des, NulSym, Exp, TRUE) ;
-      PutConstString(tokno, Des, GetString(Exp))
+      GenQuadO (tokno, BecomesOp, Des, NulSym, Exp, TRUE) ;
+      PutConstString (tokno, Des, GetString (Exp))
    ELSE
       IF GetMode(Des)=RightValue
       THEN
@@ -2604,7 +2604,7 @@ BEGIN
             CheckPointerThroughNil (tokno, Exp) ;  (*    Des = *Exp    *)
             doIndrX (tokno, Des, Exp)
          ELSE
-            GenQuad(BecomesOp, Des, NulSym, Exp)
+            GenQuad (BecomesOp, Des, NulSym, Exp)
          END
       ELSIF GetMode(Des)=LeftValue
       THEN
@@ -2616,13 +2616,13 @@ BEGIN
             CheckPointerThroughNil (tokno, Exp) ;
             doIndrX(tokno, t, Exp) ;
             CheckPointerThroughNil (tokno, Des) ;  (*    *Des = Exp    *)
-            GenQuad (XIndrOp, Des, GetSType(Des), doVal(GetSType(Des), t))
+            GenQuad (XIndrOp, Des, GetSType (Des), doVal (GetSType (Des), t))
          ELSE
             CheckPointerThroughNil (tokno, Des) ;  (*    *Des = Exp    *)
-            GenQuad(XIndrOp, Des, GetSType(Des), doVal(GetSType(Des), Exp))
+            GenQuad (XIndrOp, Des, GetSType (Des), doVal (GetSType (Des), Exp))
          END
       ELSE
-         GenQuad(BecomesOp, Des, NulSym, Exp)
+         GenQuad (BecomesOp, Des, NulSym, Exp)
       END
    END
 END MoveWithMode ;
@@ -2805,9 +2805,9 @@ END CheckBecomesMeta ;
                      q+2   XIndr      Designator  _  FALSE
 *)
 
-PROCEDURE BuildAssignment (tokno: CARDINAL) ;
+PROCEDURE BuildAssignment (becomesTokNo: CARDINAL) ;
 BEGIN
-   doBuildAssignment (TRUE, TRUE, tokno)
+   doBuildAssignment (TRUE, TRUE, becomesTokNo)
 END BuildAssignment ;
 
 
@@ -2817,7 +2817,7 @@ END BuildAssignment ;
                        checks the types are compatible.
 *)
 
-PROCEDURE doBuildAssignment (checkTypes, checkOverflow: BOOLEAN; tokno: CARDINAL) ;
+PROCEDURE doBuildAssignment (checkTypes, checkOverflow: BOOLEAN; becomesTokNo: CARDINAL) ;
 VAR
    r, w,
    t, f,
@@ -2825,62 +2825,62 @@ VAR
    Des, Exp: CARDINAL ;
 BEGIN
    DisplayStack ;
-   IF IsBoolean(1)
+   IF IsBoolean (1)
    THEN
-      PopBool(t, f) ;
-      PopT(Des) ;
+      PopBool (t, f) ;
+      PopT (Des) ;
       (* Conditional Boolean Assignment *)
-      BackPatch(t, NextQuad) ;
-      IF GetMode(Des)=RightValue
+      BackPatch (t, NextQuad) ;
+      IF GetMode (Des)=RightValue
       THEN
-         GenQuadO(tokno, BecomesOp, Des, NulSym, True, checkOverflow)
+         GenQuadO (becomesTokNo, BecomesOp, Des, NulSym, True, checkOverflow)
       ELSE
          CheckPointerThroughNil (tokno, Des) ;
-         GenQuad(XIndrOp, Des, Boolean, True)
+         GenQuad (XIndrOp, Des, Boolean, True)
       END ;
-      GenQuad(GotoOp, NulSym, NulSym, NextQuad+2) ;
-      BackPatch(f, NextQuad) ;
-      IF GetMode(Des)=RightValue
+      GenQuad (GotoOp, NulSym, NulSym, NextQuad+2) ;
+      BackPatch (f, NextQuad) ;
+      IF GetMode (Des) = RightValue
       THEN
-         GenQuadO(tokno, BecomesOp, Des, NulSym, False, checkOverflow)
+         GenQuadO (tokno, BecomesOp, Des, NulSym, False, checkOverflow)
       ELSE
          CheckPointerThroughNil (tokno, Des) ;
-         GenQuad(XIndrOp, Des, Boolean, False)
+         GenQuad (XIndrOp, Des, Boolean, False)
       END
    ELSE
-      PopTrw(Exp, r) ;
-      MarkAsRead(r) ;
-      IF Exp=NulSym
+      PopTrw (Exp, r) ;
+      MarkAsRead (r) ;
+      IF Exp = NulSym
       THEN
          MetaError0 ('{%E}unknown expression found during assignment') ;
          FlushErrors
       END ;
-      Array := OperandA(1) ;
-      PopTrw(Des, w) ;
-      MarkAsWrite(w) ;
-      CheckCompatibleWithBecomes(Des) ;
-      IF (GetSType(Des)#NulSym) AND (NOT IsSet(GetDType(Des)))
+      Array := OperandA (1) ;
+      PopTrw (Des, w) ;
+      MarkAsWrite (w) ;
+      CheckCompatibleWithBecomes (Des) ;
+      IF (GetSType (Des) # NulSym) AND (NOT IsSet (GetDType (Des)))
       THEN
          (* tell code generator to test runtime values of assignment so ensure we
             catch overflow and underflow *)
-         BuildRange(InitAssignmentRangeCheck(tokno, Des, Exp))
+         BuildRange (InitAssignmentRangeCheck (tokno, Des, Exp))
       END ;
       IF checkTypes
       THEN
-         CheckBecomesMeta(Des, Exp)
+         CheckBecomesMeta (Des, Exp)
       END ;
       (* Traditional Assignment *)
-      MoveWithMode(tokno, Des, Exp, Array) ;
+      MoveWithMode (tokno, Des, Exp, Array) ;
       IF checkTypes
       THEN
-         IF (CannotCheckTypeInPass3(Des) OR CannotCheckTypeInPass3(Exp))
+         IF (CannotCheckTypeInPass3 (Des) OR CannotCheckTypeInPass3 (Exp))
          THEN
             (* we must do this after the assignment to allow the Designator to be
                resolved (if it is a constant) before the type checking is done *)
             (* prompt post pass 3 to check the assignment once all types are resolved *)
-            BuildRange(InitTypesAssignmentCheck(tokno, Des, Exp))
+            BuildRange (InitTypesAssignmentCheck (tokno, Des, Exp))
          END ;
-         CheckAssignCompatible(Des, Exp)
+         CheckAssignCompatible (Des, Exp)
       END
    END ;
    DisplayStack

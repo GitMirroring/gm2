@@ -1,4 +1,9 @@
-2020-05-19      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+2020-05-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2Quads.mod:  applied formatting
+	  corrections.
+
+2020-05-26      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/Make-lang.in:  (m2/gm2-tools-boot/m2linemap.o)
           New rule.  (m2/gm2-tools/m2linemap.o)  New rule.
