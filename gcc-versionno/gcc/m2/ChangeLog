@@ -2,6 +2,8 @@
 
 	* gcc/m2/gm2-compiler/M2Quads.mod:  applied formatting
 	  corrections.
+	* gcc/m2/gm2-compiler/M2Quads.mod:  (doBuildBinaryOp)
+	  replaced many local variables with better names.
 
 2020-05-26      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

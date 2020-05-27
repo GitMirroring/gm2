@@ -731,7 +731,7 @@ PROCEDURE BuildBuiltinTypeInfo ;
 
 *)
 
-PROCEDURE BuildAssignment (tokno: CARDINAL) ;
+PROCEDURE BuildAssignment (becomesTokNo: CARDINAL) ;
 
 
 (*

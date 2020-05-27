@@ -2835,16 +2835,16 @@ BEGIN
       THEN
          GenQuadO (becomesTokNo, BecomesOp, Des, NulSym, True, checkOverflow)
       ELSE
-         CheckPointerThroughNil (tokno, Des) ;
+         CheckPointerThroughNil (becomesTokNo, Des) ;
          GenQuad (XIndrOp, Des, Boolean, True)
       END ;
       GenQuad (GotoOp, NulSym, NulSym, NextQuad+2) ;
       BackPatch (f, NextQuad) ;
       IF GetMode (Des) = RightValue
       THEN
-         GenQuadO (tokno, BecomesOp, Des, NulSym, False, checkOverflow)
+         GenQuadO (becomesTokNo, BecomesOp, Des, NulSym, False, checkOverflow)
       ELSE
-         CheckPointerThroughNil (tokno, Des) ;
+         CheckPointerThroughNil (becomesTokNo, Des) ;
          GenQuad (XIndrOp, Des, Boolean, False)
       END
    ELSE
@@ -2863,14 +2863,14 @@ BEGIN
       THEN
          (* tell code generator to test runtime values of assignment so ensure we
             catch overflow and underflow *)
-         BuildRange (InitAssignmentRangeCheck (tokno, Des, Exp))
+         BuildRange (InitAssignmentRangeCheck (becomesTokNo, Des, Exp))
       END ;
       IF checkTypes
       THEN
          CheckBecomesMeta (Des, Exp)
       END ;
       (* Traditional Assignment *)
-      MoveWithMode (tokno, Des, Exp, Array) ;
+      MoveWithMode (becomesTokNo, Des, Exp, Array) ;
       IF checkTypes
       THEN
          IF (CannotCheckTypeInPass3 (Des) OR CannotCheckTypeInPass3 (Exp))
@@ -2878,7 +2878,7 @@ BEGIN
             (* we must do this after the assignment to allow the Designator to be
                resolved (if it is a constant) before the type checking is done *)
             (* prompt post pass 3 to check the assignment once all types are resolved *)
-            BuildRange (InitTypesAssignmentCheck (tokno, Des, Exp))
+            BuildRange (InitTypesAssignmentCheck (becomesTokNo, Des, Exp))
          END ;
          CheckAssignCompatible (Des, Exp)
       END
@@ -11300,7 +11300,7 @@ END doConvert ;
 
 PROCEDURE BuildBinaryOp ;
 BEGIN
-   doBuildBinaryOp(TRUE, TRUE)
+   doBuildBinaryOp (TRUE, TRUE)
 END BuildBinaryOp ;
 
 
@@ -11311,43 +11311,44 @@ END BuildBinaryOp ;
 
 PROCEDURE doBuildBinaryOp (checkTypes, checkOverflow: BOOLEAN) ;
 VAR
-   s     : String ;
-   NewTok,
-   Tok   : Name ;
+   s                  : String ;
+   NewOp,
+   Operator           : Name ;
+   OperatorPos,
    OldPos,
-   TokPos,
-   r1, r2,
+   leftrw, rightrw,
    t1, f1,
    t2, f2,
-   e1, e2,
-   leftpos, rightpos: CARDINAL ;
-   t                : CARDINAL ;
+   lefttype, righttype,
+   left, right,
+   leftpos, rightpos  : CARDINAL ;
+   value              : CARDINAL ;
 BEGIN
-   Tok := OperandT(2) ;
-   IF Tok=OrTok
+   Operator := OperandT(2) ;
+   IF Operator = OrTok
    THEN
       CheckBooleanId ;
-      PopBool(t1, f1) ;
-      PopTtok(Tok, TokPos) ;
-      PopBool(t2, f2) ;
-      Assert(f2=0) ;
-      PushBool(Merge(t1, t2), f1)
-   ELSIF (Tok=AndTok) OR (Tok=AmbersandTok)
+      PopBool (t1, f1) ;
+      PopTtok (Operator, OperatorPos) ;
+      PopBool (t2, f2) ;
+      Assert (f2=0) ;
+      PushBool (Merge (t1, t2), f1)
+   ELSIF (Operator = AndTok) OR (Operator = AmbersandTok)
    THEN
       CheckBooleanId ;
-      PopBool(t1, f1) ;
-      PopTtok(Tok, TokPos) ;
-      PopBool(t2, f2) ;
-      Assert(t2=0) ;
-      PushBool(t1, Merge(f1, f2))
+      PopBool (t1, f1) ;
+      PopTtok (Operator, OperatorPos) ;
+      PopBool (t2, f2) ;
+      Assert (t2=0) ;
+      PushBool (t1, Merge (f1, f2))
    ELSE
-      PopTFrwtok (e1, t1, r1, rightpos) ;
-      PopTtok(Tok, TokPos) ;
-      PopTFrwtok (e2, t2, r2, leftpos) ;
-      MarkAsRead (r1) ;
-      MarkAsRead (r2) ;
-      NewTok := CheckForLogicalOperator (Tok, e1, t1, e2, t2) ;
-      IF NewTok = Tok
+      PopTFrwtok (right, righttype, rightrw, rightpos) ;
+      PopTtok (Operator, OperatorPos) ;
+      PopTFrwtok (left, lefttype, leftrw, leftpos) ;
+      MarkAsRead (rightrw) ;
+      MarkAsRead (leftrw) ;
+      NewOp := CheckForLogicalOperator (Operator, right, righttype, left, lefttype) ;
+      IF NewOp = Operator
       THEN
          (*
             BinaryOps and UnaryOps only work with immediate and
@@ -11359,52 +11360,52 @@ BEGIN
             However the set operators will dereference LValues
             (to optimize large set arithemetic)
          *)
-         IF GetMode (e1) = LeftValue
+         IF GetMode (right) = LeftValue
          THEN
-            t := MakeTemporary (rightpos, RightValue) ;
-            PutVar (t, t1) ;
-            CheckPointerThroughNil (rightpos, e1) ;
-            doIndrX (rightpos, t, e1) ;
-            e1 := t
+            value := MakeTemporary (rightpos, RightValue) ;
+            PutVar (value, righttype) ;
+            CheckPointerThroughNil (rightpos, right) ;
+            doIndrX (rightpos, value, right) ;
+            right := value
          END ;
-         IF GetMode(e2)=LeftValue
+         IF GetMode (left) = LeftValue
          THEN
-            t := MakeTemporary(leftpos, RightValue) ;
-            PutVar (t, t2) ;
-            CheckPointerThroughNil(leftpos, e2) ;
-            doIndrX (leftpos, t, e2) ;
-            e2 := t
+            value := MakeTemporary (leftpos, RightValue) ;
+            PutVar (value, lefttype) ;
+            CheckPointerThroughNil (leftpos, left) ;
+            doIndrX (leftpos, value, left) ;
+            left := value
          END
       ELSE
          (* CheckForGenericNulSet(e1, e2, t1, t2) *)
       END ;
-      IF (Tok=PlusTok) AND IsConstString(e1) AND IsConstString(e2)
+      IF (Operator = PlusTok) AND IsConstString(left) AND IsConstString(right)
       THEN
          (* handle special addition for constant strings *)
-         s := InitStringCharStar(KeyToCharStar(GetString(e2))) ;
-         s := ConCat(s, Mark(InitStringCharStar(KeyToCharStar(GetString(e1))))) ;
-         t := MakeConstLitString(TokPos, makekey(string(s))) ;
-         s := KillString(s)
+         s := InitStringCharStar (KeyToCharStar (GetString (left))) ;
+         s := ConCat (s, Mark (InitStringCharStar (KeyToCharStar (GetString (right))))) ;
+         value := MakeConstLitString (OperatorPos, makekey (string (s))) ;
+         s := KillString (s)
       ELSE
-         OldPos := TokPos ;
-         TokPos := MakeVirtualTok (TokPos, leftpos, rightpos) ;
+         OldPos := OperatorPos ;
+         OperatorPos := MakeVirtualTok (OperatorPos, leftpos, rightpos) ;
          IF checkTypes
          THEN
-            CheckExpressionCompatible (t1, t2) ;
-            IF CannotCheckTypeInPass3 (e1) OR CannotCheckTypeInPass3 (e2)
+            CheckExpressionCompatible (lefttype, righttype) ;
+            IF CannotCheckTypeInPass3 (left) OR CannotCheckTypeInPass3 (right)
             THEN
-               BuildRange (InitTypesExpressionCheck (TokPos, e1, e2))
+               BuildRange (InitTypesExpressionCheck (OperatorPos, left, right))
             END
          END ;
-         t := MakeTemporaryFromExpressions (TokPos,
-                                            e1, e2,
-                                            AreConstant(IsConst(e1) AND IsConst(e2))) ;
+         value := MakeTemporaryFromExpressions (OperatorPos,
+                                                right, left,
+                                                AreConstant (IsConst (left) AND IsConst (right))) ;
 
-         CheckDivModRem (TokPos, NewTok, t, e1) ;
+         CheckDivModRem (OperatorPos, NewOp, value, right) ;
 
          IF DebugTokPos
          THEN
-            s := InitStringCharStar (KeyToCharStar (GetTokenName (Tok))) ;
+            s := InitStringCharStar (KeyToCharStar (GetTokenName (Operator))) ;
             WarnStringAt (s, OldPos) ;
             s := InitString ('left') ;
             WarnStringAt (s, leftpos) ;
@@ -11413,13 +11414,12 @@ BEGIN
             s := InitString ('caret') ;
             WarnStringAt (s, OldPos) ;
             s := InitString ('combined') ;
-            WarnStringAt (s, TokPos) ;
+            WarnStringAt (s, OperatorPos) ;
             (* MetaErrorT1 (GetDeclaredMod (t), 'in binary with a {%1a}', t) *)
          END ;
-
-         GenQuadO (TokPos, MakeOp(NewTok), t, e2, e1, checkOverflow)
+         GenQuadO (OperatorPos, MakeOp (NewOp), value, left, right, checkOverflow)
       END ;
-      PushTFtok (t, GetSType(t), TokPos)
+      PushTFtok (value, GetSType (value), OperatorPos)
    END
 END doBuildBinaryOp ;
 
