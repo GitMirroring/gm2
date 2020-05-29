@@ -1,6 +1,6 @@
 # config-host.in a configure sub script for GNU M2.
 
-# Copyright (C) 2005-2019 Free Software Foundation, Inc.
+# Copyright (C) 2005-2020 Free Software Foundation, Inc.
 
 #This file is part of GCC.
 
@@ -20,7 +20,7 @@
 
 # Process this file with autoconf to produce a configure script.
 
-AC_INIT(ASCII.def, 1.9.3, gm2@nongnu.org)
+AC_INIT(ASCII.def, 1.10.1, gm2@nongnu.org)
 AC_CONFIG_HEADER(gm2-libs-host.h:gm2-libs-host.h.in)
 
 # Checks for programs.

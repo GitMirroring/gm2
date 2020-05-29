@@ -1,6 +1,13 @@
 This file describes recent user-visible changes in gm2.  Bug fixes are
 not described.  There are more details in the man and info pages.
 
+VERSION 1.10.1
+==============
+
+* libpth is no longer used, rather the GCC threading library
+  for portability and licencing.
+* 1.10.1 is tracking gcc-10.
+
 VERSION 1.9.3
 =============
 

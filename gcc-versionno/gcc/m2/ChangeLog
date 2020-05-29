@@ -1,3 +1,8 @@
+2020-05-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/version.c:  1.10.1  (tracking gcc-10)
+	* gm2/gm2-libs/config-host.in:  updated version to 1.10.1.
+
 2020-05-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Quads.mod:  applied formatting
