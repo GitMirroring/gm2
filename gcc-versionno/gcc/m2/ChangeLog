@@ -1,7 +1,40 @@
+2020-05-30      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/patches/10.1.0/01-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/02-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/03-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/04-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/05-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/06-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/07-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/08-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/09-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/10-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/11-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/12-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/13-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/14-patches:  copied from trunk
+          directory.
+	* gcc/patches/10.1.0/15-patches:  copied from trunk
+          directory.
+
 2020-05-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/version.c:  1.10.1  (tracking gcc-10)
-	* gm2/gm2-libs/config-host.in:  updated version to 1.10.1.
+	* gcc/m2/gm2-libs/config-host.in:  updated version to 1.10.1.
 
 2020-05-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
