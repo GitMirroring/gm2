@@ -1,6 +1,8 @@
 2020-05-31      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-tools/m2linemap.c:  (New file).
+	* m2/gm2-libs/OptLib.mod:  cast return values from
+	  SIZE into INTEGER.
 
 2020-05-30      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

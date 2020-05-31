@@ -110,8 +110,8 @@ PROCEDURE dupArgv (argc: INTEGER; argv: ADDRESS) : ADDRESS ;
 VAR
    nargv: ADDRESS ;
 BEGIN
-   ALLOCATE (nargv, argc * SIZE (ADDRESS)) ;
-   nargv := memcpy (nargv, argv, argc * SIZE (ADDRESS)) ;
+   ALLOCATE (nargv, VAL (CARDINAL, argc) * SIZE (ADDRESS)) ;
+   nargv := memcpy (nargv, argv, VAL (CARDINAL, argc) * SIZE (ADDRESS)) ;
    RETURN nargv
 END dupArgv ;
 
@@ -159,9 +159,9 @@ BEGIN
    END ;
    n^.argc := high-low+1 ;
    p := o^.argv ;
-   INC (p, SIZE (ADDRESS) * low) ;
-   ALLOCATE (a, SIZE (ADDRESS) * n^.argc) ;
-   n^.argv := memcpy (a, p, SIZE (ADDRESS) * n^.argc) ;
+   INC (p, VAL (INTEGER, SIZE (ADDRESS)) * low) ;
+   ALLOCATE (a, VAL (INTEGER, SIZE (ADDRESS)) * n^.argc) ;
+   n^.argv := memcpy (a, p, VAL (INTEGER, SIZE (ADDRESS)) * n^.argc) ;
    n^.next := NIL ;
    RETURN n
 END Slice ;
@@ -240,10 +240,10 @@ VAR
 BEGIN
    result := newOption () ;
    result^.argc := a^.argc + b^.argc ;
-   ALLOCATE (result^.argv, result^.argc * SIZE (ADDRESS)) ;
-   result^.argv := memcpy (result^.argv, a^.argv, a^.argc * SIZE (ADDRESS)) ;
-   result^.argv := memcpy (result^.argv + VAL (ADDRESS, a^.argc * SIZE (ADDRESS)),
-                           b^.argv, b^.argc * SIZE (ADDRESS)) ;
+   ALLOCATE (result^.argv, result^.argc * VAL (INTEGER, SIZE (ADDRESS))) ;
+   result^.argv := memcpy (result^.argv, a^.argv, a^.argc * VAL (INTEGER, SIZE (ADDRESS))) ;
+   result^.argv := memcpy (result^.argv + VAL (ADDRESS, a^.argc * VAL (INTEGER, SIZE (ADDRESS))),
+                           b^.argv, b^.argc * VAL (INTEGER, SIZE (ADDRESS))) ;
    result^.next := NIL ;
    RETURN result
 END ConCat ;
