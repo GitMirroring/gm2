@@ -76,7 +76,7 @@ EXPORT QUALIFIED Nil,                   (* Base constants          *)
                  IsMathType,
                  IsRealType,
                  IsOrdinalType,
-                 IsAComplexType,
+                 IsComplexType,
                  GetCmplxReturnType,
                  ComplexToScalar,
                  ScalarToComplex,
@@ -368,11 +368,11 @@ PROCEDURE IsRealType (t: CARDINAL) : BOOLEAN ;
 
 
 (*
-   IsAComplexType - returns TRUE if, sym, is COMPLEX,
-                    LONGCOMPLEX or SHORTCOMPLEX.
+   IsComplexType - returns TRUE if, sym, is COMPLEX,
+                   LONGCOMPLEX or SHORTCOMPLEX.
 *)
 
-PROCEDURE IsAComplexType (sym: CARDINAL) : BOOLEAN ;
+PROCEDURE IsComplexType (sym: CARDINAL) : BOOLEAN ;
 
 
 (*

@@ -1,3 +1,57 @@
+2020-05-30      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2ALU.mod:  (IsAComplexType)
+	  renamed to IsComplexType.
+	* gcc/m2/gm2-compiler/M2Base.def:  (IsAComplexType)
+	  renamed to IsComplexType.
+	* gcc/m2/gm2-compiler/M2Base.mod:  (IsAComplexType)
+	  renamed to IsComplexType.
+	* gcc/m2/gm2-compiler/M2Check.def:  (ExpressionTypeCompatible)
+	  New procedure function.
+	* gcc/m2/gm2-compiler/M2Check.mod:  (IsAComplexType)
+	  renamed to IsComplexType.  (ExpressionTypeCompatible)
+	  New procedure function implemented.
+	* gcc/m2/gm2-compiler/M2GCCDeclare.mod:  (IsAComplexType)
+	  renamed to IsComplexType.
+	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeBecomes)
+          rewriten to use MakeVirtualTok of the des and exp operands.
+          (CodeBinaryCheck) rewriten to use MakeVirtualTok of the left
+          and right operands.  (CodeBinary) rewriten to use
+	  MakeVirtualTok of the left and right operands.  (CodeAddCheck)
+	  modified call to CodeBinary.  (CodeSubCheck)
+	  modified call to CodeBinary.  (CodeMultCheck)
+	  modified call to CodeBinary.  (CodeDivM2Check)
+	  modified call to CodeBinary.  (CodeModM2Check)
+	  modified call to CodeBinary.  (CodeModTruncCheck)
+	  modified call to CodeBinary.  (CodeModCeil)
+	  modified call to CodeBinary.  (CodeModFloor)
+	  modified call to CodeBinary.
+	* gcc/m2/gm2-compiler/M2Quads.def:  (GetQuadTok)
+	  New procedure.  (GetQuadOtok) New procedure.
+	* gcc/m2/gm2-compiler/M2Quads.mod:  (GetQuadtok)
+          New procedure.  (GetQuadOtok) New procedure.
+          (EraseQuad) initialize op1pos, op2pos, op3pos.
+          (MoveWithMode) use MoveWithMode.  (doBuildBinaryOp)
+          rewritten to use MakeVirtualTok and expression token
+	  positions.  (GenQuadOtok)  New procedure.
+	* gcc/m2/gm2-compiler/M2Range.mod:  (Mentioned)  New procedure.
+	  (PutRangeNoLow) corrected designator to tokenNo.
+          (PutRangePointer) corrected designator to tokenNo.
+	  (FoldTypeExpr) rewritten to use IsExpressionCompatible and
+          Mentioned.  (CodeTypeExpr) rewritten to use
+          IsExpressionCompatible and Mentioned.
+	* gcc/m2/gm2-compiler/PCSymBuild.mod:  use IsComplexType.
+	* gcc/m2/gm2-compiler/SymbolConversion.mod:  removed unnecessary import.
+	* gcc/m2/gm2-libs-coroutines/SYSTEM.mod:  (ShiftLeft) reformatted
+          and converted CARDINAL to INTEGER as appropriate.
+	* gcc/m2/gm2-libs-iso/SYSTEM.mod:(ShiftLeft)  converted CARDINAL
+          expressions to INTEGER as appropriate.
+	* gcc/m2/gm2-libs/SYSTEM.mod:  (ShiftLeft) converted CARDINAL
+          expressions to INTEGER as appropriate.
+	* gcc/testsuite/gm2/pim/fail/expression2.mod:  removed comment.
+	* gcc/testsuite/gm2/pim/pass/testsize.mod:  changed parameter
+	  to CARDINAL as the type checking has been improved.
+
 2020-05-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Quads.mod:  applied formatting

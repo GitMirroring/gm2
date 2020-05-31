@@ -21,6 +21,5 @@ VAR
    i   : CHAR ;
    j, k: CARDINAL ;
 BEGIN
-   i := j + k ;
-   (* another line.  *)
+   i := j + k
 END expression2.

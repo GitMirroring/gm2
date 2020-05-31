@@ -82,7 +82,7 @@ FROM M2Size IMPORT Size, MakeSize ;
 
 FROM M2System IMPORT Address, Byte, Word, System, Loc, InitSystem,
                      IntegerN, CardinalN, WordN, SetN, RealN, ComplexN,
-                     IsCardinalN, IsIntegerN, IsRealN,
+                     IsCardinalN, IsIntegerN, IsRealN, IsComplexN,
                      IsGenericSystemType, IsSameSizePervasiveType ;
 
 FROM M2Options IMPORT NilChecking,
@@ -988,14 +988,14 @@ END IsOrdinalType ;
 
 
 (*
-   IsAComplexType - returns TRUE if, sym, is COMPLEX,
-                    LONGCOMPLEX or SHORTCOMPLEX.
+   IsComplexType - returns TRUE if, sym, is COMPLEX,
+                   LONGCOMPLEX or SHORTCOMPLEX.
 *)
 
-PROCEDURE IsAComplexType (sym: CARDINAL) : BOOLEAN ;
+PROCEDURE IsComplexType (sym: CARDINAL) : BOOLEAN ;
 BEGIN
-   RETURN( (sym=Complex) OR (sym=LongComplex) OR (sym=ShortComplex) OR (sym=CType) )
-END IsAComplexType ;
+   RETURN( (sym=Complex) OR (sym=LongComplex) OR (sym=ShortComplex) OR (sym=CType) OR IsComplexN (sym) )
+END IsComplexType ;
 
 
 (*
@@ -2015,7 +2015,7 @@ BEGIN
       ELSE
          RETURN( RType )
       END
-   ELSIF IsAComplexType(t1) AND IsAComplexType(t2)
+   ELSIF IsComplexType(t1) AND IsComplexType(t2)
    THEN
       IF t1=CType
       THEN

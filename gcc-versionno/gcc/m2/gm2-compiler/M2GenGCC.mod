@@ -79,7 +79,7 @@ FROM SymbolTable IMPORT PushSize, PopSize, PushValue, PopValue,
                         NulSym ;
 
 FROM M2Batch IMPORT MakeDefinitionSource ;
-FROM M2LexBuf IMPORT FindFileNameFromToken, TokenToLineNo, TokenToLocation, GetTokenNo ;
+FROM M2LexBuf IMPORT FindFileNameFromToken, TokenToLineNo, TokenToLocation, GetTokenNo, MakeVirtualTok ;
 FROM M2Code IMPORT CodeBlock ;
 FROM M2Debug IMPORT Assert ;
 FROM M2Error IMPORT InternalError, WriteFormat0, WriteFormat1, WriteFormat2, ErrorStringAt, WarnStringAt ;
@@ -93,7 +93,7 @@ FROM M2Options IMPORT DisplayQuadruples, UnboundedByReference, PedanticCast,
 FROM M2Printf IMPORT printf0, printf1, printf2, printf4 ;
 
 FROM M2Base IMPORT MixTypes, NegateType, ActivationPointer, IsMathType,
-                   IsRealType, IsAComplexType, IsBaseType,
+                   IsRealType, IsComplexType, IsBaseType,
                    IsOrdinalType,
                    Cardinal, Char, Integer, IsTrunc,
                    Boolean, True,
@@ -233,8 +233,8 @@ FROM m2except IMPORT BuildThrow, BuildTryBegin, BuildTryEnd,
                      BuildCatchBegin, BuildCatchEnd ;
 
 FROM M2Quads IMPORT QuadOperator, GetQuad, IsReferenced, GetNextQuad,
-                    SubQuad, PutQuad, MustCheckOverflow,
-                    QuadToTokenNo, DisplayQuad,
+                    SubQuad, PutQuad, MustCheckOverflow, GetQuadOtok,
+                    QuadToTokenNo, DisplayQuad, GetQuadtok,
                     DisplayQuadList ;
 
 FROM M2Check IMPORT ParameterTypeCompatible, AssignmentTypeCompatible ;
@@ -458,7 +458,7 @@ BEGIN
    RetryOp            : CodeRetry(q, op1, op2, op3) |
    DummyOp            : |
    InitAddressOp      : CodeInitAddress(q, op1, op2, op3) |
-   BecomesOp          : CodeBecomes(q, op1, op2, op3) |
+   BecomesOp          : CodeBecomes(q) |
    AddOp              : CodeAddChecked (q, op1, op2, op3) |
    SubOp              : CodeSubChecked (q, op1, op2, op3) |
    MultOp             : CodeMultChecked (q, op1, op2, op3) |
@@ -2085,7 +2085,7 @@ BEGIN
    RETURN(
           IsSet(sym) OR
           (IsOrdinalType(sym) AND (sym#Boolean) AND (NOT IsEnumeration(sym))) OR
-          IsAComplexType(sym) OR IsRealType(sym) OR
+          IsComplexType(sym) OR IsRealType(sym) OR
           IsComplexN(sym) OR IsRealN(sym) OR IsSetN(sym)
          )
 END IsCoerceableParameter ;
@@ -3071,28 +3071,31 @@ END checkBecomes ;
    Sym1<O> := Sym3<O>           := has the effect Mem[Sym1<I>] := Mem[Sym3<I>]
 *)
 
-PROCEDURE CodeBecomes (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
+PROCEDURE CodeBecomes (quad: CARDINAL) ;
 VAR
-   op3t, t : Tree ;
-   location: location_t ;
+   op        : QuadOperator ;
+   op1, op2,
+   op3       : CARDINAL ;
+   becomespos,
+   op1pos,
+   op2pos,
+   op3pos    : CARDINAL ;
+   op3t, t   : Tree ;
+   location  : location_t ;
 BEGIN
-   DeclareConstant(CurrentQuadToken, op3) ;  (* checks to see whether it is a constant and declares it *)
-   DeclareConstructor(CurrentQuadToken, quad, op3) ;
-   location := TokenToLocation(CurrentQuadToken) ;
+   GetQuadOtok (quad, becomespos, op, op1, op2, op3, op1pos, op2pos, op3pos) ;
+   DeclareConstant (CurrentQuadToken, op3) ;  (* checks to see whether it is a constant and declares it *)
+   DeclareConstructor (CurrentQuadToken, quad, op3) ;
+   location := TokenToLocation (CurrentQuadToken) ;
 
-   IF StrictTypeChecking AND (NOT AssignmentTypeCompatible (CurrentQuadToken,
-                                                            "assignment of {%1ad} with {%2ad}",
-                                                            op1, op3))
+   IF StrictTypeChecking AND
+      (NOT AssignmentTypeCompatible (CurrentQuadToken,
+                                     "assignment of {%1ad} with {%2ad}",
+                                     op1, op3))
    THEN
-      IF IsTemporary (op3)
-      THEN
-         MetaError2 ('assignment check caught mismatch between {%1ad} and {%2EMad}',
-                     op1, op3)
-      ELSE
-         MetaErrorT2 (CurrentQuadToken,
-                      'assignment check caught mismatch between {%1Ead} and {%2ad}',
-                      op1, op3)
-      END
+      MetaErrorT2 (MakeVirtualTok (becomespos, op1pos, op3pos),
+                   'assignment check caught mismatch between {%1Ead} and {%2ad}',
+                   op1, op3)
    END ;
    IF IsConst(op1) AND (NOT GccKnowsAbout(op1))
    THEN
@@ -3313,10 +3316,15 @@ END ConvertBinaryOperands ;
    CodeBinaryCheck - encode a binary arithmetic operation.
 *)
 
-PROCEDURE CodeBinaryCheck (binop: BuildBinCheckProcedure;
-                           quad: CARDINAL;
-                           op1, op2, op3: CARDINAL) ;
+PROCEDURE CodeBinaryCheck (binop: BuildBinCheckProcedure; quad: CARDINAL) ;
 VAR
+   op        : QuadOperator ;
+   op1, op2,
+   op3       : CARDINAL ;
+   quadpos,
+   op1pos,
+   op2pos,
+   op3pos,
    lowestType,
    type      : CARDINAL ;
    min, max,
@@ -3326,11 +3334,12 @@ VAR
    location  : location_t ;
 BEGIN
    (* firstly ensure that constant literals are declared.  *)
-   DeclareConstant (CurrentQuadToken, op3) ;
-   DeclareConstant (CurrentQuadToken, op2) ;
-   location := TokenToLocation (CurrentQuadToken) ;
+   GetQuadtok (quad, op, op1, op2, op3, op1pos, op2pos, op3pos) ;
+   DeclareConstant (op3pos, op3) ;
+   DeclareConstant (op2pos, op2) ;
+   location := TokenToLocation (op1pos) ;
 
-   type := MixTypes (FindType (op2), FindType (op3), CurrentQuadToken) ;
+   type := MixTypes (FindType (op2), FindType (op3), quadpos) ;
    ConvertBinaryOperands (location, tl, tr, type, op2, op3) ;
 
    lowestType := GetLType (op1) ;
@@ -3341,13 +3350,13 @@ BEGIN
    ELSE
       tv := binop (location, tl, tr, NIL, NIL, NIL)
    END ;
-   CheckOrResetOverflow (CurrentQuadToken, tv, MustCheckOverflow (quad)) ;
+   CheckOrResetOverflow (quadpos, tv, MustCheckOverflow (quad)) ;
    IF IsConst (op1)
    THEN
       (* still have a constant which was not resolved, pass it to gcc.  *)
-      Assert (MixTypes (FindType (op3), FindType (op2), CurrentQuadToken) # NulSym) ;
+      Assert (MixTypes (FindType (op3), FindType (op2), quadpos) # NulSym) ;
 
-      PutConst (op1, MixTypes (FindType (op3), FindType (op2), CurrentQuadToken)) ;
+      PutConst (op1, MixTypes (FindType (op3), FindType (op2), quadpos)) ;
       ConstantKnownAndUsed (op1, DeclareKnownConstant (location, Mod2Gcc (GetType (op3)), tv))
    ELSE
       t := BuildAssignmentTree (location, Mod2Gcc (op1), tv)
@@ -3359,34 +3368,40 @@ END CodeBinaryCheck ;
    CodeBinary - encode a binary arithmetic operation.
 *)
 
-PROCEDURE CodeBinary (binop: BuildBinProcedure;
-                      quad: CARDINAL;
-                      op1, op2, op3: CARDINAL) ;
+PROCEDURE CodeBinary (binop: BuildBinProcedure; quad: CARDINAL) ;
 VAR
+   op      : QuadOperator ;
+   op1, op2,
+   op3     : CARDINAL ;
+   quadpos,
+   op1pos,
+   op2pos,
+   op3pos,
    type    : CARDINAL ;
    t, tv,
    tl, tr  : Tree ;
    location: location_t ;
 BEGIN
    (* firstly ensure that constant literals are declared *)
-   DeclareConstant(CurrentQuadToken, op3) ;
-   DeclareConstant(CurrentQuadToken, op2) ;
-   location := TokenToLocation(CurrentQuadToken) ;
+   GetQuadtok (quad, op, op1, op2, op3, op1pos, op2pos, op3pos) ;
+   DeclareConstant (op3pos, op3) ;
+   DeclareConstant (op2pos, op2) ;
+   location := TokenToLocation (op1pos) ;
 
-   type := MixTypes(FindType(op2), FindType(op3), CurrentQuadToken) ;
-   ConvertBinaryOperands(location, tl, tr, type, op2, op3) ;
+   type := MixTypes (FindType (op2), FindType (op3), op1pos) ;
+   ConvertBinaryOperands (location, tl, tr, type, op2, op3) ;
 
-   tv := binop(location, tl, tr, FALSE) ;
-   CheckOrResetOverflow(CurrentQuadToken, tv, MustCheckOverflow(quad)) ;
-   IF IsConst(op1)
+   tv := binop (location, tl, tr, FALSE) ;
+   CheckOrResetOverflow (op1pos, tv, MustCheckOverflow(quad)) ;
+   IF IsConst (op1)
    THEN
       (* still have a constant which was not resolved, pass it to gcc *)
-      Assert(MixTypes(FindType(op3), FindType(op2), CurrentQuadToken)#NulSym) ;
+      Assert(MixTypes(FindType(op3), FindType(op2), op1pos)#NulSym) ;
 
-      PutConst(op1, MixTypes(FindType(op3), FindType(op2), CurrentQuadToken)) ;
-      ConstantKnownAndUsed(op1, DeclareKnownConstant(location, Mod2Gcc(GetType(op3)), tv))
+      PutConst (op1, MixTypes (FindType (op3), FindType (op2), op1pos)) ;
+      ConstantKnownAndUsed (op1, DeclareKnownConstant (location, Mod2Gcc(GetType(op3)), tv))
    ELSE
-      t := BuildAssignmentTree(location, Mod2Gcc(op1), tv)
+      t := BuildAssignmentTree (location, Mod2Gcc (op1), tv)
    END
 END CodeBinary ;
 
@@ -3524,7 +3539,7 @@ PROCEDURE CodeAddCheck (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands (quad, op2, op3)
    THEN
-      CodeBinaryCheck (BuildAddCheck, quad, op1, op2, op3)
+      CodeBinaryCheck (BuildAddCheck, quad)
    END
 END CodeAddCheck ;
 
@@ -3537,7 +3552,7 @@ PROCEDURE CodeAdd (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands(quad, op2, op3)
    THEN
-      CodeBinary(BuildAdd, quad, op1, op2, op3)
+      CodeBinary (BuildAdd, quad)
    END
 END CodeAdd ;
 
@@ -3580,7 +3595,7 @@ PROCEDURE CodeSubCheck (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands(quad, op2, op3)
    THEN
-      CodeBinaryCheck (BuildSubCheck, quad, op1, op2, op3)
+      CodeBinaryCheck (BuildSubCheck, quad)
    END
 END CodeSubCheck ;
 
@@ -3593,7 +3608,7 @@ PROCEDURE CodeSub (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands(quad, op2, op3)
    THEN
-      CodeBinary(BuildSub, quad, op1, op2, op3)
+      CodeBinary (BuildSub, quad)
    END
 END CodeSub ;
 
@@ -3636,7 +3651,7 @@ PROCEDURE CodeMultCheck (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands (quad, op2, op3)
    THEN
-      CodeBinaryCheck (BuildMultCheck, quad, op1, op2, op3)
+      CodeBinaryCheck (BuildMultCheck, quad)
    END
 END CodeMultCheck ;
 
@@ -3649,7 +3664,7 @@ PROCEDURE CodeMult (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands(quad, op2, op3)
    THEN
-      CodeBinary (BuildMult, quad, op1, op2, op3)
+      CodeBinary (BuildMult, quad)
    END
 END CodeMult ;
 
@@ -3678,7 +3693,7 @@ PROCEDURE CodeDivM2Check (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands (quad, op2, op3)
    THEN
-      CodeBinaryCheck (BuildDivM2Check, quad, op1, op2, op3)
+      CodeBinaryCheck (BuildDivM2Check, quad)
    END
 END CodeDivM2Check ;
 
@@ -3707,7 +3722,7 @@ PROCEDURE CodeModM2Check (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands (quad, op2, op3)
    THEN
-      CodeBinaryCheck (BuildModM2Check, quad, op1, op2, op3)
+      CodeBinaryCheck (BuildModM2Check, quad)
    END
 END CodeModM2Check ;
 
@@ -3721,7 +3736,7 @@ VAR
    t: CARDINAL ;
 BEGIN
    t := SkipType(GetType(op)) ;
-   RETURN( IsAComplexType(t) OR IsComplexN(t) OR
+   RETURN( IsComplexType(t) OR IsComplexN(t) OR
            IsRealType(t) OR IsRealN(t) )
 END BinaryOperandRealFamily ;
 
@@ -3755,9 +3770,9 @@ BEGIN
    THEN
       IF BinaryOperandRealFamily(op2) OR BinaryOperandRealFamily(op3)
       THEN
-         CodeBinary(BuildRDiv, quad, op1, op2, op3)
+         CodeBinary (BuildRDiv, quad)
       ELSE
-         CodeBinary(BuildDivM2, quad, op1, op2, op3)
+         CodeBinary (BuildDivM2, quad)
       END
    END
 END CodeDivM2 ;
@@ -3785,7 +3800,7 @@ PROCEDURE CodeModM2 (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands(quad, op2, op3)
    THEN
-      CodeBinary(BuildModM2, quad, op1, op2, op3)
+      CodeBinary (BuildModM2, quad)
    END
 END CodeModM2 ;
 
@@ -3819,9 +3834,9 @@ BEGIN
    THEN
       IF BinaryOperandRealFamily(op2) OR BinaryOperandRealFamily(op3)
       THEN
-         CodeBinary(BuildRDiv, quad, op1, op2, op3)
+         CodeBinary (BuildRDiv, quad)
       ELSE
-         CodeBinary(BuildDivTrunc, quad, op1, op2, op3)
+         CodeBinary (BuildDivTrunc, quad)
       END
    END
 END CodeDivTrunc ;
@@ -3849,7 +3864,7 @@ PROCEDURE CodeModTrunc (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands(quad, op2, op3)
    THEN
-      CodeBinary(BuildModTrunc, quad, op1, op2, op3)
+      CodeBinary (BuildModTrunc, quad)
    END
 END CodeModTrunc ;
 
@@ -3883,9 +3898,9 @@ BEGIN
    THEN
       IF BinaryOperandRealFamily(op2) OR BinaryOperandRealFamily(op3)
       THEN
-         CodeBinary(BuildRDiv, quad, op1, op2, op3)
+         CodeBinary (BuildRDiv, quad)
       ELSE
-         CodeBinary(BuildDivCeil, quad, op1, op2, op3)
+         CodeBinary (BuildDivCeil, quad)
       END
    END
 END CodeDivCeil ;
@@ -3913,7 +3928,7 @@ PROCEDURE CodeModCeil (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands(quad, op2, op3)
    THEN
-      CodeBinary(BuildModCeil, quad, op1, op2, op3)
+      CodeBinary (BuildModCeil, quad)
    END
 END CodeModCeil ;
 
@@ -3947,9 +3962,9 @@ BEGIN
    THEN
       IF BinaryOperandRealFamily(op2) OR BinaryOperandRealFamily(op3)
       THEN
-         CodeBinary(BuildRDiv, quad, op1, op2, op3)
+         CodeBinary (BuildRDiv, quad)
       ELSE
-         CodeBinary(BuildDivFloor, quad, op1, op2, op3)
+         CodeBinary (BuildDivFloor, quad)
       END
    END
 END CodeDivFloor ;
@@ -3977,7 +3992,7 @@ PROCEDURE CodeModFloor (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
    IF BinaryOperands(quad, op2, op3)
    THEN
-      CodeBinary(BuildModFloor, quad, op1, op2, op3)
+      CodeBinary (BuildModFloor, quad)
    END
 END CodeModFloor ;
 
@@ -4063,7 +4078,7 @@ BEGIN
                MetaErrorT1 (tokenno, 'parameter to LENGTH must be a string {%1Ead}', op3)
             END
          ELSE
-            (* rewrite the quad to use becomes *)
+            (* rewrite the quad to use becomes.  *)
             d := GetStringLength(op3) ;
             s := Sprintf1(Mark(InitString("%d")), d) ;
             result := MakeConstLit(makekey(string(s)), Cardinal) ;
@@ -4997,7 +5012,7 @@ BEGIN
                ELSIF IsRealType(SkipType(GetType(op3))) OR IsRealN(SkipType(GetType(op3)))
                THEN
                   ZConstToTypedConst := GetM2RType()
-               ELSIF IsAComplexType(SkipType(GetType(op3))) OR
+               ELSIF IsComplexType(SkipType(GetType(op3))) OR
                      IsComplexN(SkipType(GetType(op3)))
                THEN
                   ZConstToTypedConst := GetM2CType()

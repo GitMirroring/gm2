@@ -321,15 +321,15 @@ BEGIN
    IF ShiftCount MOD BitsPerBitset=0
    THEN
       i := ShiftCount DIV BitsPerBitset ;
-      a := ADR(d[i]) ;
-      a := memcpy(a, ADR(s), (h-i)*SIZE(BITSET)) ;
-      a := memset(ADR(d), 0, i*SIZE(BITSET))
+      a := ADR (d[i]) ;
+      a := memcpy (a, ADR (s), (h-i) * SIZE (BITSET)) ;
+      a := memset (ADR (d), 0, i * SIZE (BITSET))
    ELSE
       i := h ;
       WHILE i>0 DO
-         DEC(i) ;
-         lo := SHIFT(s[i], ShiftCount MOD BitsPerBitset) ;
-         hi := SHIFT(s[i], -(BitsPerBitset - (ShiftCount MOD BitsPerBitset))) ;
+         DEC (i) ;
+         lo := SHIFT (s[i], ShiftCount MOD BitsPerBitset) ;
+         hi := SHIFT (s[i], -(BitsPerBitset - (ShiftCount MOD BitsPerBitset))) ;
          d[i] := BITSET{} ;
          j := i + ShiftCount DIV BitsPerBitset ;
          IF j<h
@@ -361,15 +361,15 @@ VAR
    j, i, h: INTEGER ;
    a      : ADDRESS ;
 BEGIN
-   h := HIGH(s)+1 ;
+   h := HIGH (s) + 1 ;
    IF ShiftCount MOD BitsPerBitset=0
    THEN
       i := ShiftCount DIV BitsPerBitset ;
-      a := ADR(s[i]) ;
+      a := ADR (s[i]) ;
       j := h-i ;
-      a := memcpy(ADR(d), a, j*SIZE(BITSET)) ;
-      a := ADR(d[j]) ;
-      a := memset(a, 0, i*SIZE(BITSET))
+      a := memcpy (ADR (d), a, j * VAL (INTEGER, SIZE(BITSET))) ;
+      a := ADR (d[j]) ;
+      a := memset (a, 0, i * VAL (INTEGER, SIZE(BITSET)))
    ELSE
       i := 0 ;
       WHILE i<h DO

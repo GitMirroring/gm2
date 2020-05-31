@@ -128,7 +128,7 @@ FROM M2Base IMPORT IsPseudoBaseProcedure, IsPseudoBaseFunction,
                    Real, LongReal, ShortReal, ZType, RType,
                    CType, Complex, LongComplex, ShortComplex,
                    Boolean, True, False, Nil,
-                   IsRealType, IsNeededAtRunTime, IsAComplexType ;
+                   IsRealType, IsNeededAtRunTime, IsComplexType ;
 
 FROM M2System IMPORT IsPseudoSystemFunction, IsSystemType,
                      GetSystemTypeMinMax, Address, Word, Byte, Loc,
@@ -1884,7 +1884,7 @@ BEGIN
          THEN
             type := GetDType(sym) ;
             DeclareConstantFromTree(sym, BuildConvert(TokenToLocation(tokenno), Mod2Gcc(type), PopRealTree(), TRUE))
-         ELSIF IsAComplexType(GetDType(sym))
+         ELSIF IsComplexType(GetDType(sym))
          THEN
             type := GetDType(sym) ;
             DeclareConstantFromTree(sym, BuildConvert(TokenToLocation(tokenno), Mod2Gcc(type), PopComplexTree(), TRUE))
@@ -1943,7 +1943,7 @@ BEGIN
       THEN
          type := GetDType(sym) ;
          DeclareConstantFromTree(sym, BuildConvert(TokenToLocation(tokenno), Mod2Gcc(type), PopRealTree(), TRUE))
-      ELSIF IsAComplexType(GetDType(sym))
+      ELSIF IsComplexType(GetDType(sym))
       THEN
          type := GetDType(sym) ;
          DeclareConstantFromTree(sym, BuildConvert(TokenToLocation(tokenno), Mod2Gcc(type), PopComplexTree(), TRUE))

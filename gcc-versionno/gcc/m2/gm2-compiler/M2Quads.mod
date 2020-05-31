@@ -246,7 +246,7 @@ FROM m2builtins IMPORT GetBuiltinTypeInfoType ;
 CONST
    DebugStackOn = TRUE ;
    DebugVarients = FALSE ;
-   BreakAtQuad = 266 ;
+   BreakAtQuad = 391 ;
    DebugTokPos = FALSE ;
 
 TYPE
@@ -278,6 +278,9 @@ TYPE
                              TokenNo            : CARDINAL ;     (* Token No of source text        *)
                              NoOfTimesReferenced: CARDINAL ;     (* No of times quad is referenced *)
                              CheckOverflow      : BOOLEAN ;      (* should backend check overflow  *)
+                             op1pos,
+                             op2pos,
+                             op3pos             : CARDINAL ;     (* token position of operands.    *)
                           END ;
 
    WithFrame = POINTER TO RECORD
@@ -1091,6 +1094,58 @@ END GetQuad ;
 
 
 (*
+   GetQuadtok - returns the Quadruple QuadNo.
+*)
+
+PROCEDURE GetQuadtok (QuadNo: CARDINAL;
+                      VAR Op: QuadOperator;
+                      VAR Oper1, Oper2, Oper3: CARDINAL;
+                      VAR Op1Pos, Op2Pos, Op3Pos: CARDINAL) ;
+VAR
+   f: QuadFrame ;
+BEGIN
+   f := GetQF(QuadNo) ;
+   LastQuadNo := QuadNo ;
+   WITH f^ DO
+      Op := Operator ;
+      Oper1 := Operand1 ;
+      Oper2 := Operand2 ;
+      Oper3 := Operand3 ;
+      Op1Pos := op1pos ;
+      Op2Pos := op2pos ;
+      Op3Pos := op3pos
+   END
+END GetQuadtok ;
+
+
+(*
+   GetQuadOtok - returns the Quadruple QuadNo.
+*)
+
+PROCEDURE GetQuadOtok (QuadNo: CARDINAL;
+                       VAR tok: CARDINAL;
+                       VAR Op: QuadOperator;
+                       VAR Oper1, Oper2, Oper3: CARDINAL;
+                       VAR Op1Pos, Op2Pos, Op3Pos: CARDINAL) ;
+VAR
+   f: QuadFrame ;
+BEGIN
+   f := GetQF(QuadNo) ;
+   LastQuadNo := QuadNo ;
+   WITH f^ DO
+      Op := Operator ;
+      Oper1 := Operand1 ;
+      Oper2 := Operand2 ;
+      Oper3 := Operand3 ;
+      Op1Pos := op1pos ;
+      Op2Pos := op2pos ;
+      Op3Pos := op3pos ;
+      tok := TokenNo
+   END
+END GetQuadOtok ;
+
+
+(*
    AddQuadInformation - adds variable analysis and jump analysis to the new quadruple.
 *)
 
@@ -1236,7 +1291,7 @@ PROCEDURE PutQuad (QuadNo: CARDINAL;
                    Op: QuadOperator;
                    Oper1, Oper2, Oper3: CARDINAL) ;
 BEGIN
-   PutQuadO(QuadNo, Op, Oper1, Oper2, Oper3, TRUE)
+   PutQuadO (QuadNo, Op, Oper1, Oper2, Oper3, TRUE)
 END PutQuad ;
 
 
@@ -1352,7 +1407,10 @@ BEGIN
       Operator := DummyOp ;   (* finally blank it out *)
       Operand1 := 0 ;
       Operand2 := 0 ;
-      Operand3 := 0
+      Operand3 := 0 ;
+      op1pos   := UnknownTokenNo ;
+      op2pos   := UnknownTokenNo ;
+      op3pos   := UnknownTokenNo
    END
 END EraseQuad ;
 
@@ -2588,13 +2646,15 @@ END doVal ;
 *)
 
 PROCEDURE MoveWithMode (tokno: CARDINAL;
-                        Des, Exp, Array: CARDINAL) ;
+                        Des, Exp, Array: CARDINAL;
+                        destok, exptok: CARDINAL) ;
 VAR
    t: CARDINAL ;
 BEGIN
    IF IsConstString(Exp) AND IsConst(Des)
    THEN
-      GenQuadO (tokno, BecomesOp, Des, NulSym, Exp, TRUE) ;
+      GenQuadOtok (tokno, BecomesOp, Des, NulSym, Exp, TRUE,
+                   tokno, destok, exptok) ;
       PutConstString (tokno, Des, GetString (Exp))
    ELSE
       IF GetMode(Des)=RightValue
@@ -2604,7 +2664,8 @@ BEGIN
             CheckPointerThroughNil (tokno, Exp) ;  (*    Des = *Exp    *)
             doIndrX (tokno, Des, Exp)
          ELSE
-            GenQuad (BecomesOp, Des, NulSym, Exp)
+            GenQuadOtok (tokno, BecomesOp, Des, NulSym, Exp, TRUE,
+                         tokno, destok, exptok)
          END
       ELSIF GetMode(Des)=LeftValue
       THEN
@@ -2622,7 +2683,8 @@ BEGIN
             GenQuad (XIndrOp, Des, GetSType (Des), doVal (GetSType (Des), Exp))
          END
       ELSE
-         GenQuad (BecomesOp, Des, NulSym, Exp)
+         GenQuadOtok (tokno, BecomesOp, Des, NulSym, Exp, TRUE,
+                      tokno, destok, exptok)
       END
    END
 END MoveWithMode ;
@@ -2822,16 +2884,18 @@ VAR
    r, w,
    t, f,
    Array,
-   Des, Exp: CARDINAL ;
+   Des, Exp      : CARDINAL ;
+   combinedtok,
+   destok, exptok: CARDINAL ;
 BEGIN
    DisplayStack ;
    IF IsBoolean (1)
    THEN
       PopBool (t, f) ;
       PopT (Des) ;
-      (* Conditional Boolean Assignment *)
+      (* Conditional Boolean Assignment.  *)
       BackPatch (t, NextQuad) ;
-      IF GetMode (Des)=RightValue
+      IF GetMode (Des) = RightValue
       THEN
          GenQuadO (becomesTokNo, BecomesOp, Des, NulSym, True, checkOverflow)
       ELSE
@@ -2848,7 +2912,7 @@ BEGIN
          GenQuad (XIndrOp, Des, Boolean, False)
       END
    ELSE
-      PopTrw (Exp, r) ;
+      PopTrwtok (Exp, r, exptok) ;
       MarkAsRead (r) ;
       IF Exp = NulSym
       THEN
@@ -2856,21 +2920,22 @@ BEGIN
          FlushErrors
       END ;
       Array := OperandA (1) ;
-      PopTrw (Des, w) ;
+      PopTrwtok (Des, w, destok) ;
       MarkAsWrite (w) ;
       CheckCompatibleWithBecomes (Des) ;
+      combinedtok := MakeVirtualTok (becomesTokNo, destok, exptok) ;
       IF (GetSType (Des) # NulSym) AND (NOT IsSet (GetDType (Des)))
       THEN
          (* tell code generator to test runtime values of assignment so ensure we
             catch overflow and underflow *)
-         BuildRange (InitAssignmentRangeCheck (becomesTokNo, Des, Exp))
+         BuildRange (InitAssignmentRangeCheck (combinedtok, Des, Exp))
       END ;
       IF checkTypes
       THEN
          CheckBecomesMeta (Des, Exp)
       END ;
       (* Traditional Assignment *)
-      MoveWithMode (becomesTokNo, Des, Exp, Array) ;
+      MoveWithMode (becomesTokNo, Des, Exp, Array, destok, exptok) ;
       IF checkTypes
       THEN
          IF (CannotCheckTypeInPass3 (Des) OR CannotCheckTypeInPass3 (Exp))
@@ -2878,7 +2943,7 @@ BEGIN
             (* we must do this after the assignment to allow the Designator to be
                resolved (if it is a constant) before the type checking is done *)
             (* prompt post pass 3 to check the assignment once all types are resolved *)
-            BuildRange (InitTypesAssignmentCheck (becomesTokNo, Des, Exp))
+            BuildRange (InitTypesAssignmentCheck (combinedtok, Des, Exp))
          END ;
          CheckAssignCompatible (Des, Exp)
       END
@@ -4502,10 +4567,6 @@ BEGIN
    IF IsFunc
    THEN
       (* ReturnVar - will have the type of the procedure *)
-      (* it would be neat to allow constant parameters
-         to builtins to always be evaluated at compile
-         time --fixme--
-      *)
       ReturnVar := MakeTemporary (tokno, AreConstant(ParamConstant)) ;
       PutVar(ReturnVar, GetSType(Proc)) ;
       GenQuadO(tokno, FunctValueOp, ReturnVar, NulSym, Proc, TRUE) ;
@@ -11389,6 +11450,7 @@ BEGIN
       ELSE
          OldPos := OperatorPos ;
          OperatorPos := MakeVirtualTok (OperatorPos, leftpos, rightpos) ;
+         (*
          IF checkTypes
          THEN
             CheckExpressionCompatible (lefttype, righttype) ;
@@ -11396,6 +11458,11 @@ BEGIN
             THEN
                BuildRange (InitTypesExpressionCheck (OperatorPos, left, right))
             END
+         END ;
+         *)
+         IF checkTypes
+         THEN
+            BuildRange (InitTypesExpressionCheck (OperatorPos, left, right))
          END ;
          value := MakeTemporaryFromExpressions (OperatorPos,
                                                 right, left,
@@ -11417,7 +11484,8 @@ BEGIN
             WarnStringAt (s, OperatorPos) ;
             (* MetaErrorT1 (GetDeclaredMod (t), 'in binary with a {%1a}', t) *)
          END ;
-         GenQuadO (OperatorPos, MakeOp (NewOp), value, left, right, checkOverflow)
+         GenQuadOtok (OperatorPos, MakeOp (NewOp), value, left, right, checkOverflow,
+                      OperatorPos, leftpos, rightpos)
       END ;
       PushTFtok (value, GetSType (value), OperatorPos)
    END
@@ -11966,6 +12034,50 @@ PROCEDURE GenQuad (Operation: QuadOperator;
 BEGIN
    GenQuadO (UnknownTokenNo, Operation, Op1, Op2, Op3, TRUE)
 END GenQuad ;
+
+
+(*
+   GenQuadOtok - generate a quadruple with Operation, Op1, Op2, Op3, overflow.
+*)
+
+PROCEDURE GenQuadOtok (TokPos: CARDINAL;
+                       Operation: QuadOperator;
+                       Op1, Op2, Op3: CARDINAL; overflow: BOOLEAN;
+                       Op1Pos, Op2Pos, Op3Pos: CARDINAL) ;
+VAR
+   f: QuadFrame ;
+BEGIN
+   (* WriteString('Potential Quad: ') ; *)
+   IF QuadrupleGeneration
+   THEN
+      IF NextQuad # Head
+      THEN
+         f := GetQF (NextQuad-1) ;
+         f^.Next := NextQuad
+      END ;
+      PutQuadO (NextQuad, Operation, Op1, Op2, Op3, overflow) ;
+      f := GetQF (NextQuad) ;
+      WITH f^ DO
+         Next := 0 ;
+         LineNo := GetLineNo () ;
+         IF TokPos = UnknownTokenNo
+         THEN
+            TokenNo := GetTokenNo ()
+         ELSE
+            TokenNo := TokPos
+         END ;
+         op1pos := Op1Pos ;
+         op2pos := Op2Pos ;
+         op3pos := Op3Pos
+      END ;
+      IF NextQuad=BreakAtQuad
+      THEN
+         stop
+      END ;
+      (* DisplayQuad(NextQuad) ; *)
+      NewQuad (NextQuad)
+   END
+END GenQuadOtok ;
 
 
 (*

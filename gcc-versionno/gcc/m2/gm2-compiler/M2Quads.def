@@ -435,6 +435,28 @@ PROCEDURE GetQuad (QuadNo: CARDINAL;
                    VAR Op: QuadOperator;
                    VAR Oper1, Oper2, Oper3: CARDINAL) ;
 
+
+(*
+   GetQuadtok - returns the Quadruple QuadNo.
+*)
+
+PROCEDURE GetQuadtok (QuadNo: CARDINAL;
+                      VAR Op: QuadOperator;
+                      VAR Oper1, Oper2, Oper3: CARDINAL;
+                      VAR Op1Pos, Op2Pos, Op3Pos: CARDINAL) ;
+
+
+(*
+   GetQuadOtok - returns the Quadruple QuadNo.
+*)
+
+PROCEDURE GetQuadOtok (QuadNo: CARDINAL;
+                       VAR tok: CARDINAL;
+                       VAR Op: QuadOperator;
+                       VAR Oper1, Oper2, Oper3: CARDINAL;
+                       VAR Op1Pos, Op2Pos, Op3Pos: CARDINAL) ;
+
+
 (*
    PutQuad - overwrites a quadruple QuadNo with Op, Oper1, Oper2, Oper3
 *)

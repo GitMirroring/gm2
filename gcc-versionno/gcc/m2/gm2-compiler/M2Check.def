@@ -51,4 +51,13 @@ PROCEDURE AssignmentTypeCompatible (token: CARDINAL; format: ARRAY OF CHAR;
                                     des, expr: CARDINAL) : BOOLEAN ;
 
 
+(*
+   ExpressionTypeCompatible - returns TRUE if the expressions, left and right,
+                              are expression compatible.
+*)
+
+PROCEDURE ExpressionTypeCompatible (token: CARDINAL; format: ARRAY OF CHAR;
+                                    left, right: CARDINAL) : BOOLEAN ;
+
+
 END M2Check.

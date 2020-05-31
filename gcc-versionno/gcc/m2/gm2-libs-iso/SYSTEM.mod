@@ -149,9 +149,9 @@ BEGIN
       i := ShiftCount DIV BitsPerBitset ;
       a := ADR(s[i]) ;
       j := h-i ;
-      a := memcpy(ADR(d), a, j*SIZE(BITSET)) ;
+      a := memcpy(ADR(d), a, j * VAL (INTEGER, SIZE (BITSET))) ;
       a := ADR(d[j]) ;
-      a := memset(a, 0, i*SIZE(BITSET))
+      a := memset(a, 0, i * VAL (INTEGER, SIZE (BITSET)))
    ELSE
       i := 0 ;
       WHILE i<h DO

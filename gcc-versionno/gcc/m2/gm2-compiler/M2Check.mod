@@ -33,7 +33,7 @@ IMPLEMENTATION MODULE M2Check ;
 *)
 
 FROM M2System IMPORT IsSystemType, IsGenericSystemType, IsSameSize, IsComplexN ;
-FROM M2Base IMPORT IsParameterCompatible, IsAssignmentCompatible, IsExpressionCompatible, IsBaseType, IsMathType, ZType, CType, RType, IsAComplexType ;
+FROM M2Base IMPORT IsParameterCompatible, IsAssignmentCompatible, IsExpressionCompatible, IsBaseType, IsMathType, ZType, CType, RType, IsComplexType ;
 FROM Indexing IMPORT Index, InitIndex, GetIndice, PutIndice, KillIndex, HighIndice, LowIndice, IncludeIndiceIntoIndex ;
 FROM M2Error IMPORT Error, InternalError, NewError, ChainError, ErrorString ;
 FROM M2MetaError IMPORT MetaErrorStringT2, MetaErrorStringT3, MetaErrorStringT4, MetaString2, MetaString3, MetaString4 ;
@@ -434,7 +434,7 @@ END checkPair ;
 
 PROCEDURE useBaseCheck (sym: CARDINAL) : BOOLEAN ;
 BEGIN
-   RETURN IsBaseType (sym) OR IsSystemType (sym) OR IsMathType (sym)
+   RETURN IsBaseType (sym) OR IsSystemType (sym) OR IsMathType (sym) OR IsComplexType (sym)
 END useBaseCheck ;
 
 
@@ -463,7 +463,9 @@ END checkBaseTypeEquivalence ;
 
 PROCEDURE IsTyped (sym: CARDINAL) : BOOLEAN ;
 BEGIN
-   RETURN IsVar (sym) OR IsVar (sym) OR IsParameter (sym) OR (IsConst (sym) AND IsConstructor (sym)) OR IsParameter (sym)
+   RETURN IsVar (sym) OR IsVar (sym) OR IsParameter (sym) OR
+          (IsConst (sym) AND IsConstructor (sym)) OR IsParameter (sym) OR
+          (IsConst (sym) AND (GetType (sym) # NulSym))
 END IsTyped ;
 
 
@@ -561,7 +563,7 @@ BEGIN
    THEN
       sym := SkipType (GetType (sym))
    END ;
-   IF (zrc = CType) AND (IsComplexN (sym) OR IsAComplexType (sym))
+   IF (zrc = CType) AND (IsComplexN (sym) OR IsComplexType (sym))
    THEN
       RETURN TRUE
    END ;
@@ -1477,6 +1479,44 @@ BEGIN
       RETURN FALSE
    END
 END ParameterTypeCompatible ;
+
+
+(*
+   ExpressionTypeCompatible - returns TRUE if the expressions, left and right,
+                              are expression compatible.
+*)
+
+PROCEDURE ExpressionTypeCompatible (token: CARDINAL; format: ARRAY OF CHAR;
+                                    left, right: CARDINAL) : BOOLEAN ;
+VAR
+   tinfo: tInfo ;
+BEGIN
+   tinfo := newtInfo () ;
+   tinfo^.format := collapseString (format) ;
+   tinfo^.token := token ;
+   tinfo^.kind := expression ;
+   tinfo^.actual := NulSym ;
+   tinfo^.formal := NulSym ;
+   tinfo^.procedure := NulSym ;
+   tinfo^.nth := 0 ;
+   tinfo^.isvar := FALSE ;
+   tinfo^.error := NIL ;
+   tinfo^.left := left ;
+   tinfo^.right := right ;
+   tinfo^.checkFunc := determineCompatible ;
+   tinfo^.visited := InitIndex (1) ;
+   tinfo^.resolved := InitIndex (1) ;
+   tinfo^.unresolved := InitIndex (1) ;
+   include (tinfo^.unresolved, left, right, unknown) ;
+   IF doCheck (tinfo)
+   THEN
+      deconstruct (tinfo) ;
+      RETURN TRUE
+   ELSE
+      deconstruct (tinfo) ;
+      RETURN FALSE
+   END
+END ExpressionTypeCompatible ;
 
 
 (*

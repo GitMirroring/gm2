@@ -19,16 +19,16 @@ MODULE testsize ;
 
 FROM SYSTEM IMPORT SIZE, ADDRESS ;
 
-PROCEDURE func (size : INTEGER) ;
+PROCEDURE func (size : CARDINAL) ;
 BEGIN
-   
+
 END func ;
 
 
 VAR
-   n: INTEGER ;
+   n: CARDINAL ;
    a: ADDRESS ;
 BEGIN
    n := 5 ;
-   func(n*SIZE(REAL))
+   func (n*SIZE(REAL))
 END testsize.

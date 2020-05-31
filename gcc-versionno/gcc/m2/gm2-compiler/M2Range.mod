@@ -78,10 +78,10 @@ FROM M2GenGCC IMPORT GetHighFromUnbounded, StringToChar, LValueToGenericPtr, ZCo
 FROM M2System IMPORT Address, Word, Loc, Byte, IsWordN, IsRealN, IsComplexN ;
 FROM FormatStrings IMPORT Sprintf0, Sprintf1, Sprintf2 ;
 
-FROM M2Check IMPORT ParameterTypeCompatible ;
+FROM M2Check IMPORT ParameterTypeCompatible, ExpressionTypeCompatible ;
 
 FROM M2Base IMPORT Nil, IsRealType, GetBaseTypeMinMax,
-                   Cardinal, Integer, ZType, IsAComplexType,
+                   Cardinal, Integer, ZType, IsComplexType,
                    IsAssignmentCompatible,
                    IsExpressionCompatible,
                    IsParameterCompatible,
@@ -323,6 +323,21 @@ END FirstMention ;
 
 
 (*
+   Mentioned - returns whether this error has been been reported.
+*)
+
+PROCEDURE Mentioned (r: CARDINAL) : BOOLEAN ;
+VAR
+   p: Range ;
+BEGIN
+   p := GetIndice(RangeIndex, r) ;
+   WITH p^ DO
+      RETURN NOT firstmention
+   END
+END Mentioned ;
+
+
+(*
    PutRange - initializes contents of, p, to
               d, e and their lowest types.
               It also fills in the current token no
@@ -365,7 +380,7 @@ END chooseTokenPos ;
                    unknown at this point.
 *)
 
-PROCEDURE PutRangeNoLow (tokenpos: CARDINAL; p: Range; t: TypeOfRange; d, e: CARDINAL) : Range ;
+PROCEDURE PutRangeNoLow (tokpos: CARDINAL; p: Range; t: TypeOfRange; d, e: CARDINAL) : Range ;
 BEGIN
    WITH p^ DO
       type           := t ;
@@ -374,7 +389,7 @@ BEGIN
       desLowestType  := NulSym ;
       exprLowestType := NulSym ;
       isLeftValue    := FALSE ;
-      tokenpos       := chooseTokenPos (tokenpos)
+      tokenNo        := chooseTokenPos (tokpos)
    END ;
    RETURN( p )
 END PutRangeNoLow ;
@@ -387,7 +402,7 @@ END PutRangeNoLow ;
                      and returns, p.
 *)
 
-PROCEDURE PutRangePointer (tokenpos: CARDINAL;
+PROCEDURE PutRangePointer (tokpos: CARDINAL;
                            p: Range; d: CARDINAL; isLeft: BOOLEAN) : Range ;
 BEGIN
    WITH p^ DO
@@ -397,7 +412,7 @@ BEGIN
       desLowestType  := GetLowestType(GetType(d)) ;
       exprLowestType := NulSym ;
       isLeftValue    := isLeft ;
-      tokenNo        := tokenpos
+      tokenNo        := tokpos
    END ;
    RETURN( p )
 END PutRangePointer ;
@@ -674,9 +689,9 @@ VAR
    p: Range ;
    r: CARDINAL ;
 BEGIN
-   r := InitRange() ;
-   p := PutRangeNoLow(GetTokenNo (), GetIndice(RangeIndex, r), rotate, d, e) ;
-   RETURN( r )
+   r := InitRange () ;
+   p := PutRangeNoLow (GetTokenNo (), GetIndice (RangeIndex, r), rotate, d, e) ;
+   RETURN r
 END InitRotateCheck ;
 
 
@@ -727,13 +742,13 @@ BEGIN
       type           := t ;
       des            := formal ;
       expr           := actual ;
-      desLowestType  := GetLowestType(des) ;
-      exprLowestType := GetLowestType(expr) ;
+      desLowestType  := GetLowestType (des) ;
+      exprLowestType := GetLowestType (expr) ;
       procedure      := proc ;
       paramNo        := i ;
       dimension      := i ;
       isLeftValue    := FALSE ;
-      tokenNo        := GetTokenNo()
+      tokenNo        := GetTokenNo ()
    END ;
    RETURN( p )
 END PutRangeParamAssign ;
@@ -750,9 +765,9 @@ VAR
    p: Range ;
    r: CARDINAL ;
 BEGIN
-   r := InitRange() ;
-   p := PutRangeParamAssign(GetIndice(RangeIndex, r), paramassign, proc, i, formal, actual) ;
-   RETURN( r )
+   r := InitRange () ;
+   p := PutRangeParamAssign (GetIndice (RangeIndex, r), paramassign, proc, i, formal, actual) ;
+   RETURN r
 END InitParameterRangeCheck ;
 
 
@@ -803,7 +818,7 @@ VAR
    r: CARDINAL ;
 BEGIN
    r := InitRange () ;
-   p := PutRange (GetTokenNo(), GetIndice (RangeIndex, r), forloopto, d, e) ;
+   p := PutRange (GetTokenNo (), GetIndice (RangeIndex, r), forloopto, d, e) ;
    RETURN r
 END InitForLoopToRangeCheck ;
 
@@ -821,7 +836,7 @@ VAR
    p: Range ;
    r: CARDINAL ;
 BEGIN
-   r := InitRange() ;
+   r := InitRange () ;
    p := PutRange (GetTokenNo (), GetIndice (RangeIndex, r), forloopend, d, e) ;
    RETURN r
 END InitForLoopEndRangeCheck ;
@@ -839,7 +854,7 @@ VAR
 BEGIN
    r := InitRange () ;
    p := PutRangePointer (tokno, GetIndice (RangeIndex, r), d, isLeft) ;
-   RETURN( r )
+   RETURN r
 END InitPointerRangeCheck ;
 
 
@@ -936,7 +951,7 @@ VAR
    p: Range ;
    r: CARDINAL ;
 BEGIN
-   r := InitRange() ;
+   r := InitRange () ;
    p := PutRangeUnary (tokno, GetIndice (RangeIndex, r), wholezerorem, d, e) ;
    RETURN r
 END InitWholeZeroRemainderCheck ;
@@ -952,19 +967,19 @@ VAR
 BEGIN
    p := GetIndice(RangeIndex, r) ;
    WITH p^ DO
-      TryDeclareConstant(tokenno, des) ;  (* use quad tokenno, rather than the range tokenNo *)
-      IF GccKnowsAbout(des) AND IsConst(des)
+      TryDeclareConstant (tokenno, des) ;  (* use quad tokenno, rather than the range tokenNo *)
+      IF GccKnowsAbout (des) AND IsConst (des)
       THEN
-         PushValue(des) ;
-         PushValue(Nil) ;
-         IF Equ(tokenno)
+         PushValue (des) ;
+         PushValue (Nil) ;
+         IF Equ (tokenno)
          THEN
-            MetaErrorT1(tokenNo,
-                        'attempting to dereference a pointer {%1Wa} whose value will be NIL',
-                        des) ;
-            PutQuad(q, ErrorOp, NulSym, NulSym, r)
+            MetaErrorT1 (tokenNo,
+                         'attempting to dereference a pointer {%1Wa} whose value will be NIL',
+                         des) ;
+            PutQuad (q, ErrorOp, NulSym, NulSym, r)
          ELSE
-            SubQuad(q)
+            SubQuad (q)
          END
       END
    END
@@ -986,7 +1001,7 @@ BEGIN
       (NOT IsArray(t)) AND (NOT IsRecord(t)) AND
       (NOT IsRecord(t)) AND (NOT IsUnbounded(t)) AND
       (NOT IsProcType(t)) AND (NOT IsRealType(t)) AND
-      (NOT IsRealN(t)) AND (NOT IsAComplexType(t)) AND
+      (NOT IsRealN(t)) AND (NOT IsComplexType(t)) AND
       (NOT IsComplexN(t)) AND
       (t#Address) AND (NOT IsSet(t)) AND
       (t#Word) AND (t#Loc) AND (t#Byte) AND (NOT IsWordN(t))
@@ -1598,17 +1613,23 @@ END FoldTypeParam ;
    FoldTypeExpr -
 *)
 
-PROCEDURE FoldTypeExpr (q: CARDINAL; tokenNo: CARDINAL; des, expr: CARDINAL; r: CARDINAL) ;
+PROCEDURE FoldTypeExpr (q: CARDINAL; tokenNo: CARDINAL; left, right: CARDINAL; r: CARDINAL) ;
 BEGIN
-   IF IsExpressionCompatible(GetType(des), GetType(expr))
+   IF NOT Mentioned (r)
    THEN
-      SubQuad(q)
-   ELSE
-      IF FirstMention(r)
+      IF ExpressionTypeCompatible (tokenNo,
+                                   'expression of type {%1Etad} is incompatible with type {%2tad}',
+                                   left, right)
+      (* IsExpressionCompatible(GetType(des), GetType(expr)) *)
       THEN
-         MetaErrorT2(tokenNo,
-                     'expression of type {%1Etad} is incompatible with type {%2tad}',
-                     des, expr)
+         SubQuad(q)
+      ELSE
+         IF FirstMention (r)
+         THEN
+            MetaErrorT2 (tokenNo,
+                         'expression of type {%1Etad} is incompatible with type {%2tad}',
+                         left, right)
+         END
       END
       (* FlushErrors *)
    END
@@ -1678,16 +1699,22 @@ END CodeTypeParam ;
    CodeTypeExpr -
 *)
 
-PROCEDURE CodeTypeExpr (tokenNo: CARDINAL; des, expr: CARDINAL; r: CARDINAL) ;
+PROCEDURE CodeTypeExpr (tokenNo: CARDINAL; left, right: CARDINAL; r: CARDINAL) ;
 BEGIN
-   IF NOT IsExpressionCompatible(GetType(des), GetType(expr))
+   IF NOT Mentioned (r)
    THEN
-      IF FirstMention(r)
+      IF NOT ExpressionTypeCompatible (tokenNo,
+                                       'expression of type {%1Etad} is incompatible with type {%2tad}',
+                                       left, right)
       THEN
-         MetaErrorT2(tokenNo,
-                     'expression of type {%1Etad} is incompatible with type {%2tad}',
-                     des, expr) ;
-         (* FlushErrors *)
+         (* IF NOT IsExpressionCompatible(GetType(des), GetType(expr))  *)
+         IF FirstMention(r)
+         THEN
+            MetaErrorT2 (tokenNo,
+                         'expression of type {%1Etad} is incompatible with type {%2tad}',
+                         left, right)
+            (* FlushErrors *)
+         END
       END
    END
 END CodeTypeExpr ;

@@ -43,7 +43,7 @@ FROM M2System IMPORT IsPseudoSystemFunctionConstExpression ;
 
 FROM M2Base IMPORT MixTypes,
                    ZType, RType, Char, Boolean, Val, Max, Min, Convert,
-                   IsPseudoBaseFunction, IsRealType, IsAComplexType, IsOrdinalType ;
+                   IsPseudoBaseFunction, IsRealType, IsComplexType, IsOrdinalType ;
 
 FROM M2Reserved IMPORT PlusTok, MinusTok, TimesTok, DivTok, ModTok,
                        DivideTok, RemTok,
@@ -1342,7 +1342,7 @@ BEGIN
    ELSIF IsRealType(type)
    THEN
       RETURN( rtype )
-   ELSIF IsAComplexType(type)
+   ELSIF IsComplexType(type)
    THEN
       RETURN( ctype )
    ELSIF IsOrdinalType(type)

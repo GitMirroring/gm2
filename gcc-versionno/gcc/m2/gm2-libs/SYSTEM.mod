@@ -143,22 +143,22 @@ VAR
    j, i, h: INTEGER ;
    a      : ADDRESS ;
 BEGIN
-   h := HIGH(s)+1 ;
-   IF ShiftCount MOD BitsPerBitset=0
+   h := HIGH (s) + 1 ;
+   IF ShiftCount MOD BitsPerBitset = 0
    THEN
       i := ShiftCount DIV BitsPerBitset ;
-      a := ADR(s[i]) ;
+      a := ADR (s[i]) ;
       j := h-i ;
-      a := memcpy(ADR(d), a, j*SIZE(BITSET)) ;
-      a := ADR(d[j]) ;
-      a := memset(a, 0, i*SIZE(BITSET))
+      a := memcpy (ADR (d), a, j * VAL (INTEGER, SIZE (BITSET))) ;
+      a := ADR (d[j]) ;
+      a := memset (a, 0, i * VAL (INTEGER, SIZE (BITSET)))
    ELSE
       i := 0 ;
       WHILE i<h DO
          lo := SHIFT(s[i], BitsPerBitset - (ShiftCount MOD BitsPerBitset)) ;
          hi := SHIFT(s[i], -(ShiftCount MOD BitsPerBitset)) ;
          d[i] := BITSET{} ;
-         j := i - VAL(INTEGER, ShiftCount DIV BitsPerBitset) ;
+         j := i - VAL (INTEGER, ShiftCount DIV BitsPerBitset) ;
          IF j>=0
          THEN
             d[j] := d[j] + hi ;
