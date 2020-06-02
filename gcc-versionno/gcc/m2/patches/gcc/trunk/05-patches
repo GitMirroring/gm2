@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/cp/g++spec.c	2019-12-17 12:57:29.000000000 +0000
-+++ gcc-versionno/gcc/cp/g++spec.c	2019-12-17 12:58:42.132198864 +0000
+--- /home/gaius/GM2/graft-combine/gcc-repro//gcc/cp/g++spec.c	2020-06-01 23:56:07.240445410 +0100
++++ /home/gaius/GM2/graft-combine/gm2-floppsie//gcc/cp/g++spec.c	2020-06-01 20:47:05.097545562 +0100
 @@ -403,3 +403,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

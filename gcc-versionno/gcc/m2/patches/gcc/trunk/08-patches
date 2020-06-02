@@ -1,6 +1,6 @@
---- gcc-versionno-orig/Makefile.def	2019-12-17 12:58:11.000000000 +0000
-+++ gcc-versionno/Makefile.def	2019-12-17 12:58:42.188198584 +0000
-@@ -169,6 +169,7 @@
+--- /home/gaius/GM2/graft-combine/gcc-repro//Makefile.def	2020-06-01 23:56:05.224487433 +0100
++++ /home/gaius/GM2/graft-combine/gm2-floppsie//Makefile.def	2020-06-01 20:47:04.173552428 +0100
+@@ -171,6 +171,7 @@
  target_modules = { module= zlib; };
  target_modules = { module= rda; };
  target_modules = { module= libada; };
@@ -8,7 +8,7 @@
  target_modules = { module= libgomp; bootstrap= true; lib_path=.libs; };
  target_modules = { module= libitm; lib_path=.libs; };
  target_modules = { module= libatomic; lib_path=.libs; };
-@@ -287,6 +288,8 @@
+@@ -289,6 +290,8 @@
  flags_to_pass = { flag= GOCFLAGS_FOR_TARGET ; };
  flags_to_pass = { flag= GDC_FOR_TARGET ; };
  flags_to_pass = { flag= GDCFLAGS_FOR_TARGET ; };
@@ -17,7 +17,7 @@
  flags_to_pass = { flag= LD_FOR_TARGET ; };
  flags_to_pass = { flag= LIPO_FOR_TARGET ; };
  flags_to_pass = { flag= LDFLAGS_FOR_TARGET ; };
-@@ -622,6 +625,7 @@
+@@ -638,6 +641,7 @@
  languages = { language=go;	gcc-check-target=check-go;
  				lib-check-target=check-target-libgo;
  				lib-check-target=check-gotools; };

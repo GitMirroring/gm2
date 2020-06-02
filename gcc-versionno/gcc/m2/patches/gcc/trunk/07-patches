@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/gcc.h	2019-12-17 12:52:58.000000000 +0000
-+++ gcc-versionno/gcc/gcc.h	2019-12-18 02:37:31.641821809 +0000
+--- /home/gaius/GM2/graft-combine/gcc-repro//gcc/gcc.h	2020-06-01 23:56:07.448441079 +0100
++++ /home/gaius/GM2/graft-combine/gm2-floppsie//gcc/gcc.h	2020-06-01 20:47:05.277544223 +0100
 @@ -73,9 +73,28 @@
  extern int do_spec (const char *);
  extern void record_temp_file (const char *, int, int);

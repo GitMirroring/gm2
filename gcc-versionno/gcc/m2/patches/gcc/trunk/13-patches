@@ -1,11 +1,12 @@
---- gcc-versionno-orig/gcc/d/d-spec.cc	2019-12-17 12:52:56.000000000 +0000
-+++ gcc-versionno/gcc/d/d-spec.cc	2019-12-17 12:58:42.316197941 +0000
-@@ -514,3 +514,10 @@
+--- /home/gaius/GM2/graft-combine/gcc-repro//gcc/brig/brigspec.c	2020-06-01 23:56:06.260465828 +0100
++++ /home/gaius/GM2/graft-combine/gm2-floppsie//gcc/brig/brigspec.c	2020-06-01 20:47:04.657548831 +0100
+@@ -134,3 +134,11 @@
+ /* Number of extra output files that lang_specific_pre_link may generate.  */
  
- int lang_specific_extra_outfiles = 0;  /* Not used for D.  */
- 
-+/* lang_register_spec_functions register the D associated spec
-+   functions.  Not used for D.  */
+ int lang_specific_extra_outfiles = 0; /* Not used for Brig.  */
++
++/* lang_register_spec_functions register the Brig associated spec
++   functions.  Not used for Brig.  */
 +
 +void
 +lang_register_spec_functions (void)
