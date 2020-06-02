@@ -1,5 +1,5 @@
---- gcc-6.4.0-orig/gcc/gcc.c	2017-07-24 16:03:41.289357730 +0100
-+++ gcc-6.4.0/gcc/gcc.c	2017-07-24 16:23:05.637928450 +0100
+--- /home/gaius/GM2/graft-combine/gcc-repro//gcc/gcc.c	2020-06-02 15:51:21.258343100 +0100
++++ /home/gaius/GM2/graft-combine/gm2-floppsie//gcc/gcc.c	2020-06-02 14:16:20.099447575 +0100
 @@ -299,6 +299,10 @@
  static const char *cross_compile = "0";
  #endif
@@ -107,7 +107,7 @@
  /* Handle an option DECODED that is unknown to the option-processing
     machinery.  */
  
-@@ -4004,33 +4076,7 @@
+@@ -4005,33 +4077,7 @@
        break;
  
      case OPT_B:
@@ -142,7 +142,7 @@
        validated = true;
        break;
  
-@@ -5928,6 +5974,33 @@
+@@ -5929,6 +5975,33 @@
    return 0;
  }
  
@@ -176,7 +176,7 @@
  /* Look up a spec function.  */
  
  static const struct spec_function *
-@@ -5939,6 +6012,11 @@
+@@ -5940,6 +6013,11 @@
      if (strcmp (sf->name, name) == 0)
        return sf;
  
@@ -188,7 +188,7 @@
    return NULL;
  }
  
-@@ -7381,6 +7459,8 @@
+@@ -7382,6 +7460,8 @@
  			   accel_dir_suffix, dir_separator_str, NULL);
    just_machine_suffix = concat (spec_machine, dir_separator_str, NULL);
  
@@ -197,7 +197,7 @@
    specs_file = find_a_file (&startfile_prefixes, "specs", R_OK, true);
    /* Read the specs file unless it is a default one.  */
    if (specs_file != 0 && strcmp (specs_file, "specs"))
-@@ -8173,7 +8253,8 @@
+@@ -8174,7 +8254,8 @@
  
    /* Run ld to link all the compiler output files.  */
  
@@ -207,7 +207,7 @@
      {
        int tmp = execution_count;
  
-@@ -8240,7 +8321,7 @@
+@@ -8241,7 +8322,7 @@
    /* If options said don't run linker,
       complain about input files to be given to the linker.  */
  

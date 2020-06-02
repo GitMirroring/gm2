@@ -1,5 +1,5 @@
---- gcc-6.4.0-orig/Makefile.tpl	2017-07-24 16:03:40.557367730 +0100
-+++ gcc-6.4.0/Makefile.tpl	2017-07-24 16:23:05.661928996 +0100
+--- /home/gaius/GM2/graft-combine/gcc-repro//Makefile.tpl	2020-06-02 15:51:19.878351664 +0100
++++ /home/gaius/GM2/graft-combine/gm2-floppsie//Makefile.tpl	2020-06-02 14:16:19.047455039 +0100
 @@ -160,6 +160,7 @@
  	GFORTRAN="$(GFORTRAN_FOR_BUILD)"; export GFORTRAN; \
  	GOC="$(GOC_FOR_BUILD)"; export GOC; \

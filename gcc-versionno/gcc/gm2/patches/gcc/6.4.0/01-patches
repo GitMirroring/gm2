@@ -1,5 +1,5 @@
---- gcc-6.4.0-orig/configure	2017-07-24 16:03:40.553367784 +0100
-+++ gcc-6.4.0/configure	2017-07-24 16:23:05.629928268 +0100
+--- /home/gaius/GM2/graft-combine/gcc-repro//configure	2020-06-02 15:51:19.922351391 +0100
++++ /home/gaius/GM2/graft-combine/gm2-floppsie//configure	2020-06-02 14:16:19.087454756 +0100
 @@ -581,6 +581,7 @@
  DLLTOOL_FOR_TARGET
  AS_FOR_TARGET
