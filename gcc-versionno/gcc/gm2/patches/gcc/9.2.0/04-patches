@@ -1,5 +1,12 @@
---- gcc-versionno-orig/gcc/c-family/cppspec.c	2019-01-01 12:31:55.000000000 +0000
-+++ gcc-versionno/gcc/c-family/cppspec.c	2019-07-09 01:21:44.956155502 +0100
+--- /home/gaius/GM2/graft-combine/gcc-repro//gcc/c-family/cppspec.c	2020-06-01 23:56:06.280465412 +0100
++++ /home/gaius/GM2/graft-combine/gm2-floppsie//gcc/c-family/cppspec.c	2020-06-02 12:24:24.051184716 +0100
+@@ -1,5 +1,5 @@
+ /* Specific flags and argument handling of the C preprocessor.
+-   Copyright (C) 1999-2020 Free Software Foundation, Inc.
++   Copyright (C) 1999-2019 Free Software Foundation, Inc.
+ 
+ This file is part of GCC.
+ 
 @@ -198,3 +198,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */
