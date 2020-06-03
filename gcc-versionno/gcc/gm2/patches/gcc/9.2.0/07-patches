@@ -1,21 +1,6 @@
---- /home/gaius/GM2/graft-combine/gcc-repro//gcc/gcc.h	2020-06-01 23:56:07.448441079 +0100
-+++ /home/gaius/GM2/graft-combine/gm2-floppsie//gcc/gcc.h	2020-06-02 12:24:27.475162774 +0100
-@@ -1,5 +1,5 @@
- /* Header file for modules that link with gcc.c
--   Copyright (C) 1999-2020 Free Software Foundation, Inc.
-+   Copyright (C) 1999-2019 Free Software Foundation, Inc.
- 
- This file is part of GCC.
- 
-@@ -51,7 +51,6 @@
-   void do_spec_on_infiles () const;
-   void maybe_run_linker (const char *argv0) const;
-   void final_actions () const;
--  void detect_jobserver () const;
-   int get_exit_code () const;
- 
-  private:
-@@ -73,9 +72,17 @@
+--- gcc-9.2.0.orig/gcc/gcc.h	2020-06-03 22:32:48.250900050 +0100
++++ gcc-9.2.0/gcc/gcc.h	2020-06-03 22:32:56.086802212 +0100
+@@ -72,9 +72,17 @@
  extern int do_spec (const char *);
  extern void record_temp_file (const char *, int, int);
  extern void set_input (const char *);
@@ -33,7 +18,7 @@
  /* Called before processing to change/add/remove arguments.  */
  extern void lang_specific_driver (struct cl_decoded_option **,
  				  unsigned int *, int *);
-@@ -97,4 +104,8 @@
+@@ -96,4 +104,8 @@
  					      void *user_data),
  				   void *user_data);
  

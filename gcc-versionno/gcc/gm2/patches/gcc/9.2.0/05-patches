@@ -1,12 +1,5 @@
---- /home/gaius/GM2/graft-combine/gcc-repro//gcc/cp/g++spec.c	2020-06-01 23:56:07.240445410 +0100
-+++ /home/gaius/GM2/graft-combine/gm2-floppsie//gcc/cp/g++spec.c	2020-06-02 12:24:26.331170106 +0100
-@@ -1,5 +1,5 @@
- /* Specific flags and argument handling of the C++ front end.
--   Copyright (C) 1996-2020 Free Software Foundation, Inc.
-+   Copyright (C) 1996-2019 Free Software Foundation, Inc.
- 
- This file is part of GCC.
- 
+--- gcc-9.2.0.orig/gcc/cp/g++spec.c	2020-06-03 22:32:48.014902996 +0100
++++ gcc-9.2.0/gcc/cp/g++spec.c	2020-06-03 22:32:55.218813050 +0100
 @@ -403,3 +403,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

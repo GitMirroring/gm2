@@ -1,12 +1,5 @@
---- /home/gaius/GM2/graft-combine/gcc-repro//gcc/go/gospec.c	2020-06-01 23:56:07.504439913 +0100
-+++ /home/gaius/GM2/graft-combine/gm2-floppsie//gcc/go/gospec.c	2020-06-02 12:24:27.847160390 +0100
-@@ -1,5 +1,5 @@
- /* gospec.c -- Specific flags and argument handling of the gcc Go front end.
--   Copyright (C) 2009-2020 Free Software Foundation, Inc.
-+   Copyright (C) 2009-2019 Free Software Foundation, Inc.
- 
- This file is part of GCC.
- 
+--- gcc-9.2.0.orig/gcc/go/gospec.c	2020-06-03 22:32:48.310899300 +0100
++++ gcc-9.2.0/gcc/go/gospec.c	2020-06-03 22:32:56.254800115 +0100
 @@ -440,3 +440,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

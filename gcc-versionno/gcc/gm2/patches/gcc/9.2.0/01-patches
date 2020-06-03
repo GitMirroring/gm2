@@ -1,5 +1,5 @@
---- /home/gaius/GM2/graft-combine/gcc-repro//configure	2020-06-01 23:56:05.260486682 +0100
-+++ /home/gaius/GM2/graft-combine/gm2-floppsie//configure	2020-06-02 12:24:21.595200447 +0100
+--- gcc-9.2.0.orig/configure	2020-06-03 22:32:46.926916581 +0100
++++ gcc-9.2.0/configure	2020-06-03 22:32:53.774831079 +0100
 @@ -612,6 +612,7 @@
  DLLTOOL_FOR_TARGET
  AS_FOR_TARGET
@@ -32,15 +32,7 @@
  enable_libssp
  enable_libstdcxx
  enable_liboffloadmic
-@@ -806,7 +810,6 @@
- with_gmp_include
- with_gmp_lib
- with_stage1_libs
--with_static_standard_libraries
- with_stage1_ldflags
- with_boot_libs
- with_boot_ldflags
-@@ -868,6 +871,7 @@
+@@ -867,6 +871,7 @@
  GFORTRAN_FOR_TARGET
  GOC_FOR_TARGET
  GDC_FOR_TARGET
@@ -48,7 +40,7 @@
  AR_FOR_TARGET
  AS_FOR_TARGET
  DLLTOOL_FOR_TARGET
-@@ -920,6 +924,7 @@
+@@ -919,6 +924,7 @@
  sysconfdir='${prefix}/etc'
  sharedstatedir='${prefix}/com'
  localstatedir='${prefix}/var'
@@ -56,7 +48,7 @@
  includedir='${prefix}/include'
  oldincludedir='/usr/include'
  docdir='${datarootdir}/doc/${PACKAGE}'
-@@ -1172,6 +1177,15 @@
+@@ -1171,6 +1177,15 @@
    | -silent | --silent | --silen | --sile | --sil)
      silent=yes ;;
  
@@ -72,7 +64,7 @@
    -sbindir | --sbindir | --sbindi | --sbind | --sbin | --sbi | --sb)
      ac_prev=sbindir ;;
    -sbindir=* | --sbindir=* | --sbindi=* | --sbind=* | --sbin=* \
-@@ -1309,7 +1323,7 @@
+@@ -1308,7 +1323,7 @@
  for ac_var in	exec_prefix prefix bindir sbindir libexecdir datarootdir \
  		datadir sysconfdir sharedstatedir localstatedir includedir \
  		oldincludedir docdir infodir htmldir dvidir pdfdir psdir \
@@ -81,7 +73,7 @@
  do
    eval ac_val=\$$ac_var
    # Remove trailing slashes.
-@@ -1469,6 +1483,7 @@
+@@ -1468,6 +1483,7 @@
    --sysconfdir=DIR        read-only single-machine data [PREFIX/etc]
    --sharedstatedir=DIR    modifiable architecture-independent data [PREFIX/com]
    --localstatedir=DIR     modifiable single-machine data [PREFIX/var]
@@ -89,7 +81,7 @@
    --libdir=DIR            object code libraries [EPREFIX/lib]
    --includedir=DIR        C header files [PREFIX/include]
    --oldincludedir=DIR     C header files for non-gcc [/usr/include]
-@@ -1522,6 +1537,7 @@
+@@ -1521,6 +1537,7 @@
    --disable-libquadmath-support
                            disable libquadmath support for Fortran
    --enable-libada         build libada directory
@@ -97,17 +89,7 @@
    --enable-libssp         build libssp directory
    --disable-libstdcxx     do not build libstdc++-v3 directory
    --enable-liboffloadmic=ARG
-@@ -1580,9 +1596,6 @@
-   --with-gmp-include=PATH specify directory for installed GMP include files
-   --with-gmp-lib=PATH     specify directory for the installed GMP library
-   --with-stage1-libs=LIBS libraries for stage1
--  --with-static-standard-libraries
--                          use -static-libstdc++ and -static-libgcc
--                          (default=auto)
-   --with-stage1-ldflags=FLAGS
-                           linker flags for stage1
-   --with-boot-libs=LIBS   libraries for stage2 and later
-@@ -1657,6 +1670,8 @@
+@@ -1653,6 +1670,8 @@
                GOC for the target
    GDC_FOR_TARGET
                GDC for the target
@@ -116,25 +98,7 @@
    AR_FOR_TARGET
                AR for the target
    AS_FOR_TARGET
-@@ -2785,7 +2800,7 @@
- 
- # these libraries are used by various programs built for the host environment
- #f
--host_libs="intl libiberty opcodes bfd readline tcl tk itcl libgui zlib libbacktrace libcpp libdecnumber gmp mpfr mpc isl libelf libiconv libctf"
-+host_libs="intl libiberty opcodes bfd readline tcl tk itcl libgui zlib libbacktrace libcpp libdecnumber gmp mpfr mpc isl libelf libiconv"
- 
- # these tools are built for the host environment
- # Note, the powerpc-eabi build depends on sim occurring before gdb in order to
-@@ -2793,7 +2808,7 @@
- # binutils, gas and ld appear in that order because it makes sense to run
- # "make check" in that particular order.
- # If --enable-gold is used, "gold" may replace "ld".
--host_tools="texinfo flex bison binutils gas ld fixincludes gcc cgen sid sim gdb gdbserver gprof etc expect dejagnu m4 utils guile fastjar gnattools libcc1 gotools"
-+host_tools="texinfo flex bison binutils gas ld fixincludes gcc cgen sid sim gdb gprof etc expect dejagnu m4 utils guile fastjar gnattools libcc1 gotools"
- 
- # these libraries are built for the target environment, and are built after
- # the host libraries and the host tools (which may be a cross compiler)
-@@ -2816,6 +2831,7 @@
+@@ -2812,6 +2831,7 @@
  		target-libffi \
  		target-libobjc \
  		target-libada \
@@ -142,7 +106,7 @@
  		target-libgo \
  		target-libphobos \
  		target-zlib"
-@@ -3145,6 +3161,15 @@
+@@ -3141,6 +3161,15 @@
    noconfigdirs="$noconfigdirs gnattools"
  fi
  
@@ -158,200 +122,7 @@
  # Check whether --enable-libssp was given.
  if test "${enable_libssp+set}" = set; then :
    enableval=$enable_libssp; ENABLE_LIBSSP=$enableval
-@@ -3213,7 +3238,7 @@
- 	;;
-     *-*-darwin* | *-*-aix*)
- 	;;
--    nvptx*-*-* | amdgcn*-*-*)
-+    nvptx*-*-*)
- 	;;
-     *)
- 	noconfigdirs="$noconfigdirs target-libgomp"
-@@ -3357,16 +3382,9 @@
-     # No hosted I/O support.
-     noconfigdirs="$noconfigdirs target-libssp"
-     ;;
--  bpf-*-*)
--    noconfigdirs="$noconfigdirs target-libssp"
--    ;;
-   powerpc-*-aix* | rs6000-*-aix*)
-     noconfigdirs="$noconfigdirs target-libssp"
-     ;;
--  pru-*-*)
--    # No hosted I/O support.
--    noconfigdirs="$noconfigdirs target-libssp"
--    ;;
-   rl78-*-*)
-     # libssp uses a misaligned load to trigger a fault, but the RL78
-     # doesn't fault for those - instead, it gives a build-time error
-@@ -3387,10 +3405,6 @@
-       # VxWorks uses the Dinkumware C++ library.
-       noconfigdirs="$noconfigdirs target-libstdc++-v3"
-       ;;
--    amdgcn*-*-*)
--      # Not ported/fails to build when using newlib.
--      noconfigdirs="$noconfigdirs target-libstdc++-v3"
--      ;;
-     arm*-wince-pe*)
-       # the C++ libraries don't build on top of CE's C libraries
-       noconfigdirs="$noconfigdirs target-libstdc++-v3"
-@@ -3398,43 +3412,12 @@
-     avr-*-*)
-       noconfigdirs="$noconfigdirs target-libstdc++-v3"
-       ;;
--    bpf-*-*)
--      noconfigdirs="$noconfigdirs target-libstdc++-v3"
--      ;;
-     ft32-*-*)
-       noconfigdirs="$noconfigdirs target-libstdc++-v3"
-       ;;
-   esac
- fi
- 
--# Disable C++ on systems where it is known to not work.
--# For testing, you can override this with --enable-languages=c++.
--case ,${enable_languages}, in
--  *,c++,*)
--    ;;
--  *)
--      case "${target}" in
--        bpf-*-*)
--          unsupported_languages="$unsupported_languages c++"
--          ;;
--      esac
--      ;;
--esac
--
--# Disable Objc on systems where it is known to not work.
--# For testing, you can override this with --enable-languages=objc.
--case ,${enable_languages}, in
--  *,objc,*)
--    ;;
--  *)
--      case "${target}" in
--        bpf-*-*)
--          unsupported_languages="$unsupported_languages objc"
--          ;;
--      esac
--      ;;
--esac
--
- # Disable D on systems where it is known to not work.
- # For testing, you can override this with --enable-languages=d.
- case ,${enable_languages}, in
-@@ -3445,9 +3428,6 @@
-       *-*-darwin*)
- 	unsupported_languages="$unsupported_languages d"
-         ;;
--      bpf-*-*)
--	unsupported_languages="$unsupported_languages d"
--	;;
-     esac
-     ;;
- esac
-@@ -3478,9 +3458,6 @@
-     # See <http://gcc.gnu.org/ml/gcc-patches/2004-11/msg00572.html>.
-     unsupported_languages="$unsupported_languages fortran"
-     ;;
--  bpf-*-*)
--    unsupported_languages="$unsupported_languages fortran"
--    ;;
- esac
- 
- # Disable libffi for some systems.
-@@ -3527,9 +3504,6 @@
-   arm*-*-symbianelf*)
-     noconfigdirs="$noconfigdirs target-libffi"
-     ;;
--  bpf-*-*)
--    noconfigdirs="$noconfigdirs target-libffi"
--    ;;
-   cris-*-* | crisv32-*-*)
-     case "${target}" in
-       *-*-linux*)
-@@ -3576,30 +3550,11 @@
- # Disable the go frontend on systems where it is known to not work. Please keep
- # this in sync with contrib/config-list.mk.
- case "${target}" in
--*-*-darwin* | *-*-cygwin* | *-*-mingw* | bpf-* )
-+*-*-darwin* | *-*-cygwin* | *-*-mingw*)
-     unsupported_languages="$unsupported_languages go"
-     ;;
- esac
- 
--# Only allow gdbserver on some systems.
--if test -d ${srcdir}/gdbserver; then
--    if test x$enable_gdbserver = x; then
--	{ $as_echo "$as_me:${as_lineno-$LINENO}: checking for gdbserver support" >&5
--$as_echo_n "checking for gdbserver support... " >&6; }
--	if (srcdir=${srcdir}/gdbserver; \
--		. ${srcdir}/configure.srv; \
--		test -n "$UNSUPPORTED")
--	then
--	    { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
--$as_echo "no" >&6; }
--	    noconfigdirs="$noconfigdirs gdbserver"
--	else
--	    { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes" >&5
--$as_echo "yes" >&6; }
--	fi
--    fi
--fi
--
- # Disable libgo for some systems where it is known to not work.
- # For testing, you can easily override this with --enable-libgo.
- if test x$enable_libgo = x; then
-@@ -3611,9 +3566,6 @@
-     *-*-cygwin* | *-*-mingw*)
- 	noconfigdirs="$noconfigdirs target-libgo"
- 	;;
--    bpf-*-*)
--        noconfigdirs="$noconfigdirs target-libgo"
--        ;;
-     esac
- fi
- 
-@@ -3651,9 +3603,6 @@
-   powerpc*-*-*)
-     libgloss_dir=rs6000
-     ;;
--  pru-*-*)
--    libgloss_dir=pru
--    ;;
-   sparc*-*-*)
-     libgloss_dir=sparc
-     ;;
-@@ -3685,9 +3634,6 @@
-   sparc-*-sunos4*)
-     noconfigdirs="$noconfigdirs target-newlib target-libgloss"
-     ;;
--  bpf-*-*)
--    noconfigdirs="$noconfigdirs target-newlib target-libgloss"
--    ;;
-   *-*-aix*)
-     noconfigdirs="$noconfigdirs target-newlib target-libgloss"
-     ;;
-@@ -3801,9 +3747,6 @@
-     # newlib is not 64 bit ready
-     noconfigdirs="$noconfigdirs target-newlib target-libgloss"
-     ;;
--  bpf-*-*)
--    noconfigdirs="$noconfigdirs target-libobjc target-libbacktrace"
--    ;;
-   sh*-*-pe|mips*-*-pe|*arm-wince-pe)
-     noconfigdirs="$noconfigdirs tcl tk itcl libgui sim"
-     ;;
-@@ -3933,9 +3876,6 @@
-     noconfigdirs="$noconfigdirs ld gas gdb gprof sim"
-     noconfigdirs="$noconfigdirs $target_libraries"
-     ;;
--  pdp11-*-*)
--    noconfigdirs="$noconfigdirs gdb gprof"
--    ;;
-   powerpc-*-aix*)
-     # copied from rs6000-*-* entry
-     noconfigdirs="$noconfigdirs gprof"
-@@ -4096,6 +4036,7 @@
+@@ -4007,6 +4036,7 @@
    GFORTRAN_FOR_BUILD=${GFORTRAN_FOR_BUILD-gfortran}
    GOC_FOR_BUILD=${GOC_FOR_BUILD-gccgo}
    GDC_FOR_BUILD=${GDC_FOR_BUILD-gdc}
@@ -359,7 +130,7 @@
    DLLTOOL_FOR_BUILD=${DLLTOOL_FOR_BUILD-dlltool}
    LD_FOR_BUILD=${LD_FOR_BUILD-ld}
    NM_FOR_BUILD=${NM_FOR_BUILD-nm}
-@@ -4110,6 +4051,7 @@
+@@ -4021,6 +4051,7 @@
    GFORTRAN_FOR_BUILD="\$(GFORTRAN)"
    GOC_FOR_BUILD="\$(GOC)"
    GDC_FOR_BUILD="\$(GDC)"
@@ -367,139 +138,7 @@
    DLLTOOL_FOR_BUILD="\$(DLLTOOL)"
    LD_FOR_BUILD="\$(LD)"
    NM_FOR_BUILD="\$(NM)"
-@@ -5523,10 +5465,10 @@
-     ;;
- esac
- 
--# When bootstrapping with GCC, build stage 1 in C++11 mode to ensure that a
--# C++11 compiler can still start the bootstrap.
-+# When bootstrapping with GCC, build stage 1 in C++98 mode to ensure that a
-+# C++98 compiler can still start the bootstrap.
- if test "$enable_bootstrap:$GXX" = "yes:yes"; then
--  CXX="$CXX -std=c++11"
-+  CXX="$CXX -std=gnu++98"
- fi
- 
- # Used for setting $lt_cv_objdir
-@@ -5781,7 +5723,7 @@
- main ()
- {
- 
--    #if MPFR_VERSION < MPFR_VERSION_NUM(3,1,0)
-+    #if MPFR_VERSION < MPFR_VERSION_NUM(2,4,0)
-     choke me
-     #endif
- 
-@@ -5798,7 +5740,7 @@
- main ()
- {
- 
--    #if MPFR_VERSION < MPFR_VERSION_NUM(3,1,6)
-+    #if MPFR_VERSION < MPFR_VERSION_NUM(2,4,2)
-     choke me
-     #endif
- 
-@@ -5891,9 +5833,9 @@
-     int t;
-     mpfr_init (n);
-     mpfr_init (x);
--    mpfr_atan2 (n, n, x, MPFR_RNDN);
--    mpfr_erfc (n, x, MPFR_RNDN);
--    mpfr_subnormalize (x, t, MPFR_RNDN);
-+    mpfr_atan2 (n, n, x, GMP_RNDN);
-+    mpfr_erfc (n, x, GMP_RNDN);
-+    mpfr_subnormalize (x, t, GMP_RNDN);
-     mpfr_clear(n);
-     mpfr_clear(x);
-     mpc_init2 (c, 53);
-@@ -5924,11 +5866,11 @@
- # The library versions listed in the error message below should match
- # the HARD-minimums enforced above.
-   if test x$have_gmp != xyes; then
--    as_fn_error $? "Building GCC requires GMP 4.2+, MPFR 3.1.0+ and MPC 0.8.0+.
-+    as_fn_error $? "Building GCC requires GMP 4.2+, MPFR 2.4.0+ and MPC 0.8.0+.
- Try the --with-gmp, --with-mpfr and/or --with-mpc options to specify
- their locations.  Source code for these libraries can be found at
- their respective hosting sites as well as at
--https://gcc.gnu.org/pub/gcc/infrastructure/.  See also
-+ftp://gcc.gnu.org/pub/gcc/infrastructure/.  See also
- http://gcc.gnu.org/install/prerequisites.html for additional info.  If
- you obtained GMP, MPFR and/or MPC from a vendor distribution package,
- make sure that you have installed both the libraries and the header
-@@ -5959,23 +5901,6 @@
- 
- 
- 
--# Whether or not to use -static-libstdc++ and -static-libgcc.  The
--# default is yes if gcc is being built; no otherwise.  The reason for
--# this default is that gdb is sometimes linked against GNU Source
--# Highlight, which is a shared library that uses C++ exceptions.  In
--# this case, -static-libstdc++ will cause crashes.
--
--# Check whether --with-static-standard-libraries was given.
--if test "${with_static_standard_libraries+set}" = set; then :
--  withval=$with_static_standard_libraries;
--else
--  with_static_standard_libraries=auto
--fi
--
--if test "$with_static_standard_libraries" = auto; then
--  with_static_standard_libraries=$have_compiler
--fi
--
- # Linker flags to use for stage1 or when not bootstrapping.
- 
- # Check whether --with-stage1-ldflags was given.
-@@ -5990,8 +5915,7 @@
-  # In stage 1, default to linking libstdc++ and libgcc statically with GCC
-  # if supported.  But if the user explicitly specified the libraries to use,
-  # trust that they are doing what they want.
-- if test "$with_static_standard_libraries" = yes -a "$stage1_libs" = "" \
--     -a "$have_static_libs" = yes; then
-+ if test "$stage1_libs" = "" -a "$have_static_libs" = yes; then
-    stage1_ldflags="-static-libstdc++ -static-libgcc"
-  fi
- fi
-@@ -6489,10 +6413,6 @@
-         esac
- 
-         # Disable jit if -enable-host-shared not specified
--        # but not if building for Mingw
--        case $target in
--          *mingw*) ;;
--          *)
-           case ${add_this_lang}:${language}:${host_shared} in
-             yes:jit:no)
- 	           # PR jit/64780: explicitly specify --enable-host-shared
-@@ -6517,8 +6437,6 @@
-               add_this_lang=unsupported
-               ;;
- 	        esac
--          ;;
--        esac
- 
-         # Disable a language that is unsupported by the target.
- 	case "${add_this_lang}: $unsupported_languages " in
-@@ -7343,18 +7261,6 @@
- CONFIGURE_GDB_TK=`echo ${GDB_TK} | sed s/-all-/-configure-/g`
- INSTALL_GDB_TK=`echo ${GDB_TK} | sed s/-all-/-install-/g`
- 
--# gdb and gdbserver depend on gnulib and gdbsupport, but as nothing
--# else does, only include them if one of these is built.  The Makefile
--# provides the ordering, so it's enough here to add to the list.
--case " ${configdirs} " in
--  *\ gdb\ *)
--    configdirs="${configdirs} gnulib gdbsupport"
--    ;;
--  *\ gdbserver\ *)
--    configdirs="${configdirs} gnulib gdbsupport"
--    ;;
--esac
--
- # Strip out unwanted targets.
- 
- # While at that, we remove Makefiles if we were started for recursive
-@@ -7888,6 +7794,7 @@
+@@ -7763,6 +7794,7 @@
  
  
  
@@ -507,7 +146,7 @@
  # Generate default definitions for YACC, M4, LEX and other programs that run
  # on the build machine.  These are used if the Makefile can't locate these
  # programs in objdir.
-@@ -11244,6 +11151,167 @@
+@@ -11119,6 +11151,167 @@
  
  
  
@@ -675,10 +314,16 @@
  cat > conftest.c << \EOF
  #ifdef __GNUC__
    gcc_yay;
-@@ -14915,6 +14983,51 @@
-   fi
- fi
- 
+@@ -14784,6 +14977,51 @@
+     { $as_echo "$as_me:${as_lineno-$LINENO}: result: host tool" >&5
+ $as_echo "host tool" >&6; }
+   else
++    # We need a cross tool
++    { $as_echo "$as_me:${as_lineno-$LINENO}: result: pre-installed" >&5
++$as_echo "pre-installed" >&6; }
++  fi
++fi
++
 +{ $as_echo "$as_me:${as_lineno-$LINENO}: checking where to find the target gm2" >&5
 +$as_echo_n "checking where to find the target gm2... " >&6; }
 +if test "x${build}" != "x${host}" ; then
@@ -718,23 +363,6 @@
 +    { $as_echo "$as_me:${as_lineno-$LINENO}: result: host tool" >&5
 +$as_echo "host tool" >&6; }
 +  else
-+    # We need a cross tool
-+    { $as_echo "$as_me:${as_lineno-$LINENO}: result: pre-installed" >&5
-+$as_echo "pre-installed" >&6; }
-+  fi
-+fi
-+
- { $as_echo "$as_me:${as_lineno-$LINENO}: checking where to find the target ld" >&5
- $as_echo_n "checking where to find the target ld... " >&6; }
- if test "x${build}" != "x${host}" ; then
-@@ -15478,8 +15591,8 @@
- compare_exclusions="gcc/cc*-checksum\$(objext) | gcc/ada/*tools/*"
- case "$target" in
-   hppa*64*-*-hpux*) ;;
--  hppa*-*-hpux*) compare_exclusions="$compare_exclusions | */libgcc/lib2funcs* | gcc/function-tests.o" ;;
--  powerpc*-ibm-aix*) compare_exclusions="$compare_exclusions | *libgomp*\$(objext)" ;;
-+  hppa*-*-hpux*) compare_exclusions="gcc/cc*-checksum\$(objext) | */libgcc/lib2funcs* | gcc/ada/*tools/* | gcc/function-tests.o" ;;
-+  powerpc*-ibm-aix*) compare_exclusions="gcc/cc*-checksum\$(objext) | gcc/ada/*tools/* | *libgomp*\$(objext)" ;;
- esac
- 
- 
+     # We need a cross tool
+     { $as_echo "$as_me:${as_lineno-$LINENO}: result: pre-installed" >&5
+ $as_echo "pre-installed" >&6; }
