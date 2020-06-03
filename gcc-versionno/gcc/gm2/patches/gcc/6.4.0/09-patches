@@ -1,5 +1,5 @@
---- /home/gaius/GM2/graft-combine/gcc-repro//Makefile.in	2020-06-02 15:51:19.878351664 +0100
-+++ /home/gaius/GM2/graft-combine/gm2-floppsie//Makefile.in	2020-06-02 14:16:19.047455039 +0100
+--- gcc-6.4.0.orig/Makefile.in	2020-06-03 01:12:10.365141560 +0100
++++ gcc-6.4.0/Makefile.in	2020-06-03 01:12:17.721117128 +0100
 @@ -157,6 +157,7 @@
  	GFORTRAN="$(GFORTRAN_FOR_BUILD)"; export GFORTRAN; \
  	GOC="$(GOC_FOR_BUILD)"; export GOC; \

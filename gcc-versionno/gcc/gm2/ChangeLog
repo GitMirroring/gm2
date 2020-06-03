@@ -1,3 +1,17 @@
+2020-06-03       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+        * gcc/gm2/patches/gcc/6.4.0/01-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/6.4.0/02-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/6.4.0/03-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/6.4.0/04-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/6.4.0/05-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/6.4.0/06-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/6.4.0/07-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/6.4.0/08-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/6.4.0/09-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/6.4.0/10-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/6.4.0/11-patches:  (regenerated).
+
 2018-07-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/mc/keyc.mod:  (initMacros) add EOF to the list of

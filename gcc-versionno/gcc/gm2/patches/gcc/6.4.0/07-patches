@@ -1,5 +1,5 @@
---- /home/gaius/GM2/graft-combine/gcc-repro//gcc/gcc.h	2020-06-02 15:51:21.258343100 +0100
-+++ /home/gaius/GM2/graft-combine/gm2-floppsie//gcc/gcc.h	2020-06-02 14:16:20.099447575 +0100
+--- gcc-6.4.0.orig/gcc/gcc.h	2020-06-03 01:12:11.817136750 +0100
++++ gcc-6.4.0/gcc/gcc.h	2020-06-03 01:12:18.601114194 +0100
 @@ -75,9 +75,17 @@
  extern void record_temp_file (const char *, int, int);
  extern void pfatal_with_name (const char *) ATTRIBUTE_NORETURN;

@@ -1,5 +1,5 @@
---- /home/gaius/GM2/graft-combine/gcc-repro//Makefile.def	2020-06-02 15:51:19.870351714 +0100
-+++ /home/gaius/GM2/graft-combine/gm2-floppsie//Makefile.def	2020-06-02 14:16:19.039455096 +0100
+--- gcc-6.4.0.orig/Makefile.def	2020-06-03 01:12:10.357141587 +0100
++++ gcc-6.4.0/Makefile.def	2020-06-03 01:12:17.713117154 +0100
 @@ -170,6 +170,7 @@
  target_modules = { module= boehm-gc; };
  target_modules = { module= rda; };

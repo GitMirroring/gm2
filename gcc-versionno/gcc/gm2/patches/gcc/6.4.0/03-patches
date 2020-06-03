@@ -1,5 +1,5 @@
---- /home/gaius/GM2/graft-combine/gcc-repro//gcc/c/gccspec.c	2020-06-02 15:51:20.558347444 +0100
-+++ /home/gaius/GM2/graft-combine/gm2-floppsie//gcc/c/gccspec.c	2020-06-02 14:16:19.663450669 +0100
+--- gcc-6.4.0.orig/gcc/c/gccspec.c	2020-06-03 01:12:11.101139124 +0100
++++ gcc-6.4.0/gcc/c/gccspec.c	2020-06-03 01:12:18.153115687 +0100
 @@ -105,3 +105,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */
