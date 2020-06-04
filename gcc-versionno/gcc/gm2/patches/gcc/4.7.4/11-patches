@@ -1,5 +1,5 @@
---- gcc-4.7.3-orig/gcc/cp/g++spec.c	2013-06-19 15:00:32.000000000 +0100
-+++ gcc-4.7.3/gcc/cp/g++spec.c	2013-11-06 14:36:18.000000000 +0000
+--- gcc-4.7.4.orig/gcc/cp/g++spec.c	2020-06-04 14:24:48.566848159 +0100
++++ gcc-4.7.4/gcc/cp/g++spec.c	2020-06-04 14:24:55.534798167 +0100
 @@ -372,3 +372,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

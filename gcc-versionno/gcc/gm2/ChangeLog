@@ -1,3 +1,16 @@
+2020-06-04       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+        * gcc/gm2/patches/gcc/4.7.4/01-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/4.7.4/02-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/4.7.4/03-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/4.7.4/04-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/4.7.4/05-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/4.7.4/06-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/4.7.4/07-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/4.7.4/08-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/4.7.4/11-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/4.7.4/12-patches:  (regenerated).
+
 2017-06-12      Gaius Mulley <gaius@gnu.org>
 
 	* gm2/gm2-compiler/M2GenGCC.mod:  checkArrayElements,
