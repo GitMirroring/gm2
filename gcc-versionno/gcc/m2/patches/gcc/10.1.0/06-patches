@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/gcc.c	2019-12-17 12:52:58.000000000 +0000
-+++ gcc-versionno/gcc/gcc.c	2019-12-18 02:48:44.138227061 +0000
+--- gcc-10.1.0.orig/gcc/gcc.c	2020-06-04 15:16:55.405322682 +0100
++++ gcc-10.1.0/gcc/gcc.c	2020-06-04 15:17:08.501204864 +0100
 @@ -304,6 +304,10 @@
  static const char *cross_compile = "0";
  #endif
@@ -240,7 +240,7 @@
  /* Create the vector `switches' and its contents.
     Store its length in `n_switches'.  */
  
-@@ -6072,6 +6184,33 @@
+@@ -6100,6 +6212,33 @@
    return 0;
  }
  
@@ -274,7 +274,7 @@
  /* Look up a spec function.  */
  
  static const struct spec_function *
-@@ -6083,6 +6222,11 @@
+@@ -6111,6 +6250,11 @@
      if (strcmp (sf->name, name) == 0)
        return sf;
  
@@ -286,7 +286,7 @@
    return NULL;
  }
  
-@@ -7568,6 +7712,8 @@
+@@ -7597,6 +7741,8 @@
  			   accel_dir_suffix, dir_separator_str, NULL);
    just_machine_suffix = concat (spec_machine, dir_separator_str, NULL);
  
@@ -295,7 +295,7 @@
    specs_file = find_a_file (&startfile_prefixes, "specs", R_OK, true);
    /* Read the specs file unless it is a default one.  */
    if (specs_file != 0 && strcmp (specs_file, "specs"))
-@@ -8264,7 +8410,8 @@
+@@ -8293,7 +8439,8 @@
  
    /* Run ld to link all the compiler output files.  */
  
@@ -305,7 +305,7 @@
      {
        int tmp = execution_count;
  
-@@ -8333,7 +8480,7 @@
+@@ -8362,7 +8509,7 @@
    /* If options said don't run linker,
       complain about input files to be given to the linker.  */
  

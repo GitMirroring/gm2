@@ -1,6 +1,6 @@
---- gcc-versionno-orig/gcc/d/d-spec.cc	2019-12-17 12:52:56.000000000 +0000
-+++ gcc-versionno/gcc/d/d-spec.cc	2019-12-17 12:58:42.316197941 +0000
-@@ -514,3 +514,10 @@
+--- gcc-10.1.0.orig/gcc/d/d-spec.cc	2020-06-04 15:16:55.001326324 +0100
++++ gcc-10.1.0/gcc/d/d-spec.cc	2020-06-04 15:17:08.357206156 +0100
+@@ -490,3 +490,10 @@
  
  int lang_specific_extra_outfiles = 0;  /* Not used for D.  */
  

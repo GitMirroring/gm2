@@ -1,3 +1,20 @@
+2020-06-04       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+        * gcc/m2/patches/gcc/10.1.0/01-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/02-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/03-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/04-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/05-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/06-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/07-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/08-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/09-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/10-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/12-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/13-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/14-patches:  (regenerated).
+        * gcc/m2/patches/gcc/10.1.0/15-patches:  (regenerated).
+
 2020-05-30      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/patches/10.1.0/01-patches:  copied from trunk

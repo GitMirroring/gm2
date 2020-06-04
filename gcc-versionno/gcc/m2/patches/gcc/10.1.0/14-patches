@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/brig/brigspec.c	2019-12-17 12:52:54.000000000 +0000
-+++ gcc-versionno/gcc/brig/brigspec.c	2019-12-17 12:58:42.340197820 +0000
+--- gcc-10.1.0.orig/gcc/brig/brigspec.c	2020-06-04 15:16:53.933335957 +0100
++++ gcc-10.1.0/gcc/brig/brigspec.c	2020-06-04 15:17:07.913210141 +0100
 @@ -134,3 +134,11 @@
  /* Number of extra output files that lang_specific_pre_link may generate.  */
  
