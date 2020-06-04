@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/gcc.h	2018-01-03 10:03:58.000000000 +0000
-+++ gcc-versionno/gcc/gcc.h	2018-07-30 19:23:47.922840290 +0100
+--- gcc-8.2.0.orig/gcc/gcc.h	2020-06-04 14:19:39.061052454 +0100
++++ gcc-8.2.0/gcc/gcc.h	2020-06-04 14:19:56.500929276 +0100
 @@ -75,9 +75,17 @@
  extern void record_temp_file (const char *, int, int);
  extern void pfatal_with_name (const char *) ATTRIBUTE_NORETURN;

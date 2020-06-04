@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/gcc.c	2018-02-09 06:44:06.000000000 +0000
-+++ gcc-versionno/gcc/gcc.c	2018-07-30 19:23:47.922840290 +0100
+--- gcc-8.2.0.orig/gcc/gcc.c	2020-06-04 14:19:39.061052454 +0100
++++ gcc-8.2.0/gcc/gcc.c	2020-06-04 14:19:56.496929304 +0100
 @@ -300,6 +300,10 @@
  static const char *cross_compile = "0";
  #endif
@@ -155,15 +155,6 @@
        validated = true;
        break;
  
-@@ -5927,7 +5986,7 @@
- 		     "%{foo=*:bar%*}%{foo=*:one%*two}"
- 
- 		   matches -foo=hello then it will produce:
--		   
-+
- 		     barhello onehellotwo
- 		*/
- 		if (*p == 0 || *p == '}')
 @@ -6004,6 +6063,33 @@
    return 0;
  }
@@ -238,36 +229,3 @@
      for (i = 0; (int) i < n_infiles; i++)
        if (explicit_link_files[i]
  	  && !(infiles[i].language && infiles[i].language[0] == '*'))
-@@ -9660,9 +9754,9 @@
- get_random_number (void)
- {
-   unsigned HOST_WIDE_INT ret = 0;
--  int fd; 
-+  int fd;
- 
--  fd = open ("/dev/urandom", O_RDONLY); 
-+  fd = open ("/dev/urandom", O_RDONLY);
-   if (fd >= 0)
-     {
-       read (fd, &ret, sizeof (HOST_WIDE_INT));
-@@ -9964,16 +10058,16 @@
-   return NULL;
- }
- 
--/* Insert backslash before spaces in ORIG (usually a file path), to 
-+/* Insert backslash before spaces in ORIG (usually a file path), to
-    avoid being broken by spec parser.
- 
-    This function is needed as do_spec_1 treats white space (' ' and '\t')
-    as the end of an argument. But in case of -plugin /usr/gcc install/xxx.so,
-    the file name should be treated as a single argument rather than being
--   broken into multiple. Solution is to insert '\\' before the space in a 
-+   broken into multiple. Solution is to insert '\\' before the space in a
-    file name.
--   
--   This function converts and only converts all occurrence of ' ' 
-+
-+   This function converts and only converts all occurrence of ' '
-    to '\\' + ' ' and '\t' to '\\' + '\t'.  For example:
-    "a b"  -> "a\\ b"
-    "a  b" -> "a\\ \\ b"

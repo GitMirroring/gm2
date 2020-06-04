@@ -1,5 +1,5 @@
---- gcc-versionno-orig/gcc/c/gccspec.c	2018-01-03 10:03:58.000000000 +0000
-+++ gcc-versionno/gcc/c/gccspec.c	2018-07-30 19:23:47.918840309 +0100
+--- gcc-8.2.0.orig/gcc/c/gccspec.c	2020-06-04 14:19:37.341064595 +0100
++++ gcc-8.2.0/gcc/c/gccspec.c	2020-06-04 14:19:51.964961327 +0100
 @@ -105,3 +105,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

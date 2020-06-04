@@ -1,5 +1,5 @@
---- gcc-versionno-orig/Makefile.tpl	2017-10-27 14:13:05.000000000 +0100
-+++ gcc-versionno/Makefile.tpl	2018-07-30 19:23:47.934840238 +0100
+--- gcc-8.2.0.orig/Makefile.tpl	2020-06-04 14:19:36.577069987 +0100
++++ gcc-8.2.0/Makefile.tpl	2020-06-04 14:19:49.432979215 +0100
 @@ -159,6 +159,7 @@
  	GFORTRAN="$(GFORTRAN_FOR_BUILD)"; export GFORTRAN; \
  	GOC="$(GOC_FOR_BUILD)"; export GOC; \

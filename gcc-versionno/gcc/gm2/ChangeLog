@@ -1,3 +1,16 @@
+2020-06-04       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+        * gcc/gm2/patches/gcc/8.2.0/01-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/8.2.0/02-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/8.2.0/03-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/8.2.0/04-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/8.2.0/05-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/8.2.0/06-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/8.2.0/07-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/8.2.0/08-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/8.2.0/09-patches:  (regenerated).
+        * gcc/gm2/patches/gcc/8.2.0/10-patches:  (regenerated).
+
 2019-05-07      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2/mc:  Backported all files from trunk.

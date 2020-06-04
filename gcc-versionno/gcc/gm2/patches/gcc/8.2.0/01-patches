@@ -1,5 +1,5 @@
---- gcc-versionno-orig/configure	2018-07-26 10:48:58.000000000 +0100
-+++ gcc-versionno/configure	2018-12-14 14:34:38.682525855 +0000
+--- gcc-8.2.0.orig/configure	2020-06-04 14:19:36.653069450 +0100
++++ gcc-8.2.0/configure	2020-06-04 14:19:49.456979046 +0100
 @@ -580,6 +580,7 @@
  DLLTOOL_FOR_TARGET
  AS_FOR_TARGET
