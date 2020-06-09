@@ -1,3 +1,38 @@
+2020-06-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeBinaryCheck)
+	  quadpos removed.
+	* gcc/m2/gm2-compiler/M2Quads.def:  (GetQuadtok) exported.
+	  (GetQuadOtok) exported.
+	* gcc/m2/gm2-compiler/M2Quads.mod:  (BuildRealFuncProcCall)
+          re-written to use MakeVirtualTok.  (BuildTypeCoercion)
+          re-written to use MakeVirtualTok.  (BuildRealFunctionCall)
+          re-written to use MakeVirtualTok.  (BuildValFunction)
+          re-written to use MakeVirtualTok.  (BuildConvertFunction)
+	  re-written to use MakeVirtualTok.
+	* gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/02-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/03-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/04-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/05-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/06-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/07-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/08-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/09-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/10-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/11-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/12-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/13-patches:  (regenerated).
+	* gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
+	* libgm2/Makefile.in:  (regenerated).
+	* libgm2/aclocal.m4:  (regenerated).
+	* libgm2/configure:  (regenerated).
+	* libgm2/libm2cor/Makefile.in:  (regenerated).
+	* libgm2/libm2iso/Makefile.in:  (regenerated).
+	* libgm2/libm2log/Makefile.in:  (regenerated).
+	* libgm2/libm2min/Makefile.in:  (regenerated).
+	* libgm2/libm2pim/Makefile.in:  (regenerated).
+
 2020-06-06       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
         * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).

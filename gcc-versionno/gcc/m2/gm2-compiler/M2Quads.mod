@@ -4424,20 +4424,20 @@ VAR
    NoOfParam: CARDINAL ;
    ProcSym  : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   PushT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+2) ;
-   ProcSym := SkipConst(ProcSym) ;
-   IF IsVar(ProcSym)
+   PopT (NoOfParam) ;
+   PushT (NoOfParam) ;
+   ProcSym := OperandT (NoOfParam+2) ;
+   ProcSym := SkipConst (ProcSym) ;
+   IF IsVar (ProcSym)
    THEN
       (* Procedure Variable ? *)
-      ProcSym := SkipType(OperandF(NoOfParam+2))
+      ProcSym := SkipType (OperandF (NoOfParam+2))
    END ;
-   IF IsDefImp(GetScope(ProcSym)) AND IsDefinitionForC(GetScope(ProcSym))
+   IF IsDefImp (GetScope (ProcSym)) AND IsDefinitionForC (GetScope (ProcSym))
    THEN
-      BuildRealFuncProcCall(FALSE, TRUE)
+      BuildRealFuncProcCall (FALSE, TRUE)
    ELSE
-      BuildRealFuncProcCall(FALSE, FALSE)
+      BuildRealFuncProcCall (FALSE, FALSE)
    END
 END BuildRealProcedureCall ;
 
@@ -4471,108 +4471,114 @@ PROCEDURE BuildRealFuncProcCall (IsFunc, IsForC: BOOLEAN) ;
 VAR
    ForcedFunc,
    ParamConstant : BOOLEAN ;
-   tokno,
+   resulttok,
+   paramtok,
+   proctok,
    NoOfParameters,
    i, pi,
    ReturnVar,
    ProcSym,
    Proc          : CARDINAL ;
 BEGIN
-   CheckProcedureParameters(IsForC) ;
-   PopT(NoOfParameters) ;
-   PushT(NoOfParameters) ;  (* Restore stack to original state.  *)
-   ProcSym := OperandT(NoOfParameters+2) ;
-   tokno := OperandTtok(NoOfParameters+2) ;
-   IF tokno=UnknownTokenNo
+   CheckProcedureParameters (IsForC) ;
+   PopT (NoOfParameters) ;
+   PushT (NoOfParameters) ;  (* Restore stack to original state.  *)
+   ProcSym := OperandT (NoOfParameters+2) ;
+   proctok := OperandTtok (NoOfParameters+2) ;
+   IF proctok = UnknownTokenNo
    THEN
-      tokno := GetTokenNo ()
+      proctok := GetTokenNo ()
    END ;
-   ProcSym := SkipConst(ProcSym) ;
+   paramtok := proctok ;
+   ProcSym := SkipConst (ProcSym) ;
    ForcedFunc := FALSE ;
-   IF IsVar(ProcSym)
+   IF IsVar (ProcSym)
    THEN
       (* Procedure Variable ? *)
-      Proc := SkipType(OperandF(NoOfParameters+2)) ;
+      Proc := SkipType (OperandF (NoOfParameters+2)) ;
       ParamConstant := FALSE
    ELSE
       Proc := ProcSym ;
-      ParamConstant := IsProcedureBuiltin(Proc)
+      ParamConstant := IsProcedureBuiltin (Proc)
    END ;
    IF IsFunc
    THEN
-      IF GetSType(Proc)=NulSym
+      IF GetSType (Proc) = NulSym
       THEN
-         MetaErrors1('procedure {%1a} cannot be used as a function',
-                     'procedure {%1Da} does not have a return type',
-                     Proc)
+         MetaErrors1 ('procedure {%1a} cannot be used as a function',
+                      'procedure {%1Da} does not have a return type',
+                      Proc)
       END
    ELSE
       (* is being called as a procedure *)
-      IF GetSType(Proc)#NulSym
+      IF GetSType (Proc) # NulSym
       THEN
          (* however it was declared as a procedure function *)
-         IF NOT IsReturnOptional(Proc)
+         IF NOT IsReturnOptional (Proc)
          THEN
-            MetaErrors1('function {%1a} is being called but its return value is ignored',
-                        'function {%1Da} return a type {%1ta:of {%1ta}}',
-                        Proc)
+            MetaErrors1 ('function {%1a} is being called but its return value is ignored',
+                         'function {%1Da} return a type {%1ta:of {%1ta}}',
+                         Proc)
          END ;
          IsFunc := TRUE ;
          ForcedFunc := TRUE
       END
    END ;
-   ManipulateParameters(IsForC) ;
+   ManipulateParameters (IsForC) ;
    CheckParameterOrdinals (IsForC) ;
    PopT(NoOfParameters) ;
    IF IsFunc
    THEN
-      GenQuad(ParamOp, 0, Proc, ProcSym)  (* Space for return value *)
+      GenQuad (ParamOp, 0, Proc, ProcSym)  (* Space for return value *)
    END ;
    IF PushParametersLeftToRight
    THEN
       IF (NoOfParameters+1=NoOfParam(Proc)) AND UsesOptArg(Proc)
       THEN
-         GenQuad(OptParamOp, NoOfParam(Proc), Proc, Proc)
+         GenQuad (OptParamOp, NoOfParam(Proc), Proc, Proc)
       END ;
       i := NoOfParameters ;
       pi := 1 ;     (* stack index referencing stacked parameter, i *)
       WHILE i>0 DO
-         GenQuadO (OperandTtok(pi), ParamOp, i, Proc, OperandT(pi), TRUE) ;
-         IF NOT IsConst(OperandT(pi))
+         paramtok := OperandTtok (pi) ;
+         GenQuadO (paramtok, ParamOp, i, Proc, OperandT (pi), TRUE) ;
+         IF NOT IsConst (OperandT (pi))
          THEN
             ParamConstant := FALSE
          END ;
-         DEC(i) ;
-         INC(pi)
+         DEC (i) ;
+         INC (pi)
       END
    ELSE
       i := 1 ;
       pi := NoOfParameters ;   (* stack index referencing stacked parameter, i *)
       WHILE i<=NoOfParameters DO
-         GenQuadO (OperandTtok(pi), ParamOp, i, Proc, OperandT(pi), TRUE) ;
-         IF NOT IsConst(OperandT(pi))
+         paramtok := OperandTtok (pi) ;
+         GenQuadO (paramtok, ParamOp, i, Proc, OperandT(pi), TRUE) ;
+         IF NOT IsConst (OperandT (pi))
          THEN
             ParamConstant := FALSE
          END ;
-         INC(i) ;
-         DEC(pi)
+         INC (i) ;
+         DEC (pi)
       END ;
-      IF (NoOfParameters+1=NoOfParam(Proc)) AND UsesOptArg(Proc)
+      IF (NoOfParameters+1 = NoOfParam (Proc)) AND UsesOptArg (Proc)
       THEN
-         GenQuad(OptParamOp, NoOfParam(Proc), Proc, Proc)
+         GenQuad (OptParamOp, NoOfParam (Proc), Proc, Proc)
       END
    END ;
-   GenQuadO (tokno, CallOp, NulSym, NulSym, ProcSym, TRUE) ;
-   PopN(NoOfParameters+1) ; (* Destroy arguments and procedure call *)
+   GenQuadO (proctok, CallOp, NulSym, NulSym, ProcSym, TRUE) ;
+   PopN (NoOfParameters+1) ; (* Destroy arguments and procedure call *)
    IF IsFunc
    THEN
       (* ReturnVar - will have the type of the procedure *)
-      ReturnVar := MakeTemporary (tokno, AreConstant(ParamConstant)) ;
-      PutVar(ReturnVar, GetSType(Proc)) ;
-      GenQuadO(tokno, FunctValueOp, ReturnVar, NulSym, Proc, TRUE) ;
+      resulttok := MakeVirtualTok (proctok, proctok, paramtok) ;
+      ReturnVar := MakeTemporary (resulttok, AreConstant(ParamConstant)) ;
+      PutVar (ReturnVar, GetSType(Proc)) ;
+      GenQuadO (resulttok, FunctValueOp, ReturnVar, NulSym, Proc, TRUE) ;
       IF NOT ForcedFunc
       THEN
-         PushTF(ReturnVar, GetSType(Proc))
+         PushTFtok (ReturnVar, GetSType(Proc), resulttok)
       END
    END
 END BuildRealFuncProcCall ;
@@ -4608,7 +4614,8 @@ END BuildRealFuncProcCall ;
 
 PROCEDURE CheckProcedureParameters (IsForC: BOOLEAN) ;
 VAR
-   tokpos      : CARDINAL ;
+   proctok,
+   paramtok    : CARDINAL ;
    n1, n2      : Name ;
    Dim,
    Actual,
@@ -4618,10 +4625,12 @@ VAR
    Proc,
    ProcSym,
    i           : CARDINAL ;
+   s           : String ;
 BEGIN
    PopT(ParamTotal) ;
    PushT(ParamTotal) ;  (* Restore stack to origional state *)
    ProcSym := OperandT(ParamTotal+1+1) ;
+   proctok := OperandTtok(ParamTotal+1+1) ;
    IF IsVar(ProcSym) AND IsProcType(GetDType(ProcSym))
    THEN
       (* Procedure Variable ? *)
@@ -4645,6 +4654,12 @@ BEGIN
       n1 := GetSymName(Proc) ;
       printf1('  %a ( ', n1)
    END ;
+   IF DebugTokPos
+   THEN
+      s := InitString ('procedure') ;
+      WarnStringAt (s, proctok)
+   END ;
+
    i := 1 ;
    pi := ParamTotal+1 ;   (* stack index referencing stacked parameter, i *)
    WHILE i<=ParamTotal DO
@@ -4659,18 +4674,24 @@ BEGIN
          END ;
          Actual := OperandT(pi) ;
          Dim := OperandD(pi) ;
-         tokpos := OperandTtok(pi) ;
+         paramtok := OperandTtok(pi) ;
+         IF DebugTokPos
+         THEN
+            s := InitString ('actual') ;
+            WarnStringAt (s, paramtok)
+         END ;
+
          BuildRange(InitTypesParameterCheck(Proc, i, FormalI, Actual)) ;
          IF IsConst(Actual)
          THEN
             IF IsVarParam(Proc, i)
             THEN
-               FailParameter(tokpos,
-                             'trying to pass a constant to a VAR parameter',
-                             Actual, FormalI, Proc, i)
-            ELSIF IsConstString(Actual)
+               FailParameter (paramtok,
+                              'trying to pass a constant to a VAR parameter',
+                              Actual, FormalI, Proc, i)
+            ELSIF IsConstString (Actual)
             THEN
-               IF (GetStringLength(Actual) = 0)   (* if = 0 then it maybe unknown at this time *)
+               IF (GetStringLength (Actual) = 0)   (* if = 0 then it maybe unknown at this time *)
                THEN
                   (* dont check this yet *)
                ELSIF IsArray(GetDType(FormalI)) AND (GetSType(GetDType(FormalI))=Char)
@@ -4678,23 +4699,23 @@ BEGIN
                   (* allow string literals to be passed to ARRAY [0..n] OF CHAR *)
                ELSIF (GetStringLength(Actual) = 1)   (* if = 1 then it maybe treated as a char *)
                THEN
-                  CheckParameter(tokpos, Actual, Dim, FormalI, Proc, i, NIL)
+                  CheckParameter (paramtok, Actual, Dim, FormalI, Proc, i, NIL)
                ELSIF NOT IsUnboundedParam(Proc, i)
                THEN
                   IF IsForC AND (GetSType(FormalI)=Address)
                   THEN
-                     FailParameter(tokpos,
-                                   'a string constant can either be passed to an ADDRESS parameter or an ARRAY OF CHAR',
-                                   Actual, FormalI, Proc, i)
+                     FailParameter (paramtok,
+                                    'a string constant can either be passed to an ADDRESS parameter or an ARRAY OF CHAR',
+                                    Actual, FormalI, Proc, i)
                   ELSE
-                     FailParameter(tokpos,
-                                   'cannot pass a string constant to a non unbounded array parameter',
-                                   Actual, FormalI, Proc, i)
+                     FailParameter (paramtok,
+                                    'cannot pass a string constant to a non unbounded array parameter',
+                                    Actual, FormalI, Proc, i)
                   END
                END
             END
          ELSE
-            CheckParameter(tokpos, Actual, Dim, FormalI, Proc, i, NIL)
+            CheckParameter (paramtok, Actual, Dim, FormalI, Proc, i, NIL)
          END
       ELSE
          IF IsForC AND UsesVarArgs(Proc)
@@ -4702,7 +4723,7 @@ BEGIN
             (* these are varargs, therefore we don't check them *)
             i := ParamTotal
          ELSE
-            MetaError2('too many parameters, {%2n} passed to {%1a} ', Proc, i)
+            MetaErrorT2 (proctok, 'too many parameters, {%2n} passed to {%1a} ', Proc, i)
          END
       END ;
       INC(i) ;
@@ -4994,6 +5015,8 @@ BEGIN
             (* we think it is legal, but we ask post pass 3 to check as
                not all types are known at this point *)
          ELSE
+            MetaErrorT0 (tokpos,
+                         "testing") ;
             FailParameter(tokpos,
                           'identifier with an incompatible type is being passed to this procedure',
                           Actual, Formal, ProcSym, i)
@@ -6892,34 +6915,40 @@ END BuildConstFunctionCall ;
 
 PROCEDURE BuildTypeCoercion ;
 VAR
-   tok      : CARDINAL ;
+   resulttok,
+   proctok,
+   exptok   : CARDINAL ;
+   r,
+   exp,
    NoOfParam,
    ReturnVar,
    ProcSym  : CARDINAL ;
 BEGIN
    PopT(NoOfParam) ;
    ProcSym := OperandT (NoOfParam+1) ;
-   tok := OperandTok (NoOfParam+1) ;
+   proctok := OperandTok (NoOfParam+1) ;
    IF NOT IsAModula2Type (ProcSym)
    THEN
       MetaError1 ('coersion expecting a type, seen {%1Ea} which is {%1Ed}', ProcSym)
    END ;
-   ReturnVar := MakeTemporary (tok, RightValue) ;
-   PutVar (ReturnVar, ProcSym) ;  (* Set ReturnVar's TYPE *)
    IF NoOfParam = 1
    THEN
-      IF IsConst (OperandT (1)) OR IsVar (OperandT (1))
+      PopTrwtok (exp, r, exptok) ;
+      MarkAsRead (r) ;
+      resulttok := MakeVirtualTok (proctok, proctok, exptok) ;
+      ReturnVar := MakeTemporary (resulttok, RightValue) ;
+      PutVar (ReturnVar, ProcSym) ;  (* Set ReturnVar's TYPE *)
+      PopN (1) ;   (* pop procedure.  *)
+      IF IsConst (exp) OR IsVar (exp)
       THEN
-         GenQuad (CoerceOp, ReturnVar, ProcSym, OperandT(1)) ;
-         PopN (NoOfParam+1) ;
-         PushTFtok (ReturnVar, ProcSym, tok)
+         GenQuad (CoerceOp, ReturnVar, ProcSym, exp)
       ELSE
          MetaError2 ('trying to coerse {%1EMRad} which is not a variable or constant into {%2ad}',
-                     OperandT (1), ProcSym) ;
+                     exp, ProcSym) ;
          MetaError2 ('trying to coerse {%1ECad} which is not a variable or constant into {%2ad}',
-                     OperandT (1), ProcSym) ;
-         PopN (NoOfParam+1)
-      END
+                     exp, ProcSym)
+      END ;
+      PushTFtok (ReturnVar, ProcSym, resulttok)
    ELSE
       MetaError0 ('{%E}only one parameter expected in a TYPE coersion')
    END
@@ -6958,18 +6987,18 @@ VAR
 BEGIN
    PopT(NoOfParam) ;
    PushT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+2) ;
-   ProcSym := SkipConst(ProcSym) ;
+   ProcSym := OperandT (NoOfParam+2) ;
+   ProcSym := SkipConst (ProcSym) ;
    IF IsVar(ProcSym)
    THEN
       (* Procedure Variable ? *)
       ProcSym := SkipType(OperandF(NoOfParam+2))
    END ;
-   IF IsDefImp(GetScope(ProcSym)) AND IsDefinitionForC(GetScope(ProcSym))
+   IF IsDefImp (GetScope (ProcSym)) AND IsDefinitionForC (GetScope(ProcSym))
    THEN
-      BuildRealFuncProcCall(TRUE, TRUE)
+      BuildRealFuncProcCall (TRUE, TRUE)
    ELSE
-      BuildRealFuncProcCall(TRUE, FALSE)
+      BuildRealFuncProcCall (TRUE, FALSE)
    END
 END BuildRealFunctionCall ;
 
@@ -7005,92 +7034,92 @@ VAR
    NoOfParam,
    ProcSym  : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+1) ;
-   PushT(NoOfParam) ;
+   PopT (NoOfParam) ;
+   ProcSym := OperandT (NoOfParam+1) ;
+   PushT (NoOfParam) ;
    (* Compile time stack restored to entry state *)
-   IF ProcSym=High
+   IF ProcSym = High
    THEN
       BuildHighFunction
-   ELSIF ProcSym=LengthS
+   ELSIF ProcSym = LengthS
    THEN
       BuildLengthFunction
-   ELSIF ProcSym=Adr
+   ELSIF ProcSym = Adr
    THEN
       BuildAdrFunction
-   ELSIF ProcSym=Size
+   ELSIF ProcSym = Size
    THEN
       BuildSizeFunction
-   ELSIF ProcSym=TSize
+   ELSIF ProcSym = TSize
    THEN
       BuildTSizeFunction
-   ELSIF ProcSym=TBitSize
+   ELSIF ProcSym = TBitSize
    THEN
       BuildTBitSizeFunction
-   ELSIF ProcSym=Convert
+   ELSIF ProcSym = Convert
    THEN
       BuildConvertFunction
-   ELSIF ProcSym=Odd
+   ELSIF ProcSym = Odd
    THEN
       BuildOddFunction
-   ELSIF ProcSym=Abs
+   ELSIF ProcSym = Abs
    THEN
       BuildAbsFunction
-   ELSIF ProcSym=Cap
+   ELSIF ProcSym = Cap
    THEN
       BuildCapFunction
-   ELSIF ProcSym=Val
+   ELSIF ProcSym = Val
    THEN
       BuildValFunction
-   ELSIF ProcSym=Chr
+   ELSIF ProcSym = Chr
    THEN
       BuildChrFunction
-   ELSIF IsOrd(ProcSym)
+   ELSIF IsOrd (ProcSym)
    THEN
-      BuildOrdFunction(ProcSym)
-   ELSIF IsInt(ProcSym)
+      BuildOrdFunction (ProcSym)
+   ELSIF IsInt (ProcSym)
    THEN
-      BuildIntFunction(ProcSym)
-   ELSIF IsTrunc(ProcSym)
+      BuildIntFunction (ProcSym)
+   ELSIF IsTrunc (ProcSym)
    THEN
-      BuildTruncFunction(ProcSym)
-   ELSIF IsFloat(ProcSym)
+      BuildTruncFunction (ProcSym)
+   ELSIF IsFloat (ProcSym)
    THEN
-      BuildFloatFunction(ProcSym)
-   ELSIF ProcSym=Min
+      BuildFloatFunction (ProcSym)
+   ELSIF ProcSym = Min
    THEN
       BuildMinFunction
-   ELSIF ProcSym=Max
+   ELSIF ProcSym = Max
    THEN
       BuildMaxFunction
-   ELSIF ProcSym=AddAdr
+   ELSIF ProcSym = AddAdr
    THEN
       BuildAddAdrFunction
-   ELSIF ProcSym=SubAdr
+   ELSIF ProcSym = SubAdr
    THEN
       BuildSubAdrFunction
-   ELSIF ProcSym=DifAdr
+   ELSIF ProcSym = DifAdr
    THEN
       BuildDifAdrFunction
-   ELSIF ProcSym=Cast
+   ELSIF ProcSym = Cast
    THEN
       BuildCastFunction
-   ELSIF ProcSym=Shift
+   ELSIF ProcSym = Shift
    THEN
       BuildShiftFunction
-   ELSIF ProcSym=Rotate
+   ELSIF ProcSym = Rotate
    THEN
       BuildRotateFunction
-   ELSIF ProcSym=MakeAdr
+   ELSIF ProcSym = MakeAdr
    THEN
       BuildMakeAdrFunction
-   ELSIF ProcSym=Re
+   ELSIF ProcSym = Re
    THEN
       BuildReFunction
-   ELSIF ProcSym=Im
+   ELSIF ProcSym = Im
    THEN
       BuildImFunction
-   ELSIF ProcSym=Cmplx
+   ELSIF ProcSym = Cmplx
    THEN
       BuildCmplxFunction
    ELSE
@@ -8263,35 +8292,40 @@ PROCEDURE BuildValFunction ;
 VAR
    n        : Name ;
    NoOfParam,
-   Var, Type: CARDINAL ;
+   ProcSym,
+   Exp, Type: CARDINAL ;
+   tok, r,
+   typetok,
+   exptok   : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=2
+   PopT (NoOfParam) ;
+   IF NoOfParam = 2
    THEN
-      Type := OperandT(2) ;
-      Var := OperandT(1) ;
-      IF IsUnknown(Type)
+      PopTrwtok (Exp, r, exptok) ;
+      MarkAsRead (r) ;
+      PopTtok (Type, typetok) ;
+      PopTtok (ProcSym, tok) ;
+      IF IsUnknown (Type)
       THEN
-         n := GetSymName(Type) ;
-         WriteFormat1('undeclared type found in VAL (%a)', n)
-      ELSIF (IsSet(Type) OR IsEnumeration(Type) OR IsSubrange(Type) OR
-             IsType(Type) OR IsPointer(Type) OR IsProcType(Type)) AND
-              (IsVar(Var) OR IsConst(Var) OR IsProcedure(Var))
+         n := GetSymName (Type) ;
+         WriteFormat1 ('undeclared type found in VAL (%a)', n)
+      ELSIF (IsSet (Type) OR IsEnumeration (Type) OR IsSubrange (Type) OR
+             IsType (Type) OR IsPointer (Type) OR IsProcType (Type)) AND
+             (IsVar (Exp) OR IsConst (Exp) OR IsProcedure (Exp))
       THEN
-         PopN(NoOfParam+1) ;
          (*
             Build macro: CONVERT( Type, Var )
          *)
-         PushTF(Convert, NulSym) ;
-         PushT(Type) ;
-         PushT(Var) ;
-         PushT(2) ;          (* Two parameters *)
+         PushTFtok (Convert, NulSym, tok) ;
+         PushTtok (Type, typetok) ;
+         PushTtok (Exp, exptok) ;
+         PushT (2) ;          (* Two parameters *)
          BuildConvertFunction
       ELSE
-         WriteFormat0('the builtin type conversion procedure function VAL has the following formal parameter declaration VAL(type, variable or procedure or constant)')
+         WriteFormat0 ('the builtin type conversion procedure function VAL has the following formal parameter declaration VAL(type, expression)')
       END
    ELSE
-      WriteFormat0('the pseudo procedure VAL has 2 parameters, a Type and Variable')
+      WriteFormat0 ('the pseudo procedure VAL has 2 parameters, a type and an expression')
    END
 END BuildValFunction ;
 
@@ -8416,9 +8450,12 @@ END BuildCastFunction ;
 PROCEDURE BuildConvertFunction ;
 VAR
    n         : Name ;
+   typetok,
+   exptok,
    tok       : CARDINAL ;
-   t,
-   Var, Type,
+   t, r,
+   Exp, Type,
+   ProcSym,
    NoOfParam,
    ReturnVar : CARDINAL ;
 BEGIN
@@ -8427,38 +8464,40 @@ BEGIN
    THEN
       WriteFormat0 ('builtin procedure function CONVERT expects 2 parameters')
    ELSE
-      Type := OperandT (2) ;
-      Var := OperandT (1) ;
-      tok := OperandTok (1) ;
+      PopTrwtok (Exp, r, exptok) ;
+      MarkAsRead (r) ;
+      PopTtok (Type, typetok) ;
+      PopTtok (ProcSym, tok) ;
       IF IsUnknown (Type)
       THEN
          n := GetSymName (Type) ;
          WriteFormat1 ('undeclared type found in CONVERT (%a)', n)
-      ELSIF IsUnknown (Var)
+      ELSIF IsUnknown (Exp)
       THEN
-         n := GetSymName (Var) ;
+         n := GetSymName (Exp) ;
          WriteFormat1 ('undeclared variable found in CONVERT (%a)', n)
-      ELSIF (IsSet(Type) OR IsEnumeration(Type) OR IsSubrange(Type) OR
-             IsType(Type) OR IsPointer(Type) OR IsProcType(Type) OR IsRecord(Type)) AND
-            (IsVar(Var) OR IsConst(Var) OR IsProcedure(Var))
+      ELSIF (IsSet (Type) OR IsEnumeration (Type) OR IsSubrange (Type) OR
+             IsType (Type) OR IsPointer(Type) OR IsProcType (Type) OR IsRecord (Type)) AND
+            (IsVar (Exp) OR IsConst (Exp) OR IsProcedure (Exp))
       THEN
-         PopN (NoOfParam+1) ;    (* destroy arguments to this function *)
          (* firstly dereference Var *)
-         IF GetMode (Var) = LeftValue
+         IF GetMode (Exp) = LeftValue
          THEN
+            tok := MakeVirtualTok (tok, exptok, typetok) ;
             t := MakeTemporary (tok, RightValue) ;
-            PutVar (t, GetSType(Var)) ;
-            CheckPointerThroughNil (tok, Var) ;
-            doIndrX (tok, t, Var) ;
-            Var := t
+            PutVar (t, GetSType (Exp)) ;
+            CheckPointerThroughNil (exptok, Exp) ;
+            doIndrX (exptok, t, Exp) ;
+            Exp := t
          END ;
 
-         ReturnVar := MakeTemporary(tok, AreConstant(IsConst(Var))) ;
+         ReturnVar := MakeTemporary (tok, AreConstant (IsConst (Exp))) ;
+         tok := MakeVirtualTok (tok, tok, exptok) ;
          PutVar (ReturnVar, Type) ;
-         GenQuadO (tok, ConvertOp, ReturnVar, Type, Var, TRUE) ;
+         GenQuadO (tok, ConvertOp, ReturnVar, Type, Exp, TRUE) ;
          PushTFtok (ReturnVar, Type, tok)
       ELSE
-         WriteFormat0 ('builtin procedure function CONVERT is declared with the following formal parameters CONVERT(type, constant or procedure or variable)')
+         WriteFormat0 ('builtin procedure function CONVERT is declared with the following formal parameters CONVERT (type, expression)')
       END
    END
 END BuildConvertFunction ;

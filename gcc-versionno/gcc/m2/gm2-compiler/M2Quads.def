@@ -127,6 +127,7 @@ EXPORT QUALIFIED StartBuildDefFile, StartBuildModFile, EndBuildFile,
 
                  GetQuad, GetFirstQuad, GetNextQuad, PutQuad,
                  SubQuad, EraseQuad, GetRealQuad,
+                 GetQuadtok, GetQuadOtok,
                  CountQuads,
                  GetLastFileQuad,
                  GetLastQuadNo,

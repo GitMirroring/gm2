@@ -3373,7 +3373,6 @@ VAR
    op      : QuadOperator ;
    op1, op2,
    op3     : CARDINAL ;
-   quadpos,
    op1pos,
    op2pos,
    op3pos,
