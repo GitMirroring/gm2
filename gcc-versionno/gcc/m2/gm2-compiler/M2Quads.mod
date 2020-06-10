@@ -6767,23 +6767,23 @@ VAR
    NoOfParam,
    ProcSym  : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   tokpos  := OperandTtok(NoOfParam+1) ;
-   ProcSym := OperandT(NoOfParam+1) ;
-   ProcSym := SkipConst(ProcSym) ;
-   PushT(NoOfParam) ;
+   PopT (NoOfParam) ;
+   tokpos  := OperandTtok (NoOfParam+1) ;
+   ProcSym := OperandT (NoOfParam+1) ;
+   ProcSym := SkipConst (ProcSym) ;
+   PushT (NoOfParam) ;
    (* Compile time stack restored to entry state *)
-   IF IsUnknown(ProcSym)
+   IF IsUnknown (ProcSym)
    THEN
       MetaErrorT1 (tokpos, 'procedure function {%1Ea} is undefined', ProcSym) ;
-      PopN(NoOfParam+2) ;
-      PushT(MakeConstLit(MakeKey('0'), NulSym))   (* fake return value to continue compiling *)
-   ELSIF IsAModula2Type(ProcSym)
+      PopN (NoOfParam+2) ;
+      PushT (MakeConstLit (MakeKey ('0'), NulSym))   (* fake return value to continue compiling *)
+   ELSIF IsAModula2Type (ProcSym)
    THEN
       ManipulatePseudoCallParameters ;
       BuildTypeCoercion
-   ELSIF IsPseudoSystemFunction(ProcSym) OR
-         IsPseudoBaseFunction(ProcSym)
+   ELSIF IsPseudoSystemFunction (ProcSym) OR
+         IsPseudoBaseFunction (ProcSym)
    THEN
       ManipulatePseudoCallParameters ;
       BuildPseudoFunctionCall
