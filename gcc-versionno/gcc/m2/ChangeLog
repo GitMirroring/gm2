@@ -1,5 +1,6 @@
 2020-06-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
+	* (11-patches):  removed zero byte file.
         * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/02-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/03-patches:  (regenerated).
