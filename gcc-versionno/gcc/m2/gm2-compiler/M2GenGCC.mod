@@ -3089,9 +3089,7 @@ BEGIN
    location := TokenToLocation (CurrentQuadToken) ;
 
    IF StrictTypeChecking AND
-      (NOT AssignmentTypeCompatible (CurrentQuadToken,
-                                     "assignment of {%1ad} with {%2ad}",
-                                     op1, op3))
+      (NOT AssignmentTypeCompatible (CurrentQuadToken, "", op1, op3))
    THEN
       MetaErrorT2 (MakeVirtualTok (becomespos, op1pos, op3pos),
                    'assignment check caught mismatch between {%1Ead} and {%2ad}',

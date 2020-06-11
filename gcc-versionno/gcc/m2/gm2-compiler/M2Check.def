@@ -35,7 +35,8 @@ DEFINITION MODULE M2Check ;
 
 (*
    ParameterTypeCompatible - returns TRUE if the nth procedure parameter formal
-                             is compatible with actual.
+                             is compatible with actual.  If the string is empty then
+                             no error is issued.
 *)
 
 PROCEDURE ParameterTypeCompatible (token: CARDINAL; format: ARRAY OF CHAR;
@@ -45,6 +46,7 @@ PROCEDURE ParameterTypeCompatible (token: CARDINAL; format: ARRAY OF CHAR;
 
 (*
    AssignmentTypeCompatible - returns TRUE if the des and the expr are assignment compatible.
+                              If the string is empty then no error is issued.
 *)
 
 PROCEDURE AssignmentTypeCompatible (token: CARDINAL; format: ARRAY OF CHAR;
@@ -54,6 +56,7 @@ PROCEDURE AssignmentTypeCompatible (token: CARDINAL; format: ARRAY OF CHAR;
 (*
    ExpressionTypeCompatible - returns TRUE if the expressions, left and right,
                               are expression compatible.
+                              If the string is empty then no error is issued.
 *)
 
 PROCEDURE ExpressionTypeCompatible (token: CARDINAL; format: ARRAY OF CHAR;

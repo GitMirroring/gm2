@@ -1,5 +1,14 @@
 2020-06-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
+	* gcc/m2/gm2-compiler/M2Check.def:  updated the comments
+          to state an empty string will result in no error
+	  message being emitted.
+	* gcc/m2/gm2-compiler/M2GenGCC.mod:  CodeBecomes
+          check whether the assignment is legal and produce
+	  a bespoke error message.
+
+2020-06-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
 	* m2/gm2-compiler/M2Quads.mod:  (BuildConstFunctionCall)
           reformatted.
 
