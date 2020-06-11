@@ -1,3 +1,11 @@
+2020-06-11      Matthias Klose <doko@ubuntu.com>
+
+	* libgm2/Makefile.am:  reordered libraries.
+	* libgm2/Makefile.in:  (rebuilt).
+	* libgm2/libm2pim/Makefile.am:  (libm2pim_la_LIBADD) added
+          definition.
+	* libgm2/libm2pim/Makefile.in:  (rebuilt).
+
 2020-05-01      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libgm2/libm2cor/KeyBoardLEDs.c:  include sys/ioctl.h
