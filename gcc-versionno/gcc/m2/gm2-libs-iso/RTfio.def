@@ -1,6 +1,6 @@
-(* RTfio.mod provide default FIO based methods.
+(* RTfio.def provide default FIO based methods.
 
-Copyright (C) 2008-2019 Free Software Foundation, Inc.
+Copyright (C) 2008-2020 Free Software Foundation, Inc.
 Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
 This file is part of GNU Modula-2.
@@ -31,7 +31,7 @@ DEFINITION MODULE RTfio ;
     Author     : Gaius Mulley
     System     : GNU Modula-2
     Date       : Wed Sep 24 11:54:58 2008
-    Revision   : $Version$ 
+    Revision   : $Version$
     Description: provides default FIO based methods for the RTgenif
                  procedures.  These will be used by StreamFile,
                  SeqFile, StdChans, TermFile and RndFile.
