@@ -1,3 +1,8 @@
+2020-06-15      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libgm2/libm2pim/Makefile.am:  added SYSTEM.def as a dependency.
+	* libgm2/libm2log/Makefile.am:  added SYSTEM.def as a dependency.
+
 2020-06-11      Matthias Klose <doko@ubuntu.com>
 
 	* libgm2/Makefile.am:  reordered libraries.

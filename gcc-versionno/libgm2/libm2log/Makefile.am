@@ -140,7 +140,7 @@ M2LIBDIR = /m2/m2log/
 ../libm2pim/SYSTEM.def: ../libm2pim/Makefile
 	cd ../libm2pim ; $(MAKE) $(AM_MAKEFLAGS) SYSTEM.def
 
-.mod.lo:
+.mod.lo: ../libm2pim/SYSTEM.def
 	$(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(GM2_FOR_TARGET) -c $(CFLAGS_FOR_TARGET) $(LIBCFLAGS) $(libm2log_la_M2FLAGS) $< -o $@
 
 install-data-local: force
