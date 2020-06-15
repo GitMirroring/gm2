@@ -16,6 +16,9 @@
         * gcc/m2/patches/gcc/10.1.0/14-patches:  (regenerated).
         * gcc/m2/patches/gcc/10.1.0/15-patches:  (regenerated).
 	* gcc/m2/gm2-tools/m2linemap.c:  (New file).
+	* m2/gm2-compiler/M2Check.mod:  (corrected filename in comment).
+	* m2/gm2version.h:  (corrected dates).
+	* m2/tools-src/makeversion:  (corrected license).
 
 2020-06-04       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

@@ -1,7 +1,7 @@
 /* gm2version provides access to the gm2 front end version number.
 
-Copyright (C) 2008-2019 Free Software Foundation, Inc.
-Contributed by Gaius Mulley <gaius@glam.ac.uk>.
+Copyright (C) 2008-2020 Free Software Foundation, Inc.
+Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
 This file is part of GNU Modula-2.
 

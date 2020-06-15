@@ -75,7 +75,7 @@ void gm2_version (int need_to_exit)
    printf("GNU Modula-2  ${GM2VERSION}  (`date '+%Y%m%d'`)\n");
    printf("  grafted onto GCC ${GCCVERSION}\n");
    printf("Copyright (C) `date '+%Y'` Free Software Foundation, Inc.\n");
-   printf("License GPLv2: GNU GPL version 2 or later <http://gnu.org/licenses/gpl.html>\n") ;
+   printf("License GPLv3: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n") ;
    printf("This is free software: you are free to change and redistribute it.\n") ;
    printf("There is NO WARRANTY, to the extent permitted by law.\n") ;
    if (need_to_exit)
@@ -99,7 +99,7 @@ void gm2_version (int need_to_exit)
    printf("GNU Modula-2  ${GM2VERSION}  (`date '+%Y%m%d'`)\n");
    printf("  grafted onto GCC ${GCCVERSION}\n");
    printf("Copyright (C) `date '+%Y'` Free Software Foundation, Inc.\n");
-   printf("License GPLv2: GNU GPL version 2 or later <http://gnu.org/licenses/gpl.html>\n") ;
+   printf("License GPLv3: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n") ;
    printf("This is free software: you are free to change and redistribute it.\n") ;
    printf("There is NO WARRANTY, to the extent permitted by law.\n") ;
    if (need_to_exit)

@@ -1,4 +1,4 @@
-(* M2Check.def perform rigerous type checking for fully declared symbols.
+(* M2Check.mod perform rigerous type checking for fully declared symbols.
 
 Copyright (C) 2020 Free Software Foundation, Inc.
 Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
