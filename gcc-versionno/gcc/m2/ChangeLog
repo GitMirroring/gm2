@@ -1,3 +1,9 @@
+2020-06-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2spec.c:  (LANGSPEC) removed unused define.
+          (MATHLIB) removed unused define.
+          (THREADLIB) removed unused define.
+
 2020-06-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
         * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).

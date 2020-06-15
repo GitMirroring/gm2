@@ -61,13 +61,6 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #endif
 #endif
 
-/* This bit is set if we saw a `-xfoo' language specification.  */
-#define LANGSPEC	(1<<1)
-/* This bit is set if they did `-lm' or `-lmath'.  */
-#define MATHLIB		(1<<2)
-/* This bit is set if they did `-lpthread'.  */
-#define THREADLIB	(1<<3)
-
 #ifndef MATH_LIBRARY
 #define MATH_LIBRARY "m"
 #endif
