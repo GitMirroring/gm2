@@ -78,6 +78,22 @@
         * gcc/m2/patches/gcc/trunk/13-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
 
+2020-06-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+        * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/02-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/03-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/04-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/05-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/06-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/07-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/08-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/09-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/10-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/12-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/13-patches:  (regenerated).
+        * gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
+
 2020-06-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.def:  updated the comments
