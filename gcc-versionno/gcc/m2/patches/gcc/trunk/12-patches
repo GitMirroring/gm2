@@ -1,5 +1,5 @@
 --- gcc-master.orig/gcc/fortran/gfortranspec.c	2020-06-05 23:56:45.064697397 +0100
-+++ gcc-master/gcc/fortran/gfortranspec.c	2020-06-05 23:15:00.781783801 +0100
++++ gcc-master/gcc/fortran/gfortranspec.c	2020-06-12 10:01:08.649474895 +0100
 @@ -447,4 +447,12 @@
  }
  

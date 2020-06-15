@@ -1,5 +1,5 @@
 --- gcc-master.orig/gcc/gcc.h	2020-06-05 23:56:45.108696570 +0100
-+++ gcc-master/gcc/gcc.h	2020-06-05 23:15:00.765784014 +0100
++++ gcc-master/gcc/gcc.h	2020-06-12 10:01:08.685474641 +0100
 @@ -73,9 +73,28 @@
  extern int do_spec (const char *);
  extern void record_temp_file (const char *, int, int);

@@ -1,5 +1,5 @@
 --- gcc-master.orig/Makefile.in	2020-06-05 23:56:43.576725399 +0100
-+++ gcc-master/Makefile.in	2020-06-09 15:05:56.000000000 +0100
++++ gcc-master/Makefile.in	2020-06-15 14:02:36.000000000 +0100
 @@ -158,6 +158,7 @@
  	GOCFLAGS="$(GOCFLAGS_FOR_BUILD)"; export GOCFLAGS; \
  	GDC="$(GDC_FOR_BUILD)"; export GDC; \

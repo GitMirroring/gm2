@@ -1,5 +1,5 @@
 --- gcc-master.orig/gcc/c/gccspec.c	2020-06-05 23:56:44.260712523 +0100
-+++ gcc-master/gcc/c/gccspec.c	2020-06-05 23:15:00.761784066 +0100
++++ gcc-master/gcc/c/gccspec.c	2020-06-12 10:01:08.101478762 +0100
 @@ -105,3 +105,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */
