@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-# 
+#
 # boilerplate.py utility to rewrite the boilerplate with new dates.
-# 
+#
 # Copyright (C) 2018-2020 Free Software Foundation, Inc.
 # Contributed by Gaius Mulley <gaius@glam.ac.uk>.
-# 
+#
 # This file is part of GNU Modula-2.
-# 
+#
 # GNU Modula-2 is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3, or (at your option)
 # any later version.
-# 
+#
 # GNU Modula-2 is distributed in the hope that it will be useful, but
 # WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 # General Public License for more details.
-# 
+#
 # You should have received a copy of the GNU General Public License
 # along with GNU Modula-2; see the file COPYING3.  If not see
 # <http://www.gnu.org/licenses/>.
@@ -34,6 +34,7 @@ multiFilemode, updateAll, forceCheck = False, False, False
 summaryGiven, contributedBy, outputName = "", "", "-"
 errorCount = 0
 startDir = "."
+seenFiles = []
 
 
 #
@@ -447,7 +448,7 @@ def doVisit (args, dirname, names):
 #
 
 def visitDir (startDir, extension, func):
-    global outputName
+    global outputName, seenFiles
     # os.walk (startDir, doVisit, [func, extension])
     for dirName, subdirList, fileList in os.walk(startDir):
         for fname in fileList:
@@ -455,7 +456,9 @@ def visitDir (startDir, extension, func):
                 fullpath = os.path.join (dirName, fname)
                 outputName = fullpath
                 # printf ("outputName = %s\n", outputName)
-                func (fullpath)
+                if not (fullpath in seenFiles):
+                    seenFiles += [fullpath]
+                    func (fullpath)
             # Remove the first entry in the list of sub-directories
             # if there are any sub-directories present
         if len(subdirList) > 0:
@@ -467,6 +470,7 @@ def visitDir (startDir, extension, func):
 #
 
 def findFiles ():
+    visitDir (startDir, '.h.in', cTidy)
     visitDir (startDir, '.in', inTidy)
     visitDir (startDir, '.sh', inTidy)
     visitDir (startDir, '.py', pythonTidy)
