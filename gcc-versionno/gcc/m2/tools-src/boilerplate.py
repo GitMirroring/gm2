@@ -403,6 +403,14 @@ def pythonTidy (f):
 
 
 #
+#  bnfTidy - tidy up dates using '--' comment
+#
+
+def bnfTidy (f):
+    handleHeader (f, None, '--', None)
+
+
+#
 #  cTidy - tidy up dates using '/* */' comments
 #
 
@@ -479,6 +487,7 @@ def findFiles ():
     visitDir (startDir, '.cc', cTidy)
     visitDir (startDir, '.def', m2Tidy)
     visitDir (startDir, '.mod', m2Tidy)
+    visitDir (startDir, '.bnf', bnfTidy)
 
 
 #

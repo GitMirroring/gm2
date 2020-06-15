@@ -1,6 +1,7 @@
+--
 -- m2-c.bnf grammar and associated actions for pass C.
 --
--- Copyright (C) 2001-2019 Free Software Foundation, Inc.
+-- Copyright (C) 2001-2020 Free Software Foundation, Inc.
 -- Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 --
 -- This file is part of GNU Modula-2.
@@ -16,22 +17,13 @@
 -- General Public License for more details.
 --
 -- You should have received a copy of the GNU General Public License
--- along with GNU Modula-2; see the file COPYING.  If not,
--- see <https://www.gnu.org/licenses/>.  *)
---
---
--- the ebnf grammer for Modula-2 together with actions for pass 3.
--- pg takes this file and produces a top down parser for Modula-2.
--- The only difference between this grammer and P1 P2 grammer is that
--- we have introduced SilentConstExpr which allows us to parse
--- (with no actions varient record declarations (CASE))
--- and parse with actions constant declarations.
---
+-- along with GNU Modula-2; see the file COPYING3.  If not see
+-- <http://www.gnu.org/licenses/>.
 % module PCBuild begin
 (* output from m2-c.bnf, automatically generated do not edit if these
    are the top two lines in the file.
 
-Copyright (C) 2001-2019 Free Software Foundation, Inc.
+Copyright (C) 2001-2020 Free Software Foundation, Inc.
 Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
 This file is part of GNU Modula-2.

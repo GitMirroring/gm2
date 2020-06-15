@@ -1,6 +1,7 @@
--- mcp2.bnf grammar and associated actions for mcp2.
 --
--- Copyright (C) 2015-2019 Free Software Foundation, Inc.
+-- mc-2.bnf grammar and associated actions for mcp2.
+--
+-- Copyright (C) 2015-2020 Free Software Foundation, Inc.
 -- Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 --
 -- This file is part of GNU Modula-2.
@@ -16,19 +17,12 @@
 -- General Public License for more details.
 --
 -- You should have received a copy of the GNU General Public License
--- along with GNU Modula-2; see the file COPYING.  If not,
--- see <https://www.gnu.org/licenses/>.  *)
---
---
---
--- the ebnf grammer for the bootstrap translator which generates C or C++
--- from Modula-2.
--- pg takes this file and produces a top down parser for Modula-2.
---
+-- along with GNU Modula-2; see the file COPYING3.  If not see
+-- <http://www.gnu.org/licenses/>.
 % module mcp2 begin
-(* output from mcp2.bnf, automatically generated do not edit.
+(* output from mc-2.bnf, automatically generated do not edit.
 
-Copyright (C) 2015-2019 Free Software Foundation, Inc.
+Copyright (C) 2015-2020 Free Software Foundation, Inc.
 Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
 This file is part of GNU Modula-2.

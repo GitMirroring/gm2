@@ -299,6 +299,21 @@
 	* m2/gm2-libs-pim/Terminal.mod:  Corrected dates.
 	* m2/gm2-libs-pim/TimeDate.def:  Corrected dates.
 	* m2/gm2-libs-pim/TimeDate.mod:  Corrected dates.
+	* bnf/gm2l.bnf:  Corrected dates.
+	* bnf/gm2m.bnf:  Corrected dates.
+	* bnf/m2-1.bnf:  Corrected dates.
+	* bnf/m2-2.bnf:  Corrected dates.
+	* bnf/m2-3.bnf:  Corrected dates.
+	* bnf/m2-c.bnf:  Corrected dates.
+	* bnf/m2-h.bnf:  Corrected dates.
+	* bnf/m2.bnf:  Corrected dates.
+	* bnf/mc-1.bnf:  Corrected dates.
+	* bnf/mc-2.bnf:  Corrected dates.
+	* bnf/mc-3.bnf:  Corrected dates.
+	* bnf/mc-4.bnf:  Corrected dates.
+	* bnf/mc-5.bnf:  Corrected dates.
+	* gm2-gcc/rtegraph.h:  Corrected dates.
+	* tools-src/boilerplate.py:  Corrected dates.
 
 2020-06-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
