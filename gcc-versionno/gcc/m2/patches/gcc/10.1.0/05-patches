@@ -1,5 +1,5 @@
---- gcc-10.1.0.orig/gcc/cp/g++spec.c	2020-06-04 15:16:54.937326902 +0100
-+++ gcc-10.1.0/gcc/cp/g++spec.c	2020-06-04 15:17:08.325206443 +0100
+--- gcc-10.1.0.orig/gcc/cp/g++spec.c	2020-06-05 23:56:44.900700483 +0100
++++ gcc-10.1.0/gcc/cp/g++spec.c	2020-06-12 10:01:08.509475882 +0100
 @@ -403,3 +403,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

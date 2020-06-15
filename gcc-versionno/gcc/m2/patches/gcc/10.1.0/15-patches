@@ -1,5 +1,5 @@
---- gcc-10.1.0.orig/gcc/go/gospec.c	2020-06-04 15:16:55.469322104 +0100
-+++ gcc-10.1.0/gcc/go/gospec.c	2020-06-04 15:17:08.553204396 +0100
+--- gcc-10.1.0.orig/gcc/go/gospec.c	2020-06-05 23:56:45.168695443 +0100
++++ gcc-10.1.0/gcc/go/gospec.c	2020-06-15 14:56:07.992195742 +0100
 @@ -440,3 +440,11 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

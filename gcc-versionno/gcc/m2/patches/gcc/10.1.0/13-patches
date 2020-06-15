@@ -1,5 +1,5 @@
---- gcc-10.1.0.orig/gcc/d/d-spec.cc	2020-06-04 15:16:55.001326324 +0100
-+++ gcc-10.1.0/gcc/d/d-spec.cc	2020-06-04 15:17:08.357206156 +0100
+--- gcc-10.1.0.orig/gcc/d/d-spec.cc	2020-06-05 23:56:44.932699880 +0100
++++ gcc-10.1.0/gcc/d/d-spec.cc	2020-06-12 10:01:08.541475656 +0100
 @@ -490,3 +490,10 @@
  
  int lang_specific_extra_outfiles = 0;  /* Not used for D.  */

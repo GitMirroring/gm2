@@ -1,5 +1,5 @@
---- gcc-10.1.0.orig/Makefile.def	2020-06-04 15:16:53.185342706 +0100
-+++ gcc-10.1.0/Makefile.def	2020-06-04 15:17:07.385214883 +0100
+--- gcc-10.1.0.orig/Makefile.def	2020-06-05 23:56:43.556725775 +0100
++++ gcc-10.1.0/Makefile.def	2020-06-12 10:01:07.725481415 +0100
 @@ -171,6 +171,7 @@
  target_modules = { module= zlib; };
  target_modules = { module= rda; };
