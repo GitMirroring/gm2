@@ -234,6 +234,71 @@
 	* m2/gm2-libs-iso/wrapsock.def:  Corrected dates.
 	* m2/gm2-libs-iso/wraptime.c:  Corrected dates.
 	* m2/gm2-libs-iso/wraptime.def:  Corrected dates.
+	* m2/gm2-libs-coroutines/Debug.def:  Corrected dates.
+	* m2/gm2-libs-coroutines/Debug.mod:  Corrected dates.
+	* m2/gm2-libs-coroutines/Executive.def:  Corrected dates.
+	* m2/gm2-libs-coroutines/Executive.mod:  Corrected dates.
+	* m2/gm2-libs-coroutines/KeyBoardLEDs.def:  Corrected dates.
+	* m2/gm2-libs-coroutines/SYSTEM.def:  Corrected dates.
+	* m2/gm2-libs-coroutines/SYSTEM.mod:  Corrected dates.
+	* m2/gm2-libs-coroutines/TimerHandler.def:  Corrected dates.
+	* m2/gm2-libs-coroutines/TimerHandler.mod:  Corrected dates.
+	* m2/gm2-libs-min/M2RTS.def:  Corrected dates.
+	* m2/gm2-libs-min/M2RTS.mod:  Corrected dates.
+	* m2/gm2-libs-min/SYSTEM.def:  Corrected dates.
+	* m2/gm2-libs-min/SYSTEM.mod:  Corrected dates.
+	* m2/gm2-libs-min/libc.c:  Corrected dates.
+	* m2/gm2-libs-min/libc.def:  Corrected dates.
+	* m2/gm2-libs-pim/BitBlockOps.def:  Corrected dates.
+	* m2/gm2-libs-pim/BitBlockOps.mod:  Corrected dates.
+	* m2/gm2-libs-pim/BitByteOps.def:  Corrected dates.
+	* m2/gm2-libs-pim/BitByteOps.mod:  Corrected dates.
+	* m2/gm2-libs-pim/BitWordOps.def:  Corrected dates.
+	* m2/gm2-libs-pim/BitWordOps.mod:  Corrected dates.
+	* m2/gm2-libs-pim/BlockOps.def:  Corrected dates.
+	* m2/gm2-libs-pim/BlockOps.mod:  Corrected dates.
+	* m2/gm2-libs-pim/Break.c:  Corrected dates.
+	* m2/gm2-libs-pim/Break.def:  Corrected dates.
+	* m2/gm2-libs-pim/CardinalIO.def:  Corrected dates.
+	* m2/gm2-libs-pim/CardinalIO.mod:  Corrected dates.
+	* m2/gm2-libs-pim/Conversions.def:  Corrected dates.
+	* m2/gm2-libs-pim/Conversions.mod:  Corrected dates.
+	* m2/gm2-libs-pim/DebugPMD.def:  Corrected dates.
+	* m2/gm2-libs-pim/DebugPMD.mod:  Corrected dates.
+	* m2/gm2-libs-pim/DebugTrace.def:  Corrected dates.
+	* m2/gm2-libs-pim/DebugTrace.mod:  Corrected dates.
+	* m2/gm2-libs-pim/Delay.def:  Corrected dates.
+	* m2/gm2-libs-pim/Delay.mod:  Corrected dates.
+	* m2/gm2-libs-pim/Display.def:  Corrected dates.
+	* m2/gm2-libs-pim/Display.mod:  Corrected dates.
+	* m2/gm2-libs-pim/ErrorCode.def:  Corrected dates.
+	* m2/gm2-libs-pim/ErrorCode.mod:  Corrected dates.
+	* m2/gm2-libs-pim/FileSystem.def:  Corrected dates.
+	* m2/gm2-libs-pim/FileSystem.mod:  Corrected dates.
+	* m2/gm2-libs-pim/FloatingUtilities.def:  Corrected dates.
+	* m2/gm2-libs-pim/FloatingUtilities.mod:  Corrected dates.
+	* m2/gm2-libs-pim/InOut.def:  Corrected dates.
+	* m2/gm2-libs-pim/InOut.mod:  Corrected dates.
+	* m2/gm2-libs-pim/Keyboard.def:  Corrected dates.
+	* m2/gm2-libs-pim/Keyboard.mod:  Corrected dates.
+	* m2/gm2-libs-pim/LongIO.def:  Corrected dates.
+	* m2/gm2-libs-pim/LongIO.mod:  Corrected dates.
+	* m2/gm2-libs-pim/NumberConversion.def:  Corrected dates.
+	* m2/gm2-libs-pim/NumberConversion.mod:  Corrected dates.
+	* m2/gm2-libs-pim/Random.def:  Corrected dates.
+	* m2/gm2-libs-pim/Random.mod:  Corrected dates.
+	* m2/gm2-libs-pim/RealConversions.def:  Corrected dates.
+	* m2/gm2-libs-pim/RealConversions.mod:  Corrected dates.
+	* m2/gm2-libs-pim/RealInOut.def:  Corrected dates.
+	* m2/gm2-libs-pim/RealInOut.mod:  Corrected dates.
+	* m2/gm2-libs-pim/Strings.def:  Corrected dates.
+	* m2/gm2-libs-pim/Strings.mod:  Corrected dates.
+	* m2/gm2-libs-pim/Termbase.def:  Corrected dates.
+	* m2/gm2-libs-pim/Termbase.mod:  Corrected dates.
+	* m2/gm2-libs-pim/Terminal.def:  Corrected dates.
+	* m2/gm2-libs-pim/Terminal.mod:  Corrected dates.
+	* m2/gm2-libs-pim/TimeDate.def:  Corrected dates.
+	* m2/gm2-libs-pim/TimeDate.mod:  Corrected dates.
 
 2020-06-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
