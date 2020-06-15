@@ -314,6 +314,8 @@
 	* bnf/mc-5.bnf:  Corrected dates.
 	* gm2-gcc/rtegraph.h:  Corrected dates.
 	* tools-src/boilerplate.py:  Corrected dates.
+	* gcc/m2/gm2version.h:  Corrected dates.
+	* m2/gm2config.h.in:  Corrected dates.
 
 2020-06-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
