@@ -1,6 +1,13 @@
 This file describes recent user-visible changes in gm2.  Bug fixes are
 not described.  There are more details in the man and info pages.
 
+VERSION 1.9.4
+=============
+
+* More GCC error routines utilized for error messages, erroneous
+  subexpressions are more accurately reported.
+* Complete type checking now performed.
+
 VERSION 1.9.3
 =============
 

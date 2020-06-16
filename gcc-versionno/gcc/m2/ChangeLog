@@ -3,6 +3,9 @@
 	* m2/gm2spec.c:  (LANGSPEC) removed unused define.
           (MATHLIB) removed unused define.
           (THREADLIB) removed unused define.
+	* m2/gm2.texi:  removed references to pth and
+          use Python3 for all examples.
+	* m2/version.c:  1.9.4.
 
 2020-06-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

@@ -12,8 +12,7 @@
 @settitle The GNU Modula-2 Compiler
 
 @include version.texi
-@set version-GDB     7.7.1
-@set version-python  2.7
+@set version-python  3.5
 
 @include gcc-common.texi
 
@@ -882,12 +881,12 @@ the @file{.lst} file is created it can be used by the compiler to link
 your project via the @samp{-fuselist} option.  It has no effect if the
 @samp{-c} option is present.
 
-@item -fno-pth
-do not automatically link against @code{-lpth}.  This option is likely
-useful if gm2 is configured as a cross compiler targetting embedded
-systems.  By default GNU Modula-2 uses the GNU Pth libraries to create
-thread contexts and to manipulate contexts (see the SYSTEM
-implementation module).
+@item fno-pthread
+do not automatically link against the pthread library.  This option is
+likely useful if gm2 is configured as a cross compiler targetting
+embedded systems.  By default GNU Modula-2 uses the GCC pthread
+libraries to implement coroutines (see the SYSTEM implementation
+module).
 
 @item -fuselist
 providing @samp{gm2} has been told to link the program module this
@@ -2177,7 +2176,7 @@ The third step is to link all these @file{.lo} files.
 @example
 libtool --mode=link gcc -g _m2_c.lo a.lo b.lo c.lo \
         -L$(prefix)/lib64 \
-        -rpath `pwd` -lgm2 -lstdc++ -lpth -lm -o libabc.la
+        -rpath `pwd` -lgm2 -lstdc++ -lm -o libabc.la
 @end example
 
 At this point the shared library @file{libabc.so} will have been
@@ -2220,7 +2219,7 @@ libtool --tag=CC --mode=compile g++ -g -c NumberIO_wrap.cxx -I/usr/include/pytho
 
 libtool --mode=link gcc -g _m2_NumberIO.lo NumberIO_wrap.lo \
    -L$(yourprefix)/lib64 \
-   -rpath `pwd` -lgm2 -lstdc++ -lpth -lm -o libNumberIO.la
+   -rpath `pwd` -lgm2 -lstdc++ -lm -o libNumberIO.la
 cp .libs/libNumberIO.so _NumberIO.so
 @end example
 
@@ -2500,7 +2499,7 @@ Finally the application is linked into a shared library:
 $ libtool --mode=link gcc -g _m2_twoDsim.lo twoDsim_wrap.lo \
   roots.lo deviceGnuPic.lo \
    -L$(yourprefix)/lib64 \
-   -rpath `pwd` -lgm2 -lstdc++ -lpth -lm -o libtwoDsim.la
+   -rpath `pwd` -lgm2 -lstdc++ -lm -o libtwoDsim.la
 cp .libs/libtwoDsim.so _twoDsim.so
 @end example
 
