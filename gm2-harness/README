@@ -1,8 +1,0 @@
-
-gm2-harness is a simple package which will download a gm2 tree from git
-and graft it onto the supported gcc release.
-
-To do this type:
-
-./configure
-make
