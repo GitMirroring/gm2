@@ -1,5 +1,7 @@
 2020-06-17       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
+	* regenerated patches since the mechanism for
+	  GM2_FOR_TARGET has changed.
         * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/02-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/03-patches:  (regenerated).
@@ -14,6 +16,8 @@
         * gcc/m2/patches/gcc/trunk/12-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/13-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
+	* gcc/m2/Make-lang.in:  changed xgm2 to gm2.  Fixed
+	  dates.
 
 2020-06-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
