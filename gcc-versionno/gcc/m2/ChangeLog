@@ -17,7 +17,8 @@
         * gcc/m2/patches/gcc/trunk/13-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
 	* gcc/m2/Make-lang.in:  changed xgm2 to gm2.  Fixed
-	  dates.
+          dates.
+	* m2/gm2-libs/config-lang.in:  version 1.9.4.
 
 2020-06-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
