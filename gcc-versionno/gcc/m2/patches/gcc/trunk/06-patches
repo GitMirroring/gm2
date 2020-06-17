@@ -1,5 +1,5 @@
---- gcc-master.orig/gcc/gcc.c	2020-06-05 23:56:45.108696570 +0100
-+++ gcc-master/gcc/gcc.c	2020-06-12 10:26:01.034944020 +0100
+--- gcc-master.orig/gcc/gcc.c	2020-06-17 09:21:55.357187329 +0100
++++ gcc-master/gcc/gcc.c	2020-06-17 08:31:13.087572688 +0100
 @@ -328,6 +328,10 @@
  static const char *cross_compile = "0";
  #endif
@@ -240,33 +240,6 @@
  /* Create the vector `switches' and its contents.
     Store its length in `n_switches'.  */
  
-@@ -6024,19 +6136,19 @@
- 		      }
- 		    temp_filename_length
- 		      = dumpdir_length + suffix_length + 1;
--		    if (!outbase_length)
--		      temp_filename_length += basename_length;
--		    else
-+		    if (outbase_length)
- 		      temp_filename_length += outbase_length;
-+		    else
-+		      temp_filename_length += basename_length;
- 		    tmp = (char *) alloca (temp_filename_length);
- 		    if (dumpdir_length)
- 		      memcpy (tmp, dumpdir, dumpdir_length);
--		    if (!outbase_length)
--		      memcpy (tmp + dumpdir_length, input_basename,
--			      basename_length);
--		    else
-+		    if (outbase_length)
- 		      memcpy (tmp + dumpdir_length, outbase,
- 			      outbase_length);
-+		    else if (basename_length)
-+		      memcpy (tmp + dumpdir_length, input_basename,
-+			      basename_length);
- 		    memcpy (tmp + temp_filename_length - suffix_length - 1,
- 			    suffix, suffix_length);
- 		    if (adjusted_suffix)
 @@ -6592,6 +6704,33 @@
    return 0;
  }
