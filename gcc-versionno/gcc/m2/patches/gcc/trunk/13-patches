@@ -1,14 +1,5 @@
---- gcc-master.orig/gcc/d/d-spec.cc	2020-06-17 09:21:55.201188928 +0100
+--- gcc-master.orig/gcc/d/d-spec.cc	2020-06-17 17:43:44.590380601 +0100
 +++ gcc-master/gcc/d/d-spec.cc	2020-06-17 08:31:12.943571012 +0100
-@@ -56,7 +56,7 @@
-   /* libgphobos is needed and should be linked statically.  */
-   PHOBOS_STATIC,
-   /* libgphobos is needed and should be linked dynamically.  */
--  PHOBOS_DYNAMIC
-+  PHOBOS_DYNAMIC,
- };
- 
- static phobos_action phobos_library = PHOBOS_DEFAULT;
 @@ -490,3 +490,10 @@
  
  int lang_specific_extra_outfiles = 0;  /* Not used for D.  */
