@@ -1,3 +1,17 @@
+2020-06-18      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libgm2/Makefile.in:  (rebuilt).
+	* libgm2/aclocal.m4:  (rebuilt).
+	* libgm2/autogen.sh:  execute automake including dependencies.
+	* libgm2/configure:  (rebuilt).
+	* libgm2/libm2cor/Makefile.in:  (rebuilt).
+	* libgm2/libm2iso/Makefile.in:  (rebuilt).
+	* libgm2/libm2log/Makefile.am:  SYSTEM.def is a dependency using
+	  BUILT_SOURCES.
+	* libgm2/libm2log/Makefile.in:  (rebuilt).
+	* libgm2/libm2min/Makefile.in:  (rebuilt).
+	* libgm2/libm2pim/Makefile.in:  (rebuilt).
+
 2020-06-15      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libgm2/libm2pim/Makefile.am:  added SYSTEM.def as a dependency.
