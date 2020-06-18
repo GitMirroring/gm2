@@ -14,39 +14,9 @@
         * gcc/m2/patches/gcc/trunk/12-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/13-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
-
-2020-06-18       Gaius Mulley <gaius.mulley@southwales.ac.uk>
-
-        * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/03-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/04-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/05-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/06-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/07-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/08-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/09-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/10-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/11-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/12-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/13-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
-
-2020-06-18       Gaius Mulley <gaius.mulley@southwales.ac.uk>
-
-        * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/02-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/03-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/04-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/05-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/06-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/07-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/08-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/09-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/10-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/11-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/12-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/13-patches:  (regenerated).
-        * gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
+	* gcc/m2/Make-lang.in:  use gm2 for driver name instead of
+          xgm2.
+	* testsuite/lib/gm2.exp:  look for gm2 rather than xgm2.
 
 2020-06-17       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
