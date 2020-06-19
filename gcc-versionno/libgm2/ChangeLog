@@ -1,4 +1,18 @@
-2020-05-01      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+2020-06-19      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libgm2/Makefile.in:  (rebuilt).
+	* libgm2/libm2cor/Makefile.in:  (rebuilt).
+	* libgm2/libm2iso/Makefile.in:  (rebuilt).
+	* libgm2/libm2log/Makefile.in:  (rebuilt).
+	* libgm2/libm2min/Makefile.in:  (rebuilt).
+	* libgm2/libm2pim/Makefile.in:  (rebuilt).
+
+2020-06-18      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* autogen.sh:  invoke automake --include-deps.
+	* libm2cor/Makefile.am:  SYSTEM.def is a BUILT_SOURCE.
+
+2020-05-15	Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libgm2/libm2cor/KeyBoardLEDs.c:  include sys/ioctl.h
           and stdio.h to fix implicit declarations of ioctl and
