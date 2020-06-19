@@ -111,7 +111,7 @@ proc gm2_init { args } {
     if { $gm2_initialized == 1 } { return; }
 
     set gm2_link_libraries "";
-    set GCC_UNDER_TEST [lookfor_file $rootme xgm2];
+    set GCC_UNDER_TEST [lookfor_file $rootme gm2];
     append GCC_UNDER_TEST " " -B[file dirname $rootme]/gcc " " ${args};
     append GCC_UNDER_TEST " " -fno-diagnostics-show-caret
     append GCC_UNDER_TEST " " -fno-diagnostics-show-line-numbers
