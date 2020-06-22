@@ -17,7 +17,7 @@
 @include gcc-common.texi
 
 @c Copyright years for this manual.
-@set copyrights-gm2 1999-2019
+@set copyrights-gm2 1999-2020
 
 @copying
 @c man begin COPYRIGHT
@@ -87,19 +87,10 @@ Boston, MA 02110-1301, USA@*
 @ifinfo
 @menu
 * Debian::           Get Debian GNU Modula-2 packages.
-* Tarball::          How to get a source tarball.
-* Building::         Building GNU Modula-2 from source.
-* Building on gcc 4.1.2::   Building on the gcc-4.1.2 branch.
-* Building on gcc 8.2::   Building on the gcc-8.2 branch.
-* Prerequisites:: Installing the prerequsites.
-* Debian gcc-8.2 build::  Building gcc-8.2 under Debian.
-* Solaris gcc-4.7 build:: Building gcc-4.7 under Solaris.
 * Development::      How to access the git repository.
+* Building::         Building GNU Modula-2 from source.
+* Prerequisites:: Installing the prerequsites.
 * Dejagnu::          Stress testing GM2.
-* Cygwin::           How to build GNU Modula-2 under Cygwin.
-* Moving::           How to move an install to another directory.
-* OSX::              How to build GNU Modula-2 under OSX.
-* FreeBSD::          How to build GNU Modula-2 under FreeBSD.
 @end menu
 @end ifinfo
 
@@ -143,100 +134,66 @@ ISO/IEC 10514-1 (1996)'
 @node Why use GNU Modula-2, Release map, What is GNU Modula-2, Using
 @section Why use GNU Modula-2
 
-This section is not designed to generate a language war, but rather
-map out some of the advantages of using GNU Modula-2 rather than
-translate Modula-2 sources into another language.
+There are a number of advantages of using GNU Modula-2 rather than
+translate an existing project into another language.
 
-It is expected that the primary purpose of GNU Modula-2 will be to
-compile legacy code. Currently there are only a few commercial
-Modula-2 compilers being actively maintained. Code which was written
-ten or fifteen years ago may still be compiled by older commercial
-(possibly unmaintained) compilers. While the 32 bit x86 remains these
-compilers presumably can be run in compatibility mode (some compilers
-only produced 16 bit code).  Time is running out as the computing
-industry is switching to 64 microprocessors.  While x86 emulation or
-16 bit backwards compatibility is always possible it has some serious
-drawbacks. In order for the older source to run natively the source
-code will either have to be translated into another high level
-language or alternatively a Modula-2 compiler which can target these
-new generation of microprocessors will have to be acquired. GNU
-Modula-2 builds and passes all its regression tests on Debian Pure 64
-LP64 (x86_64 architecture), 32 bit x86 GNU/Linux (Debian, stable and
-unstable).  It almost certainly builds and passes on more platforms
-(for an up to date list of ports please see the GNU Modula-2
-homepage).  GNU Modula-2 has also been configured as a cross compiler
-for embedded microprocessors such as the ATMega8 and StrongArm.
+The first advantage is of maintainability of the original sources
+and the ability to debug the original project source code using a
+combination of gm2 and gdb.
 
-GNU Modula-2 also has the advantage of being closely tied to GCC.  Not
-only does this produce excellent code and excellent architectural and
-operating system coverage but it also utilises many of the GCC
-features. For example GNU Modula-2 can invoke the C preprocessor to
-manage conditional compilation; in-lining of @code{SYSTEM} procedures,
-intrinsic functions, memory copying routines are also exploited;
-access to assembly language using GCC syntax is also provided.  GNU
-Modula-2 also support sets of any ordinal type (memory permitting).
-The compiler can also easily generate shared library modules and it
-has an automatic method of producing a swig interface file from a
-definition module.  This means that after a few command line
-invocations the compiler can generate Python, Perl or TCL shared
-library modules providing they use simple data types.
+The second advantage is that gcc runs on many processors and
+platforms.  gm2 builds and runs on powerpc64le, amd64, i386, aarch64
+to name but a few processors.
 
-GNU Modula-2 was based on a Modula-2 front end which performed a
-substantial amount of static analysis of the source code (see
-@samp{-Wpedantic}, @samp{-Wpedantic-param-names}, @samp{-Wstudents}
-and @samp{-Wpedentic-cast}.
+The compiler provides semantic analysis and runtime checking (full ISO
+Modula-2 checking is implemented) and there is a plugin which can,
+under certain conditions, detect runtime errors at compile time.
+See @xref{Semantic checking, , ,gm2}.
 
-Finally runtime checking has been implemented and can check to ensure
-that ranges of subranges are not exceeded, array indices are within
-range, functions execute a @code{RETURN} statement, a pointer does not
-dereference a @code{NIL} pointer value and that the expression within
-a @code{CASE} statement is correctly matched.
-The compiler performs semantic analysis for the above exceptions post
-optimization and will generate warnings should any of these be known
-to be reachable.  See @xref{Semantic checking, , ,gm2}.
+gm2 can produce swig interface headers to allow access from Python and
+other scripting languages.  The compiler supports PIM2, PIM3, PIM4 and
+ISO dialects of Modula-2, work is underway to implement M2R10.  Many
+of the GCC builtins are available and access to assembly programming
+is achieved using the same syntax as that used by GCC.
 
 @node Release map, News, Why use GNU Modula-2, Using
 @section Release map
 
-This section attempts to give an idea of which releases points are
-likely in the future. Clearly this is a fairly fluid release map but
-hopefully it is more helpful than omitting it altogether. Please note
-that this is not set in stone and if you wish to see something
-different please email @email{gaius.mulley@@southwales.ac.uk} with your ideas.
+GNU Modula-2 is following the GCC release schedule with a git branches
+matching the various GCC release numbers.  It is intended that GNU
+Modula-2 implement more of the GCC builtins (vararg access) and GCC
+features.
 
-@table @code
-
-@item 1.0
-GNU Modula-2 has been released and is fully ISO compliant.
-
-@item 1.2.0
-GNU Modula-2 has been released and will build with gcc-5.2.0
-on x86_64, x86_32 and aarch64 (and others).
-
-@item 2.0
-will be released when it works with the GCC trunc.
-
-@end table
-
-There will be releases inbetween those outlined above and these
-releases may occur when GNU Modula-2 builds using a different GCC
-source tree.
+There is an intention to implement the M2R10 dialect of Modula-2 and
+any of the language changes.  If you wish to see something different
+please email @email{gaius.mulley@@southwales.ac.uk} with your ideas.
 
 @node News, Features, Release map, Using
 @section News
 
 @table @code
 
+@item gm2 release numbers
+are now superceded by gcc branch numbers as gm2
+is tracking the gcc release model.
+
+@item accuracy of error messages
+has been improved and offending subexpressions are now highlighted.
+
+@item new type checker
+has been implemented which will check
+all data types, including recursive procedure parameter types.
+
 @item libraries
 the gm2 driver program has been enhanced to allow third party
 libraries to be installed alongside gm2 libraries.  For example if the
 user specifies library @code{foo} using @code{-flibs=foo} the driver
-will check the install directory for a subdirectory @code{foo}.
+will check the standard GCC install directory for a subdirectory
+@code{foo}.
 
 @item libpth
-has been removed from gm2 and the coroutines are now
-implemented using the gcc portable threading library (which is used by
-other front ends).
+has been removed from gm2 and the coroutines are now implemented using
+the gcc portable threading library.
 
 @item libulm
 the Ulm libraries have been removed from the gm2 tree as they were not
@@ -2984,23 +2941,19 @@ Contributing to GNU Modula-2}.
 
 @menu
 * Debian::            Get Debian GNU Modula-2 packages.
-* Tarball::           How to get a source tarball.
-* Building::          Building GNU Modula-2 from source.
-* Building on gcc 4.1.2::   Building on the gcc-4.1.2 branch.
-* Building on gcc 8.2::   Building on the gcc-8.2 branch.
 * Development::       How to access the git repository.
-* Dejagnu::           Stress testing GM2.
-* Cygwin::            How to build GNU Modula-2 under Cygwin.
-* Moving::            How to move an install to another directory.
-* OSX::               How to build GNU Modula-2 under OSX.
-* FreeBSD::           How to build GNU Modula-2 under FreeBSD.
+* Building::          Building GNU Modula-2 from source.
 @end menu
 
-@node Debian, Tarball, Top, Top
-@section Getting GNU Modula-2
+@node Debian, Development, Top, Top
+@section How to obtain Debian packages
 
-The easiest way to obtain GNU Modula-2 is to install i386 or amd64
-Debian GNU/Linux and then add these repository descriptions to
+The easiest way to obtain GNU Modula-2 is to install Debian GNU/Linux
+Bullseye and install the prebuilt packages.
+
+If you require Debian Stretch or Buster then you can use the following
+unofficial packages.
+You will need to add repository descriptions to
 your @file{/etc/apt/sources.list} file.
 
 @example
@@ -3027,31 +2980,44 @@ As a normal user you can obtain the source code via:
 $ apt-get source gm2
 @end example
 
-@c @footnote{
-@c Packages are also built under wheezy (just replace jessie with wheezy
-@c in your @file{/etc/apt/sources.list} file).
-@c }
+@footnote{
+Packages are also built under buster (just replace stretch with buster
+in your @file{/etc/apt/sources.list} file).
+}
 
-@node Tarball, Building, Debian, Top
-@section How to get a source tarball
+@node Development, Building, Debian, Top
+@section How to get source code using git
 
-If you are not running Debian GNU/Linux then you can either download
-the source tarball and build it manually or checkout the latest
-sources using git and combine them with the appropriate gcc tarball
-and then finally build it manually.
+There are two repositories containing gm2, one on Savannah which
+only contains gm2 and one on floppsie
+@url{http://floppsie.comp.glam.ac.uk} which contains a gcc
+repository with a rebased gm2 applied.  The floppsie repository
+is automatically generated from the gcc repository and the Savannah
+repository.  In effect the floppsie repository rebases gm2 to the gcc
+repository for all supported branches.  All developer git pushes
+are directed to the Savannah repository.
 
-Combined GNU Modula-2 and patched GCC tarballs exist at
-@uref{http://floppsie.comp.glam.ac.uk/download/c}.
-Search for files which look like @file{gm2+gcc-@var{version-GCC}.tar.gz}.
-For example you should be able to download the latest version of GNU
-Modula-2 and GCC using these commands.
+The combined git repository can be obtained using the following
+commands:
 
 @example
-$ wget http://floppsie.comp.glam.ac.uk/download/c/gcc-@value{version-GCC}+gm2-git-latest.tar.gz
-$ tar zxf gcc-@value{version-GCC}+gm2-git-latest.tar.gz
+$ git clone http://floppsie.comp.glam.ac.uk/gm2 gm2-floppsie
+$ cd gm2-floppsie
+$ git checkout gm2-master
+$ cd ..
 @end example
 
-@node Building, Building on gcc 4.1.2, Tarball, Top
+If you only need the gm2 front end then this can be obtained from
+Savannah using the commands:
+
+@example
+$ git clone https://git.savannah.nongnu.org/git/gm2.git gm2-savannah
+$ cd gm2-savannah
+$ git checkout master
+$ cd ..
+@end example
+
+@node Building, Building on gcc 10, Development, Top
 @section Building GNU Modula-2 from source
 
 @c
@@ -3059,129 +3025,45 @@ $ tar zxf gcc-@value{version-GCC}+gm2-git-latest.tar.gz
 @c
 
 There are multiple gcc releases upon which gm2 can be grafted.
-The gcc-8.2.0 is the most recent release which gm2 is known to build upon.
+The latest stable release of gm2 is based on gcc-10.
 See next but one section for building details.
 
-@node Building on gcc 4.1.2, Building on gcc 8.2, Building, Top
-@section Building GNU Modula-2 grafted on the gcc-4.1.2 branch
-
-Unless you have a specific reason, it is advisable to use the 8.2
-graft of gm2 (see the next section).
-
-On a GNU/Linux system you should also be able to build it using these
-commands.  If you are building on a system which supports multiarch
-then you should type:
-
-@example
-$ CFLAGS=-B/usr/lib/x86_64-linux-gnu
-$ export CFLAGS
-$ LIBRARY_PATH=/usr/lib/x86_64-linux-gnu
-$ export LIBRARY_PATH
-@end example
-
-The above is necessary on a Debian Wheezy x86_64 system, but not on
-Debian Squeeze.
-
-The following commands assume your shell is @file{/bin/bash}.
-To build GNU Modula-2 type:
-
-@example
-$ mkdir -p $HOME/opt
-$ mkdir -p build-4.1.2
-$ cd build-4.1.2
-$ ../gcc-4.1.2+gm2-git-latest/gm2/gcc-versionno/configure \
-     --enable-languages=c,c++,gm2 \
-     --disable-multilib --enable-checking=all --prefix=$HOME/opt
-$ make "SHELL=/bin/bash"
-@end example
-
-To install GNU Modula-2, after a successful build, type:
-
-@example
-$ make "SHELL=/bin/bash" install
-$ cd ..
-@end example
-
-Now you should be able to perform:
-
-@example
-$ export PATH=$HOME/opt/bin:$PATH
-$ cd build-4.1.2/gcc/gm2/examples/hello
-$ make post-install
-@end example
-
-which will create an @file{a.out} for the infamous hello world
-example.
-
-@node Building on gcc 8.2, Prerequisites, Building on gcc 4.1.2, Top
-@section Building GNU Modula-2 grafted on the gcc-8.2 branch
+@node Building on gcc 10, Debian gcc-10 build, Building, Top
+@section Building GNU Modula-2 grafted on the gcc-10 branch
 
 This is the current stable release of GNU Modula-2.  It currently
 builds cleanly under Debian Stretch (x86_64 and i686) and at the time
-of writing there are 18 regression failures on the above platforms
-(access to builtin setjmp and longjmp fails).
-
-The internals of GNU Modula-2 have been heavily overhauled, in
-particular the code interfacing the Modula-2 front end and the
-interface to the construction of GCC Trees.  This should mean that
-maintenance is easier in the future and it should reduce the time to
-graft gm2 onto future gcc releases.  In addition, the changes will
-allow for integer overflow to be detected and a new plugin to detect
-semantic errors is automatically utilized.
-
-This version of gm2 can also be built as a cross compiler.
-
-See the next section for instructions on how to build the compiler.
-
-@node Prerequisites, Debian gcc-8.2 build, Building on gcc 8.2,
-@section Prerequisites
-
-If you are building on a Debian system you can optionally skip this
-section.  One of the frequent problems in building gcc is getting the
-necessary prerequisites, fortunately there is a script in the source
-tree which will do this for you and the build process will
-automatically build these before the main gcc build.  This build is
-all local.
+of writing there are 7 regression failures on the above platforms.
 
 It is worth reading
 @url{https://gcc.gnu.org/wiki/InstallingGCC} to make sure you have the
-various support libraries.  To summarize it is probably safer to
-download the tarball and then the source for the prerequites as
-follows:
+various support libraries.
+The combined gm2 and gcc source code is available using git:
 
 @example
-$ wget http://floppsie.comp.glam.ac.uk/download/c/gcc-8.2.0+gm2-git-latest.tar.gz
-$ tar zxf gcc-8.2.0+gm2-git-latest.tar.gz
-$ cd gcc-8.2.0+gm2-git-latest/gm2/gcc-versionno
+$ git clone http://floppsie.comp.glam.ac.uk/gm2 gm2-floppsie
+$ cd gm2-floppsie
+$ git checkout gm2-10
 $ ./contrib/download_prerequisites
-$ cd ../../..
+$ cd ../..
 @end example
 
-You can now move to the configure step in the next section.
+@node Debian gcc-10 build, Licence, Building, Top
+@section Debian build on gcc-10 branch
 
-@node Debian gcc-8.2 build, Solaris gcc-4.7 build, Prerequisites, Top
-@section Debian build on gcc-8.2 branch
-
-To build gm2 based on the 8.2 series of GCC you will need to install:
+To build gm2 based on the 10 series of GCC you will need to install:
 
 @example
-$ sudo apt-get install gcc-multilib libmpfr-dev libgmp-dev libmpc-dev flex libpth-dev
-@end example
-
-To download and extract the tarball:
-
-@example
-$ wget http://floppsie.comp.glam.ac.uk/download/c/gcc-8.2.0+gm2-git-latest.tar.gz
-$ tar zxf gcc-8.2.0+gm2-git-latest.tar.gz
+$ sudo apt-get install gcc-multilib libmpfr-dev libgmp-dev libmpc-dev flex
 @end example
 
 To configure:
 
 @example
-$ mkdir build-8.2.0
-$ cd build-8.2.0
+$ mkdir build-gcc-10
+$ cd build-gcc-10
 $ CXXFLAGS=-g BOOT_CFLAGS=-g CFLAGS=-g \
-  ../gcc-8.2.0+gm2-git-latest/gm2/gcc-versionno/configure \
+  ../gm2-floppsie/configure \
   --prefix=$HOME/opt \
   --libexecdir=$HOME/opt/lib \
   --enable-threads=posix \
@@ -3192,7 +3074,7 @@ $ CXXFLAGS=-g BOOT_CFLAGS=-g CFLAGS=-g \
 To compile:
 
 @example
-$ make
+$ make -j spareprocessors
 @end example
 
 To install:
@@ -3200,372 +3082,6 @@ To install:
 @example
 $ make install
 @end example
-
-@node Solaris gcc-4.7 build, Development, Debian gcc-8.2 build, Top
-@section Solaris build on gcc-4.7 branch
-
-These instructions have been reported to work with gm2 grafted onto
-gcc-4.7.4 and built on Solaris 10/Sparc (sun4u).
-
-1. Install gmp-5.1.2:
-
-Note that configure invokes the Bourne shell /bin/sh; this must be
-changed to the BASH shell /bin/bash.  Bourne shell will not work.
-
-Note that the source Will not compile with cc; requires gcc.  (In this
-example gcc-4.1.2 was used).
-
-@example
-$ ./configure SHELL=/bin/bash CFLAGS='-O2 -m64' \
-  --bindir=/usr/local/bin/64 --libdir=/usr/local/lib/64 --disable-cxx
-@end example
-
-  gmake check requires the following:
-
-@example
-export LD_LIBRARY_PATH_64=$PWD/.libs:$LD_LIBRARY_PATH_64
-@end example
-
-(Vide @url{http://gmplib.org/list-archives/gmp-bugs/2008-July/001084.html})
-
-Replace call to ranlib with echo in libtool.
-
-gmake check passes all tests.
-
-gmake install succeeded.
-
-
-2. Install mpfr-3.1.2
-
-@example
-$ ./configure SHELL=/bin/bash CFLAGS='-O2 -m64' \
-  --bindir=/usr/local/bin/64 --libdir=/usr/local/lib/64 \
-  --with-gmp-lib=/usr/local/lib/64 --with-gmp-include=/usr/local/include
-@end example
-
-Replaced call to ranlib with echo in libtool.
-
-gmake succeeded.
-
-gmake check passed all tests.
-
-gmake install succeeded.
-
-
-3. Install mpc-1.0.1
-
-@example
-$ ./configure SHELL=/bin/bash CFLAGS='-O2 -m64' \
-  --bindir=/usr/local/bin/64 --libdir=/usr/local/lib/64 \
-  --with-gmp-lib=/usr/local/lib/64 --with-gmp-include=/usr/local/include
-@end example
-
-Replaced call to ranlib with echo in libtool.
-
-gmake succeeded.
-
-gmake check passed all tests.
-
-gmake install succeeded.
-
-
-4. Finally, configuration script for gcc-4.7.4:
-
-@example
-$ ../../src/gcc-4.7.4+gm2-git-latest/gm2/gcc-versionno/configure \
-  --prefix=$HOME/gcc-4.7.4 \
-  --exec-prefix=$HOME/gcc-4.7.4 --without-gnu-ld \
-  --with-ld=/usr/ccs/bin/ld --with-gnu-as --with-as=/usr/sfw/bin/gas \
-  --build=sparc64-sun-solaris2.10 --host=sparc64-sun-solaris2.10 \
-  --with-mpc-include=/usr/local/include --with-mpc-lib=/usr/local/lib/64 \
-  --with-mpfr-include=/usr/local/include \
-  --with-mpfr-lib=/usr/local/lib/64 \
-  --with-gmp-include=/usr/local/include --with-gmp-lib=/usr/local/lib/64 \
-  --enable-languages=c,c++,gm2 --disable-bootstrap --enable-checking \
-  --enable-shared --disable-libitm
-@end example
-
-Note that to build, you must export the locations of the libraries
-previously built, despite explicit location given in the configure
-options.  (This is a known bug.)
-
-Note that as per
-@url{http://blogs.everycity.co.uk/alasdair/2012/12/building-gcc-4-7-2-on-smartos-and-friends}
-@code{--disable-libitm} was added to configuration script.
-
-  gmake succeeded;
-
-  gmake install succeeded.
-
-@node Development, Dejagnu, Solaris gcc-4.7 build, Top
-@section Development sources via git
-
-The source code in the git can be
-@uref{http://git.savannah.gnu.org/cgit/gm2.git/tree, browsed}.
-
-These sources can be obtained via:
-
-@example
-$ git clone https://git.savannah.nongnu.org/git/gm2.git
-@end example
-
-However you will probably want the combined @code{gcc} and @code{gm2}
-sources which are available below.  This second repository is large
-(about 3GB) but it contains all @code{gcc} branches and @code{gm2}
-releases applied to those branches.
-
-@example
-$ git clone http://floppsie.comp.glam.ac.uk/gm2
-@end example
-
-This will clone a copy of the @file{GCC} repository onto which the
-@file{gm2} repository has been grafted.
-This combined repository contains the @file{gm2-master}, @file{gm2-9}
-@file{gm2-8} and @file{gm2-6} branches which correspond to the current
-@file{GCC} releases.  It also has all the relevant @file{gm2} related
-patches for @file{GCC} applied.  @xref{Obtaining, , ,}.
-
-@node Dejagnu, Cygwin, Development, Top
-@section Stress testing GM2
-
-Currently there are two automated methods to test GNU Modula-2.
-The first method is @samp{make gm2.paranoid} in which @code{gm2}
-builds itself and finally the test runs both parent and child
-generations of the compiler and compares the output. Be warned
-that this test can take some time to execute.
-This test is invoked by:
-
-@example
-$ cd host-build/gcc ; make gm2.paranoid
-@end example
-
-The second method used to test GNU Modula-2 is to run the regression
-test suite, via:
-
-@example
-$ cd host-build/gcc
-$ make check-gm2
-@end example
-
-Depending on the speed of your computer these tests may take a while
-to complete.
-
-@node Cygwin, Moving, Dejagnu, Top
-@section Building GNU Modula-2 under Cygwin
-
-GNU Modula-2 now builds under Cygwin.  The Cygwin version used was gcc
--version 3.4.4, gdc 0.12 using dmd 0.125.  The following set of
-commands were used to build GNU Modula-2.
-
-@example
-$ mkdir build
-$ cd build
-$ ../gcc-4.1.2+gm2-git-latest/gm2/gcc-versionno/configure \
-  --prefix=/gm2/opt \
-  --disable-multilib --enable-checking=all \
-  --enable-languages=c,c++,gm2
-$ make
-@end example
-
-GNU Modula-2 can be installed by:
-
-@example
-$ make install
-@end example
-
-You now need to modify your path to include @file{gm2}.  This is done
-by:
-
-@example
-$ export PATH=/gm2/opt/bin:$PATH
-@end example
-
-and now you can try out the @code{hello world} example:
-
-@example
-$ cd ../gcc-@value{version-GCC}/gcc/gm2/examples/hello
-$ make
-$ ./a.exe
-@end example
-
-@node Moving, OSX, Cygwin, Top
-@section Moving the installation of GNU Modula-2 to another directory
-
-This section documents how you can configure GNU Modula-2 to install in
-one directory and at a later time move the installation to another
-completely different directory.  The example assumes the user has a
-bourne shell.
-
-Let us assume that the build was configured as such:
-
-@example
-$ mkdir build
-$ cd build
-$ ../gcc-@value{version-GCC}+gm2-git-latest/configure \
-   --prefix=$HOME/private \
-   --enable-languages=c,c++,gm2  --enable-checking \
-   --disable-multilib
-@end example
-
-in this example we see that the installation directory would normally
-be @file{$HOME/private}.  This is accomplished by the following
-commands:
-
-@example
-$ make
-$ make install
-@end example
-
-Now, assuming we have correct privileges, we may move the entire
-contents of @file{$HOME/private} to @file{/usr/local/public}:
-
-@example
-$ mv $HOME/private /usr/local/public
-@end example
-
-The new compiler and libraries can be referenced by modifying
-our @code{PATH} environment variable:
-
-@example
-$ PATH=/usr/local/public/bin:$PATH
-$ export PATH
-$ GM2_ROOT=/usr/local/public
-$ export GM2_ROOT
-@end example
-
-Finally we can rebuild the @code{hello world} example found
-in @file{../gcc-@value{version-GCC}/gcc/gm2/examples/hello} by:
-
-@example
-$ cd ../gcc-@value{version-GCC}/gcc/gm2/examples/hello
-$ make
-$ ./a.out
-@end example
-
-@node OSX, FreeBSD, Moving, Top
-@section Building GNU Modula-2 under Mac OSX
-
-The easiest way to build GNU Modula-2 under Mac OSX is to use
-@samp{macports}.  At the time of writing GNU Modula-2 is not an
-official mac port, however you can build it locally and produce your
-own testing release quite easily.
-
-Firstly you must install @samp{macports} @url{http://www.macports.org/install.php}.
-Secondly you need to modify your @samp{macports} configuration file
-@file{/opt//local/etc/macports/sources.conf} so that it allows users to
-maintain private ports.  This requires that you add the line:
-
-@example
-file:///Users/@samp{yourusername}/MacPorts/ports
-@end example
-
-which allows you to keep your own @samp{macports} under
-@samp{$HOME/MacPorts/ports}.  Now download the GNU Modula-2
-Portfile and build the port index.
-
-@example
-$ mkdir -p $HOME/MacPorts/ports/lang/gm2-latest
-$ cd $HOME/MacPorts/ports/lang/gm2-latest
-$ curl http://floppsie.comp.glam.ac.uk/download/c/patches/gcc/4.1.2/Portfile \
-  -o Portfile
-$ cd $HOME/MacPorts/port
-$ portindex
-Creating software index in /Users/@samp{yourusername}/MacPorts/ports
-Adding port lang/gm2-latest
-
-Total number of ports parsed:   1
-Ports successfully parsed:      1
-Ports failed:                   0
-@end example
-
-@example
-$ sudo port clean --all gm2-latest
---->  Cleaning gm2-latest
-$ sudo port build gm2-latest
-Password:
---->  Fetching gm2-latest
---->  Attempting to fetch gcc-core-4.1.2.tar.bz2 from ftp://ftp.lip6.fr/pub/gnu//gcc/gcc-4.1.2
---->  Attempting to fetch gcc-g++-4.1.2.tar.bz2 from ftp://ftp.lip6.fr/pub/gnu//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from ftp://ftp.lip6.fr/pub/gnu//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from http://www.mirrorservice.org/sites/ftp.gnu.org/gnu//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from ftp://ftp.gwdg.de/pub/linux/gcc/releases/gcc-4.1.2/
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from ftp://ftp.nluug.nl/mirror/languages/gcc/releases/gcc-4.1.2/
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from http://arn.se.distfiles.macports.org/gm2-latest
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from ftp://ftp.funet.fi/pub/mirrors/sources.redhat.com/pub/gcc/releases/gcc-4.1.2/
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from ftp://ftp.funet.fi/pub/gnu/prep//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from http://mirrors.kernel.org/gnu//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from ftp://ftp.chg.ru/pub/gnu//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from http://mirrors.ibiblio.org/pub/mirrors/gnu/ftp/gnu//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from http://distfiles.macports.org/gm2-latest
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from ftp://gcc.gnu.org/pub/gcc/releases/gcc-4.1.2/
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from ftp://ftp.dti.ad.jp/pub/GNU//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from ftp://ftp.unicamp.br/pub/gnu//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from http://mirror.aarnet.edu.au/pub/GNU//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from http://aarnet.au.distfiles.macports.org/pub/macports/mpdistfiles/gm2-latest
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from http://mirror.pacific.net.au/pub1/gnu/gnu//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from http://mirror.internode.on.net/pub/gnu//gcc/gcc-4.1.2
---->  Attempting to fetch gm2-cvs-latest.tar.bz2 from http://floppsie.comp.glam.ac.uk/download/c
---->  Verifying checksum(s) for gm2-latest
---->  Extracting gm2-latest
---->  Applying patches to gm2-latest
---->  Configuring gm2-latest
---->  Building gm2-latest
-@end example
-
-Now you can produce your own release of GNU Modula-2 via:
-
-@example
-$ sudo port dmg gm2-latest
---->  Staging gm2-latest into destroot
---->  Creating pkg for gm2-latest-4.1.2
---->  Creating disk image for gm2-latest-4.1.2
-@end example
-
-You can run the regression testsuite by:
-
-@example
-$ sudo port install dejagnu
-$ cd /opt/local/var/macports/build/_opt_local_var_macports_sources_rsync.macports.org_release_ports_lang_gcc41/work/build/gcc
-$ sudo make check-gm2
-$ sudo make gm2.paranoid
-@end example
-
-Here is a simple script which enables you to download, build and test
-the latest GNU Modula-2 cvs snapshot:
-
-@example
-#!/bin/bash
-
-cd $HOME/MacPorts/ports/lang/gm2-latest
-curl http://floppsie.comp.glam.ac.uk/download/c/patches/gcc/4.1.2/Portfile -o Portfile
-cd $HOME/MacPorts/ports
-portindex
-cd $HOME
-sudo port clean --all gm2-latest
-sudo port build gm2-latest
-cd /opt/local/var/macports/build/_opt_local_var_macports_sources_rsync.macports.org_release_ports_lang_gcc41/work/build/gcc
-sudo make gm2.paranoid
-sudo make check-gm2
-@end example
-
-@node FreeBSD, , OSX, Top
-@section Building GNU Modula-2 under FreeBSD
-
-To build gm2 under OpenBSD and NetBSD you can use:
-
-@example
-$ pkg_add bash gmake pth flex
-@end example
-
-The build process will fail when building the texinfo documentation.
-But you should be able to perform
-
-@example
-$ make install
-@end example
-
-and have a working gm2 without documentation or manpages.  This has
-been reported to work in OpenBSD 5.2, OpenBSD 4.8 and NetBSD 6.0.
 
 @node Licence, GNU Project, Obtaining, Top
 @section Licence of GNU Modula-2

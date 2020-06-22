@@ -1,3 +1,10 @@
+2020-06-21       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2.texi:  purged much of the older release information.
+	  Updated git repository information.
+	* m2/www/tools/html:  rewritten hand build pages to reflect
+	  new release structure.
+
 2020-06-18       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
         * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).

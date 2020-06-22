@@ -1,4 +1,4 @@
-#   Copyright (C) 2006-2019
+#   Copyright (C) 2006-2020
 #                 Free Software Foundation, Inc.
 
 # This file is part of GNU Modula-2.
@@ -23,7 +23,7 @@ srcdir = @srcdir@
 
 WWWDIR=../../../../../www/gm2
 
-TEXISRC = $(srcdir)/../../gm2/gm2.texi
+TEXISRC = $(srcdir)/../../m2/gm2.texi
 
 #          $(objdir)/gm2/gm2-libs.texi \
 #          $(objdir)/gm2/gm2-ebnf.texi \
@@ -101,7 +101,7 @@ texi2tr.css: $(srcdir)/tools/texi2tr/html/texi2tr.css
 	cp $< $@
 
 gm2.html: $(TEXISRC)
-	$(TEXI2HTML) -T$(srcdir)/tools/texi2tr/html -n -I../../gm2:$(srcdir)/../../gm2 -b gm2-%d.html -r gm2.html gm2.texi
+	$(TEXI2HTML) -T$(srcdir)/tools/texi2tr/html -n -I../..:../../m2:$(srcdir)/../../m2:$(srcdir)/../../doc/include:$(srcdir)/../../doc -b gm2-%d.html -r gm2.html gm2.texi
 
 install: all force
 	@if [ "$(WWWDIR)" = "" ] ; then \
