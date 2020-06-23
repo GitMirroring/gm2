@@ -89,7 +89,7 @@ Boston, MA 02110-1301, USA@*
 * Debian::           Get Debian GNU Modula-2 packages.
 * Development::      How to access the git repository.
 * Building::         Building GNU Modula-2 from source.
-* Prerequisites:: Installing the prerequsites.
+* Building on gcc 10::Building the current stable version.
 * Dejagnu::          Stress testing GM2.
 @end menu
 @end ifinfo
@@ -2943,6 +2943,8 @@ Contributing to GNU Modula-2}.
 * Debian::            Get Debian GNU Modula-2 packages.
 * Development::       How to access the git repository.
 * Building::          Building GNU Modula-2 from source.
+* Building on gcc 10::Building the current stable version.
+* Dejagnu::           Stress testing GM2.
 @end menu
 
 @node Debian, Development, Top, Top
@@ -3026,14 +3028,15 @@ $ cd ..
 
 There are multiple gcc releases upon which gm2 can be grafted.
 The latest stable release of gm2 is based on gcc-10.
-See next but one section for building details.
+The next section covers how to build the most recent stable version.
 
-@node Building on gcc 10, Debian gcc-10 build, Building, Top
+@node Building on gcc 10, Dejagnu, Building, Top
 @section Building GNU Modula-2 grafted on the gcc-10 branch
 
 This is the current stable release of GNU Modula-2.  It currently
-builds cleanly under Debian Stretch (x86_64 and i686) and at the time
-of writing there are 7 regression failures on the above platforms.
+builds cleanly under Debian (stretch, buster) on (i386, amd64,
+powerpc64le, aarch64) and at the time of writing there is 1
+regression failure on the first two platforms.
 
 It is worth reading
 @url{https://gcc.gnu.org/wiki/InstallingGCC} to make sure you have the
@@ -3047,9 +3050,6 @@ $ git checkout gm2-10
 $ ./contrib/download_prerequisites
 $ cd ../..
 @end example
-
-@node Debian gcc-10 build, Licence, Building, Top
-@section Debian build on gcc-10 branch
 
 To build gm2 based on the 10 series of GCC you will need to install:
 
@@ -3074,7 +3074,7 @@ $ CXXFLAGS=-g BOOT_CFLAGS=-g CFLAGS=-g \
 To compile:
 
 @example
-$ make -j spareprocessors
+$ make -j 1 # substitute 1 with the number of cores available on your host.
 @end example
 
 To install:
@@ -3083,7 +3083,32 @@ To install:
 $ make install
 @end example
 
-@node Licence, GNU Project, Obtaining, Top
+@node Dejagnu, Licence, Building on gcc 10, Top
+@section Stress testing GM2
+
+Currently there are two automated methods to test GNU Modula-2.
+The first method is @samp{make gm2.paranoid} in which @code{gm2}
+builds itself and finally the test runs both parent and child
+generations of the compiler and compares the output. Be warned
+that this test can take some time to execute.
+This test is invoked by:
+
+@example
+$ cd host-build/gcc ; make gm2.paranoid
+@end example
+
+The second method used to test GNU Modula-2 is to run the regression
+test suite, via:
+
+@example
+$ cd host-build/gcc
+$ make check-m2
+@end example
+
+Depending on the speed of your computer these tests may take a while
+to complete.
+
+@node Licence, GNU Project, Dejagnu, Top
 @section Licence of GNU Modula-2
 
 GNU Modula-2 is free software, the compiler is held under the GPL v3

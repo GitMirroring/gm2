@@ -1,4 +1,9 @@
-2020-06-21       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+2020-06-23       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2.texi:  purged much of the older release information.
+	  Updated git repository information.
+
+2020-06-22       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2.texi:  purged much of the older release information.
 	  Updated git repository information.
