@@ -14,6 +14,10 @@
         function.  (populateFunctions) handle @command.
 	* m2/gm2.texi:  (Example compile and link) improved the example
 	description.
+	* m2/gm2.texi:  (Type compatibility) provide language
+	references for further details.  (Expression compatibility)
+	rewritten.  (Assignment compatibility) added language references
+	and reworded section.
 
 2020-06-24       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

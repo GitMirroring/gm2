@@ -2,10 +2,9 @@
 @c -*-texinfo-*-
 
 @c
-@c Design notes and documentation about GNU Modula-2
+@c User level documentation for GNU Modula-2
 @c
-@c
-@c part 1 header
+@c header
 @c
 
 @setfilename gm2.info
@@ -64,7 +63,7 @@ Boston, MA 02110-1301, USA@*
 @contents
 @page
 
-@c Part 4: `Top' Node and Master Menu
+@c `Top' Node and Master Menu
 
 @ifinfo
 @node Top, Overview, (dir), (dir)
@@ -1893,14 +1892,42 @@ COMPLEX96                 SYSTEM
 COMPLEX128                SYSTEM
 @end example
 
-The compiler categorises compatibility between all these types
-into three components: assignment, parameter and expression.
+The Modula-2 language categorises compatibility between entities of
+possibly differing types into three subcomponents: expressions,
+assignments, and parameters.  Parameter compatibility is further
+divided into two sections for pass by reference and pass by value
+compatibility.
+
+For more detail on the Modula-2 type compatibility see the Modula-2
+ISO standard BS ISO/IEC 10514-1:1996 page 121-125.  For detail on the
+PIM type compatibility see Programming in Modula-2 Edition 4 page 29,
+(Elementary Data Types).
+
+@subsection Expression compatibility
+
+Modula-2 restricts the types of expressions to the same type.
+However there are exemptions for subranges and constant values.
+
+For example two sub expressions of @code{INTEGER} and @code{CARDINAL}
+are not expression compatible
+(@uref{http://freepages.modula2.org/report4/modula-2.html} and ISO
+Modula-2).
+
+In GNU Modula-2 this rule is also extended across all fixed sized data
+types (imported from SYSTEM).
 
 @subsection Assignment compatibility
 
 This section discusses the assignment issues surrounding assignment
-compatibility of fundamental types.  Obviously compatibility exists
-between the same sized types.  Same type family of different sizes are
+compatibility of elementary types (@code{INTEGER}, @code{CARDINAL},
+@code{REAL} and @code{CHAR} for example).  The information here is
+found in more detail in the Modula-2 ISO standard BS ISO/IEC
+10514-1:1996 page 122.
+
+Assignment compatibility exists between the same sized elementary
+types.
+
+Same type family of different sizes are
 also compatible as long as the @code{MAX(}type@code{)} and
 @code{MIN(}type@code{)} is known.  So for example this includes the
 @code{INTEGER} family, @code{CARDINAL} family and the @code{REAL}
@@ -1937,14 +1964,6 @@ In the future it will allow the extensive GCC optimisations to
 propagate constant values through to the range checks which if they
 are found to exceed the type range will result in a compile time
 error message.
-
-@subsection Expression compatibility
-
-According to the various Modula-2 standards @code{INTEGER} and
-@code{CARDINAL} types are not expression compatible
-(@uref{http://freepages.modula2.org/report4/modula-2.html} and ISO
-Modula-2).  This is rule is also extended across the fixed sized
-data types.
 
 @subsection Parameter compatibility
 
