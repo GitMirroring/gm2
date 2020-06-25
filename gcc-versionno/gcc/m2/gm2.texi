@@ -615,8 +615,8 @@ BEGIN
 END hello.
 @end example
 
-You should be able to compile and link it by: @samp{gm2 -g hello.mod}.
-The result should be an @samp{a.out} file created in your directory.
+You can compile and link it by: @samp{gm2 -g hello.mod}.
+The result will be an @samp{a.out} file created in your directory.
 
 You can split this command into two steps if you prefer.  The compile
 step can be achieved by: @samp{gm2 -g -c hello.mod} and the link via:

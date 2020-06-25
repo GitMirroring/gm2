@@ -1146,9 +1146,19 @@ def doFootnote (content, state):
         return "", state
 
 def doXref (content, state):
-    if state != ignore:
-        pass
-    return "", state
+    if state == ignore:
+        return "", state
+    else:
+        text = "See ("
+        args = content.split (",")
+        if len (args) > 1:
+            text += args[0]
+            text += ", "
+            text += args[-1]
+        elif len (args) == 1:
+            text += args[0]
+        text += ")"
+        return text, state
 
 def doDisplay (content, state):
     global html
@@ -1274,6 +1284,7 @@ def populateFunctions ():
     functions['center'] = doPass
     functions['chapter'] = doChapter
     functions['code'] = doCode
+    functions['command'] = doSamp
     functions['comment'] = doComment
     functions['copying'] = doCopying
     endFunctions['copying'] = doCopyingEnd

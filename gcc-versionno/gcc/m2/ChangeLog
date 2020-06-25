@@ -2,14 +2,18 @@
 
 	* Removed -fmakeall and friends.
 	* m2/gm2-lang.c:  case clauses (OPT_fclean), (OPT_fmakeall),
-	  (OPT_fmakeall0), (OPT_fmake_I_)  removed from the driver.
+	(OPT_fmakeall0), (OPT_fmake_I_)  removed from the driver.
 	* m2/gm2.texi:  removed references to -fmakeall, -fclean,
-          -fmakeall0, -fmake-I=.
+        -fmakeall0, -fmake-I=.
 	* m2/m2-link-support.h:  removed support for (-fmakeall).
-          (GM2M) removed.  (MAKEALL) removed.  (MODULA_LINK_SUPPORT)
-          adjusted as MAKEALL is no longer used.  (GENERAL_OPTIONS)
-          include %{i*}.  (GM2CC_OPTIONS) include %{i*}.
-	  Update copyright dates.
+        (GM2M) removed.  (MAKEALL) removed.  (MODULA_LINK_SUPPORT)
+        adjusted as MAKEALL is no longer used.  (GENERAL_OPTIONS)
+        include %{i*}.  (GM2CC_OPTIONS) include %{i*}.
+        Update copyright dates.
+	* m2/www/tools/texi2tr/src/texi2tr.py:  (doXref) New
+        function.  (populateFunctions) handle @command.
+	* m2/gm2.texi:  (Example compile and link) improved the example
+	description.
 
 2020-06-24       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
@@ -18,14 +22,14 @@
 2020-06-23       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2.texi:  purged much of the older release information.
-	  Updated git repository information.
+	Updated git repository information.
 
 2020-06-22       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2.texi:  purged much of the older release information.
-	  Updated git repository information.
+	Updated git repository information.
 	* m2/www/tools/html:  rewritten hand build pages to reflect
-	  new release structure.
+	new release structure.
 
 2020-06-18       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
@@ -44,13 +48,13 @@
         * gcc/m2/patches/gcc/trunk/13-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
 	* gcc/m2/Make-lang.in:  use gm2 for driver name instead of
-          xgm2.
+        xgm2.
 	* testsuite/lib/gm2.exp:  look for gm2 rather than xgm2.
 
 2020-06-17       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* regenerated patches since the mechanism for
-	  GM2_FOR_TARGET has changed.
+	GM2_FOR_TARGET has changed.
         * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/02-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/03-patches:  (regenerated).
@@ -66,16 +70,16 @@
         * gcc/m2/patches/gcc/trunk/13-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
 	* gcc/m2/Make-lang.in:  changed xgm2 to gm2.  Fixed
-          dates.
+        dates.
 	* m2/gm2-libs/config-lang.in:  version 1.9.4.
 
 2020-06-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2spec.c:  (LANGSPEC) removed unused define.
-          (MATHLIB) removed unused define.
-          (THREADLIB) removed unused define.
+        (MATHLIB) removed unused define.
+        (THREADLIB) removed unused define.
 	* m2/gm2.texi:  removed references to pth and
-          use Python3 for all examples.
+        use Python3 for all examples.
 	* m2/version.c:  1.9.4.
 
 2020-06-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
@@ -400,16 +404,16 @@
 2020-06-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.def:  updated the comments
-          to state an empty string will result in no error
-	  message being emitted.
+        to state an empty string will result in no error
+	message being emitted.
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  CodeBecomes
-          check whether the assignment is legal and produce
-	  a bespoke error message.
+        check whether the assignment is legal and produce
+	a bespoke error message.
 
 2020-06-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-compiler/M2Quads.mod:  (BuildConstFunctionCall)
-          reformatted.
+        reformatted.
 
 2020-06-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
@@ -431,15 +435,15 @@
 2020-06-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeBinaryCheck)
-	  quadpos removed.
+	quadpos removed.
 	* gcc/m2/gm2-compiler/M2Quads.def:  (GetQuadtok) exported.
-	  (GetQuadOtok) exported.
+	(GetQuadOtok) exported.
 	* gcc/m2/gm2-compiler/M2Quads.mod:  (BuildRealFuncProcCall)
-          re-written to use MakeVirtualTok.  (BuildTypeCoercion)
-          re-written to use MakeVirtualTok.  (BuildRealFunctionCall)
-          re-written to use MakeVirtualTok.  (BuildValFunction)
-          re-written to use MakeVirtualTok.  (BuildConvertFunction)
-	  re-written to use MakeVirtualTok.
+        re-written to use MakeVirtualTok.  (BuildTypeCoercion)
+        re-written to use MakeVirtualTok.  (BuildRealFunctionCall)
+        re-written to use MakeVirtualTok.  (BuildValFunction)
+        re-written to use MakeVirtualTok.  (BuildConvertFunction)
+	re-written to use MakeVirtualTok.
 	* gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).
 	* gcc/m2/patches/gcc/trunk/02-patches:  (regenerated).
 	* gcc/m2/patches/gcc/trunk/03-patches:  (regenerated).
@@ -496,15 +500,6 @@
         * gcc/m2/patches/gcc/trunk/14-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/15-patches:  (regenerated).
 
-2020-06-06       Gaius Mulley <gaius.mulley@southwales.ac.uk>
-
-
-2020-06-05       Gaius Mulley <gaius.mulley@southwales.ac.uk>
-
-
-2020-06-05       Gaius Mulley <gaius.mulley@southwales.ac.uk>
-
-
 2020-06-05       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
         * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).
@@ -542,150 +537,151 @@
 2020-06-01      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/Make-lang.in:  use LINKER for linking executables.
-          (also ensure LDFLAGS is used for each LINKER invocation).
+        (also ensure LDFLAGS is used for each LINKER invocation).
 
 2020-05-31      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-tools/m2linemap.c:  (New file).
 	* m2/gm2-libs/OptLib.mod:  cast return values from
-	  SIZE into INTEGER.
+	SIZE into INTEGER.
 
 2020-05-30      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2ALU.mod:  (IsAComplexType)
-	  renamed to IsComplexType.
+	renamed to IsComplexType.
 	* gcc/m2/gm2-compiler/M2Base.def:  (IsAComplexType)
-	  renamed to IsComplexType.
+	renamed to IsComplexType.
 	* gcc/m2/gm2-compiler/M2Base.mod:  (IsAComplexType)
-	  renamed to IsComplexType.
+	renamed to IsComplexType.
 	* gcc/m2/gm2-compiler/M2Check.def:  (ExpressionTypeCompatible)
-	  New procedure function.
+	New procedure function.
 	* gcc/m2/gm2-compiler/M2Check.mod:  (IsAComplexType)
-	  renamed to IsComplexType.  (ExpressionTypeCompatible)
-	  New procedure function implemented.
+	renamed to IsComplexType.  (ExpressionTypeCompatible)
+	New procedure function implemented.
 	* gcc/m2/gm2-compiler/M2GCCDeclare.mod:  (IsAComplexType)
-	  renamed to IsComplexType.
+	renamed to IsComplexType.
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeBecomes)
-          rewriten to use MakeVirtualTok of the des and exp operands.
-          (CodeBinaryCheck) rewriten to use MakeVirtualTok of the left
-          and right operands.  (CodeBinary) rewriten to use
-	  MakeVirtualTok of the left and right operands.  (CodeAddCheck)
-	  modified call to CodeBinary.  (CodeSubCheck)
-	  modified call to CodeBinary.  (CodeMultCheck)
-	  modified call to CodeBinary.  (CodeDivM2Check)
-	  modified call to CodeBinary.  (CodeModM2Check)
-	  modified call to CodeBinary.  (CodeModTruncCheck)
-	  modified call to CodeBinary.  (CodeModCeil)
-	  modified call to CodeBinary.  (CodeModFloor)
-	  modified call to CodeBinary.
+        rewriten to use MakeVirtualTok of the des and exp operands.
+        (CodeBinaryCheck) rewriten to use MakeVirtualTok of the left
+        and right operands.  (CodeBinary) rewriten to use
+	MakeVirtualTok of the left and right operands.  (CodeAddCheck)
+	modified call to CodeBinary.  (CodeSubCheck)
+	modified call to CodeBinary.  (CodeMultCheck)
+	modified call to CodeBinary.  (CodeDivM2Check)
+	modified call to CodeBinary.  (CodeModM2Check)
+	modified call to CodeBinary.  (CodeModTruncCheck)
+	modified call to CodeBinary.  (CodeModCeil)
+	modified call to CodeBinary.  (CodeModFloor)
+	modified call to CodeBinary.
 	* gcc/m2/gm2-compiler/M2Quads.def:  (GetQuadTok)
-	  New procedure.  (GetQuadOtok) New procedure.
+	New procedure.  (GetQuadOtok) New procedure.
 	* gcc/m2/gm2-compiler/M2Quads.mod:  (GetQuadtok)
-          New procedure.  (GetQuadOtok) New procedure.
-          (EraseQuad) initialize op1pos, op2pos, op3pos.
-          (MoveWithMode) use MoveWithMode.  (doBuildBinaryOp)
-          rewritten to use MakeVirtualTok and expression token
-	  positions.  (GenQuadOtok)  New procedure.
+        New procedure.  (GetQuadOtok) New procedure.
+        (EraseQuad) initialize op1pos, op2pos, op3pos.
+        (MoveWithMode) use MoveWithMode.  (doBuildBinaryOp)
+        rewritten to use MakeVirtualTok and expression token
+	positions.  (GenQuadOtok)  New procedure.
 	* gcc/m2/gm2-compiler/M2Range.mod:  (Mentioned)  New procedure.
-	  (PutRangeNoLow) corrected designator to tokenNo.
-          (PutRangePointer) corrected designator to tokenNo.
-	  (FoldTypeExpr) rewritten to use IsExpressionCompatible and
-          Mentioned.  (CodeTypeExpr) rewritten to use
-          IsExpressionCompatible and Mentioned.
+	(PutRangeNoLow) corrected designator to tokenNo.
+        (PutRangePointer) corrected designator to tokenNo.
+	(FoldTypeExpr) rewritten to use IsExpressionCompatible and
+        Mentioned.  (CodeTypeExpr) rewritten to use
+        IsExpressionCompatible and Mentioned.
 	* gcc/m2/gm2-compiler/PCSymBuild.mod:  use IsComplexType.
-	* gcc/m2/gm2-compiler/SymbolConversion.mod:  removed unnecessary import.
+	* gcc/m2/gm2-compiler/SymbolConversion.mod:  removed unnecessary
+	import.
 	* gcc/m2/gm2-libs-coroutines/SYSTEM.mod:  (ShiftLeft) reformatted
-          and converted CARDINAL to INTEGER as appropriate.
+        and converted CARDINAL to INTEGER as appropriate.
 	* gcc/m2/gm2-libs-iso/SYSTEM.mod:(ShiftLeft)  converted CARDINAL
-          expressions to INTEGER as appropriate.
+        expressions to INTEGER as appropriate.
 	* gcc/m2/gm2-libs/SYSTEM.mod:  (ShiftLeft) converted CARDINAL
-          expressions to INTEGER as appropriate.
+        expressions to INTEGER as appropriate.
 	* gcc/testsuite/gm2/pim/fail/expression2.mod:  removed comment.
 	* gcc/testsuite/gm2/pim/pass/testsize.mod:  changed parameter
-	  to CARDINAL as the type checking has been improved.
+	to CARDINAL as the type checking has been improved.
 
 2020-05-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Quads.mod:  applied formatting
-	  corrections.
+	corrections.
 	* gcc/m2/gm2-compiler/M2Quads.mod:  (doBuildBinaryOp)
-	  replaced many local variables with better names.
+	replaced many local variables with better names.
 
 2020-05-26      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/Make-lang.in:  (m2/gm2-tools-boot/m2linemap.o)
-          New rule.  (m2/gm2-tools/m2linemap.o)  New rule.
-          Add m2linemap.o to all tool and cc1gm2 binaries for
-	  linking.
+        New rule.  (m2/gm2-tools/m2linemap.o)  New rule.
+        Add m2linemap.o to all tool and cc1gm2 binaries for
+	linking.
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeBecomes)
-	  correct error message and detect temporary variable.
+	correct error message and detect temporary variable.
 	* gcc/m2/gm2-compiler/M2LexBuf.def:  (MakeVirtualTok)
-	  New procedure function.
+	New procedure function.
 	* gcc/m2/gm2-compiler/M2LexBuf.mod:  (isSrcToken)
-          New procedure function.  (MakeVirtualTok)
-	  New procedure function.
+        New procedure function.  (MakeVirtualTok)
+	New procedure function.
 	* gcc/m2/gm2-compiler/M2MetaError.mod:  (symDesc)
-          detect a temporary variable and emit expression
-	  string.
+        detect a temporary variable and emit expression
+	string.
 	* gcc/m2/gm2-compiler/M2Quads.mod:
-          (CheckPointerThroughNil) new parameter tokpos.
-          (doBuildBinaryOp) create a virtual token for the expression
-	  and temporary variable.  Change all calls to
-          CheckPointerThroughNil to pass the token number.
-          (doBuildUnaryOp) create a virtual token for the expression.
-	  (PopTrwtok) New procedure.
+        (CheckPointerThroughNil) new parameter tokpos.
+        (doBuildBinaryOp) create a virtual token for the expression
+	and temporary variable.  Change all calls to
+        CheckPointerThroughNil to pass the token number.
+        (doBuildUnaryOp) create a virtual token for the expression.
+	(PopTrwtok) New procedure.
 	* gcc/m2/gm2-compiler/M2Range.def:  (InitPointerRangeCheck)
-	  new parameter tokno.
+	new parameter tokno.
 	* gcc/m2/gm2-compiler/M2Range.mod:  (InitPointerRangeCheck)
-	  new parameter tokno.  (PutRangePointer) new parameter tokenpos.
+	new parameter tokno.  (PutRangePointer) new parameter tokenpos.
 	* gcc/m2/gm2-compiler/M2Reserved.def:  (virtualrangetok) new token.
 	* gcc/m2/gm2-compiler/SymbolTable.mod:  (buildTemporary) use tok
-	  parameter.
+	parameter.
 	* gcc/m2/gm2-gcc/m2linemap.c:  (isSrcLocation) New function.
-          (GetLocationBinary) New function.  (GetLineNoFromLocation)
-	  use isSrcLocation.  (GetFilenameFromLocation) use isSrcLocation.
+        (GetLocationBinary) New function.  (GetLineNoFromLocation)
+	use isSrcLocation.  (GetFilenameFromLocation) use isSrcLocation.
 	* gcc/m2/gm2-gcc/m2linemap.def:  (GetLocationBinary) New procedure
-          function.
+        function.
 	* gcc/m2/gm2-gcc/m2linemap.h:  (GetLocationBinary) New function.
 
 2020-05-19      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-libs-iso/RTentity.mod:  external procedures
-          all protected by a mutex semaphore to ensure they
-	  are all thread safe.  Reformatted.
+        all protected by a mutex semaphore to ensure they
+	are all thread safe.  Reformatted.
 
 2020-05-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2ALU.mod:  (GetConstructorElement)
-          use tokenno for the location of the error and improve error
-          message to include the array name.
+        use tokenno for the location of the error and improve error
+        message to include the array name.
 
 2020-05-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/testsuite/gm2/pimlib/logitech/run/pass/realinput.mod:
-          (PutString), (PutCh) removed actual parameter 1 as per
-	  PushBackInput specification change.
+        (PutString), (PutCh) removed actual parameter 1 as per
+	PushBackInput specification change.
 	* gcc/testsuite/gm2/pimlib/logitech/run/pass/realinput2.mod
-          (PutString), (PutCh) removed actual parameter 1 as per
-	  PushBackInput specification change.
+        (PutString), (PutCh) removed actual parameter 1 as per
+	PushBackInput specification change.
 	* gcc/testsuite/gm2/pimlib/logitech/run/pass/realinput3.mod
-          (PutString), (PutCh) removed actual parameter 1 as per
-	  PushBackInput specification change.
+        (PutString), (PutCh) removed actual parameter 1 as per
+	PushBackInput specification change.
 
 2020-05-11      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/bnflex.mod:  (PutChar) and
-	  (PutString) no longer pass the file first parameter.
+	(PutString) no longer pass the file first parameter.
 	* gcc/m2/gm2-libs/PushBackInput.def:  (PutCh) no longer
-	  uses the first parameter.  (PutStr) New procedure.
+	uses the first parameter.  (PutStr) New procedure.
 	* gcc/m2/gm2-libs/PushBackInput.mod:  (PutCh) no longer
-	  uses the first parameter.  (PutStr) New procedure.
+	uses the first parameter.  (PutStr) New procedure.
 
 2020-05-06      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeCast)
-          create warning if the sizes differ and -Wpedantic-cast
-          is set, otherwise use CodeConvert as per ISO standard.
+        create warning if the sizes differ and -Wpedantic-cast
+        is set, otherwise use CodeConvert as per ISO standard.
 
 2020-05-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
@@ -702,14 +698,14 @@
 	* gcc/m2/mc-boot/Gmcp1.c:  rebuilt.
 	* gcc/m2/mc-boot/Gmcp2.c:  rebuilt.
 	* gcc/m2/gm2-compiler/M2GCCDeclare.mod:  (BuildIndex)
-	  improve detail of the range exceeded error.
+	improve detail of the range exceeded error.
 	* gcc/m2/gm2-compiler/P2SymBuild.mod:  (BuildNulName)
-	  include token number to be pushed onto the stack.
+	include token number to be pushed onto the stack.
 
 2020-05-04      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/man:  (removed) as the manual page is now
-          generated automatically from the gm2.texi.
+        generated automatically from the gm2.texi.
 	* gcc/m2/config-lang.in:  removed reference to man/Makefile.in.
 	* gcc/m2/m2pp.c:  use GM2_MAINTAINER to hide debugging functions.
 
@@ -720,7 +716,7 @@
 	* gcc/m2/mc-boot/GRTExceptions.c:  rebuilt
 	* gcc/m2/mc-boot/Gkeyc.c:  rebuilt
 	* gcc/m2/mc/keyc.mod:  (checkThrow) provide external
-	  prototype for the m2 use of throw.
+	prototype for the m2 use of throw.
 	* gcc/m2/mc-boot/GRTExceptions.c:  rebuilt.
 	* gcc/m2/mc-boot/Gkeyc.c:  rebuilt.
 	* gcc/m2/mc/keyc.mod:  reverted throw prototype.
@@ -728,107 +724,107 @@
 2020-04-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-lang.c:  (convert_loc) added a default catch
-          all to stop any attempt to convert an aggregate type.
+        all to stop any attempt to convert an aggregate type.
 
 2020-04-22      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-libs/FormatStrings.def:  (HandleEscape)
-	  updated comment reflecting additional functionality.
+	updated comment reflecting additional functionality.
 	* gcc/m2/gm2-libs/FormatStrings.mod:  (HandleEscape)
-	  handle the \x escape in a C string.
+	handle the \x escape in a C string.
 	* gcc/m2/gm2-libs/FormatStrings.def:  (HandleEscape)
-	  updated comment reflecting additional functionality.
+	updated comment reflecting additional functionality.
 	* gcc/m2/gm2-libs/FormatStrings.mod:  (HandleEscape)
-	  handle the \a, \b, \e, \f, \n, \r, \[octal] into
-          their respective ascii codes.
+	handle the \a, \b, \e, \f, \n, \r, \[octal] into
+        their respective ascii codes.
 
 2020-04-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeConvert)
-          checks to see if a generic type is specified then the
-	  src and destination operands must be of the same size.
+        checks to see if a generic type is specified then the
+	src and destination operands must be of the same size.
 	* gcc/m2/gm2-compiler/M2MetaError.mod:  (symDesc) detect
-	  unknown symbols during production of descriptive string.
+	unknown symbols during production of descriptive string.
 	* gcc/m2/gm2-compiler/M2Quads.mod:  (CheckParameter)
-          now detects and allows any generic system data type.
+        now detects and allows any generic system data type.
 	* gcc/testsuite/gm2/iso/fail/cast3.mod:  test moved into
-	  failure category as the type checked has been tightened.
+	failure category as the type checked has been tightened.
 	* gcc/testsuite/gm2/pimlib/logitech/run/pass/inta.mod:
-	  (New test).
+	(New test).
 	* gcc/testsuite/gm2/pimlib/logitech/run/pass/intb.mod:
-          Use PACKEDSET to allow BYTE and SET to be interchanged.
+        Use PACKEDSET to allow BYTE and SET to be interchanged.
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeConvert)
-	  removed check for generics.
+	removed check for generics.
 	* gcc/m2/gm2-libs-pim/BitBlockOps.mod:  simplied the
-	  code by using BITSET8 and friends.
+	code by using BITSET8 and friends.
 	* gcc/m2/gm2-libs-pim/BitByteOps.mod:  simplied the
-	  code by using BITSET8 and friends.
+	code by using BITSET8 and friends.
 	* gcc/m2/gm2-libs-pim/BitWordOps.mod:  simplied the
-	  code by using BITSET8 and friends.
+	code by using BITSET8 and friends.
 	* gcc/m2/gm2-libs-pim/Random.mod: tidied up formatting.
 
 2020-04-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.def:
 	* gcc/m2/gm2-compiler/M2Check.mod:  create errors at
-          tokens and chain errors.  All errors are created
-	  within the module if non empty format string is used.
+        tokens and chain errors.  All errors are created
+	within the module if non empty format string is used.
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (ParameterTypeCompatible)
-	  introduce extra token parameter.
+	introduce extra token parameter.
 	* gcc/m2/gm2-compiler/M2Range.mod:  (ParameterTypeCompatible)
-          introduce extra token parameter.
+        introduce extra token parameter.
 	* m2/gm2-compiler/M2Check.mod:   (return) corrected first
-          parameter to FALSE.  (determineCompatible) always check
-	  to see if an error should be emitted.
+        parameter to FALSE.  (determineCompatible) always check
+	to see if an error should be emitted.
 
 2020-04-08      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.mod:  (errorSig) New data
-          structure to prevent multiple errors occurring about the
-          same message at the same location.  (IsTyped) allow
-          IsConstructor to be detected.  (isZRC) detect RType,
-          ZType and CTypes.
+        structure to prevent multiple errors occurring about the
+        same message at the same location.  (IsTyped) allow
+        IsConstructor to be detected.  (isZRC) detect RType,
+        ZType and CTypes.
 	* gcc/m2/gm2-compiler/M2Quads.mod:  (CheckProcTypeAndProcedure)
-          disable CheckParameter from being used during
-	  proctype comparisons.
+        disable CheckParameter from being used during
+	proctype comparisons.
 	* gcc/m2/gm2-compiler/M2Range.mod:  use
-	  (ParameterTypeCompatible) instead of (IsValidParameter).
+	(ParameterTypeCompatible) instead of (IsValidParameter).
 	* gcc/m2/gm2-gcc/init.c:  (init_PerCompilationInit)
-          initialize M2Check before each file is compiled.
+        initialize M2Check before each file is compiled.
 	* gcc/m2/gm2-compiler/M2Check.mod:  (checkBaseEquivalence)
-	  use IsExpressionCompatible instead of IsParameterCompatible.
+	use IsExpressionCompatible instead of IsParameterCompatible.
 
 2020-04-07      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.mod:  (errorSig) New data
-          structure to prevent multiple errors occurring about the
-          same message at the same location.  (IsTyped) allow
-          IsConstructor to be detected.  (isZRC) detect RType,
-          ZType and CTypes.
+        structure to prevent multiple errors occurring about the
+        same message at the same location.  (IsTyped) allow
+        IsConstructor to be detected.  (isZRC) detect RType,
+        ZType and CTypes.
 	* gcc/m2/gm2-compiler/M2Quads.mod:  (CheckProcTypeAndProcedure)
-          disable CheckParameter from being used during
-	  proctype comparisons.
+        disable CheckParameter from being used during
+	proctype comparisons.
 	* gcc/m2/gm2-compiler/M2Range.mod:  use
-	  (ParameterTypeCompatible) instead of (IsValidParameter).
+	(ParameterTypeCompatible) instead of (IsValidParameter).
 	* gcc/m2/gm2-gcc/init.c:  (init_PerCompilationInit)
-          initialize M2Check before each file is compiled.
+        initialize M2Check before each file is compiled.
 	* gcc/m2/gm2-compiler/M2Check.mod:  (checkBaseEquivalence)
-	  use IsExpressionCompatible instead of IsParameterCompatible.
+	use IsExpressionCompatible instead of IsParameterCompatible.
 
 2020-04-06      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.mod:  completed
-          implementation of Array/subrange checking.
-	  Many bugfixes applied.
+        implementation of Array/subrange checking.
+	Many bugfixes applied.
 	* gcc/m2/gm2-compiler/M2System.def:  IsSameSize
-	  exported.
+	exported.
 	* gcc/testsuite/gm2/switches/makeall/pass/gm2.exp:
-	  corrected search path so regression test passes.
+	corrected search path so regression test passes.
 
 2020-04-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.def:
-          (AssignmentTypeCompatible) New procedure function.
+        (AssignmentTypeCompatible) New procedure function.
 	* gcc/m2/gm2-compiler/M2Check.mod:  major rewrite.
 	* gcc/m2/gm2-compiler/M2GenGCC.mod:  call M2Check.
 	* gcc/m2/gm2-compiler/M2Options.def:  add new option.
@@ -841,9 +837,9 @@
 2020-03-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2Check.mod:  intermin checkin
-	  clean compile for stage1 and stage2.
+	clean compile for stage1 and stage2.
 	* gcc/m2/init/gm2-gccinit:  add M2Check to the list
-	  of modules.
+	of modules.
 	* gcc/m2/mc-boot/GDynamicStrings.c:  regenerated.
 	* gcc/m2/mc-boot/GFIO.c:  regenerated.
 	* gcc/m2/mc-boot/GIndexing.c:  regenerated.
@@ -878,43 +874,43 @@
 2020-03-06      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2.texi:  added more detail about the gm2 repository
-          and branches.
+        and branches.
 
 2020-03-05      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/www/tools/texi2tr/src/navigation.py:  use __next__ rather
-          than next.
+        than next.
 	* m2/www/tools/texi2tr/src/outputdev.py:  defensively test for
-          None as the output file.
+        None as the output file.
 	* m2/www/tools/texi2tr/src/texi2tr.py:  added many new texinfo
-          commands and conditionals.  Added support for macros.
-	  (safeName) converted to Python3.
+        commands and conditionals.  Added support for macros.
+	(safeName) converted to Python3.
 
 2020-02-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2.texi:  updated obtaining source via git
-          given the merged repository at floppsie.
+        given the merged repository at floppsie.
 	* m2/www/tools/texi2tr/src/texi2tr.py:  changes to include
-	  many more texinfo commands.
+	many more texinfo commands.
 
 2020-01-22      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/el/gm2-mode.el:  corrected email address.
 	* testsuite/gm2/iso/run/pass/tinyconst4.mod:  corrected string
-          length.
+        length.
 
 2020-01-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-compiler/M2ALU.mod:  (InitialiseArrayWith) reformatted.
-          (CheckGetCharFromString) New procedure function.
-          (InitialiseArrayOfCharWith) New procedure function.
-          (ConstructArrayConstant) Reformatted.
+        (CheckGetCharFromString) New procedure function.
+        (InitialiseArrayOfCharWith) New procedure function.
+        (ConstructArrayConstant) Reformatted.
 	* m2/gm2-compiler/M2GCCDeclare.mod:  (IsConstDependants)
-          reformatted.
+        reformatted.
 	* m2/gm2-compiler/NameKey.def:  (CharKey) declared exported.
 	* m2/gm2-compiler/NameKey.mod:  (CharKey) New procedure function.
 	* m2/gm2-gcc/m2type.c:  (BuildCharConstantChar) New function.
-          (BuildCharConstant) use BuildCharConstantChar.
+        (BuildCharConstant) use BuildCharConstantChar.
 	* m2/gm2-gcc/m2type.def:  (BuildCharConstantChar) declared.
 	* m2/gm2-gcc/m2type.h:  (BuildCharConstantChar) declared.
 	* Fixes bugs shown in testsuite/gm2/iso/run/pass/conststrarray.mod.
@@ -922,30 +918,30 @@
 2020-01-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/bnf/m2-2.bnf:  (SetType) detect whether the set
-          was described as PACKED and pass a boolean into
-	  BuildSetType.
+        was described as PACKED and pass a boolean into
+	BuildSetType.
 	* m2/gm2-compiler/M2Bitset.mod:  PutSet extra parameter.
 	* m2/gm2-compiler/M2GCCDeclare.mod:  (DeclareLargeOrSmallSet)
-	  pass packed to BuildSetType.
+	pass packed to BuildSetType.
 	* m2/gm2-compiler/M2System.mod:  (AttemptToCreateSetType)
-	  PutSet extra boolean (FALSE) parameter.
+	PutSet extra boolean (FALSE) parameter.
 	* m2/gm2-compiler/P2SymBuild.def:  (BuildSetType)
-	  extra parameter ispacked.
+	extra parameter ispacked.
 	* m2/gm2-compiler/P2SymBuild.mod:  (BuildSetType)
-	  call PutSet with an extra boolean parameter.
+	call PutSet with an extra boolean parameter.
 	* m2/gm2-compiler/SymbolTable.def:  (IsSetPacked)
-	  New procedure function declaration.
+	New procedure function declaration.
 	* m2/gm2-compiler/SymbolTable.mod:  (IsSetPacked)
-          New procedure function implementation.  (PutSet)
-	  add a third parameter which determines whether the set is packed.
+        New procedure function implementation.  (PutSet)
+	add a third parameter which determines whether the set is packed.
 	* m2/gm2-gcc/m2assert.h:  remove ' from the format string.
 	* m2/gm2-gcc/m2type.c:  (build_set_type) use TYPE_PACKED.
-	  (BuildSetTypeFromSubrange) re-implemented.
+	(BuildSetTypeFromSubrange) re-implemented.
 	* m2/gm2-gcc/m2type.def:  (BuildSetType) extra boolean parameter.
 	* m2/gm2-gcc/m2type.h:  (BuildSetType) extra boolean parameter.
 	* testsuite/gm2/iso/run/pass/onebyte2.mod:  (New file).
 	* testsuite/gm2/iso/run/pass/onebyte.mod:  above changes allow
-	  this test code to pass.
+	this test code to pass.
 
 2020-01-11      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
@@ -954,8 +950,8 @@
 2020-01-10      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-gcc/m2assert.h:  (ASSERT) declare if not already set.
-          (ASSERT_BOOL) declare if not already set.  (ASSERT_CONDITION)
-          declare if not already set.
+        (ASSERT_BOOL) declare if not already set.  (ASSERT_CONDITION)
+        declare if not already set.
 	* m2/mc-boot-ch/GSelective.c:  include sys/time.h.
 	* m2/mc-boot-ch/Gwrapc.c:  include stdlib.h.
 	* m2/gm2-gcc/m2decl.c:  (stop) removed.
@@ -1008,12 +1004,12 @@
 	* m2/mc-boot/Gvarargs.c:  regenerated.
 	* m2/mc-boot/Gwlists.c:  regenerated.
 	* m2/mc/decl.mod:  (doProcedureC) emit __builtin_unreachable if
-	  all last statements perform a RETURN.
+	all last statements perform a RETURN.
 
 2020-01-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/Make-lang.in:  (mc) add RTintdummy.o as a dependant
-	  and link with RTintdummy.o.
+	and link with RTintdummy.o.
 	* m2/mc-boot/GDynamicStrings.c:  regenerated.
 	* m2/mc-boot/GFIO.c:  regenerated.
 	* m2/mc-boot/GIO.c:  regenerated.
@@ -1023,17 +1019,17 @@
 	* m2/mc-boot/Gkeyc.c:  regenerated.
 	* m2/mc-boot/Gkeyc.h:  regenerated.
 	* m2/mc/decl.mod:  (checkInstrinsic) check whether throw is
-          called.  (checkCHeaders) New procedure.  (makeFuncCall)
-	  call checkCHeaders.
+        called.  (checkCHeaders) New procedure.  (makeFuncCall)
+	call checkCHeaders.
 	* m2/mc/keyc.def:  (useUnistd) New procedure.  (useThrow) New
-	  procedure.
+	procedure.
 	* m2/mc/keyc.mod:  (seenUnistd) New boolean.  (seenThrow) New
-	  boolean.  (useThrow) New procedure.  (checkThrow) New
-          procedure.  (useUnistd) New procedure.  (checkUnistd) New
-          procedure.  (genDefs) call checkUnistd, checkThrow.
-	  (init) initialize seenUnistd, seenThrow.
+	boolean.  (useThrow) New procedure.  (checkThrow) New
+        procedure.  (useUnistd) New procedure.  (checkUnistd) New
+        procedure.  (genDefs) call checkUnistd, checkThrow.
+	(init) initialize seenUnistd, seenThrow.
 	* m2/tools-src/mklink.c:  added unistd.h include.
-          (main) added a issing return type.
+        (main) added a issing return type.
 	* m2/mc/keyc.mod:  (checkThrow) use system header file for throw.
 	* m2/mc-boot/Gkeyc.c:  regenerated.
 	* m2/mc-boot/GAssertion.c:  regenerated.
@@ -1080,24 +1076,24 @@
 	* m2/mc-boot/GnameKey.c:  regenerated.
 	* m2/mc-boot/Gvarargs.c:  regenerated.
 	* m2/mc/decl.mod:  introduced unreachable intrinsic node
-	  which is issued after HALT and an exception.
+	which is issued after HALT and an exception.
 
 2020-01-08      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* updated the copyright dates for 2020.
 	* mc/decl.mod:  added call to __builtin_unreachable
-          after every fatal exception.
+        after every fatal exception.
 	* m2/gm2-gcc/m2assert.h:  (ASSERT), (ASSERT_BOOL),
-	  (ASSERT_CONDITION) adjusted the fatal message
-          to avoid gcc warnings.
+	(ASSERT_CONDITION) adjusted the fatal message
+        to avoid gcc warnings.
 	* m2/gm2-gcc/m2assert.h:  removed [] in the format
-	  specifier.
+	specifier.
 	* m2/gm2-gcc/m2block.c:  (flush_pending_note) use
-	  build_empty_stmt instead of hardcoded "nop".
+	build_empty_stmt instead of hardcoded "nop".
 	* m2/gm2-libs-ch/RTcodummy.c:  (_M2_RTco_init) removed.
-	  (_M2_RTco_finish) removed.
+	(_M2_RTco_finish) removed.
 	* m2/gm2-libs-ch/RTintdummy.c:  (_M2_RTdummy_init) removed.
-	  (_M2_RTdummy_finish) removed.
+	(_M2_RTdummy_finish) removed.
 	* m2/init/mcinit:  removed reference to RTco.
 	* m2/mc-boot/GASCII.c:  regenerated.
 	* m2/mc-boot/GASCII.h:  regenerated.
@@ -1209,9 +1205,9 @@
 	* m2/mc-boot/Gwlists.h:  regenerated.
 	* m2/mc-boot/Gwrapc.h:  regenerated.
 	* m2/gm2-compiler/M2GCCDeclare.mod:  (BuildIndex) initialise
-          location.
+        location.
 	* m2/gm2-compiler/SymbolTable.mod:  (doGetType) initialise type.
-	  (PutParamName) initialise ParSym.
+	(PutParamName) initialise ParSym.
 
 2020-01-07      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
