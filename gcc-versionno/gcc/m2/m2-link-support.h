@@ -1,5 +1,5 @@
 /* Link support specs for GNU Modula-2.
-   Copyright (C) 2019 Free Software Foundation, Inc.
+   Copyright (C) 2019-2020 Free Software Foundation, Inc.
    Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
 This file is part of GCC.
@@ -39,7 +39,7 @@ along with GCC; see the file COPYING3.  If not see
 /* GM2CC_OPTIONS a list of all CC options used by gm2 during the
    link scaffold generation.  */
 
-#define GM2CC_OPTIONS "%{v*} %{m*} %{g*} %{O*} %{fPIC} %{fpic} \
+#define GM2CC_OPTIONS "%{i*} %{v*} %{m*} %{g*} %{O*} %{fPIC} %{fpic} \
                        %{+e*} %{I*} %{MD} %{MMD} %{M} %{MM} %{MA} \
                        %{MT*} %{MF*} -quiet "
 
@@ -104,8 +104,8 @@ along with GCC; see the file COPYING3.  If not see
 
 /* General GNU options.  */
 
-#define GENERAL_OPTIONS "%{f*} %{+e*} %{I*} %{MD} %{MMD} %{M} %{MM} \
- %{MA} %{MT*} %{MF*} %V"
+#define GENERAL_OPTIONS "%{i*} %{f*} %{+e*} %{I*} %{MD} %{MMD} %{M} \
+  %{MM} %{MA} %{MT*} %{MF*} %V"
 
 /* Run the compiler using standard GNU options.  */
 
@@ -155,20 +155,6 @@ along with GCC; see the file COPYING3.  If not see
 
 #define MODULA_PROJECT_SUPPORT  SWIG MAKELIST MAKEINIT MODULES
 
-/* GM2M generate a Makefile from the module import dependancies.  */
-
-#define GM2M "gm2m %{fcpp:%{B*} %{fmake-I*}} " M2CPP \
-                 " -nolink -fgm2begin -fmakeall0 %(cc1_options) " \
-                    GENERAL_OPTIONS \
-                 " -fgm2end -o %b.make %i \n" \
-             "%:exit()"
-
-/* MAKEALL invoke GM2M if the user requested -fmakeall, -fmakeall0 is
-   internally added by gm2m and thus recursive calls using -fmakeall
-   from make are dismissed.  */
-
-#define MAKEALL "%{fmakeall:%{!fmakeall0:" GM2M "}}"
-
 /* GM2 invoke cc1gm2 placing assembler output into OUTPUT given
    source file, INPUT.  */
 
@@ -187,4 +173,4 @@ along with GCC; see the file COPYING3.  If not see
 
 /* MODULA_LINK_SUPPORT only invoke link subprocesses if no -c option.  */
 
-#define MODULA_LINK_SUPPORT  "%{!c:" MAKEALL M2LINK "}"
+#define MODULA_LINK_SUPPORT  "%{!c:" M2LINK "}"

@@ -622,20 +622,10 @@ You can split this command into two steps if you prefer.  The compile
 step can be achieved by: @samp{gm2 -g -c hello.mod} and the link via:
 @samp{gm2 -g -fonlylink hello.mod}.
 
-To compile larger projects consisting of many modules you might find
-the option @code{-fmakeall} useful.  For example to compile this tiny
-example using this option you can use the following command line:
-
-@samp{gm2 -g -I. -fmakeall hello.mod}
-
-which will read the file @file{hello.mod} work out the dependancies
-and proceed to compile any dependant module whose source is in the
-directory determined by @samp{-I.}.
-
 @footnote{To see all the compile actions taken by @samp{gm2} users can also
 add the @samp{-v} flag at the command line, for example:
 
-@samp{gm2 -v -g -I. -fmakeall hello.mod}
+@samp{gm2 -v -g -I. hello.mod}
 
 This displays the subprocesses initiated by @samp{gm2} which can be useful
 when trouble shooting.}
@@ -712,14 +702,6 @@ generate a shared library from the module.
 generate the start up C++ code for the module, a file
 @file{_m2_modulename.cpp} is created.  This is an internal command
 line option.
-
-@item -fmakeall
-generate a temporary makefile and build all dependent modules and
-link.
-
-@item -fclean
-removes all objects before building the application.  This option
-should be used with @code{-fmakeall}.
 
 @item -fruntime-modules=
 specify, using a comma separated list, the runtime modules and their
@@ -934,8 +916,6 @@ The default implmentation and module filename suffix is @file{.mod}.
 If this option is used GNU Modula-2 will still fall back to this
 default if it needs to read an implmentation module and the specified
 suffixed filename does not exist.
-Both this option and @code{-fdef=} also work with the @code{-fmakeall}
-option.
 
 @item -fxcode
 issues all errors and warnings in the @file{Xcode} format.
@@ -2517,7 +2497,7 @@ END hello.
 
 and it can be compiled by:
 
-@samp{gm2 -fmakeall -g -I. hello.mod -lc}
+@samp{gm2 -g -I. hello.mod -lc}
 
 In reality the @samp{-lc} is redundant as libc is always included in the
 linking process. It is shown here to emphasize that the C library or

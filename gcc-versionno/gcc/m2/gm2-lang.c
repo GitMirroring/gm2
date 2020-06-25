@@ -329,18 +329,6 @@ gm2_langhook_handle_option (
     case OPT_fruntime_modules_:
       /* handled in the driver.  */
       return 1;
-    case OPT_fclean:
-      /* handled in the driver.  */
-      return 1;
-    case OPT_fmakeall:
-      /* handled in the driver.  */
-      return 1;
-    case OPT_fmakeall0:
-      /* handled in the driver.  */
-      return 1;
-    case OPT_fmake_I_:
-      /* handled in the driver.  */
-      return 1;
     case OPT_fno_pthread:
       /* handled in the driver.  */
       return 1;

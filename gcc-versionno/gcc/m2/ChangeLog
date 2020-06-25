@@ -1,3 +1,16 @@
+2020-06-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* Removed -fmakeall and friends.
+	* m2/gm2-lang.c:  case clauses (OPT_fclean), (OPT_fmakeall),
+	  (OPT_fmakeall0), (OPT_fmake_I_)  removed from the driver.
+	* m2/gm2.texi:  removed references to -fmakeall, -fclean,
+          -fmakeall0, -fmake-I=.
+	* m2/m2-link-support.h:  removed support for (-fmakeall).
+          (GM2M) removed.  (MAKEALL) removed.  (MODULA_LINK_SUPPORT)
+          adjusted as MAKEALL is no longer used.  (GENERAL_OPTIONS)
+          include %{i*}.  (GM2CC_OPTIONS) include %{i*}.
+	  Update copyright dates.
+
 2020-06-24       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2.texi:  resumed the git browsing url.

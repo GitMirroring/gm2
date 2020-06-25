@@ -134,22 +134,6 @@ fmodules
 Modula-2
 display the list of modules and their location
 
-fclean
-Modula-2
-cleans all the project objects in the current directory using make
-
-fmakeall
-Modula-2
-build a project using make
-
-fmakeall0
-Modula-2
-do not build a project using make (internal)
-
-fmake-I=
-Modula-2 Joined
-build project path (internal)
-
 fno-pthread
 Modula-2
 do not link against the pthread library
