@@ -60,13 +60,17 @@ extern void ggc_collect (void);
 #define DEVELOPMENT
 #undef DEVELOPMENT
 
-#undef DEBUGGING
 #define DEBUGGING
+#undef DEBUGGING
 
 
 int plugin_is_GPL_compatible;
 
 void debug_tree (tree);
+
+/* All dialects of Modula-2 issue some or all of these runtime error calls.
+   This plugin detects whether a runtime error will be called in the first
+   basic block of a reachable function.  */
 
 static const char *m2_runtime_error_calls[] = {
   "M2RTS_AssignmentException",
@@ -246,6 +250,9 @@ public:
 
 };
 
+/* execute checks the first basic block of function fun to see if it
+   calls a runtime exception.  */
+
 unsigned int
 pass_warn_exception_inevitable::execute (function *fun)
 {
@@ -264,7 +271,7 @@ pass_warn_exception_inevitable::execute (function *fun)
       bool last_statement_call = true;
       for (gsi = gsi_start_bb (bb); !gsi_end_p (gsi); gsi_next (&gsi))
 	{
-	  // printf ("  [%d][%d]  [basic block][statement]\n", count, stmt_count);
+	  // printf ("  [%d]  [basic block][statement]\n", stmt_count);
 	  stmt_count++;
 	  runtime_exception_inevitable (gsi_stmt (gsi));
 	  last_statement_call = is_gimple_call (gsi_stmt (gsi));
@@ -277,6 +284,10 @@ pass_warn_exception_inevitable::execute (function *fun)
     }
   return 0;
 }
+
+/* analyse_graph discovers any reachable call to a runtime exception in the
+   first basic block of a reachable function.  It then calls rtegraph_finish
+   to tidy up and return all dynamic memory used.  */
 
 void analyse_graph (void *gcc_data, void *user_data)
 {

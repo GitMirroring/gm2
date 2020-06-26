@@ -8,6 +8,10 @@
 	runtime problems.
 	* m2/plugin/m2rte.c:  added comments to many of the
 	functions.
+	* m2/plugin/m2rte.c:  finished adding comments to all of the
+	functions.
+	* m2/gm2-gcc/rtegraph.c:  added comments to all of the
+	functions.
 
 2020-06-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
