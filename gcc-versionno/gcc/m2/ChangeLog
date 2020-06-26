@@ -12,6 +12,8 @@
 	functions.
 	* m2/gm2-gcc/rtegraph.c:  added comments to all of the
 	functions.
+	* m2/www/tools/texi2tr/html/license.html:  corrected license
+	summary of libraries.
 
 2020-06-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
