@@ -144,7 +144,7 @@ along with GCC; see the file COPYING3.  If not see
 
 #define MODULES \
   "%{fmodules:%{fuselist:" REPORT_OBJECTS " %b.lst}" \
-               "%{!fuselist:" GM2L("%g.mod","%{!pipe:-o %g.l}") " |\n\
+               "%{!fuselist:" GM2L("%{fcpp:%g.mod;:%i}","%{!pipe:-o %g.l}") " |\n\
                               gm2lorder %{fruntime-modules=*} \
                                  %{!pipe:%g.l} -o %g.lst \n\
                             " REPORT_OBJECTS " %g.lst} \n\

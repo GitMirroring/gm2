@@ -1,3 +1,9 @@
+2020-06-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/m2-link-support.h:  added %{fcpp:%g.mod;:%i} as the
+	source component to GM2L.  Fixes a sigsegv bug reported by
+	DragiÅ¡a DuriÄ, when using gm2 -fmodules -c foo.mod.
+
 2020-06-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* Removed -fmakeall and friends.
