@@ -1153,8 +1153,11 @@ BEGIN
          THEN
             IF OutOfRange(tokenno, min, expr, max, desLowestType)
             THEN
+               (* this is safer to treat as an error, rather than a warning
+                  otherwise the paramater might be widened
+                  (if it is a constant).  *)
                MetaErrorT3(tokenNo,
-                           'the {%3WN} actual parameter {%2a} will exceed the range of formal parameter type {%1tad}',
+                           'the {%3EN} actual parameter {%2a} will exceed the range of formal parameter type {%1tad}',
                            des, expr, dimension) ;
                PutQuad(q, ErrorOp, NulSym, NulSym, r)
             ELSE

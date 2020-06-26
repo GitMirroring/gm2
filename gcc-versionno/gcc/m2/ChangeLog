@@ -3,6 +3,9 @@
 	* m2/m2-link-support.h:  added %{fcpp:%g.mod;:%i} as the
 	source component to GM2L.  Fixes a sigsegv bug reported by
 	DragiÅ¡a DuriÄ, when using gm2 -fmodules -c foo.mod.
+	* m2/gm2-compiler/M2Range.mod:  (FoldParameterAssign)
+	change warning to an error to prevent widening causing
+	runtime problems.
 
 2020-06-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
