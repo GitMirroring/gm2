@@ -6,6 +6,8 @@
 	* m2/gm2-compiler/M2Range.mod:  (FoldParameterAssign)
 	change warning to an error to prevent widening causing
 	runtime problems.
+	* m2/plugin/m2rte.c:  added comments to many of the
+	functions.
 
 2020-06-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

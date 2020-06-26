@@ -98,6 +98,8 @@ static const char *m2_runtime_error_calls[] = {
 
 
 #if defined(DEVELOPMENT)
+/* pretty_function display the name of the function.  */
+
 static void
 pretty_function (tree fndecl)
 {
@@ -109,9 +111,10 @@ pretty_function (tree fndecl)
 }
 #endif
 
-
 void
 print_rtl (FILE *outf, const_rtx rtx_first);
+
+/* strend returns true if string name has ending.  */
 
 static bool
 strend (const char *name, const char *ending)
@@ -121,6 +124,8 @@ strend (const char *name, const char *ending)
 	  && (strcmp (&name[len-strlen (ending)], ending) == 0));
 }
 
+/* is_constructor returns true if the function name is that of a module
+   constructor or deconstructor.  */
 
 static bool
 is_constructor (tree fndecl)
@@ -133,6 +138,7 @@ is_constructor (tree fndecl)
 	  && (strend (name, "_init") || strend (name, "_finish")));
 }
 
+/* is_external returns true if the function is extern.  */
 
 static bool
 is_external (tree function)
@@ -142,6 +148,8 @@ is_external (tree function)
     && TREE_STATIC (function);
 }
 
+/* is_external returns true if the function is a call to a Modula-2
+   runtime exception handler.  */
 
 static bool
 is_rte (tree fndecl)
@@ -154,6 +162,8 @@ is_rte (tree fndecl)
   return false;
 }
 
+/* examine_call extract the function tree from the gimple call
+   statement and check whether it is a call to a runtime exception.  */
 
 static void
 examine_call (gimple *stmt)
