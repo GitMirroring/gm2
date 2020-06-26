@@ -35,10 +35,10 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 
 struct GTY (()) rtenode
 {
-  bool constructor_reachable;   /* this is guarenteed to be reachable by a constructor?  */
-  bool export_reachable;  /* this is reachable via exported functions.  */
+  bool constructor_reachable;   /* is this guarenteed to be reachable by a constructor?  */
+  bool export_reachable;  /* is this reachable via exported functions?  */
   bool exception_routine;   /* is this an exception routine?  */
-  bool constructor_final;   /* walked this rtenode during constructor testing?  */
+  bool constructor_final;   /* have we walked this rtenode during constructor testing?  */
   bool export_final;   /* walked this rtenode during exported testing?  */
   bool is_call;    /* is this a function call?  */
   gimple *grtenode;

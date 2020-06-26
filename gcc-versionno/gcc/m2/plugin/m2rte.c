@@ -60,10 +60,6 @@ extern void ggc_collect (void);
 #define DEVELOPMENT
 #undef DEVELOPMENT
 
-#define DEBUGGING
-#undef DEBUGGING
-
-
 int plugin_is_GPL_compatible;
 
 void debug_tree (tree);

@@ -1906,7 +1906,7 @@ PIM type compatibility see Programming in Modula-2 Edition 4 page 29,
 @subsection Expression compatibility
 
 Modula-2 restricts the types of expressions to the same type.
-However there are exemptions for subranges and constant values.
+Expression compatibility is a symmetric relation.
 
 For example two sub expressions of @code{INTEGER} and @code{CARDINAL}
 are not expression compatible
@@ -1931,7 +1931,9 @@ Same type family of different sizes are
 also compatible as long as the @code{MAX(}type@code{)} and
 @code{MIN(}type@code{)} is known.  So for example this includes the
 @code{INTEGER} family, @code{CARDINAL} family and the @code{REAL}
-family.  The reason for this is that when the assignment is performed
+family.
+
+The reason for this is that when the assignment is performed
 the compiler will check to see that the expression (on the right of
 the @code{:=}) lies within the range of the designator type (on the
 left hand side of the @code{:=}).  Thus these ordinal types can be
@@ -1975,9 +1977,9 @@ the same size and family.  Furthermore @code{INTEGER} and
 @code{CARDINAL}s are not treated as compatible in the pass by
 reference case.
 
-The types @code{BYTE}, @code{LOC} and @code{WORD} and sized
-their derivitives are assignment and parameter compatible with any
-data type of the same size.
+The types @code{BYTE}, @code{LOC}, @code{WORD} and @code{WORD}n
+derivitives are assignment and parameter compatible with any data type
+of the same size.
 
 @node Unbounded by reference, Building a shared library, Type compatibility, Using
 @section Unbounded by reference

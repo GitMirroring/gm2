@@ -15,6 +15,8 @@
 	* m2/www/tools/texi2tr/html/license.html:  corrected license
 	summary of libraries.
 	* m2/gm2-gcc/rtegraph.c:  undef DEBUGGING.
+	* m2/gm2-gcc/rtegraph.c:  tidied up comments.
+	* m2/gm2.texi:  tidied up explanation of expression compatibility.
 
 2020-06-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
