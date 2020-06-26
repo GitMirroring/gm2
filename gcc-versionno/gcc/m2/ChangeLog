@@ -14,6 +14,7 @@
 	functions.
 	* m2/www/tools/texi2tr/html/license.html:  corrected license
 	summary of libraries.
+	* m2/gm2-gcc/rtegraph.c:  undef DEBUGGING.
 
 2020-06-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

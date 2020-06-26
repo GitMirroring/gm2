@@ -59,8 +59,8 @@ struct GTY (()) rtenode
   const char *create_message (const char *with_name, const char *without_name);
 };
 
-#undef DEBUGGING
 #define DEBUGGING
+#undef DEBUGGING
 
 typedef vec<rtenode *, va_gc> rtevec;
 
