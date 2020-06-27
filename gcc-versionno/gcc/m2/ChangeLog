@@ -17,6 +17,26 @@
 	* m2/lang.opt:  corrected copyright dates.
 	* m2/m2.flex:  corrected copyright dates.
 	* m2/images/LICENSE.IMG:  corrected copyright date.
+	* m2/examples/callingC/libprintf.def:  corrected copyright
+	dates.
+	* m2/examples/cplusplus/cppcatchm2/Makefile.in:  corrected
+	copyright dates.
+	* m2/examples/cplusplus/cppcatchm2/cpp.cc:  corrected
+	copyright dates.
+	* m2/examples/cplusplus/cppcatchm2/cpp.def:  corrected
+	copyright dates.
+	* m2/examples/cplusplus/cppcatchm2/m2.def:  corrected
+	copyright dates.
+	* m2/examples/cplusplus/cppcatchm2/m2.mod:  corrected
+	copyright dates.
+	* m2/examples/cplusplus/m2catchcpp/Makefile.in:  corrected
+	copyright dates.
+	* m2/examples/cplusplus/m2catchcpp/cpp.cpp:  corrected
+	copyright dates.
+	* m2/examples/cplusplus/m2catchcpp/cpp.def:  corrected
+	copyright dates.
+	* m2/examples/cplusplus/m2catchcpp/m2.mod:  corrected
+	copyright dates.
 
 2020-06-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

@@ -1,6 +1,6 @@
 (* cpp.def allows M2 to call C++ test.
 
-Copyright (C) 2008-2019 Free Software Foundation, Inc.
+Copyright (C) 2008-2020 Free Software Foundation, Inc.
 Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
 This file is part of GNU Modula-2.
@@ -26,7 +26,7 @@ DEFINITION MODULE cpp ;
     Author     : Gaius Mulley
     System     : GNU Modula-2
     Date       : Fri Sep  5 20:19:26 2008
-    Revision   : $Version$ 
+    Revision   : $Version$
     Description: provides an interface to cpp_test.
                  Notice we dont use FOR "C" in the header
                  section of the definition module as we fake
