@@ -42,81 +42,83 @@ PROCEDURE LocalWrite (ch: CHAR) ;
 VAR
    r: INTEGER ;
 BEGIN
-   r := write(1, ADR(ch), 1)
+   r := write (1, ADR(ch), 1)
 END LocalWrite ;
 
 
 (*
-   TenSeconds -
+   TwoSeconds -
 *)
 
-PROCEDURE TenSeconds ;
+PROCEDURE TwoSeconds ;
 BEGIN
-   OldInts := TurnInterrupts(MIN(PROTECTION)) ;
-   WriteString('.') ;
+   OldInts := TurnInterrupts (MIN (PROTECTION)) ;
+   WriteString ('.') ;
    LOOP
-      Sleep(10*TicksPerSecond) ;
-      WriteString('..10..') ;
+      Sleep (2*TicksPerSecond) ;
+      WriteString ('2 second alarm') ;
+      WriteLn
    END
-END TenSeconds ;
+END TwoSeconds ;
 
 
 (*
-   FifteenSeconds -
+   FiveSeconds -
 *)
 
-PROCEDURE FifteenSeconds ;
+PROCEDURE FiveSeconds ;
 BEGIN
-   OldInts := TurnInterrupts(MIN(PROTECTION)) ;
-   WriteString('.') ;
+   OldInts := TurnInterrupts (MIN (PROTECTION)) ;
+   WriteString ('.') ;
    LOOP
-      Sleep(15*TicksPerSecond) ;
-      WriteString('..15..') ;
+      Sleep (5*TicksPerSecond) ;
+      WriteString ('5 second alarm') ;
+      WriteLn
    END
-END FifteenSeconds ;
+END FiveSeconds ;
 
 
 (*
-   SixtySeconds -
+   TwentySeconds -
 *)
 
-PROCEDURE SixtySeconds ;
+PROCEDURE TwentySeconds ;
 BEGIN
-   OldInts := TurnInterrupts(MAX(PROTECTION)) ;
-   WriteString('.') ;
+   OldInts := TurnInterrupts (MAX(PROTECTION)) ;
+   WriteString ('.') ;
    LOOP
-      Timeout := ArmEvent(60*TicksPerSecond) ;
-      IF WaitOn(Timeout)
+      Timeout := ArmEvent (20*TicksPerSecond) ;
+      IF WaitOn (Timeout)
       THEN
-         WriteString('...someone cancelled it...')
+         WriteString ('...someone cancelled it...')
       ELSE
-         WriteString('..60 seconds Alarm..')
+         WriteString ('20 second alarm')
       END ;
       WriteLn
    END
-END SixtySeconds ;
+END TwentySeconds ;
 
 
 CONST
    StackSize = 0100000H ;
 
 VAR
-   p10, p15,
-   p60     : DESCRIPTOR ;
+   p2, p5,
+   p20     : DESCRIPTOR ;
    OldInts : PROTECTION ;
    Timeout : EVENT ;
    ch      : CHAR ;
 BEGIN
    OldInts := TurnInterrupts(MIN(PROTECTION)) ;
-   PushOutput(LocalWrite) ;
-   WriteString('got to OS\n') ;
+   PushOutput (LocalWrite) ;
+   WriteString ('got to OS') ; WriteLn ;
 
-   WriteString('now to create three processes...') ;  WriteLn ;
+   WriteString ('now to create three processes...') ;  WriteLn ;
 
-   p10 := Resume(InitProcess(TenSeconds    , StackSize, '10')) ;
-   p15 := Resume(InitProcess(FifteenSeconds, StackSize, '15')) ;
-   p60 := Resume(InitProcess(SixtySeconds  , StackSize, '60')) ;
+   p2 := Resume(InitProcess(TwoSeconds , StackSize, '2')) ;
+   p5 := Resume(InitProcess(FiveSeconds, StackSize, '5')) ;
+   p20 := Resume(InitProcess(TwoSeconds, StackSize, '20')) ;
 
-   Sleep(120*TicksPerSecond) ;
-   Halt(__FILE__, __LINE__, __FUNCTION__, '\nsuccessfully completed\n')
+   Sleep (30*TicksPerSecond) ;
+   WriteString ('successfully completed, bye') ; WriteLn
 END testtime.

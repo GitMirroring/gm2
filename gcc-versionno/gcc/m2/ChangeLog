@@ -37,6 +37,14 @@
 	copyright dates.
 	* m2/examples/cplusplus/m2catchcpp/m2.mod:  corrected
 	copyright dates.
+	* m2/examples/cppDef/Makefile:  corrected dates.
+	* m2/examples/cppDef/a.def:  corrected dates.
+	* m2/examples/cppDef/a.mod:  corrected dates.
+	* m2/examples/cppDef/b.mod:    corrected dates.
+	* m2/examples/executive/Makefile:  rewrote the rules with
+	using -fmakeall.  Corrected dates.
+	* m2/examples/executive/testtime.mod:  changed the timer
+	delay values.  Corrected dates.
 
 2020-06-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
