@@ -47,6 +47,8 @@
 	delay values.  Corrected dates.
 	* m2/examples/executive/README:  updated instructions and
 	description after changing the test code.
+	* m2/examples/executive/testtime.mod:  improved the output
+	diagnostics of the example.
 
 2020-06-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
