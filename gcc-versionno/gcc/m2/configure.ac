@@ -1,5 +1,5 @@
 # configure.ac provides gm2spec.c with access to config values.
-# Copyright (C) 2001-2019 Free Software Foundation, Inc.
+# Copyright (C) 2001-2020 Free Software Foundation, Inc.
 # Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
 # GCC is free software; you can redistribute it and/or modify

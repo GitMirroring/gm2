@@ -7,6 +7,15 @@
 	test found in
 	(testsuite/gm2/iso/run/pass/constructor2.mod).
 	All regression tests pass on amd64.
+	* m2/config-lang.in:  corrected copyright dates.
+	* m2/configure.ac:  corrected copyright dates.
+	* m2/gm2-internals.texi:  added copyright header.
+	* m2/gm2-lang.c:  corrected copyright dates.
+	* m2/gm2-lang.h:  corrected copyright dates.
+	* m2/lang-options.h:  corrected copyright dates.
+	* m2/lang-specs.h:  corrected copyright dates.
+	* m2/lang.opt:  corrected copyright dates.
+	* m2/m2.flex:  corrected copyright dates.
 
 2020-06-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
