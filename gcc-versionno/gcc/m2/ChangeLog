@@ -45,6 +45,8 @@
 	using -fmakeall.  Corrected dates.
 	* m2/examples/executive/testtime.mod:  changed the timer
 	delay values.  Corrected dates.
+	* m2/examples/executive/README:  updated instructions and
+	description after changing the test code.
 
 2020-06-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
