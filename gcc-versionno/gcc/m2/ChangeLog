@@ -1,3 +1,13 @@
+2020-06-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-gcc/rtegraph.c:  tidied up some comments.
+	* m2/el/gm2-mode.el:  fixed copyright date.
+	* m2/plugin/m2rte.c:  (execute) only check the first
+	basic block.  This fixes the constructor2.mod regression
+	test found in
+	(testsuite/gm2/iso/run/pass/constructor2.mod).
+	All regression tests pass on amd64.
+
 2020-06-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/m2-link-support.h:  added %{fcpp:%g.mod;:%i} as the

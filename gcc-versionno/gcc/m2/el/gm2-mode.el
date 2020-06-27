@@ -608,7 +608,7 @@ Control-C followed by the first character of the construct.
 (defun m2-fsf-copyright ()
   "emit the a copyright notice providing m2-assign-future is set."
   (if m2-assign-future
-      (insert "(* Copyright (C) 2018 Free Software Foundation, Inc.  *)\n")))
+      (insert "(* Copyright (C) 2020 Free Software Foundation, Inc.  *)\n")))
 
 (defun m2-fsf-gpl-notice ()
   "emit the fsf gpl notice at the relevant position."

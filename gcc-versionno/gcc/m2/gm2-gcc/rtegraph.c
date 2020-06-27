@@ -462,7 +462,8 @@ rtenode::dump (void)
 }
 
 /* propagate_constructor_reachable for every function which is reachable from
-   rtenode call the callee rtenode and mark it as reachable from a constructor.  */
+   rtenode call the callee rtenode and mark it as reachable from a
+   constructor.  */
 
 void rtenode::propagate_constructor_reachable (rtenode *src)
 {
@@ -478,7 +479,8 @@ void rtenode::propagate_constructor_reachable (rtenode *src)
 }
 
 /* propagate_export_reachable for every function which is reachable from
-   rtenode call the callee rtenode and mark it as reachable from an exported function.  */
+   rtenode call the callee rtenode and mark it as reachable from an exported
+   function.  */
 
 void rtenode::propagate_export_reachable (rtenode *src)
 {

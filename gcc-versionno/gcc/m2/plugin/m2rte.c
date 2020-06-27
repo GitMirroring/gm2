@@ -57,8 +57,7 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 extern bool ggc_force_collect;
 extern void ggc_collect (void);
 
-#define DEVELOPMENT
-#undef DEVELOPMENT
+#undef DEBUG_BASICBLOCK
 
 int plugin_is_GPL_compatible;
 
@@ -97,7 +96,7 @@ static const char *m2_runtime_error_calls[] = {
 };
 
 
-#if defined(DEVELOPMENT)
+#if defined(DEBUG_BASICBLOCK)
 /* pretty_function display the name of the function.  */
 
 static void
@@ -106,7 +105,7 @@ pretty_function (tree fndecl)
   if (fndecl != NULL && (DECL_NAME (fndecl) != NULL))
     {
       const char *n = IDENTIFIER_POINTER (DECL_NAME (fndecl));
-      fprintf (stderr, "%s\n", n);
+      fprintf (stderr, "PROCEDURE %s ;\n", n);
     }
 }
 #endif
@@ -261,22 +260,36 @@ pass_warn_exception_inevitable::execute (function *fun)
   /* check if the current function is a module constructor/deconstructor.
      Also check if the current function is declared as external.  */
   examine_function_decl (fn);
+
+#if defined(DEBUG_BASICBLOCK)
+  pretty_function (fun->decl);
+  int basic_count = 0;
+#endif
   FOR_EACH_BB_FN (bb, fun)
     {
+#if defined(DEBUG_BASICBLOCK)
       int stmt_count = 0;
-      bool last_statement_call = true;
+#endif
       for (gsi = gsi_start_bb (bb); !gsi_end_p (gsi); gsi_next (&gsi))
 	{
-	  // printf ("  [%d]  [basic block][statement]\n", stmt_count);
+#if defined(DEBUG_BASICBLOCK)
+	  printf ("  [%d][%d]  [basic block][statement]\n",
+		  basic_count, stmt_count);
 	  stmt_count++;
+#endif
 	  runtime_exception_inevitable (gsi_stmt (gsi));
-	  last_statement_call = is_gimple_call (gsi_stmt (gsi));
-	  // debug (gsi_stmt (gsi));
+#if defined(DEBUG_BASICBLOCK)
+	  debug (gsi_stmt (gsi));
+#endif
 	}
-      /* we only care about the first basic block in each function,
-	 but we continue to search if the last statement was a function.  */
-      if (! last_statement_call)
-	return 0;
+      /* we only care about the first basic block in each function.
+         We could continue to search if this edge falls though (top
+         of a loop for example) but for now this is cautiously safe.
+         --fixme--  */
+      return 0;
+#if defined(DEBUG_BASICBLOCK)
+      basic_count++;
+#endif
     }
   return 0;
 }
