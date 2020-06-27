@@ -111,7 +111,7 @@ BEGIN
    InterruptState := TurnInterrupts(MIN(PROTECTION)) ;
    LOOP
       Wait(FromB) ;
-      DebugString('A: is this going to work? ') ;
+      DebugString('A: a message from process A ') ;
       Signal(FromA) ;
       IF GetCurrentProcess()#ProcA
       THEN
@@ -132,7 +132,7 @@ BEGIN
    InterruptState := TurnInterrupts(MIN(PROTECTION)) ;
    LOOP
       Wait(FromA) ;
-      DebugString('B: is this going to work? ') ;
+      DebugString('B: a message from process B ') ;
       Signal(FromB) ;
       IF GetCurrentProcess()#ProcB
       THEN
