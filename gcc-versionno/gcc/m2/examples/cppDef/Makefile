@@ -19,7 +19,9 @@
 #<http://www.gnu.org/licenses/>.
 
 all: force
-	gm2 -fmakeall -fcpp -DVALUE=999 -g -I.:../callingC b.mod
+	gm2 -fcpp -g -c a.mod
+	gm2 -fcpp -g -c -DVALUE=999 -I.:../callingC b.mod
+	gm2 -fcpp -fonlylink -g -I.:../callingC b.mod
 
 clean:
 	$(RM) *.o a.out *~
