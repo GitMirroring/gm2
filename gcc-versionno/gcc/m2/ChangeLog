@@ -1,3 +1,7 @@
+2020-06-28       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/man:  removed as it is automatically generated from gm2.texi.
+
 2020-06-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-gcc/rtegraph.c:  tidied up some comments.
