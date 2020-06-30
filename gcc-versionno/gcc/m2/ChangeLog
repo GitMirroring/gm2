@@ -1,5 +1,7 @@
 2020-06-30       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
+	* configure.ac:  (compare_exclusions) include M2Version
+	in list of objects to ignore.
         * gcc/m2/patches/gcc/trunk/01-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/02-patches:  (regenerated).
         * gcc/m2/patches/gcc/trunk/03-patches:  (regenerated).
