@@ -65,8 +65,8 @@ m2expr_CompareTrees (tree e1, tree e2)
                                m2expr_FoldAndStrip (e2));
 }
 
-/* FoldAndStrip return expression, t, after it has been folded (if possible).
- */
+/* FoldAndStrip return expression, t, after it has been folded (if
+   possible).  */
 
 tree
 m2expr_FoldAndStrip (tree t)
@@ -880,8 +880,8 @@ m2expr_BuildBinarySetDo (location_t location, tree settype, tree op1, tree op2,
         }
 
       /* these parameters must match the prototypes of the procedures:
-      ShiftLeft, ShiftRight, ShiftVal, RotateLeft, RotateRight, RotateVal
-      inside gm2-iso/SYSTEM.mod.  */
+	 ShiftLeft, ShiftRight, ShiftVal, RotateLeft, RotateRight, RotateVal
+	 inside gm2-iso/SYSTEM.mod.  */
 
       /* Remember we must build the parameters in reverse.  */
 
@@ -931,8 +931,8 @@ m2expr_BuildBinarySetDo (location_t location, tree settype, tree op1, tree op2,
 }
 
 /* Print a warning if a constant expression had overflow in folding.
-Invoke this function on every expression that the language requires
-to be a constant expression.  */
+   Invoke this function on every expression that the language requires
+   to be a constant expression.  */
 
 void
 m2expr_ConstantExpressionWarning (tree value)
@@ -945,8 +945,8 @@ m2expr_ConstantExpressionWarning (tree value)
 }
 
 /* TreeOverflow return TRUE if the contant expression, t, has caused
-an overflow.  No error message or warning is emitted and no
-modification is made to, t.  */
+   an overflow.  No error message or warning is emitted and no
+   modification is made to, t.  */
 
 int
 m2expr_TreeOverflow (tree t)
@@ -966,7 +966,7 @@ m2expr_TreeOverflow (tree t)
 }
 
 /* RemoveOverflow if tree, t, is a constant expression it removes any
-overflow flag and returns, t.  */
+   overflow flag and returns, t.  */
 
 tree
 m2expr_RemoveOverflow (tree t)
@@ -983,7 +983,7 @@ m2expr_RemoveOverflow (tree t)
 }
 
 /* BuildCoerce return a tree containing the expression, expr, after
-it has been coersed to, type.  */
+   it has been coersed to, type.  */
 
 tree
 m2expr_BuildCoerce (location_t location, tree des, tree type, tree expr)
@@ -1075,8 +1075,8 @@ m2expr_build_unary_op (location_t location, enum tree_code code, tree arg,
 }
 
 /* build_binary_op is a heavily pruned version of the one found in
-c-typeck.c.  The Modula-2 expression rules are much more restricted
-than C.  */
+   c-typeck.c.  The Modula-2 expression rules are much more restricted
+   than C.  */
 
 tree
 build_binary_op (location_t location, enum tree_code code, tree op1, tree op2,
@@ -1103,6 +1103,7 @@ build_binary_op (location_t location, enum tree_code code, tree op1, tree op2,
 /* BuildLessThanZero - returns a tree containing (< value 0).  It
    checks the min and max value to ensure that the test can be safely
    achieved and will short circuit the result otherwise.  */
+
 tree
 m2expr_BuildLessThanZero (location_t location, tree value, tree type, tree min,
                           tree max)
@@ -1523,7 +1524,7 @@ divMinUnderflow (location_t location, tree value, tree lowest, tree min, tree ma
  */
 
 /* checkWholeDivOverflow - check to see whether i DIV_TRUNC j will overflow
-   an integer.
+   an integer.  The Modula-2 implementation of the GCC trees follows:
 
 PROCEDURE divtruncexpr (a, b: INTEGER) : BOOLEAN ;
 BEGIN
@@ -1586,11 +1587,7 @@ checkWholeDivTruncOverflow (location_t location, tree i, tree j, tree lowest,
   tree c2 = m2expr_BuildLessThanZero (location, max, lowest, min, max);
   tree i_lt_j_mult_min = m2expr_BuildLessThan (location, i, m2expr_BuildMult (location, j, min, FALSE));
   tree j_mult_min_overflow = testWholeMultOverflow (location, j, min, lowest, min, max);
-#if 1
   tree b6 = m2expr_BuildTruthOrIf (location, j_mult_min_overflow, i_lt_j_mult_min);
-#else
-  tree b6 = i_lt_j_mult_min;
-#endif
   tree c3 = m2expr_BuildTruthAndIf (location, b4, b6);
   tree s1 = m2expr_BuildDivTrunc (location, i, min, FALSE);
   tree s2 = m2expr_BuildDivTrunc (location, i, max, FALSE);
@@ -1754,8 +1751,8 @@ divCeilOverflowPosPos (location_t location, tree i, tree j, tree lowest,
 
    A handbuilt expression of trees implementing:
 
-   RETURN (((i MOD ABS (j) = 0) AND (i > j * min)) OR          --fixme--
-           ((i MOD ABS (j) # 0) AND (i > j * min - 1)))        --fixme--
+   RETURN (((i MOD ABS (j) = 0) AND (i > j * min)) OR
+           ((i MOD ABS (j) # 0) AND (i > j * min - 1)))
 
    abs_j -> (ABS (j))
    i_mod_abs_j -> (i MOD abs_j)
@@ -1793,8 +1790,8 @@ divCeilOverflowPosNeg (location_t location, tree i, tree j, tree lowest, tree mi
 
    A handbuilt expression of trees implementing:
 
-   RETURN (((ABS (i) MOD j = 0) AND (i < j * min)) OR          --fixme--
-           ((ABS (i) MOD j # 0) AND (i < j * min - 1)))        --fixme--
+   RETURN (((ABS (i) MOD j = 0) AND (i < j * min)) OR
+           ((ABS (i) MOD j # 0) AND (i < j * min - 1)))
 
    abs_i -> (ABS (i))
    abs_i_mod_j -> (abs_i MOD j)
@@ -1834,8 +1831,8 @@ divCeilOverflowNegPos (location_t location, tree i, tree j, tree lowest, tree mi
 
    RETURN ((max <= 0) OR           (* signs will cause overflow.  *)
            (* check for underflow.  *)
-           ((ABS (i) MOD ABS (j) = 0) AND (i >= j * min)) OR               --fixme--
-           ((ABS (i) MOD ABS (j) # 0) AND (i >= j * min - 1)) OR           --fixme--
+           ((ABS (i) MOD ABS (j) = 0) AND (i >= j * min)) OR
+           ((ABS (i) MOD ABS (j) # 0) AND (i >= j * min - 1)) OR
            (* check for overflow.  *)
            (((ABS (i) MOD max) = 0) AND (ABS (i) DIV max > ABS (j))) OR
            (((ABS (i) MOD max) # 0) AND (ABS (i) DIV max > ABS (j) + 1)))
@@ -2158,6 +2155,9 @@ checkWholeModFloorOverflow (location_t location,
 
 
 #if 0
+/*  The following is a Modula-2 implementation of the C tree node code
+    this code has been hand translated into GCC trees.  */
+
 (*
    divFloorOverflow2 - returns TRUE if an overflow will occur
                        if i divfloor j is performed.
@@ -2200,7 +2200,7 @@ END divFloorOverflowCases ;
 
 PROCEDURE divFloorOverflowPosPos (lhs, rhs: INTEGER) : BOOLEAN ;
 BEGIN
-   RETURN multMinOverflow (rhs) OR (lhs < rhs * min)   (* --fixme-- *)
+   RETURN multMinOverflow (rhs) OR (lhs < rhs * min)
 END divFloorOverflowPosPos ;
 
 
@@ -3049,8 +3049,8 @@ boolean_enum_to_unsigned (location_t location, tree t)
 }
 
 /* check_for_comparison check to see if, op, is of type, badType.  If
-so then it returns op after it has been cast to, goodType.  op will
-be an array so we take the address and cast the contents.  */
+   so then it returns op after it has been cast to, goodType.  op will
+   be an array so we take the address and cast the contents.  */
 
 static tree
 check_for_comparison (location_t location, tree op, tree badType,
@@ -3065,7 +3065,7 @@ check_for_comparison (location_t location, tree op, tree badType,
 }
 
 /* convert_for_comparison return a tree which can be used as an
-argument during a comparison.  */
+   argument during a comparison.  */
 
 static tree
 convert_for_comparison (location_t location, tree op)
@@ -3370,7 +3370,7 @@ m2expr_BuildIfNotVarInVar (location_t location, tree type, tree varset,
 }
 
 /* BuildForeachWordInSetDoIfExpr foreach word in set, type, compute
-the expression, expr, and if true goto label.  */
+   the expression, expr, and if true goto label.  */
 
 void
 m2expr_BuildForeachWordInSetDoIfExpr (location_t location, tree type, tree op1,
@@ -3409,7 +3409,7 @@ m2expr_BuildForeachWordInSetDoIfExpr (location_t location, tree type, tree op1,
 }
 
 /* BuildIfInRangeGoto returns a tree containing if var is in the
-range low..high then goto label.  */
+   range low..high then goto label.  */
 
 void
 m2expr_BuildIfInRangeGoto (location_t location, tree var, tree low, tree high,
@@ -3431,7 +3431,7 @@ m2expr_BuildIfInRangeGoto (location_t location, tree var, tree low, tree high,
 }
 
 /* BuildIfNotInRangeGoto returns a tree containing if var is not in
-the range low..high then goto label.  */
+   the range low..high then goto label.  */
 
 void
 m2expr_BuildIfNotInRangeGoto (location_t location, tree var, tree low,
@@ -3503,10 +3503,10 @@ m2expr_BuildIndirect (location_t location ATTRIBUTE_UNUSED, tree target,
 {
   /* Note that the second argument to build1 is:
 
-TYPE_QUALS is a list of modifiers such as const or volatile to apply
+     TYPE_QUALS is a list of modifiers such as const or volatile to apply
      to the pointer type, represented as identifiers.
 
-it also determines the type of arithmetic and size of the object to
+     it also determines the type of arithmetic and size of the object to
      be indirectly moved.  */
 
   tree t1 = m2tree_skip_type_decl (type);
@@ -3901,7 +3901,7 @@ append_digit (unsigned HOST_WIDE_INT *low, HOST_WIDE_INT *high,
     }
 
   /* Multiply by 2, 8 or 16.  Catching this overflow here means we
-  don't need to worry about add_high overflowing.  */
+     don't need to worry about add_high overflowing.  */
   if (((*high) >> (INT_TYPE_SIZE - shift)) == 0)
     overflow = FALSE;
   else
@@ -3962,7 +3962,7 @@ m2expr_interpret_integer (const char *str, unsigned int base,
       unsigned int c = 0;
 
       /* We can add a digit to numbers strictly less than this without
-      needing the precision and slowness of double integers.  */
+	 needing the precision and slowness of double integers.  */
 
       unsigned HOST_WIDE_INT max = ~(unsigned HOST_WIDE_INT)0;
       max = (max - base + 1) / base + 1;
@@ -4023,7 +4023,7 @@ append_m2_digit (unsigned int *low, int *high, unsigned int digit,
     }
 
   /* Multiply by 2, 8 or 16.  Catching this overflow here means we
-  don't need to worry about add_high overflowing.  */
+     don't need to worry about add_high overflowing.  */
   if (((*high) >> (INT_TYPE_SIZE - shift)) == 0)
     overflow = FALSE;
   else
@@ -4087,7 +4087,7 @@ m2expr_interpret_m2_integer (const char *str, unsigned int base,
       unsigned int c = 0;
 
       /* We can add a digit to numbers strictly less than this without
-      needing the precision and slowness of double integers.  */
+	 needing the precision and slowness of double integers.  */
 
       unsigned int max = ~(unsigned int)0;
       max = (max - base + 1) / base + 1;
