@@ -1,5 +1,5 @@
---- gcc-master.orig/gcc/d/d-spec.cc	2020-06-17 17:43:44.590380601 +0100
-+++ gcc-master/gcc/d/d-spec.cc	2020-06-17 08:31:12.943571012 +0100
+--- gcc-master.orig/gcc/d/d-spec.cc	2020-06-30 19:04:27.591302511 +0100
++++ gcc-master/gcc/d/d-spec.cc	2020-06-30 19:05:12.327059651 +0100
 @@ -490,3 +490,10 @@
  
  int lang_specific_extra_outfiles = 0;  /* Not used for D.  */

@@ -1,5 +1,5 @@
---- gcc-master.orig/gcc/brig/brigspec.c	2020-06-17 09:21:54.729193769 +0100
-+++ gcc-master/gcc/brig/brigspec.c	2020-06-17 08:31:12.379564449 +0100
+--- gcc-master.orig/gcc/brig/brigspec.c	2020-06-30 19:04:27.107305137 +0100
++++ gcc-master/gcc/brig/brigspec.c	2020-06-30 19:05:11.875062103 +0100
 @@ -134,3 +134,11 @@
  /* Number of extra output files that lang_specific_pre_link may generate.  */
  

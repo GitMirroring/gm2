@@ -1,5 +1,5 @@
---- gcc-master.orig/configure.ac	2020-06-17 09:21:54.157199641 +0100
-+++ gcc-master/configure.ac	2020-06-18 02:26:53.354425263 +0100
+--- gcc-master.orig/configure.ac	2020-06-30 19:04:26.487308502 +0100
++++ gcc-master/configure.ac	2020-06-30 19:17:38.495005654 +0100
 @@ -163,6 +163,7 @@
  		target-libffi \
  		target-libobjc \
@@ -38,3 +38,11 @@
  GCC_TARGET_TOOL(ld, LD_FOR_TARGET, LD, [ld/ld-new])
  GCC_TARGET_TOOL(lipo, LIPO_FOR_TARGET, LIPO)
  GCC_TARGET_TOOL(nm, NM_FOR_TARGET, NM, [binutils/nm-new])
+@@ -3664,6 +3674,7 @@
+ # Specify what files to not compare during bootstrap.
+ 
+ compare_exclusions="gcc/cc*-checksum\$(objext) | gcc/ada/*tools/*"
++compare_exclusions="$compare_exclusions | *m2/*/M2Version*\$(objext)"
+ case "$target" in
+   hppa*64*-*-hpux*) ;;
+   hppa*-*-hpux*) compare_exclusions="$compare_exclusions | */libgcc/lib2funcs* | gcc/function-tests.o" ;;

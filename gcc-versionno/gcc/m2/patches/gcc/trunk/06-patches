@@ -1,5 +1,5 @@
---- gcc-master.orig/gcc/gcc.c	2020-06-17 09:21:55.357187329 +0100
-+++ gcc-master/gcc/gcc.c	2020-06-17 08:31:13.087572688 +0100
+--- gcc-master.orig/gcc/gcc.c	2020-06-30 19:04:27.755301619 +0100
++++ gcc-master/gcc/gcc.c	2020-06-30 19:05:12.479058826 +0100
 @@ -328,6 +328,10 @@
  static const char *cross_compile = "0";
  #endif
