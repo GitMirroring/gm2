@@ -24,6 +24,6 @@ all: force
 	gm2 -fcpp -fonlylink -g -I.:../callingC b.mod
 
 clean:
-	$(RM) *.o a.out *~
+	$(RM) *.o a.out *~ *.cpp
 
 force:

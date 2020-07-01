@@ -1,3 +1,7 @@
+2020-06-31       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/examples/cppDef/Makefile:  improved clean.
+
 2020-06-30       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* configure.ac:  (compare_exclusions) include M2Version
