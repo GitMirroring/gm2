@@ -204,18 +204,22 @@ END RemoveLinkOnly ;
 
 
 (*
-   ConCatStartupFile -
+   ConCatStartupFile - check to see if the startup object file has not been added
+                       to the command line and if so add it.
 *)
 
 PROCEDURE ConCatStartupFile ;
 BEGIN
-   IF UseLibtool
+   IF RegisterModuleObject (objects, StartupFile)
    THEN
-      Command := ConCat (Command, Mark (Sprintf1 (Mark (InitString ('%s.lo')),
-                                                  StartupFile)))
-   ELSE
-      Command := ConCat (Command, Mark (Sprintf1 (Mark (InitString ('%s.o')),
-                                                  StartupFile)))
+      IF UseLibtool
+      THEN
+         Command := ConCat (Command, Mark (Sprintf1 (Mark (InitString ('%s.lo')),
+                                                     StartupFile)))
+      ELSE
+         Command := ConCat (Command, Mark (Sprintf1 (Mark (InitString ('%s.o')),
+                                                     StartupFile)))
+      END
    END
 END ConCatStartupFile ;
 
@@ -375,7 +379,7 @@ BEGIN
    THEN
       fprintf1 (StdErr, "mainobject: %s\n", MainObject)
    END ;
-   IF (NOT EqualArray (MainObject, "")) AND (NOT IsRegistered (objects, MainObject))
+   IF (NOT EqualArray (MainObject, "")) AND RegisterModuleObject (objects, MainObject)
    THEN
       IF Debugging
       THEN

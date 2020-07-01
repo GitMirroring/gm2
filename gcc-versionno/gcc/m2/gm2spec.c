@@ -105,8 +105,8 @@ int lang_specific_extra_outfiles = 0;
    the given path to argv[0].  This allows subprograms to be found in the
    build tree (without having to be installed).  It is only meant as an
    aid to development, not a user feature :-).  It allows developers to
-   lazily type:  ./xgm2 -c hello.c rather than ./xgm2 -B./ -c hello.c
-   or /somedirectory/development/build/gcc/xgm2 -c hello.c.  */
+   lazily type:  ./gm2 -c hello.c rather than ./gm2 -B./ -c hello.c
+   or /somedirectory/development/build/gcc/gm2 -c hello.c.  */
 #undef LOCAL_DEBUGGING
 
 #define DEFAULT_DIALECT "pim"

@@ -1,6 +1,23 @@
 2020-06-31       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/examples/cppDef/Makefile:  improved clean.
+	* m2/gm2-compiler/gm2lcc.mod:  (ConCatStartupFile)
+	added comment and also check to see if the object file
+	has already been included.  (FindModulesInFileList)
+	check to see that mainobject will not be a duplicate object.
+	* m2/gm2spec.c:  (updated comment substiting xgm2 for gm2).
+	* m2/m2-link-support.h:  (SCAFFOLDNAME) New declaration.
+	(GM2CC) use SCAFFOLDNAME.  (GM2LCC) use SCAFFOLDNAME.
+	(GM2LGEN) renamed parameters SCAFFOLDSRC and MAINOBJECT.
+	(GM2L_COMBINE) renamed parameters SCAFFOLDSRC and MAINOBJECT.
+	(M2CPP) remove -quiet as this is now present in
+	cpp_unique_options.  (MAKEINIT) use SCAFFOLDNAME.  (MODULES)
+	always pass %i to GM2L.  (M2LINK) always use original src name.
+	call AS with a destination filename previxed by %w to preserve
+	object filename (immune from -dumpdir) necessary for the
+	gm2lcc module link.
+	(Fixes made so that -fcpp work during linking)
+	(see m2/examples/cppDef).
 
 2020-06-30       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
