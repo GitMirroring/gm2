@@ -36,7 +36,7 @@ FROM m2linemap IMPORT location_t ;
 
 EXPORT QUALIFIED SetReturnCheck, SetNilCheck, SetCaseCheck,
                  SetCheckAll, SetVerboseUnbounded, SetQuiet, SetCpp, GetCpp,
-                 SetMakeall, SetMakeall0, SetIncludePath,
+                 SetMakeall, SetMakeall0, SetIncludePath, SetAutoInit,
                  SetUnboundedByReference,
                  SetSearchPath, SetISO, SetPIM, SetPIM2, SetPIM3, SetPIM4,
                  SetPositiveModFloor, SetCompilerDebugging, SetExceptions,
@@ -65,6 +65,7 @@ EXPORT QUALIFIED SetReturnCheck, SetNilCheck, SetCaseCheck,
                  WholeDivChecking, WholeValueChecking,
                  IndexChecking, RangeChecking,
                  ReturnChecking, CaseElseChecking,
+                 AutoInit,
                  VariantValueChecking,
                  UnusedVariableChecking, UnusedParameterChecking,
                  SetUnusedVariableChecking, SetUnusedParameterChecking,
@@ -144,6 +145,7 @@ VAR
    UnusedParameterChecking,      (* should we warn about unused parameters?  *)
    LowerCaseKeywords,            (* should keywords in errors be in lower?   *)
    DebugBuiltins,                (* should we always call a real function?   *)
+   AutoInit,                     (* -fauto-init assigns pointers to NIL.     *)
    ForcedLocation,
    DebugFunctionLineNumbers,
    GenerateStatementNote,
@@ -164,6 +166,15 @@ PROCEDURE DisplayVersion (mustExit: BOOLEAN) ;
 *)
 
 PROCEDURE SetWholeProgram (value: BOOLEAN) ;
+
+
+(*
+   SetAutoInit - set the auto initialization flag to value.  If the value
+                 is true then all pointers are automatically
+                 initialized to NIL.
+*)
+
+PROCEDURE SetAutoInit (value: BOOLEAN) : BOOLEAN ;
 
 
 (*

@@ -4964,7 +4964,7 @@ END GetDType ;
 
 
 (*
-   GetTypeOfVar - returns the type of a, var, symbol.
+   GetTypeOfVar - returns the type of symbol, var.
 *)
 
 PROCEDURE GetTypeOfVar (var: CARDINAL) : CARDINAL ;
@@ -9047,6 +9047,48 @@ BEGIN
    END ;
    RETURN( NulSym )
 END GetOptArgInit ;
+
+
+(*
+   NoOfVariables - returns the number of variables in scope.  The scope maybe
+                   a procedure, module or defimp scope.
+*)
+
+PROCEDURE NoOfVariables (scope: CARDINAL) : CARDINAL ;
+VAR
+   pSym: PtrToSymbol ;
+BEGIN
+   IF IsProcedure (scope)
+   THEN
+      RETURN NoOfLocalVar (scope)
+   ELSIF IsModule (scope)
+   THEN
+      pSym := GetPsym (scope) ;
+      WITH pSym^ DO
+         CASE SymbolType OF
+
+         ModuleSym:  RETURN NoOfItemsInList (Module.ListOfVars)
+
+         ELSE
+            InternalError ('expecting module symbol', __FILE__, __LINE__)
+         END
+      END
+   ELSIF IsDefImp (scope)
+   THEN
+      pSym := GetPsym (scope) ;
+      WITH pSym^ DO
+         CASE SymbolType OF
+
+         DefImpSym:  RETURN NoOfItemsInList (DefImp.ListOfVars)
+
+         ELSE
+            InternalError ('expecting defimp symbol', __FILE__, __LINE__)
+         END
+      END
+   ELSE
+      InternalError ('expecting procedure, module or defimp symbol', __FILE__, __LINE__)
+   END
+END NoOfVariables ;
 
 
 (*

@@ -486,7 +486,7 @@ GM2_DEBUG_STRMEM=
 GM2_FLAGS=-Wunused-variable -fsoft-check-all $(GM2_G) $(GM2_O) \
  -funbounded-by-reference -fpim -fextended-opaque \
  -Wpedantic-cast -Wpedantic-param-names -ffunction-sections \
- -fdata-sections $(GM2_CPP)
+ -fdata-sections $(GM2_CPP) -fauto-init
 GM2_ISO_FLAGS=-fsoft-check-all $(GM2_G) $(GM2_O) \
  -funbounded-by-reference -fiso -fextended-opaque \
  -Wpedantic-cast -Wpedantic-param-names -ffunction-sections \
@@ -1263,7 +1263,7 @@ BOOTGM2VERSION=trunk
 PGE=${HOME}/GM2/graft-${BOOTGM2VERSION}/build-${BOOTGM2VERSION}/gcc/m2/pge
 BOOTGM2=gm2
 
-MCOPTIONS=-g -c -fsources -fcpp -fsoft-check-all -fm2-g
+MCOPTIONS=-g -c -fsources -fcpp -fsoft-check-all -fm2-g -fauto-init
 MCLINK=-g -fmodules -c
 MCLINK=-g
 # GM2SYS=/home/gaius/opt/lib/gcc/x86_64-pc-linux-gnu/$(BOOTGM2VERSION)/m2/m2pim

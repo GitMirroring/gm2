@@ -1,4 +1,4 @@
-In this directory is the source to the bootstrap tool mtoc.  The tool
+In this directory is the source to the bootstrap tool mc.  The tool
 converts PIM4 Modula-2 into C or C++ and it implements some of the GNU
 Modula-2 extensions.  It uses the same lexical and grammar as GNU
 Modula-2, but restricts some of the features.

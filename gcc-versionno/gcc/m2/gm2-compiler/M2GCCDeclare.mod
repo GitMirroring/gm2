@@ -234,13 +234,13 @@ PROCEDURE mystop ; BEGIN END mystop ;
 
 
 (*
-   PrintSym -
+   PrintNum -
 *)
 
-PROCEDURE PrintSym (sym: WORD) ;
+PROCEDURE PrintNum (sym: WORD) ;
 BEGIN
-   printf1('%d, ', sym)
-END PrintSym ;
+   printf1 ('%d, ', sym)
+END PrintNum ;
 
 
 (*
@@ -251,7 +251,7 @@ PROCEDURE DebugSet (a: ARRAY OF CHAR; l: Set) ;
 BEGIN
    printf0(a) ;
    printf0(' {') ;
-   ForeachElementInSetDo(l, PrintSym) ;
+   ForeachElementInSetDo (l, PrintNum) ;
    printf0('}\n')
 END DebugSet ;
 
@@ -4102,6 +4102,19 @@ BEGIN
    END ;
    KillList (l)
 END PrintVerbose ;
+
+
+(*
+   PrintSym - prints limited information about a symbol.
+              This procedure is externally visible.
+*)
+
+PROCEDURE PrintSym (sym: CARDINAL) ;
+BEGIN
+   printf1 ('information about symbol: %d\n', sym) ;
+   printf0 ('==============================\n') ;
+   PrintVerbose (sym)
+END PrintSym ;
 
 
 (*

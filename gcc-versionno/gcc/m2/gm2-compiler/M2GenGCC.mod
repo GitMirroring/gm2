@@ -38,6 +38,7 @@ FROM SymbolTable IMPORT PushSize, PopSize, PushValue, PopValue,
                         GetModuleFinallyFunction, PutModuleFinallyFunction,
                         GetLocalSym, GetVarWritten,
                         GetVarient, GetVarBackEndType,
+                        NoOfVariables,
                         NoOfParam, GetParent, GetDimension, IsAModula2Type,
                         IsModule, IsDefImp, IsType, IsModuleWithinProcedure,
                         IsConstString, GetString, GetStringLength,
@@ -60,6 +61,7 @@ FROM SymbolTable IMPORT PushSize, PopSize, PushValue, PopValue,
                         ForeachImportedDo,
                         ForeachProcedureDo,
                         ForeachInnerModuleDo,
+                        ForeachLocalSymDo,
 			GetLType,
                         GetType, GetNth, GetNthParam,
                         SkipType, SkipTypeAndSubrange,
@@ -87,7 +89,7 @@ FROM M2MetaError IMPORT MetaErrorT0, MetaErrorT1, MetaErrorT2, MetaErrorT3, Meta
 
 FROM M2Options IMPORT DisplayQuadruples, UnboundedByReference, PedanticCast,
                       VerboseUnbounded, Iso, Pim, DebugBuiltins, WholeProgram,
-                      StrictTypeChecking,
+                      StrictTypeChecking, AutoInit,
                       DebugTraceQuad, DebugTraceAPI ;
 
 FROM M2Printf IMPORT printf0, printf1, printf2, printf4 ;
@@ -142,7 +144,7 @@ FROM M2GCCDeclare IMPORT WalkAction,
                          CompletelyResolved,
                          PoisonSymbols, GetTypeMin, GetTypeMax,
                          IsProcedureGccNested, DeclareParameters,
-                         ConstantKnownAndUsed ;
+                         ConstantKnownAndUsed, PrintSym ;
 
 FROM M2Range IMPORT CodeRangeCheck, FoldRangeCheck, CodeErrorCheck, GetMinMax ;
 
@@ -626,26 +628,26 @@ PROCEDURE FindSize (tokenno: CARDINAL; sym: CARDINAL) : Tree ;
 VAR
    location: location_t ;
 BEGIN
-   location := TokenToLocation(tokenno) ;
-   IF IsConstString(sym)
+   location := TokenToLocation (tokenno) ;
+   IF IsConstString (sym)
    THEN
-      PushCard(GetStringLength(sym)) ;
-      RETURN( PopIntegerTree() )
-   ELSIF IsSizeSolved(sym)
+      PushCard (GetStringLength (sym)) ;
+      RETURN PopIntegerTree ()
+   ELSIF IsSizeSolved (sym)
    THEN
-      PushSize(sym) ;
-      RETURN( PopIntegerTree() )
+      PushSize (sym) ;
+      RETURN PopIntegerTree ()
    ELSE
-      IF GccKnowsAbout(sym)
+      IF GccKnowsAbout (sym)
       THEN
-         PushIntegerTree(BuildSize(location, Mod2Gcc(sym), FALSE)) ;
-         PopSize(sym) ;
-         PushSize(sym) ;
-         RETURN( PopIntegerTree() )
-      ELSIF IsVar(sym) AND GccKnowsAbout(GetType(sym))
+         PushIntegerTree (BuildSize (location, Mod2Gcc (sym), FALSE)) ;
+         PopSize (sym) ;
+         PushSize (sym) ;
+         RETURN PopIntegerTree ()
+      ELSIF IsVar (sym) AND GccKnowsAbout (GetType(sym))
       THEN
          PushIntegerTree(BuildSize(location, Mod2Gcc(GetType(sym)), FALSE)) ;
-         RETURN( PopIntegerTree() )
+         RETURN PopIntegerTree()
       ELSE
          InternalError('expecting gcc to already know about this symbol', __FILE__, __LINE__)
       END
@@ -659,11 +661,11 @@ END FindSize ;
 
 PROCEDURE FindType (Sym: CARDINAL) : CARDINAL ;
 BEGIN
-   IF IsType(Sym)
+   IF IsType (Sym)
    THEN
-      RETURN( Sym )
+      RETURN Sym
    ELSE
-      RETURN( GetType(Sym) )
+      RETURN GetType (Sym)
    END
 END FindType ;
 
@@ -1714,6 +1716,60 @@ END SaveNonVarUnboundedParameters ;
 
 
 (*
+   AutoInitVariable -
+*)
+
+PROCEDURE AutoInitVariable (location: location_t; sym: CARDINAL) ;
+VAR
+   type: CARDINAL ;
+   t   : Tree ;
+BEGIN
+   IF (NOT IsParameter (sym)) AND IsVar (sym) AND
+      (NOT IsTemporary (sym))
+   THEN
+      (* PrintSym (sym) ; *)
+      type := SkipType (GetType (sym)) ;
+      (* the type SYSTEM.ADDRESS is a pointer type.  *)
+      IF IsPointer (type)
+      THEN
+         t := BuildAssignmentTree (location,
+                                   Mod2Gcc (sym),
+                                   BuildConvert (location,
+                                                 Mod2Gcc (GetType (sym)),
+                                                 GetPointerZero (location),
+                                                 TRUE))
+      END
+   END
+END AutoInitVariable ;
+
+
+(*
+   AutoInitialize - scope will be a procedure, module or defimp.  All pointer
+                    variables are assigned to NIL.
+*)
+
+PROCEDURE AutoInitialize (location: location_t; scope: CARDINAL) ;
+VAR
+   i, n: CARDINAL ;
+BEGIN
+   IF AutoInit
+   THEN
+      n := NoOfVariables (scope) ;
+      i := 1 ;
+      IF IsProcedure (scope)
+      THEN
+         (* the parameters are stored as local variables.  *)
+         INC (i, NoOfParam (scope))
+      END ;
+      WHILE i <= n DO
+         AutoInitVariable (location, GetNth (scope, i)) ;
+         INC (i)
+      END
+   END
+END AutoInitialize ;
+
+
+(*
    CodeNewLocalVar - Builds a new frame on the stack to contain the procedure
                      local variables.
 *)
@@ -1724,15 +1780,16 @@ VAR
    begin, end: CARDINAL ;
 BEGIN
    (* callee saves non var unbounded parameter contents *)
-   SaveNonVarUnboundedParameters(tokenno, CurrentProcedure) ;
+   SaveNonVarUnboundedParameters (tokenno, CurrentProcedure) ;
    BuildPushFunctionContext ;
-   GetProcedureBeginEnd(CurrentProcedure, begin, end) ;
+   GetProcedureBeginEnd (CurrentProcedure, begin, end) ;
    CurrentQuadToken := begin ;
-   SetBeginLocation(TokenToLocation(begin)) ;
-   ForeachProcedureDo(CurrentProcedure, CodeBlock) ;
-   ForeachInnerModuleDo(CurrentProcedure, CodeBlock) ;
+   SetBeginLocation (TokenToLocation(begin)) ;
+   AutoInitialize (TokenToLocation(begin), CurrentProcedure) ;
+   ForeachProcedureDo (CurrentProcedure, CodeBlock) ;
+   ForeachInnerModuleDo (CurrentProcedure, CodeBlock) ;
    BuildPopFunctionContext ;
-   ForeachInnerModuleDo(CurrentProcedure, CallInnerInit)
+   ForeachInnerModuleDo (CurrentProcedure, CallInnerInit)
 END CodeNewLocalVar ;
 
 
@@ -2033,8 +2090,8 @@ END ConvertTo ;
 
 PROCEDURE ConvertRHS (t: Tree; type, rhs: CARDINAL) : Tree ;
 BEGIN
-   t := StringToChar(Mod2Gcc(rhs), type, rhs) ;
-   RETURN( ConvertTo(t, type, rhs) )
+   t := StringToChar (Mod2Gcc (rhs), type, rhs) ;
+   RETURN ConvertTo (t, type, rhs)
 END ConvertRHS ;
 
 
@@ -2124,9 +2181,7 @@ BEGIN
    location := TokenToLocation(tokenno) ;
    IF GetNthParam(op2, op1)=NulSym
    THEN
-      (*
-       * We reach here if the argument is being passed to a C vararg function.
-       *)
+      (* We reach here if the argument is being passed to a C vararg function.  *)
       RETURN( Mod2Gcc(op3) )
    ELSE
       OperandType := SkipType(GetType(op3)) ;

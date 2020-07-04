@@ -74,7 +74,7 @@ END doDSdbEnter ;
 
 PROCEDURE doDSdbExit (s: String) ;
 BEGIN
-   s := PopAllocationExemption(TRUE, s)
+   s := PopAllocationExemption (TRUE, s)
 END doDSdbExit ;
 
 
@@ -259,7 +259,7 @@ END SetReturnCheck ;
 PROCEDURE SetNilCheck (value: BOOLEAN) : BOOLEAN ;
 BEGIN
    NilChecking := value ;
-   RETURN( TRUE )
+   RETURN TRUE
 END SetNilCheck ;
 
 
@@ -270,7 +270,7 @@ END SetNilCheck ;
 PROCEDURE SetCaseCheck (value: BOOLEAN) : BOOLEAN ;
 BEGIN
    CaseElseChecking := value ;
-   RETURN( TRUE )
+   RETURN TRUE
 END SetCaseCheck ;
 
 
@@ -289,8 +289,19 @@ BEGIN
    CaseElseChecking := value ;
    FloatValueChecking := value ;
    WholeValueChecking := value ;
-   RETURN( TRUE )
+   RETURN TRUE
 END SetCheckAll ;
+
+
+(*
+   SetAutoInit - -fauto-init turns on automatic initialization of pointers to NIL.
+*)
+
+PROCEDURE SetAutoInit (value: BOOLEAN) ;
+BEGIN
+   AutoInit := value ;
+   RETURN TRUE
+END SetAutoInit ;
 
 
 (*
@@ -330,7 +341,7 @@ END SetStrictTypeChecking ;
 PROCEDURE SetVerboseUnbounded (value: BOOLEAN) : BOOLEAN ;
 BEGIN
    VerboseUnbounded := value ;
-   RETURN( TRUE )
+   RETURN TRUE
 END SetVerboseUnbounded ;
 
 
@@ -341,19 +352,20 @@ END SetVerboseUnbounded ;
 PROCEDURE SetQuiet (value: BOOLEAN) : BOOLEAN ;
 BEGIN
    Quiet := value ;
-   RETURN( TRUE )
+   RETURN TRUE
 END SetQuiet ;
 
 
 (*
-   SetCpp -
+   SetCpp - enables the source to be preprocessed and enables the
+            recognition of C preprocessor line directives.
 *)
 
 PROCEDURE SetCpp (value: BOOLEAN) : BOOLEAN ;
 BEGIN
    CPreProcessor := value ;
    LineDirectives := value ;
-   RETURN( TRUE )
+   RETURN TRUE
 END SetCpp ;
 
 
@@ -363,7 +375,7 @@ END SetCpp ;
 
 PROCEDURE GetCpp () : BOOLEAN ;
 BEGIN
-   RETURN( CPreProcessor )
+   RETURN CPreProcessor
 END GetCpp ;
 
 
@@ -374,7 +386,7 @@ END GetCpp ;
 PROCEDURE SetM2g (value: BOOLEAN) : BOOLEAN ;
 BEGIN
    GenerateStatementNote := value ;
-   RETURN( GenerateStatementNote )
+   RETURN GenerateStatementNote
 END SetM2g ;
 
 
@@ -384,7 +396,7 @@ END SetM2g ;
 
 PROCEDURE GetM2g () : BOOLEAN ;
 BEGIN
-   RETURN( GenerateStatementNote )
+   RETURN GenerateStatementNote
 END GetM2g ;
 
 
@@ -395,7 +407,7 @@ END GetM2g ;
 PROCEDURE SetLowerCaseKeywords (value: BOOLEAN) : BOOLEAN ;
 BEGIN
    LowerCaseKeywords := value ;
-   RETURN( LowerCaseKeywords )
+   RETURN LowerCaseKeywords
 END SetLowerCaseKeywords ;
 
 
@@ -1032,5 +1044,6 @@ BEGIN
    LowerCaseKeywords            := FALSE ;
    UnusedVariableChecking       := FALSE ;
    UnusedParameterChecking      := FALSE ;
-   StrictTypeChecking           := TRUE
+   StrictTypeChecking           := TRUE ;
+   AutoInit                     := FALSE
 END M2Options.

@@ -775,6 +775,11 @@ GNU Modula-2 using the command options
 @c @code{-fwholevalue}  --fixme-- add this when working
 @code{-fwholediv} @code{-fcase} @code{-freturn}.
 
+@item -fauto-init
+turns on auto initialization of pointers to NIL.  Whenever a block is
+created all pointers declarated within this scope will have their
+addresses assigned to NIL.
+
 @item -fno-exceptions
 turns off all generation of exception handling code and no references
 are made to the runtime exception libraries.

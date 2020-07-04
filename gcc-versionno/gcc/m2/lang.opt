@@ -68,7 +68,11 @@ force positive result from MOD and DIV result floor
 
 flibs=
 Modula-2 Joined
-specify the library order, currently legal entries include: logitech, min, pim-coroutine, ulm, iso
+specify the library order, currently legal entries include: log, min, pim, iso or their directory name equivalent m2log, m2min, m2pim, m2iso.
+
+fauto-init
+Modula-2
+automatically initializes all pointers to NIL
 
 flocation=
 Modula-2 Joined

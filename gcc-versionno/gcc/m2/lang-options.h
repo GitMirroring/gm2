@@ -80,6 +80,8 @@ DEFINE_LANG_NAME ("Modula-2")
       N_("turns on all exception generating code (this is on by default)") },
   { "-fno-exceptions",
       N_("turns off all exception generating code, this flag should be used with -flibs=min") },
+  { "-fauto-init",
+      N_("automatically initializes all pointers to NIL") },
   { "-Wstudents",
       N_("extra compile time semantic checking, typically tries to catch bad style") },
   { "-Wpedantic",

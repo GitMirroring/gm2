@@ -1,3 +1,29 @@
+2020-07-04       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/Make-lang.in:  (GM2_FLAGS) add -fauto-init.
+	(MCOPTIONS) include -fauto-init.
+	* m2/gm2-compiler/M2GCCDeclare.mod:  (PrintSym) New
+	exported debugging procedure.
+	* m2/gm2-compiler/M2GenGCC.mod:  (CodeNewLocalVar)
+	call AutoInitialize.  (AutoInitialize) New procedure.
+	(AutoInitVariable) New procedure.
+	* m2/gm2-compiler/M2Options.def:  (AutoInit) New global
+	variable.  (SetAutoInit) New procedure defined.
+	* m2/gm2-compiler/M2Options.mod:  (SetAutoInit) New procedure
+	which assigns AutoInit.  Tidied up formatting and added many
+	new comments for procedures.
+	* m2/gm2-compiler/SymbolTable.def:  (NoOfVariables)
+	New procedure function defined.
+	* m2/gm2-compiler/SymbolTable.mod:  (NoOfVariables)
+	New procedure function.
+	* m2/gm2-gcc/m2options.h:  add definition for SetAutoInit.
+	* m2/gm2-lang.c:  detect -fauto-init option and pass it
+	to M2Options.
+	* m2/gm2.texi:  added description about -fauto-init option.
+	* m2/lang-options.h:  added -fauto-init option description.
+	* m2/lang.opt:  added -fauto-init option.
+	* m2/mc/README:  corrected name.
+
 2020-06-31       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/examples/cppDef/Makefile:  improved clean.

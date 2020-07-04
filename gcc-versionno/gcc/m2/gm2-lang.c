@@ -67,7 +67,7 @@ struct GTY (()) lang_decl
 };
 
 /* Language-dependent contents of an identifier.  This must include a
-tree_identifier.  */
+   tree_identifier.  */
 
 struct GTY (()) lang_identifier
 {
@@ -274,6 +274,9 @@ gm2_langhook_handle_option (
       return 1;
     case OPT_fdebug_function_line_numbers:
       M2Options_SetDebugFunctionLineNumbers (value);
+      return 1;
+    case OPT_fauto_init:
+      M2Options_SetAutoInit (value);
       return 1;
     case OPT_fsoft_check_all:
       M2Options_SetCheckAll (value);
