@@ -40,7 +40,7 @@ EXPORT QUALIFIED FoldConstants,
                  InitDeclarations, StartDeclareScope, EndDeclareScope,
                  DeclareModuleVariables, IsProcedureGccNested,
                  DeclareProcedure, PoisonSymbols, DeclareParameters,
-                 CompletelyResolved, MarkExported,
+                 CompletelyResolved, MarkExported, PrintSym,
                  ConstantKnownAndUsed,
                  PutToBeSolvedByQuads,
                  GetTypeMin, GetTypeMax,
@@ -209,6 +209,13 @@ PROCEDURE GetTypeMin (type: CARDINAL) : CARDINAL ;
 *)
 
 PROCEDURE GetTypeMax (type: CARDINAL) : CARDINAL ;
+
+
+(*
+   PrintSym - prints limited information about a symbol.
+*)
+
+PROCEDURE PrintSym (sym: CARDINAL) ;
 
 
 (*
