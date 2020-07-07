@@ -1,3 +1,9 @@
+2020-07-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/Make-lang.in:  (m2.install-plugin) rewritten so
+	that the plug installs correctly if built as a cross
+	compiler.
+
 2020-06-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
         * gcc/m2/patches/gcc/10.1.0/01-patches:  (regenerated).

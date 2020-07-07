@@ -382,11 +382,10 @@ m2.uninstall:
 	-rm -rf $(bindir)/$(GM2_INSTALL_NAME)
 	-rm -rf $(bindir)/$(GM2_CROSS_NAME)
 
-m2.install-plugin: plugin/m2rte$(exeext).so
-	rm -f $(DESTDIR)$(plugin_bindir)/m2rte$(exeext).so
-	mkdir -p $(DESTDIR)$(plugin_bindir)
-	$(INSTALL_PROGRAM) plugin/m2rte$(exeext).so $(DESTDIR)$(plugin_bindir)/m2rte$(exeext).so
-	chmod a+x $(DESTDIR)$(plugin_bindir)/m2rte$(exeext).so
+m2.install-plugin: installdirs
+	$(mkinstalldirs) $(DESTDIR)$(plugin_resourcesdir)
+	$(INSTALL_PROGRAM) plugin/m2rte$(exeext).so $(DESTDIR)$(plugin_resourcesdir)/m2rte$(exeext).so
+	chmod a+x $(DESTDIR)$(plugin_resourcesdir)/m2rte$(exeext).so
 
 plugin/m2rte$(exeext).so: $(srcdir)/m2/plugin/m2rte.c $(TARGET_H) $(srcdir)/flags.h gtype-m2.h
 	test -d plugin || mkdir plugin
