@@ -1,3 +1,12 @@
+2020-07-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/plugin/m2rte.c:  (added many new comments).
+	restricted the analysis to the first basic block only
+	(ignoring fall thoughs).  All regression tests pass on
+	amd64.
+	* m2/gm2-gcc/rtegraph.c:  (added many new comments).
+	* m2/gm2-gcc/rtegraph.h:  (added many new comments).
+
 2020-07-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/Make-lang.in:  (m2.install-plugin) rewritten so

@@ -35,10 +35,10 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 
 struct GTY (()) rtenode
 {
-  bool constructor_reachable;   /* this is guarenteed to be reachable by a constructor?  */
-  bool export_reachable;  /* this is reachable via exported functions.  */
-  bool exception_routine;   /* is this a exception routine?  */
-  bool constructor_final;   /* walked this rtenode during constructor testing?  */
+  bool constructor_reachable;   /* is this guarenteed to be reachable by a constructor?  */
+  bool export_reachable;  /* is this reachable via exported functions?  */
+  bool exception_routine;   /* is this an exception routine?  */
+  bool constructor_final;   /* have we walked this rtenode during constructor testing?  */
   bool export_final;   /* walked this rtenode during exported testing?  */
   bool is_call;    /* is this a function call?  */
   gimple *grtenode;
@@ -78,18 +78,24 @@ void rtegraph_dump (void);
 static GTY (()) rtenode *rtegraph_current_function = NULL;
 
 
+/* rtegraph_get_func returns the function associated with the rtenode.  */
+
 tree
 rtegraph_get_func (rtenode *n)
 {
   return n->func;
 }
 
+/* rtegraph_set_current_function assigns rtegraph_current_function with func.  */
 
 void
 rtegraph_set_current_function (rtenode *func)
 {
   rtegraph_current_function = func;
 }
+
+/* rtegraph_include_rtscall mark func as an exception routine and remember
+   that it is called from rtegraph_current_function in the rts_call array.  */
 
 void rtegraph_include_rtscall (rtenode *func)
 {
@@ -99,11 +105,19 @@ void rtegraph_include_rtscall (rtenode *func)
   vec_safe_push (rtegraph_current_function->rts_call, func);
 }
 
+
+/* rtegraph_include_rtscall remember that rtegraph_current_function calls
+   func.  */
+
 void rtegraph_include_function_call (rtenode *func)
 {
   vec_safe_push (rtegraph_current_function->function_call, func);
 }
 
+
+/* rtegraph_discover performs the main work, called by m2rte.c analyse_graph.
+   It determines which function calls a reachable and then issues any warning
+   message if a reachable function is a call to a runtime exception handler.  */
 
 void rtegraph_discover (void)
 {
@@ -112,6 +126,7 @@ void rtegraph_discover (void)
   issue_messages ();
 }
 
+/* rtegraph_candidates_include include node n in the array of candidates.  */
 
 void rtegraph_candidates_include (rtenode *n)
 {
@@ -123,6 +138,7 @@ void rtegraph_candidates_include (rtenode *n)
   vec_safe_push (candidates, n);
 }
 
+/* rtegraph_allnodes_include include node n in the array of allnodes.  */
 
 void rtegraph_allnodes_include (rtenode *n)
 {
@@ -134,6 +150,7 @@ void rtegraph_allnodes_include (rtenode *n)
   vec_safe_push (allnodes, n);
 }
 
+/* rtegraph_externs_include include node n in the array of externs.  */
 
 void rtegraph_externs_include (rtenode *n)
 {
@@ -145,6 +162,7 @@ void rtegraph_externs_include (rtenode *n)
   vec_safe_push (externs, n);
 }
 
+/* rtegraph_constructors_include include node n in the array of constructors.  */
 
 void rtegraph_constructors_include (rtenode *n)
 {
@@ -156,6 +174,8 @@ void rtegraph_constructors_include (rtenode *n)
   vec_safe_push (constructors, n);
 }
 
+/* determine_reachable mark modules constructors as reachable and
+   also mark the exported functions as also reachable.  */
 
 void determine_reachable (void)
 {
@@ -167,6 +187,10 @@ void determine_reachable (void)
     (*externs)[i]->propagate_export_reachable ((*externs)[i]);
 }
 
+/* issue_messages for every candidate which is constructor reachable issue
+   an error.  For each candidate which is reachable via an external call
+   issue a warning, for any other candidate (of a local procedure) issue
+   a note.  */
 
 void issue_messages (void)
 {
@@ -183,6 +207,8 @@ void issue_messages (void)
 }
 
 
+/* rtegraph_dump_vec display the contents of a vector array.  */
+
 void
 rtegraph_dump_vec (const char *title, vec<rtenode *, va_gc> *list)
 {
@@ -198,6 +224,8 @@ rtegraph_dump_vec (const char *title, vec<rtenode *, va_gc> *list)
 #endif
 }
 
+/* rtegraph_dump display the contents of each vector array.  */
+
 void rtegraph_dump (void)
 {
 #if defined (DEBUGGING)
@@ -207,6 +235,8 @@ void rtegraph_dump (void)
   rtegraph_dump_vec ("constructors", constructors);
 #endif
 }
+
+/* rtegraph_init_rtenode create and return a new rtenode.  */
 
 rtenode *
 rtegraph_init_rtenode (gimple *g, tree fndecl, bool is_func_call)
@@ -230,6 +260,9 @@ rtegraph_init_rtenode (gimple *g, tree fndecl, bool is_func_call)
   gcc_assert (vec_safe_length (n->rts_call) == 0);
   return n;
 }
+
+/* rtegraph_lookup attempts to lookup a rtenode associated with a fndecl
+   which is a function call from node g.  */
 
 rtenode *
 rtegraph_lookup (gimple *g, tree fndecl, bool is_call)
@@ -261,6 +294,9 @@ rte_error_at (location_t location, diagnostic_t kind, const char *message, ...)
   va_end (ap);
 }
 
+/* access_int return true if the tree t contains a constant integer, if so then
+   its value is assigned to *value.  */
+
 static bool
 access_int (tree t, int *value)
 {
@@ -279,6 +315,8 @@ access_int (tree t, int *value)
   return false;
 }
 
+/* access_string return true if the tree t contains a constant string, if so then
+   its value is assigned to *value.  */
 
 static bool
 access_string (tree t, const char **value)
@@ -293,7 +331,6 @@ access_string (tree t, const char **value)
     }
   return false;
 }
-
 
 /* generate an error using the parameters of the M2RTS exception handler to
    locate the source code.  We dont use location, as the error_at function will
@@ -330,6 +367,7 @@ generate_report (gimple *stmt, const char *report, diagnostic_t kind)
     }
 }
 
+/* get_func_name returns the name of the function associated with rtenode.  */
 
 const char *rtenode::get_func_name (void)
 {
@@ -338,6 +376,9 @@ const char *rtenode::get_func_name (void)
   return NULL;
 }
 
+/* create_message if the current rtenode has a named function associated with it then
+   create a new message using with_name and the function name, otherwise
+   return without_name.  */
 
 const char *rtenode::create_message (const char *with_name, const char *without_name)
 {
@@ -351,6 +392,7 @@ const char *rtenode::create_message (const char *with_name, const char *without_
   return message;
 }
 
+/* error_message issue an DK_ERROR from grtenode.  */
 
 void rtenode::error_message (void)
 {
@@ -358,6 +400,7 @@ void rtenode::error_message (void)
     generate_report (grtenode, "runtime error will occur", DK_ERROR);
 }
 
+/* warning_message issue an DK_WARNING from grtenode.  */
 
 void rtenode::warning_message (void)
 {
@@ -368,6 +411,7 @@ void rtenode::warning_message (void)
     generate_report (grtenode, message, DK_WARNING);
 }
 
+/* note_message issue an DK_NOTE from grtenode.  */
 
 void rtenode::note_message (void)
 {
@@ -375,6 +419,7 @@ void rtenode::note_message (void)
     generate_report (grtenode, "runtime will occur if this procedure is called", DK_NOTE);
 }
 
+/* dump_vec display contents of vector array list.  */
 
 void
 rtenode::dump_vec (const char *title, vec<rtenode *, va_gc> *list)
@@ -385,6 +430,8 @@ rtenode::dump_vec (const char *title, vec<rtenode *, va_gc> *list)
     printf ("   [%d]: rtenode %p\n", i, (*list)[i]);
 #endif
 }
+
+/* dump display all vector arrays associated with rtenode.  */
 
 void
 rtenode::dump (void)
@@ -414,6 +461,10 @@ rtenode::dump (void)
 #endif
 }
 
+/* propagate_constructor_reachable for every function which is reachable from
+   rtenode call the callee rtenode and mark it as reachable from a
+   constructor.  */
+
 void rtenode::propagate_constructor_reachable (rtenode *src)
 {
   if (constructor_final)
@@ -427,6 +478,9 @@ void rtenode::propagate_constructor_reachable (rtenode *src)
     (*rts_call)[i]->propagate_constructor_reachable (src);
 }
 
+/* propagate_export_reachable for every function which is reachable from
+   rtenode call the callee rtenode and mark it as reachable from an exported
+   function.  */
 
 void rtenode::propagate_export_reachable (rtenode *src)
 {
@@ -441,6 +495,7 @@ void rtenode::propagate_export_reachable (rtenode *src)
     (*rts_call)[i]->propagate_export_reachable (src);
 }
 
+/* rtegraph_init initialize the data structures (vec arrays) in this file.  */
 
 void rtegraph_init (void)
 {
@@ -456,6 +511,8 @@ void rtegraph_init (void)
   rtegraph_dump ();
 #endif
 }
+
+/* rtegraph_finish deallocate all vec arrays in this file.  */
 
 void rtegraph_finish (void)
 {
