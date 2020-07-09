@@ -6,7 +6,7 @@
 	amd64.
 	* m2/gm2-gcc/rtegraph.c:  (added many new comments).
 	* m2/gm2-gcc/rtegraph.h:  (added many new comments).
-	These following fixes remove preprocessed sources from
+	The following fixes remove preprocessed sources from
 	/tmp after compilation.
 	* m2/gm2-compiler/M2Preprocess.mod:
 	(InstallTerminationProcedure) removed from import and
