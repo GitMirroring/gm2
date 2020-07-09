@@ -439,7 +439,7 @@ PROCEDURE longjmp (env: ADDRESS; val: INTEGER) ;
    atexit - execute, proc, when the function exit is called.
 *)
 
-PROCEDURE atexit (proc: PROC) ;
+PROCEDURE atexit (proc: PROC) : INTEGER ;
 
 
 (*

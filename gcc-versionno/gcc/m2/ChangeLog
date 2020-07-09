@@ -1,3 +1,15 @@
+2020-07-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* These following fixes remove preprocessed sources from
+	/tmp after compilation.
+	* m2/gm2-compiler/M2Preprocess.mod:
+	(InstallTerminationProcedure) removed from import and
+	no longer used.  (atexit) imported and replaces
+	InstallTerminationProcedure.
+	* m2/gm2-libs/libc.def:  (atexit) add return result.
+	* m2/mc-boot-ch/Glibc.c:  (libc_atexit) added wrapper
+	for atexit.
+
 2020-07-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-compiler/M2GCCDeclare.def:  (PrintSym) exported.

@@ -29,9 +29,8 @@ FROM DynamicStrings IMPORT string, InitString, Mark, KillString, EqualArray, Ini
 
 FROM choosetemp IMPORT make_temp_file ;
 FROM pexecute IMPORT pexecute ;
-FROM libc IMPORT system, exit, unlink, printf ;
+FROM libc IMPORT system, exit, unlink, printf, atexit ;
 FROM Lists IMPORT List, InitList, KillList, IncludeItemIntoList, ForeachItemInListDo ;
-FROM M2RTS IMPORT InstallTerminationProcedure ;
 FROM FIO IMPORT StdErr, StdOut ;
 FROM M2Printf IMPORT fprintf1 ;
 FROM M2Options IMPORT Verbose, CppCommandLine ;
@@ -126,7 +125,7 @@ END PreprocessModule ;
 
 BEGIN
    InitList (ListOfFiles) ;
-   IF NOT InstallTerminationProcedure (RemoveFiles)
+   IF atexit (RemoveFiles) # 0
    THEN
       HALT
    END

@@ -204,3 +204,9 @@ libc_sleep (unsigned int s)
 {
   return sleep (s);
 }
+
+int
+libc_atexit (void (*function) (void))
+{
+  return atexit (function);
+}
