@@ -1,3 +1,8 @@
+2020-07-21       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/Make-file.in:  build mc using HOSTCC allowing gm2 to be
+	built by a cross compiler.
+
 2020-07-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* These following fixes remove preprocessed sources from

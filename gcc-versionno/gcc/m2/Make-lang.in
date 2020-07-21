@@ -32,6 +32,7 @@ CPLUS = g++
 GM2_1 = ./gm2 -B./stage1/m2 -g -fm2-g
 XGCC = ./xgcc -B./
 GM2_2 = ./gm2 -B./stage2/m2 -g -fm2-g
+HOSTCC = gcc
 
 # Define the name of target independent tools to be installed in $(bindir)
 # Names are subject to change
@@ -1231,7 +1232,7 @@ m2/gm2-compiler-boot/gm2.a: m2/boot-bin/mc$(exeext) m2/boot-bin/mklink$(exeext) 
 m2/gm2-compiler-boot/gm2.a: m2/boot-bin/mc$(exeext)
 
 m2/boot-bin/mklink$(exeext): $(srcdir)/m2/tools-src/mklink.c
-	gcc -g -o $@ $<
+	$(HOSTCC) -g -o $@ $<
 
 m2/gm2-auto/pg.o: m2/gm2-auto/pg.mod $(MCDEPS)
 	$(MC) --quiet -o=m2/gm2-auto/pg.c m2/gm2-auto/pg.mod
@@ -1341,7 +1342,7 @@ m2/boot-bin/mc-devel$(exeext): $(objdir)/m2/gm2-auto/mcp1.mod \
                                 $(objdir)/m2/gm2-auto/mcp5.mod \
                                 mcflex.c \
 	                        m2/gm2-libs-boot/RTintdummy.o
-	gcc -I$(srcdir)/m2/mc -c -g mcflex.c
+	$(HOSTCC) -I$(srcdir)/m2/mc -c -g mcflex.c
 	$(BOOTGM2) $(MCOPTIONS) -I$(GM2PATH) $(srcdir)/m2/mc/decl.mod
 	$(BOOTGM2) $(MCOPTIONS) -I$(GM2PATH) $(srcdir)/m2/mc/mcStream.mod
 	$(BOOTGM2) $(MCOPTIONS) -I$(GM2PATH) $(srcdir)/m2/mc/mcPretty.mod
@@ -1506,7 +1507,7 @@ $(objdir)/m2/mc-boot-gen:
 mc-autogen: mc-clean mc-devel \
             $(BUILD-MC-BOOT-H) $(BUILD-MC-BOOT-C) \
             $(BUILD-MC-BOOT-AUTO-C)
-	cd m2/mc-boot-gen ; for i in *.c ; do gcc -g -c -I../../$(srcdir)/m2/mc-boot-ch $$i ; done
+	cd m2/mc-boot-gen ; for i in *.c ; do $(HOSTCC) -g -c -I../../$(srcdir)/m2/mc-boot-ch $$i ; done
 	@echo -n "built "
 	@cd m2/mc-boot-gen ; ls *.o | wc -l
 	@echo -n "out of "
@@ -1538,10 +1539,10 @@ m2/mc-boot-gen/$(SRC_PREFIX)%.c: m2/gm2-auto/%.mod
 	./mc $(MC_COPYRIGHT) -I$(srcdir)/m2/mc:$(srcdir)/m2/gm2-libs:$(srcdir)/m2/gm2-libs-iso $(EXTENDED_OPAQUE) --h-file-prefix=$(SRC_PREFIX) -o=$@ $<
 
 m2/mc-boot/$(SRC_PREFIX)%.o: m2/mc-boot/$(SRC_PREFIX)%.c
-	$(CC) -I$(srcdir)/m2/mc-boot-ch -g -c $< -o $@
+	$(HOSTCC) -I$(srcdir)/m2/mc-boot-ch -g -c $< -o $@
 
 m2/mc-boot-ch/$(SRC_PREFIX)%.o: m2/mc-boot-ch/$(SRC_PREFIX)%.c
-	$(CC) -g -c $< -o $@
+	$(HOSTCC) -g -c $< -o $@
 
 #
 #  mc-bootstrap - compiles mc using the C version previously
@@ -1558,7 +1559,7 @@ m2/boot-bin/mc$(exeext): $(BUILD-MC-BOOT-O) $(BUILD-MC-INTERFACE-O) m2/mc-boot/m
 m2/mc-boot/main.o: $(M2LINK) $(srcdir)/m2/init/mcinit
 	unset CC ; $(M2LINK) -s --gcc --exit --name mainmcinit.c $(srcdir)/m2/init/mcinit
 	mv mainmcinit.c m2/mc-boot/main.c
-	$(CC) -g -c -o $@ m2/mc-boot/main.c
+	$(HOSTCC) -g -c -o $@ m2/mc-boot/main.c
 
 #
 #  now for the rules which build objects in the gm2-compiler-paranoid gm2-libs-paranoid directories
