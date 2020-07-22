@@ -1,3 +1,8 @@
+2020-07-22       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2spec.c:  (exit_callback) New function.
+	(lang_register_spec_functions) register exit_callback.
+
 2020-07-21       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/Make-file.in:  build mc using HOSTCC allowing gm2 to be
