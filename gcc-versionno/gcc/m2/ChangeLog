@@ -1,3 +1,8 @@
+2020-07-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* New branch gcc_10_2_0_gm2
+	* m2/patches/gcc/10.2.0:  (New patch directory for branch).
+
 2020-07-22       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2spec.c:  (exit_callback) New function.
