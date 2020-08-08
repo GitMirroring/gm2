@@ -1,3 +1,12 @@
+2020-08-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-libs-iso:  update formatting.  Also fixed bugs
+	when processes are created, they should not be removed
+	from a queue they are not already on.  (Add) used instead
+	of OnReadyQueue or OnPassiveQueue.
+	* testsuite/gm2/iso/run/pass/concurrentstore.mod:  (New
+	test case).
+
 2020-07-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* New branch gcc_10_2_0_gm2
