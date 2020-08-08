@@ -173,9 +173,9 @@ END OnDeadQueue ;
 
 PROCEDURE OnReadyQueue (p: ProcessId) ;
 BEGIN
-   Remove(p) ;
+   Remove (p) ;
    p^.state := ready ;
-   Add(p)
+   Add (p)
 END OnReadyQueue ;
 
 
@@ -186,9 +186,9 @@ END OnReadyQueue ;
 
 PROCEDURE OnPassiveQueue (p: ProcessId) ;
 BEGIN
-   Remove(p) ;
+   Remove (p) ;
    p^.state := passive ;
-   Add(p)
+   Add (p)
 END OnPassiveQueue ;
 
 
@@ -199,9 +199,9 @@ END OnPassiveQueue ;
 
 PROCEDURE OnWaitingQueue (p: ProcessId) ;
 BEGIN
-   Remove(p) ;
+   Remove (p) ;
    p^.state := waiting ;
-   Add(p)
+   Add (p)
 END OnWaitingQueue ;
 
 
@@ -293,7 +293,7 @@ BEGIN
       right     := NIL ;
       left      := NIL
    END ;
-   OnPassiveQueue(procId)
+   Add (procId)
 END Create ;
 
 
@@ -440,7 +440,7 @@ END Detach ;
 
 PROCEDURE IsAttached (eventSource: Sources) : BOOLEAN ;
 BEGIN
-   RETURN Handler(eventSource)#NIL
+   RETURN Handler (eventSource) # NIL
 END IsAttached ;
 
 
@@ -455,8 +455,8 @@ VAR
    p: ProcessId ;
    s: Status ;
 BEGIN
-   c := HANDLER(eventSource) ;
-   FOR s := MIN(Status) TO MAX(Status) DO
+   c := HANDLER (eventSource) ;
+   FOR s := MIN (Status) TO MAX (Status) DO
       p := pQueue[s] ;
       IF p#NIL
       THEN
@@ -525,13 +525,13 @@ END UrgencyOf ;
 
 PROCEDURE ProcessesException () : ProcessesExceptions ;
 BEGIN
-   IF IsProcessesException()
+   IF IsProcessesException ()
    THEN
-      RETURN( VAL(ProcessesExceptions, CurrentNumber(process)) )
+      RETURN VAL (ProcessesExceptions, CurrentNumber (process))
    ELSE
-      NoException(ADR(__FILE__), __LINE__,
-                  __COLUMN__, ADR(__FUNCTION__),
-                  ADR ("not in the exceptional execution state"))
+      NoException (ADR (__FILE__), __LINE__,
+                   __COLUMN__, ADR(__FUNCTION__),
+                   ADR ("not in the exceptional execution state"))
    END
 END ProcessesException ;
 
@@ -546,7 +546,7 @@ END ProcessesException ;
 
 PROCEDURE IsProcessesException () : BOOLEAN ;
 BEGIN
-   RETURN( IsExceptionalExecution() AND IsCurrentSource(process) )
+   RETURN IsExceptionalExecution () AND IsCurrentSource (process)
 END IsProcessesException ;
 
 
@@ -556,18 +556,18 @@ END IsProcessesException ;
 
 PROCEDURE setupCurrentId ;
 BEGIN
-   NEW(currentId) ;
+   NEW (currentId) ;
    WITH currentId^ DO
       workSpace := 0 ;
       stack     := NIL ;
       urgency   := 0 ;
-      context   := CURRENT() ;
+      context   := CURRENT () ;
       params    := NIL ;
-      state     := passive ;
+      state     := ready ;
       right     := NIL ;
       left      := NIL
    END ;
-   OnReadyQueue(currentId)
+   Add (currentId)
 END setupCurrentId ;
 
 
@@ -577,7 +577,7 @@ END setupCurrentId ;
 
 PROCEDURE Init ;
 BEGIN
-   AllocateSource(process) ;
+   AllocateSource (process) ;
    free := NIL ;
    pQueue[ready] := NIL ;
    pQueue[waiting] := NIL ;
