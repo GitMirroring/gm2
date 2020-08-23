@@ -28,7 +28,7 @@ IMPLEMENTATION MODULE Processes ;
 
 FROM Assertion IMPORT Assert ;
 FROM SYSTEM IMPORT ADDRESS, ADR ;
-FROM COROUTINES IMPORT COROUTINE, NEWCOROUTINE, TRANSFER, CURRENT, ATTACH, DETACH, IsATTACHED, HANDLER ;
+FROM COROUTINES IMPORT COROUTINE, NEWCOROUTINE, TRANSFER, IOTRANSFER, CURRENT, ATTACH, DETACH, IsATTACHED, HANDLER, LISTEN, ListenLoop ;
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 FROM RTExceptions IMPORT IsInExceptionState, GetExceptionBlock, GetNumber, Raise ;
 FROM M2EXCEPTION IMPORT M2Exceptions ;
@@ -37,9 +37,12 @@ FROM M2RTS IMPORT NoException ;
 FROM EXCEPTIONS IMPORT ExceptionSource, RAISE, AllocateSource, CurrentNumber,
                        IsCurrentSource, IsExceptionalExecution ;
 
+FROM libc IMPORT printf ;
+
 
 CONST
    defaultSpace = 1024 * 1024 * 8 ;
+   debugging    = FALSE ;
 
 
 (* The following procedures create processes and switch control between
@@ -63,6 +66,7 @@ VAR
    process  : ExceptionSource ;
    pQueue   : ARRAY Status OF ProcessId ;
    free,
+   idleId,
    currentId: ProcessId ;
 
 
@@ -74,7 +78,7 @@ PROCEDURE New (VAR p: ProcessId) ;
 BEGIN
    IF free=NIL
    THEN
-      NEW(p)
+      NEW (p)
    ELSE
       p := free ;
       free := free^.right
@@ -139,7 +143,7 @@ END sub ;
 
 PROCEDURE Add (p: ProcessId) ;
 BEGIN
-   add(pQueue[p^.state], p)
+   add (pQueue[p^.state], p)
 END Add ;
 
 
@@ -149,7 +153,7 @@ END Add ;
 
 PROCEDURE Remove (p: ProcessId) ;
 BEGIN
-   sub(pQueue[p^.state], p)
+   sub (pQueue[p^.state], p)
 END Remove ;
 
 
@@ -160,9 +164,9 @@ END Remove ;
 
 PROCEDURE OnDeadQueue (p: ProcessId) ;
 BEGIN
-   Remove(p) ;
+   Remove (p) ;
    p^.state := dead ;
-   Add(p)
+   Add (p)
 END OnDeadQueue ;
 
 
@@ -217,52 +221,81 @@ VAR
 BEGIN
    p := pQueue[dead] ;
    WHILE (p#NIL) AND (p#currentId) DO
-      Remove(p) ;
+      Remove (p) ;
       WITH p^ DO
          IF stack#NIL
          THEN
-            DEALLOCATE(stack, workSpace)
+            DEALLOCATE (stack, workSpace)
          END
       END ;
-      Dispose(p) ;
+      Dispose (p) ;
       p := pQueue[dead]
    END
 END checkDead ;
 
 
 (*
-   Reschedule -
+   RotateReady - rotate the ready queue, as an attempt to introduce some scheduling fairness.
 *)
 
-PROCEDURE Reschedule ;
+PROCEDURE RotateReady ;
+BEGIN
+   IF pQueue[ready] # NIL
+   THEN
+      pQueue[ready] := pQueue[ready]^.right
+   END
+END RotateReady ;
+
+
+(*
+   chooseProcess -
+*)
+
+PROCEDURE chooseProcess () : ProcessId ;
 VAR
    p,
    best,
    head: ProcessId ;
 BEGIN
-   checkDead ;
-   IF pQueue[ready]^.right=pQueue[ready]
-   THEN
-      (* only one process on the ready queue, don't bother searching *)
-      Assert(currentId=pQueue[ready]) ;
-      RETURN
-   ELSE
-      head := pQueue[ready] ;
-      best := currentId ;
-      p := head ;
-      REPEAT
-         IF p^.urgency>best^.urgency
-         THEN
-            best := p
-         END ;
-         p := p^.right
-      UNTIL p=head ;
-      IF best#currentId
+   head := pQueue[ready] ;
+   best := NIL ;
+   p := head ;
+   REPEAT
+      IF (best = NIL) OR (p^.urgency >= best^.urgency)
       THEN
-         p := currentId ;
-         currentId := best ;
-         TRANSFER(p^.context, currentId^.context)
-      END
+         best := p
+      END ;
+      p := p^.right
+   UNTIL p=head ;
+   Assert (best # NIL) ;
+   Assert (best^.state = ready) ;
+   RETURN best
+END chooseProcess ;
+
+
+(*
+   Reschedule - rotates the ready queue and transfers to the process with the highest
+                run priority.
+*)
+
+PROCEDURE Reschedule ;
+VAR
+   p,
+   best: ProcessId ;
+BEGIN
+   checkDead ;
+   RotateReady ;
+   best := chooseProcess () ;
+   IF best#currentId
+   THEN
+      IF debugging
+      THEN
+         displayProcesses ("Reschedule")
+      END ;
+      (* the best process to run is different to the current process, so switch.  *)
+      p := currentId ;
+      currentId := best ;
+      TRANSFER (p^.context, currentId^.context)
    END
 END Reschedule ;
 
@@ -281,13 +314,13 @@ END Reschedule ;
 PROCEDURE Create (procBody: Body; extraSpace: CARDINAL; procUrg: Urgency;
                   procParams: Parameter; VAR procId: ProcessId) ;
 BEGIN
-   New(procId) ;
+   New (procId) ;
    WITH procId^ DO
       body      := procBody ;
       workSpace := extraSpace + defaultSpace ;
       urgency   := procUrg ;
-      ALLOCATE(stack, workSpace) ;
-      NEWCOROUTINE(procBody, stack, workSpace, context) ;
+      ALLOCATE (stack, workSpace) ;
+      NEWCOROUTINE (procBody, stack, workSpace, context) ;
       params    := procParams ;
       state     := passive ;
       right     := NIL ;
@@ -306,8 +339,8 @@ END Create ;
 PROCEDURE Start (procBody: Body; extraSpace: CARDINAL; procUrg: Urgency;
                  procParams: Parameter; VAR procId: ProcessId) ;
 BEGIN
-   Create(procBody, extraSpace, procUrg, procParams, procId) ;
-   Activate(procId)
+   Create (procBody, extraSpace, procUrg, procParams, procId) ;
+   Activate (procId)
 END Start ;
 
 
@@ -319,7 +352,7 @@ END Start ;
 
 PROCEDURE StopMe ;
 BEGIN
-   OnDeadQueue(Me()) ;
+   OnDeadQueue (Me ()) ;
    Reschedule
 END StopMe ;
 
@@ -332,7 +365,11 @@ END StopMe ;
 
 PROCEDURE SuspendMe ;
 BEGIN
-   OnPassiveQueue(Me()) ;
+   IF debugging
+   THEN
+      displayProcesses ("SuspendMe")
+   END ;
+   OnPassiveQueue (Me ()) ;
    Reschedule
 END SuspendMe ;
 
@@ -344,7 +381,7 @@ END SuspendMe ;
 PROCEDURE doActivate (procId: ProcessId; info: Parameter) ;
 BEGIN
    procId^.params := info ;
-   OnReadyQueue(procId) ;
+   OnReadyQueue (procId) ;
    Reschedule
 END doActivate ;
 
@@ -356,7 +393,7 @@ END doActivate ;
 
 PROCEDURE Activate (procId: ProcessId) ;
 BEGIN
-   doActivate(procId, NIL)
+   doActivate (procId, NIL)
 END Activate ;
 
 
@@ -367,8 +404,8 @@ END Activate ;
 
 PROCEDURE SuspendMeAndActivate (procId: ProcessId) ;
 BEGIN
-   OnPassiveQueue(Me()) ;
-   doActivate(procId, NIL)
+   OnPassiveQueue (Me ()) ;
+   doActivate (procId, NIL)
 END SuspendMeAndActivate ;
 
 
@@ -386,9 +423,9 @@ PROCEDURE Switch (procId: ProcessId; VAR info: Parameter) ;
 VAR
    p: ProcessId ;
 BEGIN
-   OnPassiveQueue(Me()) ;
-   doActivate(procId, info) ;
-   p := Me() ;
+   OnPassiveQueue (Me ()) ;
+   doActivate (procId, info) ;
+   p := Me () ;
    info := p^.params
 END Switch ;
 
@@ -401,10 +438,87 @@ END Switch ;
 *)
 
 PROCEDURE Wait ;
+VAR
+   calling,
+   best   : ProcessId ;
+   from   : COROUTINE ;
 BEGIN
-   OnWaitingQueue(Me()) ;
-   Reschedule
+   IF debugging
+   THEN
+      displayProcesses ("Wait start")
+   END ;
+   calling := currentId ;
+   OnWaitingQueue (calling) ;
+   best := chooseProcess () ;
+   currentId := best ;
+   from := calling^.context ;
+   IF debugging
+   THEN
+      displayProcesses ("Wait about to perform IOTRANSFER")
+   END ;
+   IOTRANSFER (from, currentId^.context) ;
+   IF debugging
+   THEN
+      displayProcesses ("Wait after IOTRANSFER")
+   END ;
+   currentId^.context := from ;
+   currentId := calling ;
+   OnReadyQueue (calling) ;
+   IF debugging
+   THEN
+      displayProcesses ("Wait end")
+   END
 END Wait ;
+
+
+(*
+   displayQueue -
+*)
+
+PROCEDURE displayQueue (name: ARRAY OF CHAR; status: Status) ;
+VAR
+   p: ProcessId ;
+BEGIN
+   printf (name) ; printf (" queue\n");
+   p := pQueue[status] ;
+   IF pQueue[status] = NIL
+   THEN
+      printf ("  empty queue\n")
+   ELSE
+      printf ("  ");
+      REPEAT
+         printf ("[pid %d, urg %d", p^.context^.context, p^.urgency) ;
+         IF p = currentId
+         THEN
+            printf (", currentId")
+         END ;
+         IF p = idleId
+         THEN
+            printf (", idleId")
+         END ;
+         printf ("]") ;
+         p := p^.right ;
+         IF p # pQueue[status]
+         THEN
+            printf (", ")
+         END
+      UNTIL p = pQueue[status] ;
+      printf ("\n")
+   END
+END displayQueue ;
+
+
+(*
+   displayProcesses -
+*)
+
+PROCEDURE displayProcesses (message: ARRAY OF CHAR) ;
+BEGIN
+   printf ("display processes:  %s\n", ADR (message)) ;
+   displayQueue ("ready", ready) ;
+   displayQueue ("passive", passive) ;
+   displayQueue ("waiting", waiting)
+END displayProcesses ;
 
 
 (* The following procedures allow the association of processes
@@ -418,7 +532,7 @@ END Wait ;
 
 PROCEDURE Attach (eventSource: Sources) ;
 BEGIN
-   ATTACH(eventSource)
+   ATTACH (eventSource)
 END Attach ;
 
 
@@ -428,7 +542,7 @@ END Attach ;
 
 PROCEDURE Detach (eventSource: Sources) ;
 BEGIN
-   DETACH(eventSource)
+   DETACH (eventSource)
 END Detach ;
 
 
@@ -572,6 +686,29 @@ END setupCurrentId ;
 
 
 (*
+   idleProcess - the idle process which listens for an interrupt.
+*)
+
+PROCEDURE idleProcess ;
+BEGIN
+   LOOP
+      ListenLoop
+   END
+END idleProcess ;
+
+
+(*
+   setupIdleId - sets up the idle process.
+*)
+
+PROCEDURE setupIdle ;
+BEGIN
+   Create (idleProcess, 0, MIN (Urgency), NIL, idleId) ;
+   Activate (idleId)
+END setupIdle ;
+
+
+(*
    Init - sets up all the module data structures.
 *)
 
@@ -583,7 +720,8 @@ BEGIN
    pQueue[waiting] := NIL ;
    pQueue[passive] := NIL ;
    pQueue[dead] := NIL ;
-   setupCurrentId
+   setupCurrentId ;
+   setupIdle
 END Init ;
 
 

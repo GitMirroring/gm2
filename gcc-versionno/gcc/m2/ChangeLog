@@ -32,6 +32,21 @@
 	* m2/libm2pim/Makefile.in:  (regenerated).
 	* m2/gm2-libs-iso/Preemptive.def:  (New file).
 	* m2/gm2-libs-iso/Preemptive.mod:  (New file).
+	* m2/gm2-libs-iso/COROUTINES.def:  (ListenLoop)
+	exported.
+	* m2/gm2-libs-iso/COROUTINES.mod:  improved
+	debugging trace and call displayProcesses at critical
+	places.  Reformatted.  Ensure that signal (lock) occurs
+	before any procedure function return.  (ATTACH)
+	checks to see if the vector was already attached.
+	(DETACH) checks to see if the vector is not attached.
+	(LISTEN) correct third parameter to Listen.  (previous)
+	global variable to remember the previous coroutine (needed
+	to implement IOTRANSFER).
+	* m2/gm2-libs-iso/Processes.mod:  (displayProcesses) implemented.
+	Reformatted.  (setupIdle) new procedure.
+	* m2/gm2-libs-iso/Processes.def:  (Reschedule) exported.
+	(displayProcesses) exported.
 
 2020-08-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
