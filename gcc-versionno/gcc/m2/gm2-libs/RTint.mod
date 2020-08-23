@@ -272,7 +272,7 @@ BEGIN
            'cannot find vector supplied')
    ELSE
       WITH v^ DO
-         SetTime(rel, secs+DebugTime, micro)
+         SetTime (rel, secs + DebugTime, micro)
       END
    END ;
    signal (lock)
@@ -291,15 +291,15 @@ VAR
    v: Vector ;
 BEGIN
    wait (lock) ;
-   v := FindVectorNo(vec) ;
+   v := FindVectorNo (vec) ;
    IF v=NIL
    THEN
       Halt(__FILE__, __LINE__, __FUNCTION__,
            'cannot find vector supplied')
    ELSE
       WITH v^ DO
-         GetTime(rel, secs, micro) ;
-         Assert(micro<Microseconds)
+         GetTime (rel, secs, micro) ;
+         Assert (micro < Microseconds)
       END
    END ;
    signal (lock)
@@ -318,13 +318,18 @@ VAR
    l: ADDRESS ;
 BEGIN
    wait (lock) ;
-   v := FindVectorNo(vec) ;
+   v := FindVectorNo (vec) ;
    IF v=NIL
    THEN
-      Halt(__FILE__, __LINE__, __FUNCTION__, 'cannot find vector supplied')
+      Halt (__FILE__, __LINE__, __FUNCTION__, 'cannot find vector supplied')
    ELSE
       l := v^.arg ;
       v^.arg := p ;
+      IF Debugging
+      THEN
+         printf ("AttachVector %d with 0x%x\n", vec, p);
+         DumpPendingQueue ;
+      END ;
       signal (lock) ;
       RETURN l
    END
@@ -332,7 +337,7 @@ END AttachVector ;
 
 
 (*
-   IncludeVector - includes, vec, into the despatcher list of
+   IncludeVector - includes, vec, into the dispatcher list of
                    possible interrupt causes.
 *)
 
@@ -343,35 +348,35 @@ VAR
    r   : INTEGER ;
 BEGIN
    wait (lock) ;
-   v := FindPendingVector(vec) ;
+   v := FindPendingVector (vec) ;
    IF v=NIL
    THEN
-      v := FindVectorNo(vec) ;
-      IF v=NIL
+      v := FindVectorNo (vec) ;
+      IF v = NIL
       THEN
-         Halt(__FILE__, __LINE__, __FUNCTION__,
-              'cannot find vector supplied') ;
+         Halt (__FILE__, __LINE__, __FUNCTION__,
+               'cannot find vector supplied') ;
       ELSE
          (* printf('including vector %d  (fd = %d)\n', vec, v^.File) ; *)
          v^.pending := Pending[v^.priority] ;
          Pending[v^.priority] := v ;
-         IF (v^.type=time) AND (NOT v^.queued)
+         IF (v^.type = time) AND (NOT v^.queued)
          THEN
             v^.queued := TRUE ;
-            r := GetTimeOfDay(v^.abs) ;
-            Assert(r=0) ;
-            GetTime(v^.abs, s, m) ;
-            Assert(m<Microseconds) ;
-            AddTime(v^.abs, v^.rel) ;
-            GetTime(v^.abs, s, m) ;
-            Assert(m<Microseconds)
+            r := GetTimeOfDay (v^.abs) ;
+            Assert (r=0) ;
+            GetTime (v^.abs, s, m) ;
+            Assert (m<Microseconds) ;
+            AddTime (v^.abs, v^.rel) ;
+            GetTime (v^.abs, s, m) ;
+            Assert (m<Microseconds)
          END
       END
    ELSE
       IF Debugging
       THEN
-         printf('odd vector %d (fd %d) is already attached to the pending queue\n',
-                vec, v^.File)
+         printf ('odd vector (%d) type (%d) arg (0x%x) is already attached to the pending queue\n',
+                 vec, v^.type, v^.arg)
       END ;
       stop
    END ;
@@ -380,7 +385,7 @@ END IncludeVector ;
 
 
 (*
-   ExcludeVector - excludes, vec, from the despatcher list of
+   ExcludeVector - excludes, vec, from the dispatcher list of
                    possible interrupt causes.
 *)
 
@@ -392,8 +397,8 @@ BEGIN
    v := FindPendingVector(vec) ;
    IF v=NIL
    THEN
-      Halt(__FILE__, __LINE__, __FUNCTION__,
-           'cannot find pending vector supplied')
+      Halt (__FILE__, __LINE__, __FUNCTION__,
+            'cannot find pending vector supplied')
    ELSE
       (* printf('excluding vector %d\n', vec) ; *)
       IF Pending[v^.priority]=v
@@ -421,13 +426,13 @@ END ExcludeVector ;
 
 PROCEDURE AddFd (VAR s: SetOfFd; VAR max: INTEGER; fd: INTEGER) ;
 BEGIN
-   max := Max(fd, max) ;
-   IF s=NIL
+   max := Max (fd, max) ;
+   IF s = NIL
    THEN
-      s := InitSet() ;
-      FdZero(s)
+      s := InitSet () ;
+      FdZero (s)
    END ;
-   FdSet(fd, s)
+   FdSet (fd, s)
    (* printf('%d, ', fd) *)
 END AddFd ;
 
@@ -442,23 +447,23 @@ VAR
    v   : Vector ;
    s, m: CARDINAL ;
 BEGIN
-   printf("Pending queue\n");
-   FOR p := MIN(PROTECTION) TO MAX(PROTECTION) DO
-      printf("[%d]  ", p);
+   printf ("Pending queue\n");
+   FOR p := MIN (PROTECTION) TO MAX (PROTECTION) DO
+      printf ("[%d]  ", p);
       v := Pending[p] ;
       WHILE v#NIL DO
          IF (v^.type=input) OR (v^.type=output)
          THEN
-            printf("(fd=%d) (vec=%d)", v^.File, v^.no)
+            printf ("(fd=%d) (vec=%d)", v^.File, v^.no)
          ELSIF v^.type=time
          THEN
             GetTime(v^.rel, s, m) ;
-            Assert(m<Microseconds) ;
-            printf("time (%d.%6d secs)\n", s, m)
+            Assert (m<Microseconds) ;
+            printf ("time (%u.%06u secs) (arg = 0x%x)\n", s, m, v^.arg)
          END ;
          v := v^.pending
       END ;
-      printf(" \n")
+      printf (" \n")
    END
 END DumpPendingQueue ;
 
@@ -476,18 +481,18 @@ PROCEDURE AddTime (t1, t2: Timeval) ;
 VAR
    a, b, s, m: CARDINAL ;
 BEGIN
-   GetTime(t1, s, m) ;
-   Assert(m<Microseconds) ;
-   GetTime(t2, a, b) ;
-   Assert(b<Microseconds) ;
-   INC(a, s) ;
-   INC(b, m) ;
-   IF b>=Microseconds
+   GetTime (t1, s, m) ;
+   Assert (m < Microseconds) ;
+   GetTime (t2, a, b) ;
+   Assert (b < Microseconds) ;
+   INC (a, s) ;
+   INC (b, m) ;
+   IF b >= Microseconds
    THEN
-      DEC(b, Microseconds) ;
-      INC(a)
+      DEC (b, Microseconds) ;
+      INC (a)
    END ;
-   SetTime(t1, a, b)
+   SetTime (t1, a, b)
 END AddTime ;
 
 
@@ -499,11 +504,11 @@ PROCEDURE IsGreaterEqual (a, b: Timeval) : BOOLEAN ;
 VAR
    as, am, bs, bm: CARDINAL ;
 BEGIN
-   GetTime(a, as, am) ;
-   Assert(am<Microseconds) ;
-   GetTime(b, bs, bm) ;
-   Assert(bm<Microseconds) ;
-   RETURN (as>bs) OR ((as=bs) AND (am>=bm))
+   GetTime (a, as, am) ;
+   Assert (am < Microseconds) ;
+   GetTime (b, bs, bm) ;
+   Assert (bm < Microseconds) ;
+   RETURN (as > bs) OR ((as = bs) AND (am >= bm))
 END IsGreaterEqual ;
 
 
@@ -516,22 +521,22 @@ VAR
    as, am,
    bs, bm: CARDINAL ;
 BEGIN
-   GetTime(a, as, am) ;
-   Assert(am<Microseconds) ;
-   GetTime(b, bs, bm) ;
-   Assert(bm<Microseconds) ;
-   IF IsGreaterEqual(a, b)
+   GetTime (a, as, am) ;
+   Assert (am < Microseconds) ;
+   GetTime (b, bs, bm) ;
+   Assert (bm < Microseconds) ;
+   IF IsGreaterEqual (a, b)
    THEN
-      s := as-bs ;
-      IF am>=bm
+      s := as - bs ;
+      IF am >= bm
       THEN
-         m := am-bm ;
-         Assert(m<Microseconds) ;
+         m := am - bm ;
+         Assert (m < Microseconds) ;
       ELSE
-         Assert(s>0) ;
-         DEC(s) ;
+         Assert (s > 0) ;
+         DEC (s) ;
          m := (Microseconds + am) - bm ;
-         Assert(m<Microseconds)
+         Assert (m < Microseconds)
       END
    ELSE
       s := 0 ;
@@ -544,7 +549,7 @@ END SubTime ;
    activatePending - activates the first interrupt pending and clears it.
 *)
 
-PROCEDURE activatePending (untilInterrupt: BOOLEAN; call: DespatchVector; pri: CARDINAL;
+PROCEDURE activatePending (untilInterrupt: BOOLEAN; call: DispatchVector; pri: CARDINAL;
                            maxFd: INTEGER; VAR i, o: SetOfFd; VAR t: Timeval; b4, after: Timeval) : BOOLEAN ;
 VAR
    r   : INTEGER ;
@@ -557,14 +562,14 @@ VAR
    s, m: CARDINAL ;
 BEGIN
    wait (lock) ;
-   p := MAX(PROTECTION) ;
+   p := MAX (PROTECTION) ;
    WHILE p > pri DO
       v := Pending[p] ;
       WHILE v # NIL DO
          WITH v^ DO
             CASE type OF
 
-            input :  IF (File < maxFd) AND (i#NIL) AND FdIsSet(File, i)
+            input :  IF (File < maxFd) AND (i # NIL) AND FdIsSet (File, i)
                      THEN
                         IF Debugging
                         THEN
@@ -576,7 +581,7 @@ BEGIN
                         call (no, priority, arg) ;
                         RETURN TRUE
                      END |
-            output:  IF (File < maxFd) AND (o#NIL) AND FdIsSet(File, o)
+            output:  IF (File < maxFd) AND (o#NIL) AND FdIsSet (File, o)
                      THEN
                         IF Debugging
                         THEN
@@ -595,12 +600,12 @@ BEGIN
                         IF Debugging
                         THEN
                            GetTime (t, s, m) ;
-                           Assert (m<Microseconds) ;
+                           Assert (m < Microseconds) ;
                            GetTime (after, afs, afm) ;
-                           Assert (afm<Microseconds) ;
+                           Assert (afm < Microseconds) ;
                            GetTime (b4, b4s, b4m) ;
-                           Assert (b4m<Microseconds) ;
-                           printf ("waited %d.%d + %d.%d now is %d.%d\n",
+                           Assert (b4m < Microseconds) ;
+                           printf ("waited %u.%06u + %u.%06u now is %u.%06u\n",
                                    s, m, b4s, b4m, afs, afm) ;
                         END ;
                         IF IsGreaterEqual (after, abs)
@@ -608,10 +613,14 @@ BEGIN
                            IF Debugging
                            THEN
                               DumpPendingQueue ;
-                              printf ("time has expired calling despatcher\n")
+                              printf ("time has expired calling dispatcher\n")
                            END ;
                            t := KillTime (t) ;  (* so we dont activate this again from our select.  *)
                            signal (lock) ;
+                           IF Debugging
+                           THEN
+                              printf ("call (%d, %d, 0x%x)\n", no, priority, arg)
+                           END ;
                            call (no, priority, arg) ;
                            RETURN TRUE
                         ELSIF Debugging
@@ -640,7 +649,7 @@ END activatePending ;
 *)
 
 PROCEDURE Listen (untilInterrupt: BOOLEAN;
-                  call: DespatchVector;
+                  call: DispatchVector;
                   pri: CARDINAL) ;
 VAR
    found: BOOLEAN ;
@@ -686,7 +695,7 @@ BEGIN
                            Assert (m<Microseconds) ;
                            IF Debugging
                            THEN
-                              printf ("shortest delay is %d.%d\n", s, m)
+                              printf ("shortest delay is %u.%06u\n", s, m)
                            END ;
                            SetTime (t, s, m) ;
                            found := TRUE
@@ -726,15 +735,19 @@ BEGIN
          SetTime (t, s, m) ;
          IF Debugging
          THEN
-            printf ("select waiting for %u.%6u seconds\n", s, m)
+            printf ("select waiting for %u.%06u seconds\n", s, m)
          END ;
          signal (lock) ;
          REPEAT
+            IF Debugging
+            THEN
+               printf ("select (.., .., .., %u.%06u)\n", s, m)
+            END ;
             r := select (maxFd+1, i, o, NIL, t) ;
             IF r=-1
             THEN
                perror ("select") ;
-               r := select(maxFd+1, i, o, NIL, NIL) ;
+               r := select (maxFd+1, i, o, NIL, NIL) ;
                IF r=-1
                THEN
                   perror ("select timeout argument is faulty")

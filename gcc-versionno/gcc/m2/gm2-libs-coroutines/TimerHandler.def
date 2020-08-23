@@ -65,9 +65,11 @@ PROCEDURE ArmEvent (t: CARDINAL) : EVENT ;
             expiring or the event, e, being cancelled.
             TRUE is returned if the event was cancelled
             FALSE is returned if the event expires.
+            The event, e, is always assigned to NIL when the function
+            finishes.
 *)
 
-PROCEDURE WaitOn (e: EVENT) : BOOLEAN ;
+PROCEDURE WaitOn (VAR e: EVENT) : BOOLEAN ;
 
 
 (*

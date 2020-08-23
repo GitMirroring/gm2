@@ -112,6 +112,7 @@ M2DEFS = ChanConsts.def  CharClass.def \
          LowReal.def  LowShort.def \
          M2EXCEPTION.def  M2RTS.def \
          MemStream.def \
+         Preemptive.def \
          Processes.def  ProgramArgs.def \
          RandomNumber.def \
          RawIO.def  RealConv.def \
@@ -151,6 +152,7 @@ M2MODS = ChanConsts.mod  CharClass.mod \
          LowLong.mod  LowReal.mod \
          LowShort.mod  M2EXCEPTION.mod \
          M2RTS.mod  MemStream.mod \
+         Preemptive.mod \
          Processes.mod \
          ProgramArgs.mod  RandomNumber.mod \
          RawIO.mod  RealConv.mod \

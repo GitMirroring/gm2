@@ -168,8 +168,6 @@ END LISTEN ;
                 It performs the same function but yields
                 control back to the underlying operating system.
                 It also checks for deadlock.
-                This will yield processor to the underlying
-                operating system under GNU pthreads.
                 This function returns when an interrupt occurs.
                 (File descriptor becomes ready or time event expires).
 *)
@@ -291,13 +289,13 @@ BEGIN
    IF ShiftCount>0
    THEN
       ShiftCount := ShiftCount MOD VAL(INTEGER, SetSizeInBits) ;
-      ShiftLeft(s, d, SetSizeInBits, ShiftCount)
+      ShiftLeft (s, d, SetSizeInBits, ShiftCount)
    ELSIF ShiftCount<0
    THEN
       ShiftCount := (-ShiftCount) MOD VAL(INTEGER, SetSizeInBits) ;
-      ShiftRight(s, d, SetSizeInBits, ShiftCount)
+      ShiftRight (s, d, SetSizeInBits, ShiftCount)
    ELSE
-      a := memcpy(ADR(d), ADR(s), (HIGH(d)+1)*SIZE(BITSET))
+      a := memcpy (ADR (d), ADR (s), (HIGH (d) + 1) * SIZE (BITSET))
    END
 END ShiftVal ;
 

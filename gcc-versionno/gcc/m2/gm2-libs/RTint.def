@@ -28,7 +28,7 @@ DEFINITION MODULE RTint ;
 FROM SYSTEM IMPORT ADDRESS ;
 
 TYPE
-   DespatchVector = PROCEDURE (CARDINAL, CARDINAL, ADDRESS) ;
+   DispatchVector = PROCEDURE (CARDINAL, CARDINAL, ADDRESS) ;
 
 
 (*
@@ -83,7 +83,7 @@ PROCEDURE AttachVector (vec: CARDINAL; p: ADDRESS) : ADDRESS ;
 
 
 (*
-   IncludeVector - includes, vec, into the despatcher list of
+   IncludeVector - includes, vec, into the dispatcher list of
                    possible interrupt causes.
 *)
 
@@ -91,7 +91,7 @@ PROCEDURE IncludeVector (vec: CARDINAL) ;
 
 
 (*
-   ExcludeVector - excludes, vec, from the despatcher list of
+   ExcludeVector - excludes, vec, from the dispatcher list of
                    possible interrupt causes.
 *)
 
@@ -108,7 +108,7 @@ PROCEDURE ExcludeVector (vec: CARDINAL) ;
 *)
 
 PROCEDURE Listen (untilInterrupt: BOOLEAN;
-                  call: DespatchVector;
+                  call: DispatchVector;
                   pri: CARDINAL) ;
 
 

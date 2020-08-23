@@ -1,8 +1,8 @@
-@c Copyright (C) 2000-2019
-@c Free Software Foundation, Inc.
-@c Permission is granted to copy, distribute and/or modify this document
-@c under the terms of the GNU Free Documentation License, Version 1.2 or
-@c any later version published by the Free Software Foundation.
+@c README.texi describes the ISO libraries.
+@c Copyright @copyright{} 2000-2020 Free Software Foundation, Inc.
+@c
+@c This is part of the GM2 manual.
+@c For copying conditions, see the file gcc/doc/include/fdl.texi.
 
 This directory contains the ISO definition modules and some
 corresponding implementation modules.  The definition files:

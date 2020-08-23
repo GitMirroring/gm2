@@ -1,3 +1,38 @@
+2020-08-23       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-internals.texi:  (changed copyright).
+	* m2/gm2-libs-coroutines/README.texi:  (changed copyright).
+	* m2/gm2-libs-coroutines/SYSTEM.mod:  (reformatted).
+	* m2/gm2-libs-coroutines/TimerHandler.def:  (WaitOn)
+	parameter is changed to VAR.
+	* m2/gm2-libs-coroutines/TimerHandler.mod:  (Sleep)
+	use temporary variable now that WaitOn uses a VAR parameter.
+	(WaitOn) assign parameter to NIL when the wait completes.
+	* m2/gm2-libs-iso/README.texi:  (changed copyright).
+	* m2/gm2-libs-pim/README.texi:  (changed copyright).
+	* m2/gm2-libs/README.texi:  (changed copyright).
+	* m2/gm2-libs/RTint.mod:  Reformatted.  Call displayProcesses
+	when trace debugging.  Many bug fixes which allow for multiple
+	timer processes to be waiting.  (See
+	testsuite/gm2/pimcoroutines/run/pass/testtime.mod,
+	testsuite/gm2/iso/run/pass/tinytimer.mod,
+	testsuite/gm2/iso/run/pass/concurrentstore.mod,
+	testsuite/gm2/iso/run/pass/contimer.mod).
+	* m2/Makefile.in:  (regenerated).
+	* m2/aclocal.m4:  (regenerated).
+	* m2/configure:  (regenerated).
+	* m2/libm2cor/Makefile.in:  (regenerated).
+	* m2/libm2iso/Makefile.am:  (M2DEFS) added Preemptive.def.
+	(M2MODS) added Preemptive.mod.
+	* m2/libm2iso/Makefile.in:  (regenerated).
+	* m2/libm2iso/RTco.c:  tidied up and added more developer trace
+	debugging.
+	* m2/libm2log/Makefile.in:  (regenerated).
+	* m2/libm2min/Makefile.in:  (regenerated).
+	* m2/libm2pim/Makefile.in:  (regenerated).
+	* m2/gm2-libs-iso/Preemptive.def:  (New file).
+	* m2/gm2-libs-iso/Preemptive.mod:  (New file).
+
 2020-08-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-libs-iso:  update formatting.  Also fixed bugs

@@ -92,15 +92,14 @@ END GetTicks ;
 
 PROCEDURE Sleep (t: CARDINAL) ;
 VAR
-   ToOldState  : PROTECTION ;
+   ToOldState: PROTECTION ;
+   e         : EVENT ;
 BEGIN
 (* ToOldState := TurnInterrupts(MAX(PROTECTION)) ;               (* disable interrupts *) *)
-
-   (* your code needs to go here *)
-   IF WaitOn(ArmEvent(t))                            (* remove for student *)
-   THEN                                              (* remove for student *)
-   END ;                                             (* remove for student *)
-
+   e := ArmEvent (t) ;
+   IF WaitOn (e)
+   THEN
+   END ;
 (* ToOldState := TurnInterrupts(ToOldState)          (* restore interrupts *) *)
 END Sleep ;
 
@@ -146,9 +145,11 @@ END ArmEvent ;
             expiring or the event, e, being cancelled.
             TRUE is returned if the event was cancelled
             FALSE is returned if the event expires.
+            The event, e, is always assigned to NIL when the function
+            finishes.
 *)
 
-PROCEDURE WaitOn (e: EVENT) : BOOLEAN ;
+PROCEDURE WaitOn (VAR e: EVENT) : BOOLEAN ;
 VAR
    ToOldState: PROTECTION ;
    Cancelled : BOOLEAN ;
@@ -182,8 +183,9 @@ BEGIN
       END
    END ;
    OnDeadQueue(e) ;              (* now it is safe to throw this event away *)
+   e := NIL ;
 (* ToOldState := TurnInterrupts(ToOldState) ;         (* restore interrupts *) *)
-   RETURN( Cancelled )
+   RETURN Cancelled
 END WaitOn ;
 
 
@@ -273,7 +275,7 @@ END ReArmEvent ;
 
 PROCEDURE StartClock (vec: CARDINAL; ticks: CARDINAL) ;
 BEGIN
-   ReArmTimeVector(vec, ticks MOD BaseTicks, ticks DIV BaseTicks)
+   ReArmTimeVector (vec, ticks MOD BaseTicks, ticks DIV BaseTicks)
 END StartClock ;
 
 
@@ -285,8 +287,8 @@ PROCEDURE LoadClock (vec: CARDINAL) : CARDINAL ;
 VAR
    micro, secs: CARDINAL ;
 BEGIN
-   GetTimeVector(vec, micro, secs) ;
-   RETURN( secs * BaseTicks + micro )
+   GetTimeVector (vec, micro, secs) ;
+   RETURN secs * BaseTicks + micro
 END LoadClock ;
 
 
@@ -310,19 +312,19 @@ VAR
 BEGIN
 (* ToOldState := TurnInterrupts(MAX(PROTECTION)) ; *)
    ScrollLED := FALSE ;
-   TimerIntNo := InitTimeVector((BaseTicks DIV TicksPerSecond) MOD BaseTicks,
-                                (BaseTicks DIV TicksPerSecond) DIV BaseTicks,
-                                MAX(PROTECTION)) ;
+   TimerIntNo := InitTimeVector ((BaseTicks DIV TicksPerSecond) MOD BaseTicks,
+                                 (BaseTicks DIV TicksPerSecond) DIV BaseTicks,
+                                 MAX (PROTECTION)) ;
    LOOP
-      WaitForIO(TimerIntNo) ;
+      WaitForIO (TimerIntNo) ;
 
       (* Get current clock count *)
       CurrentCount := (* LoadClock(TimerIntNo) ; *) 0 ;
       (* Now compenstate for lost ticks *)
-      StartClock(TimerIntNo, CurrentCount + (BaseTicks DIV TicksPerSecond)) ;
+      StartClock (TimerIntNo, CurrentCount + (BaseTicks DIV TicksPerSecond)) ;
 
       (* your code needs to go here *)
-      INC(TotalTicks) ;                                      (* (iii) *)    (* remove for student *)
+      INC (TotalTicks) ;                                     (* (iii) *)    (* remove for student *)
       (* now pulse scroll LED *)                                            (* remove for student *)
       IF (TotalTicks MOD TicksPerSecond) = 0                                (* remove for student *)
       THEN                                                                  (* remove for student *)
@@ -593,10 +595,10 @@ VAR
    t  : EVENT ;
    sum: CARDINAL ;
 BEGIN
-   IF ActiveQueue=NIL
+   IF ActiveQueue = NIL
    THEN
       (* simple as the queue is empty (relative=absolute) *)
-      InsertBefore(ActiveQueue, ActiveQueue, e)
+      InsertBefore (ActiveQueue, ActiveQueue, e)
    ELSE
       (* at the end of the while loop sum will contain the total of all
          events up to but not including, t.
@@ -606,27 +608,27 @@ BEGIN
 
       sum := ActiveQueue^.NoOfTicks ;
       t := ActiveQueue^.EventQ.Right ;      (* second event *)
-      WHILE (sum<e^.NoOfTicks) AND (t#ActiveQueue) DO
-         INC(sum, t^.NoOfTicks) ;
+      WHILE (sum < e^.NoOfTicks) AND (t # ActiveQueue) DO
+         INC (sum, t^.NoOfTicks) ;
          t := t^.EventQ.Right
       END ;
-      IF sum<e^.NoOfTicks
+      IF sum < e^.NoOfTicks
       THEN
          (* e will occur after all the current ActiveQueue has expired therefore
             we must add it to the end of the ActiveQueue. *)
-         DEC(e^.NoOfTicks, sum) ;
-         InsertAfter(ActiveQueue^.EventQ.Left, e)
+         DEC (e^.NoOfTicks, sum) ;
+         InsertAfter (ActiveQueue^.EventQ.Left, e)
       ELSE
          (* as sum >= e^.NoOfTicks we know that e is scheduled to occur
             in the middle of the queue but before t^.Left
          *)
-         DEC(e^.NoOfTicks, sum-t^.EventQ.Left^.NoOfTicks) ;
-         InsertBefore(ActiveQueue, t^.EventQ.Left, e)
+         DEC (e^.NoOfTicks, sum-t^.EventQ.Left^.NoOfTicks) ;
+         InsertBefore (ActiveQueue, t^.EventQ.Left, e)
       END ;
       (* the first event after e must have its relative NoOfTicks altered *)
-      IF e^.EventQ.Right#ActiveQueue
+      IF e^.EventQ.Right # ActiveQueue
       THEN
-         DEC(e^.EventQ.Right^.NoOfTicks, e^.NoOfTicks)
+         DEC (e^.EventQ.Right^.NoOfTicks, e^.NoOfTicks)
       END
    END
 END RelativeAddToActive ;
@@ -658,11 +660,11 @@ END AddTo ;
 
 PROCEDURE SubFrom (VAR Head: EVENT; e: EVENT) ;
 BEGIN
-   IF (e^.EventQ.Left=Head) AND (e=Head)
+   IF (e^.EventQ.Left = Head) AND (e = Head)
    THEN
       Head := NIL
    ELSE
-      IF Head=e
+      IF Head = e
       THEN
          Head := Head^.EventQ.Right
       END ;

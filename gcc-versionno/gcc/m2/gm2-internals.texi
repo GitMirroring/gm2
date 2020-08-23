@@ -1,3 +1,8 @@
+@c gm2-internals.texi describes the internals of gm2.
+@c Copyright @copyright{} 2000-2020 Free Software Foundation, Inc.
+@c
+@c This is part of the GM2 manual.
+@c For copying conditions, see the file gcc/doc/include/fdl.texi.
 
 @chapter GNU Modula-2 Internals
 
