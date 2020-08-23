@@ -141,5 +141,19 @@ PROCEDURE IsProcessesException (): BOOLEAN;
      a routine from this module; otherwise returns FALSE.
   *)
 
-END Processes.
+(*
+   Reschedule - rotates the ready queue and transfers to the process
+                with the highest run priority.
+*)
 
+PROCEDURE Reschedule ;
+
+
+(*
+   displayProcesses -
+*)
+
+PROCEDURE displayProcesses (message: ARRAY OF CHAR) ;
+
+
+END Processes.

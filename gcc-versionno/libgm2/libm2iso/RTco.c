@@ -1,6 +1,6 @@
 /* RTco.c provides minimal access to thread primitives.
 
-Copyright (C) 2019 Free Software Foundation, Inc.
+Copyright (C) 2019-2020 Free Software Foundation, Inc.
 Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
 
 This file is part of GNU Modula-2.
@@ -33,6 +33,7 @@ extern void M2RTS_Halt (const char *, int, const char *, const char *);
 int RTco_init (void);
 
 // #define TRACEON
+
 #define POOL
 #define SEM_POOL 10000
 #define THREAD_POOL 10000
@@ -99,11 +100,15 @@ signalSem (__gthread_mutex_t *lock)
   __gthread_mutex_unlock (lock);
 }
 
+void stop (void) {}
+
 void
 RTco_wait (int sid)
 {
   RTco_init ();
   tprintf ("wait %d\n", sid);
+  if (sid == 3)
+    stop ();
   waitSem (semArray[sid]);
 }
 
@@ -273,6 +278,7 @@ execThread (void *t)
 #if 0
   M2RTS_CoroutineException ( __FILE__, __LINE__, __COLUMN__, __FUNCTION__, "coroutine finishing");
 #endif
+  M2RTS_Halt (__FILE__, __LINE__, __FUNCTION__, "execThread should never finish");
   return NULL;
 }
 
@@ -366,19 +372,24 @@ RTco_transfer (int *p1, int p2)
   if (tid == p2)
     {
       /* error.  */
+      M2RTS_Halt (__FILE__, __LINE__, __FUNCTION__,
+	      "attempting to transfer to ourself");
     }
   else
     {
       *p1 = tid;
+      tprintf ("start, context switching from: %d to %d\n", tid, p2);
       RTco_signalThread (p2);
       RTco_waitThread (tid);
+      tprintf ("end, context back to %d\n", tid);
     }
 }
 
 int
 RTco_select (int p1, void *p2, void *p3, void *p4, void *p5)
 {
-  return select (p1, p2, p3, p4, p5);
+  tprintf ("[%x]  RTco.select (...)\n", pthread_self ());
+  return pselect (p1, p2, p3, p4, p5, NULL);
 }
 
 int

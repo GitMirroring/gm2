@@ -92,4 +92,21 @@ PROCEDURE PROT (): PROTECTION;
 PROCEDURE TurnInterrupts (to: PROTECTION) : PROTECTION ;
 
 
+(*
+   ListenLoop - should be called instead of users writing:
+
+                LOOP
+                   LISTEN
+                END
+
+                It performs the same function but yields
+                control back to the underlying operating system.
+                It also checks for deadlock.
+                Note that this function does return when an interrupt occurs.
+                (File descriptor becomes ready or time event expires).
+*)
+
+PROCEDURE ListenLoop ;
+
+
 END COROUTINES.

@@ -39,14 +39,17 @@ FROM SYSTEM IMPORT ADDRESS, ADR ;
 FROM EXCEPTIONS IMPORT ExceptionSource ;
 FROM RTint IMPORT Listen, AttachVector, IncludeVector, ExcludeVector ;
 FROM Storage IMPORT ALLOCATE ;
+FROM Assertion IMPORT Assert ;
 FROM M2RTS IMPORT Halt ;
 FROM libc IMPORT printf ;
+FROM Processes IMPORT displayProcesses ;
 
 IMPORT RTint ;
 
 
 CONST
-   MinStack = 16 * 1024 * 1024 ;
+   MinStack  = 16 * 1024 * 1024 ;
+   Debugging = FALSE ;
 
 TYPE
    Status = (suspended, ready, new, running) ;
@@ -77,6 +80,7 @@ TYPE
 VAR
    freeList         : SourceList ;
    head             : COROUTINE ;
+   previous,
    currentCoRoutine : COROUTINE ;
    illegalFinish    : ADDRESS ;
    initMain,
@@ -111,7 +115,7 @@ BEGIN
    tp := initThread (procBody, size, initProtection) ;
    IF tp = -1
    THEN
-      Halt(__FILE__, __LINE__, __FUNCTION__, 'unable to create a new thread')
+      Halt (__FILE__, __LINE__, __FUNCTION__, 'unable to create a new thread')
    END ;
    NEW (cr) ;
    WITH cr^ DO
@@ -139,7 +143,30 @@ VAR
 BEGIN
    localInit ;
    old := TurnInterrupts (MAX (PROTECTION)) ;
-   wait (lock) ;
+   (* wait (lock) ; *)
+   Transfer (from, to) ;
+   (* signal (lock) ; *)
+   old := TurnInterrupts (old)
+END TRANSFER ;
+
+
+(*
+   Transfer -
+*)
+
+PROCEDURE Transfer (VAR from: COROUTINE; to: COROUTINE) ;
+BEGIN
+   IF Debugging
+   THEN
+      printf ("TRANSFER\n");
+      printf ("current coroutine is: %d\n", currentCoRoutine^.context);
+      IF previous # NIL
+      THEN
+         printf ("previous coroutine is: %d\n", previous^.context)
+      END ;
+      printf ("wishes to context switch to: %d\n", to^.context);
+   END ;
+   previous := currentCoRoutine ;
    from := currentCoRoutine ;
    IF to^.context = from^.context
    THEN
@@ -151,10 +178,8 @@ BEGIN
    currentCoRoutine := to ;
    SetExceptionBlock (currentCoRoutine^.ehblock) ;
    SetExceptionSource (currentCoRoutine^.source) ;
-   signal (lock) ;
-   transfer (from^.context, to^.context) ;
-   old := TurnInterrupts (old)
-END TRANSFER ;
+   transfer (from^.context, to^.context)
+END Transfer ;
 
 
 (*
@@ -218,33 +243,42 @@ PROCEDURE IOTRANSFER (VAR from: COROUTINE; to: COROUTINE);
      must be associated with a source of interrupts.
   *)
 VAR
-   l  : SourceList ;
-   old: PROTECTION ;
+   prev,
+   l   : SourceList ;
+   old : PROTECTION ;
 BEGIN
    localInit ;
    old := TurnInterrupts (MAX (PROTECTION)) ;
+   IF from = to
+   THEN
+      Halt (__FILE__, __LINE__, __FUNCTION__,
+            "error IOTRANSFER cannot transfer control to the running COROUTINE")
+   END ;
    wait (lock) ;
    l := currentCoRoutine^.attached ;
    IF l=NIL
    THEN
-      printf("no source of interrupts associated with coroutine\n")
+      printf ("no source of interrupts associated with coroutine\n")
    END ;
-   WHILE l#NIL DO
+   WHILE l # NIL DO
       WITH l^ DO
-         ptrToFrom := ADR(from) ;
-         ptrToTo   := ADR(to) ;
+         ptrToFrom := ADR (from) ;
+         ptrToTo   := ADR (to) ;
          curco := currentCoRoutine ;
-         chain := AttachVector(vec, l) ;
-         IF chain#NIL
+         Assert (currentCoRoutine # NIL) ;
+         prev := AttachVector (vec, l) ;
+         Assert (from # to) ;
+         IF (prev # NIL) AND (prev # l)
          THEN
-            printf("not expecting multiple COROUTINES to be waiting on a single interrupt source\n")
+            printf ("not expecting multiple COROUTINES to be waiting on a single interrupt source\n")
          END ;
-         IncludeVector(vec)
+         IncludeVector (vec)
       END ;
       l := l^.next
    END ;
-   TRANSFER(from, to) ;
    signal (lock) ;
+   Transfer (from, to) ;
+   from := previous ;
    old := TurnInterrupts (old)
 END IOTRANSFER ;
 
@@ -257,7 +291,7 @@ PROCEDURE New (VAR l: SourceList) ;
 BEGIN
    IF freeList=NIL
    THEN
-      NEW(l)
+      NEW (l)
    ELSE
       l := freeList ;
       freeList := freeList^.next
@@ -286,19 +320,27 @@ BEGIN
    wait (lock) ;
    l := currentCoRoutine^.attached ;
    WHILE l#NIL DO
-      IF l^.vec=source
+      IF l^.vec = source
       THEN
+         l^.curco := currentCoRoutine ;
+         signal (lock) ;
          RETURN
       ELSE
          l := l^.next
       END
    END ;
-   New(l) ;
+   New (l) ;
    WITH l^ DO
+      next := currentCoRoutine^.attached ;
       vec := source ;
-      next := currentCoRoutine^.attached
+      curco := currentCoRoutine ;
+      chain := NIL ;
    END ;
    currentCoRoutine^.attached := l ;
+   IF AttachVector (source, l) # NIL
+   THEN
+      printf ("ATTACH implementation restriction only one coroutine may be attached to a specific interrupt source\n")
+   END ;
    signal (lock)
 END ATTACH ;
 
@@ -307,25 +349,27 @@ PROCEDURE DETACH (source: INTERRUPTSOURCE);
   (* Dissociates the specified source of interrupts from the calling
      coroutine. *)
 VAR
-   l, m: SourceList ;
+   l, prev: SourceList ;
 BEGIN
    localInit ;
    wait (lock) ;
    l := currentCoRoutine^.attached ;
-   m := l ;
-   WHILE l#NIL DO
-      IF l^.vec=source
+   prev := NIL ;
+   WHILE l # NIL DO
+      IF l^.vec = source
       THEN
-         IF m=currentCoRoutine^.attached
+         IF prev = NIL
          THEN
-            currentCoRoutine^.attached := currentCoRoutine^.attached^.next
+            Assert (l = currentCoRoutine^.attached) ;
+            currentCoRoutine^.attached := currentCoRoutine^.attached^.next ;
          ELSE
-            m^.next := l^.next
+            prev^.next := l^.next
          END ;
-         Dispose(l) ;
+         Dispose (l) ;
+         signal (lock) ;
          RETURN
       ELSE
-         m := l ;
+         prev := l ;
          l := l^.next
       END
    END ;
@@ -343,20 +387,21 @@ VAR
    l: SourceList ;
    c: COROUTINE ;
 BEGIN
+   localInit ;
    c := head ;
-   WHILE c#NIL DO
+   WHILE c # NIL DO
       l := c^.attached ;
       WHILE l#NIL DO
-         IF l^.vec=source
+         IF l^.vec = source
          THEN
-            RETURN( c )
+            RETURN c
          ELSE
             l := l^.next
          END
       END ;
       c := c^.next
    END ;
-   RETURN( NIL )
+   RETURN NIL
 END getAttached ;
 
 
@@ -369,7 +414,7 @@ VAR
 BEGIN
    localInit ;
    wait (lock) ;
-   result := getAttached(source)#NIL ;
+   result := getAttached (source) # NIL ;
    signal (lock) ;
    RETURN result
 END IsATTACHED ;
@@ -385,7 +430,7 @@ VAR
 BEGIN
    localInit ;
    wait (lock) ;
-   co := getAttached(source) ;
+   co := getAttached (source) ;
    signal (lock) ;
    RETURN co
 END HANDLER ;
@@ -403,7 +448,7 @@ PROCEDURE LISTEN (p: PROTECTION) ;
   (* Momentarily changes the protection of the calling coroutine to p. *)
 BEGIN
    localInit ;
-   Listen (FALSE, IOTransferHandler, MIN (PROTECTION))
+   Listen (FALSE, IOTransferHandler, p)
 END LISTEN ;
 
 
@@ -417,8 +462,6 @@ END LISTEN ;
                 It performs the same function but yields
                 control back to the underlying operating system.
                 It also checks for deadlock.
-                This will yield processor to the underlying
-                operating system under GNU pth.
                 This function returns when an interrupt occurs.
                 (File descriptor becomes ready or time event expires).
 *)
@@ -438,9 +481,10 @@ PROCEDURE removeAttached (c: COROUTINE) ;
 VAR
    l: SourceList ;
 BEGIN
+   localInit ;
    l := c^.attached ;
    WHILE l#NIL DO
-      ExcludeVector(l^.vec) ;
+      ExcludeVector (l^.vec) ;
       l := l^.next
    END
 END removeAttached ;
@@ -456,30 +500,62 @@ PROCEDURE IOTransferHandler (InterruptNo: CARDINAL;
 VAR
    ourself: SourceList ;
 BEGIN
-   localInit ;
-   IF l=NIL
+   IF Debugging
    THEN
-      Halt(__FILE__, __LINE__, __FUNCTION__,
-           'no coroutine attached to this interrupt vector which was initiated by IOTRANSFER')
+      printf ("IOTransferHandler called\n") ;
+      displayProcesses ("IOTransferHandler") ;
+      printf ("IOTransferHandler vec %d coroutine: %d\n", l^.vec, l^.curco^.context);
+      printf ("localInit\n");
+   END ;
+   localInit ;
+   IF l = NIL
+   THEN
+      Halt (__FILE__, __LINE__, __FUNCTION__,
+            'no coroutine attached to this interrupt vector which was initiated by IOTRANSFER')
    ELSE
-      wait (lock) ;
-      WITH l^ DO
-         ourself := AttachVector(InterruptNo, chain) ;
-         IF ourself#l
-         THEN
-            Halt(__FILE__, __LINE__, __FUNCTION__,
-                 'inconsistancy of return result')
-         END ;
-         IF chain=NIL
-         THEN
-            removeAttached(curco)
-         ELSE
-            printf('odd vector has been chained\n')
-         END ;
-         ptrToTo^^.context := currentCoRoutine^.context ;
-         TRANSFER (ptrToTo^, ptrToFrom^)
+      IF Debugging
+      THEN
+         printf ("IOTransferHandler called\n");
+         printf ("before wait (lock)\n");
       END ;
-      signal (lock)
+      wait (lock) ;
+      IF Debugging
+      THEN
+         printf ("IOTransferHandler vec %d coroutine 0x%x\n", l^.vec, l^.curco);
+         printf ("current coroutine is: %d\n", currentCoRoutine^.context);
+         IF previous # NIL
+         THEN
+            printf ("previous coroutine is: %d\n", previous^.context)
+         END ;
+         printf ("handler wants to context switch to:  %d\n", l^.curco^.context);
+         displayProcesses ("IOTransferHandler")
+      END ;
+      WITH l^ DO
+         (*
+         ourself := AttachVector (InterruptNo, chain) ;
+         IF ourself # l
+         THEN
+            Halt (__FILE__, __LINE__, __FUNCTION__,
+                  'inconsistancy of return result')
+         END ;
+         IF chain = NIL
+         THEN
+            removeAttached (curco)
+         ELSE
+            printf ('odd vector has been chained\n')
+         END ;
+         *)
+         removeAttached (curco) ;   (* remove all sources of interrupt for l^.curco.  *)
+         ptrToFrom^ := currentCoRoutine ;
+         previous := currentCoRoutine ;
+         previous^.inexcept := SetExceptionState (curco^.inexcept) ;
+         previous^.source := GetExceptionSource () ;
+         currentCoRoutine := curco ;
+         SetExceptionBlock (currentCoRoutine^.ehblock) ;
+         SetExceptionSource (currentCoRoutine^.source) ;
+         signal (lock) ;
+         transfer (previous^.context, currentCoRoutine^.context)
+      END
    END
 END IOTransferHandler ;
 

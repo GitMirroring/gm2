@@ -58,7 +58,7 @@ VAR
 
 PROCEDURE Create (VAR s: SEMAPHORE; initialCount: CARDINAL) ;
 BEGIN
-   s := newSemaphore() ;
+   s := newSemaphore () ;
    WITH s^ DO
       value := initialCount ;
       next  := NIL ;
@@ -87,7 +87,7 @@ END Destroy ;
 
 
 (*
-   newSemaphore - 
+   newSemaphore -
 *)
 
 PROCEDURE newSemaphore () : SEMAPHORE ;
@@ -96,12 +96,12 @@ VAR
 BEGIN
    IF freeSem=NIL
    THEN
-      NEW(s)
+      NEW (s)
    ELSE
       s := freeSem ;
       freeSem := freeSem^.next
    END ;
-   RETURN( s )
+   RETURN s
 END newSemaphore ;
 
 
@@ -115,12 +115,12 @@ VAR
 BEGIN
    IF freeProcessList=NIL
    THEN
-      NEW(l)
+      NEW (l)
    ELSE
       l := freeProcessList ;
       freeProcessList := freeProcessList^.right
    END ;
-   RETURN( l )
+   RETURN l
 END newProcessList ;
 
 
@@ -175,17 +175,17 @@ VAR
 BEGIN
    l := newProcessList() ;
    WITH l^ DO
-      waiting := Me() ;
+      waiting := Me () ;
       right := NIL ;
       left := NIL
    END ;
-   add(head, l) ;
+   add (head, l) ;
    SuspendMe
 END addProcess ;
 
 
 (*
-   chooseProcess - 
+   chooseProcess -
 *)
 
 PROCEDURE chooseProcess (head: ProcessList) : ProcessList ;
@@ -195,13 +195,13 @@ BEGIN
    best := head ;
    l := head^.right ;
    WHILE l#head DO
-      IF UrgencyOf(l^.waiting)>UrgencyOf(best^.waiting)
+      IF UrgencyOf (l^.waiting) > UrgencyOf (best^.waiting)
       THEN
          best := l
       END ;
       l := l^.right
    END ;
-   RETURN( best )
+   RETURN best
 END chooseProcess ;
 
 
@@ -212,11 +212,11 @@ END chooseProcess ;
 
 PROCEDURE removeProcess (VAR head: ProcessList; l: ProcessList) ;
 BEGIN
-   sub(head, l) ;
+   sub (head, l) ;
    WITH l^ DO
       right := freeProcessList ;
       freeProcessList := l ;
-      Activate(waiting)
+      Activate (waiting)
    END
 END removeProcess ;
 
@@ -233,9 +233,9 @@ BEGIN
    WITH s^ DO
       IF value>0
       THEN
-         DEC(value)
+         DEC (value)
       ELSE
-         addProcess(head)
+         addProcess (head)
       END
    END
 END Claim ;
@@ -252,9 +252,9 @@ BEGIN
    WITH s^ DO
       IF head=NIL
       THEN
-         INC(value)
+         INC (value)
       ELSE
-         removeProcess(head, chooseProcess(head))
+         removeProcess (head, chooseProcess (head))
       END
    END
 END Release ;
@@ -272,10 +272,10 @@ BEGIN
    WITH s^ DO
       IF value>0
       THEN
-         DEC(value) ;
-         RETURN( TRUE )
+         DEC (value) ;
+         RETURN TRUE
       ELSE
-         RETURN( FALSE )
+         RETURN FALSE
       END
    END
 END CondClaim ;

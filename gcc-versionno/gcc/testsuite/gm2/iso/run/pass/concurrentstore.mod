@@ -27,15 +27,20 @@ see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 MODULE concurrentstore ;
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
-FROM Processes IMPORT Create, Start, StopMe, SuspendMe, Activate, SuspendMeAndActivate, ProcessId, Me ;
+FROM Processes IMPORT Create, Start, StopMe, SuspendMe, Activate, SuspendMeAndActivate, ProcessId, Me, Reschedule ;
 FROM libc IMPORT printf, exit ;
 FROM SYSTEM IMPORT ADDRESS ;
+FROM Preemptive IMPORT initPreemptive ;
+FROM Processes IMPORT Wait, Attach, Create, ProcessId, Urgency, Activate ;
+FROM RTint IMPORT InitTimeVector, ReArmTimeVector, IncludeVector, ExcludeVector ;
+FROM COROUTINES IMPORT TurnInterrupts, PROTECTION ;
+
 
 CONST
-   maxProcesses    = 100 ;
-   maxStorageItems = 100 ;
+   maxProcesses    = 5 ;
+   maxStorageItems = 10 ;
    stackSpace      = 1 * 1024 * 1024 ;
-   maxTests        = 100 ;
+   maxTests        = 10 ;
 
 VAR
    processes: ARRAY [1..maxProcesses] OF ProcessId ;
@@ -77,15 +82,17 @@ BEGIN
          DEALLOCATE (heap[tid][a], a)
       END ;
       INC (count) ;
+      (* Reschedule ; *)
       IF count = maxTests
       THEN
          printf ("process %d completed %d allocate/deallocates\n",
                  tid, count * maxTests) ;
+         count := 0 ;
          INC (looping) ;
          IF looping = 10
          THEN
-            printf ("all done now\n") ;
-            exit (0)
+            printf ("this thread is complete\n") ;
+            SuspendMe
          END
       END
    END
@@ -110,15 +117,40 @@ BEGIN
 END Find ;
 
 
+(*
+   timedWait -
+*)
+
+PROCEDURE timedWait ;
+VAR
+   old: PROTECTION ;
+   vec: CARDINAL ;
+BEGIN
+   printf ("timedWait for 5 seconds\n");
+   old := TurnInterrupts (MAX (PROTECTION)) ;
+   vec := InitTimeVector (5, 5, MAX (PROTECTION)) ;
+   Attach (vec) ;  (* attach vector to this process.  *)
+   IncludeVector (vec) ;
+   (* ReArmTimeVector (vec, 3, 3) ;  (* 10 seconds.  *) *)
+   printf ("main process is now going Wait for 5 seconds\n");
+   Wait ;
+   printf ("yes, 5 seconds has elapsed\n");
+END timedWait ;
+
+
 PROCEDURE parallelRun ;
 VAR
    c: CARDINAL ;
 BEGIN
+   printf ("initPreemptive\n") ;
+   initPreemptive (2, 0) ;
+   printf ("after initPreemptive\n") ;
+
    FOR c := 1 TO maxProcesses DO
       Activate (processes[c])
    END ;
+   timedWait ;
    printf ("all complete\n") ;
-   SuspendMe
 END parallelRun ;
 
 
