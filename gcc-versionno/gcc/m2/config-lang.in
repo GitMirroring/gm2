@@ -92,9 +92,6 @@ mkdir -p m2/gm2-compiler-paranoid
 mkdir -p m2/gm2-libs-paranoid
 mkdir -p m2/gm2-compiler-verify
 mkdir -p m2/boot-bin
-mkdir -p m2/ulm-lib-gm2
-mkdir -p m2/ulm-lib-m2/sys
-mkdir -p m2/ulm-lib-m2/std
 mkdir -p m2/gm2-libs-pim
 mkdir -p m2/gm2-libs-coroutines
 mkdir -p m2/gm2-libs-min

@@ -88,6 +88,7 @@ static unsigned int seenFabsl;
 static unsigned int seenSize_t;
 static unsigned int seenSSize_t;
 static unsigned int seenUnistd;
+static unsigned int seenSysTypes;
 static unsigned int seenThrow;
 static unsigned int seenFree;
 static unsigned int seenMalloc;
@@ -441,6 +442,12 @@ static void checkUnistd (mcPretty_pretty p);
 static void checkComplex (mcPretty_pretty p);
 
 /*
+   checkSysTypes - emit header for sys/types.h if necessary.
+*/
+
+static void checkSysTypes (mcPretty_pretty p);
+
+/*
    new -
 */
 
@@ -715,6 +722,19 @@ static void checkComplex (mcPretty_pretty p)
 
 
 /*
+   checkSysTypes - emit header for sys/types.h if necessary.
+*/
+
+static void checkSysTypes (mcPretty_pretty p)
+{
+  if (seenSysTypes)
+    {
+      mcPretty_print (p, (char *) "#   include <sys/types.h>\\n", 27);
+    }
+}
+
+
+/*
    new -
 */
 
@@ -848,6 +868,7 @@ static void initMacros (void)
 {
   macros = symbolKey_initTree ();
   add (macros, (char *) "FILE", 4);
+  add (macros, (char *) "EOF", 3);
   add (macros, (char *) "stdio", 5);
   add (macros, (char *) "stdout", 6);
   add (macros, (char *) "stderr", 6);
@@ -958,6 +979,7 @@ static void init (void)
   seenCtype = FALSE;
   seenSize_t = FALSE;
   seenSSize_t = FALSE;
+  seenSysTypes = FALSE;
   initializedCP = FALSE;
   stack = NULL;
   freeList = NULL;
@@ -1203,6 +1225,7 @@ void keyc_useSize_t (void)
 void keyc_useSSize_t (void)
 {
   seenSSize_t = TRUE;
+  seenSysTypes = TRUE;
 }
 
 
@@ -1316,6 +1339,7 @@ void keyc_genDefs (mcPretty_pretty p)
   checkComplex (p);
   checkCtype (p);
   checkUnistd (p);
+  checkSysTypes (p);
   checkM2RTS (p);
   checkThrow (p);
 }

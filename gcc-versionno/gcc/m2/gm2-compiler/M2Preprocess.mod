@@ -71,9 +71,10 @@ END RemoveFile ;
    RemoveFiles -
 *)
 
-PROCEDURE RemoveFiles ;
+PROCEDURE RemoveFiles () : INTEGER ;
 BEGIN
-   ForeachItemInListDo (ListOfFiles, RemoveFile)
+   ForeachItemInListDo (ListOfFiles, RemoveFile) ;
+   RETURN 0
 END RemoveFiles ;
 
 
@@ -92,7 +93,6 @@ VAR
    tempfile,
    command,
    commandLine: String ;
-   pos        : CARDINAL ;
 BEGIN
    command := CppCommandLine () ;
    IF EqualArray (command, '')

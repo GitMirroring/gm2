@@ -16,8 +16,13 @@ WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 General Public License for more details.
 
-You should have received a copy of the GNU General Public License
-along with GNU Modula-2; see the file COPYING3.  If not see
+Under Section 7 of GPL version 3, you are granted additional
+permissions described in the GCC Runtime Library Exception, version
+3.1, as published by the Free Software Foundation.
+
+You should have received a copy of the GNU General Public License and
+a copy of the GCC Runtime Library Exception along with this program;
+see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
 
@@ -41,10 +46,10 @@ extern "C" {
 #      define EXTERN extern
 #   endif
 
-typedef struct RTint_DespatchVector_p RTint_DespatchVector;
+typedef struct RTint_DispatchVector_p RTint_DispatchVector;
 
-typedef void (*RTint_DespatchVector_t) (unsigned int, unsigned int, void *);
-struct RTint_DespatchVector_p { RTint_DespatchVector_t proc; };
+typedef void (*RTint_DispatchVector_t) (unsigned int, unsigned int, void *);
+struct RTint_DispatchVector_p { RTint_DispatchVector_t proc; };
 
 
 /*
@@ -93,14 +98,14 @@ EXTERN void RTint_GetTimeVector (unsigned int vec, unsigned int *micro, unsigned
 EXTERN void * RTint_AttachVector (unsigned int vec, void * p);
 
 /*
-   IncludeVector - includes, vec, into the despatcher list of
+   IncludeVector - includes, vec, into the dispatcher list of
                    possible interrupt causes.
 */
 
 EXTERN void RTint_IncludeVector (unsigned int vec);
 
 /*
-   ExcludeVector - excludes, vec, from the despatcher list of
+   ExcludeVector - excludes, vec, from the dispatcher list of
                    possible interrupt causes.
 */
 
@@ -115,7 +120,7 @@ EXTERN void RTint_ExcludeVector (unsigned int vec);
             It only listens for interrupts > pri.
 */
 
-EXTERN void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsigned int pri);
+EXTERN void RTint_Listen (unsigned int untilInterrupt, RTint_DispatchVector call, unsigned int pri);
 
 /*
    Init - allows the user to force the initialize order.

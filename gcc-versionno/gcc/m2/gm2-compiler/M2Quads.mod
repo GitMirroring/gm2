@@ -4928,20 +4928,20 @@ BEGIN
                           Actual, Formal, ProcSym, i)
          ELSIF IsGenericSystemType (FormalType) OR
                IsGenericSystemType (ActualType) OR
-               IsAssignmentCompatible(ActualType, FormalType)
+               IsAssignmentCompatible (ActualType, FormalType)
          THEN
-            (* we think it is legal, but we ask post pass 3 to check as
-               not all types are known at this point *)
+            (* so far we know it is legal, but not all types have been resolved
+               and so this is checked later on in another pass.  *)
          ELSE
-            FailParameter(tokpos,
-                          'identifier with an incompatible type is being passed to this procedure',
-                          Actual, Formal, ProcSym, i)
+            FailParameter (tokpos,
+                           'identifier with an incompatible type is being passed to this procedure',
+                           Actual, Formal, ProcSym, i)
          END
       END
    END ;
    IF NewList
    THEN
-      KillList(TypeList)
+      KillList (TypeList)
    END
 END CheckParameter ;
 
