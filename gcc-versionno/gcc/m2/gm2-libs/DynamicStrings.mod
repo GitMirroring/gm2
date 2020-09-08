@@ -32,13 +32,14 @@ FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 FROM Assertion IMPORT Assert ;
 FROM SYSTEM IMPORT ADR ;
 FROM ASCII IMPORT nul, tab, lf ;
+FROM M2RTS IMPORT Halt ;
 
 CONST
    MaxBuf   = 127 ;
    PoisonOn = FALSE ;    (* to enable debugging of this module, turn on PoisonOn and DebugOn.  *)
    DebugOn  = FALSE ;
    CheckOn  = FALSE ;    (* to enable debugging of users of this module turn on                *)
-   TraceOn  = FALSE ;    (* CheckOn and TraceOn.                                               *)
+   TraceOn  = FALSE ;    (* CheckOn and TraceOn.  Enabling both of these is very expensive.    *)
 
 TYPE
    Contents = RECORD
@@ -47,7 +48,7 @@ TYPE
                  next: String ;
               END ;
 
-   Descriptor = POINTER TO descriptor ;   (* forward declaration necessary for p2c *)
+   Descriptor = POINTER TO descriptor ;
 
    String = POINTER TO stringRecord ;
 
@@ -146,6 +147,10 @@ BEGIN
 END DumpStringInfo ;
 
 
+PROCEDURE stop ;
+END stop ;
+
+
 (*
    PopAllocationExemption - test to see that all strings are deallocated, except
                             string, e, since the last push.
@@ -163,32 +168,38 @@ VAR
    b: BOOLEAN ;
 BEGIN
    Init ;
-   IF frameHead = NIL
+   IF CheckOn
    THEN
-      writeString ("mismatched number of PopAllocation's compared to PushAllocation's")
-   ELSE
-      IF frameHead^.alloc # NIL
+      IF frameHead = NIL
       THEN
-         b := FALSE ;
-         s := frameHead^.alloc ;
-         WHILE s # NIL DO
-            IF NOT ((e = s) OR IsOnGarbage (e, s) OR IsOnGarbage (s, e))
-            THEN
-               IF NOT b
-               THEN
-                  writeString ("the following strings have been lost") ; writeLn ;
-                  b := TRUE
-               END ;
-               DumpStringInfo (s, 0)
-            END ;
-            s := s^.debug.next
-         END ;
-         IF b AND halt
+         stop ;
+         Halt (__FILE__, __LINE__, __FUNCTION__,
+               "mismatched number of PopAllocation's compared to PushAllocation's")
+         (* writeString ("mismatched number of PopAllocation's compared to PushAllocation's") *)
+      ELSE
+         IF frameHead^.alloc # NIL
          THEN
-            exit (1)
-         END
-      END ;
-      frameHead := frameHead^.next
+            b := FALSE ;
+            s := frameHead^.alloc ;
+            WHILE s # NIL DO
+               IF NOT ((e = s) OR IsOnGarbage (e, s) OR IsOnGarbage (s, e))
+               THEN
+                  IF NOT b
+                  THEN
+                     writeString ("the following strings have been lost") ; writeLn ;
+                     b := TRUE
+                  END ;
+                  DumpStringInfo (s, 0)
+               END ;
+               s := s^.debug.next
+            END ;
+            IF b AND halt
+            THEN
+               exit (1)
+            END
+         END ;
+         frameHead := frameHead^.next
+      END
    END ;
    RETURN e
 END PopAllocationExemption ;
@@ -205,8 +216,11 @@ END PopAllocationExemption ;
 
 PROCEDURE PopAllocation (halt: BOOLEAN) ;
 BEGIN
-   IF PopAllocationExemption (halt, NIL) = NIL
+   IF CheckOn
    THEN
+      IF PopAllocationExemption (halt, NIL) = NIL
+      THEN
+      END
    END
 END PopAllocation ;
 
@@ -278,14 +292,14 @@ END DSdbExit ;
 
 
 (*
-#undef GM2_DEBUG_DYNAMICSTINGS
-#if defined(GM2_DEBUG_DYNAMICSTINGS)
-#  define DSdbEnter doDSdbEnter
-#  define DSdbExit  doDSdbExit
-#  define CheckOn   TRUE
-#  define TraceOn   TRUE
-#endif
-*)
+ *   #undef GM2_DEBUG_DYNAMICSTINGS
+ *   #if defined(GM2_DEBUG_DYNAMICSTINGS)
+ *   #  define DSdbEnter doDSdbEnter
+ *   #  define DSdbExit  doDSdbExit
+ *   #  define CheckOn   TRUE
+ *   #  define TraceOn   TRUE
+ *   #endif
+ *)
 
 
 PROCEDURE Capture (s: String) : CARDINAL ;

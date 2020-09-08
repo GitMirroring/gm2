@@ -205,7 +205,7 @@ varargs_vararg varargs_copy (varargs_vararg v)
   c->contents = libc_memcpy (c->contents, v->contents, (size_t) c->size);
   for (j=0; j<=c->nArgs; j++)
     {
-      offset = v->contents-v->arg.array[j].ptr;
+      offset = (unsigned int ) (v->contents-v->arg.array[j].ptr);
       c->arg.array[j].ptr = c->contents+offset;
       c->arg.array[j].len = v->arg.array[j].len;
     }

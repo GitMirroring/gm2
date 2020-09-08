@@ -40,6 +40,7 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #include <stdlib.h>
 #   include "GStorage.h"
 #   include "Gmcrts.h"
+#   include <sys/types.h>
 typedef unsigned int nameKey_Name;
 
 #   define nameKey_NulName 0
@@ -2750,7 +2751,7 @@ int libc_shutdown (int s, int how);
 int libc_rename (void * oldpath, void * newpath);
 int libc_setjmp (void * env);
 void libc_longjmp (void * env, int val);
-void libc_atexit (PROC proc);
+int libc_atexit (PROC proc);
 void * libc_ttyname (int filedes);
 unsigned int libc_sleep (unsigned int seconds);
 void mcMetaError_metaError1 (char *m_, unsigned int _m_high, unsigned char *s_, unsigned int _s_high);

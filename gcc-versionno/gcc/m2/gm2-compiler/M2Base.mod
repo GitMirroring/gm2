@@ -1407,18 +1407,8 @@ BEGIN
    THEN
       RETURN( first )
    ELSE
-      mt1 := FindMetaType(t1) ;
-      mt2 := FindMetaType(t2) ;
-(*
-      IF mt1=unknown
-      THEN
-         RETURN( second )
-      END ;
-      IF mt2=unknown
-      THEN
-         RETURN( first )
-      END ;
-*)
+      mt1 := FindMetaType (t1) ;
+      mt2 := FindMetaType (t2) ;
       IF (mt1=unknown) OR (mt2=unknown)
       THEN
          RETURN( no )
@@ -1848,14 +1838,11 @@ BEGIN
    THEN
       (* we will perform checking during code generation *)
       RETURN( first )
-   ELSIF (IsHiddenType(t1) OR IsProcType(t1)) AND ((kind=assignment) OR (kind=parameter))
+   ELSIF IsHiddenType (t1) AND IsHiddenType (t2)
    THEN
-      IF t1=t2
-      THEN
-         RETURN( first )
-      ELSE
-         RETURN( no )
-      END
+      Assert (t1 # t2) ;
+      (* different opaque types are not assignment or expression compatible.  *)
+      RETURN no
    ELSE
 (*
    see M2Quads for the fixme comment at assignment.
@@ -1866,7 +1853,7 @@ BEGIN
         when all is resolved.
 *)
 
-      RETURN( IsBaseCompatible(t1, t2, kind) )
+      RETURN IsBaseCompatible (t1, t2, kind)
    END
 END BeforeResolved ;
 
@@ -1877,14 +1864,14 @@ END BeforeResolved ;
                                For example in PIM we can assign ADDRESS
                                and WORD providing they are both the
                                same size.
+                               No warning is necessary if the types are the same.
 *)
 
 PROCEDURE AssignmentRequiresWarning (t1, t2: CARDINAL) : BOOLEAN ;
 BEGIN
-   RETURN(
-          (IsCompatible(t1, t2, assignment)=warnfirst) OR
-          (IsCompatible(t1, t2, assignment)=warnsecond)
-         )
+   RETURN ((t1 # t2) AND
+           ((IsCompatible(t1, t2, assignment)=warnfirst) OR
+            (IsCompatible(t1, t2, assignment)=warnsecond)))
 END AssignmentRequiresWarning ;
 
 

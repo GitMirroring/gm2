@@ -105,7 +105,7 @@ BEGIN
       ALLOCATE (contents, size) ;
       contents := memcpy (contents, v^.contents, size) ;
       FOR j := 0 TO nArgs DO
-         offset := v^.contents - v^.arg[j].ptr ;
+         offset := VAL (CARDINAL, v^.contents - v^.arg[j].ptr) ;
          arg[j].ptr := contents + offset ;
          arg[j].len := v^.arg[j].len ;
       END

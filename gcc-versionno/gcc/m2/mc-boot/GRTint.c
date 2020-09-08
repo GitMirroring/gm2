@@ -16,8 +16,13 @@ WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 General Public License for more details.
 
-You should have received a copy of the GNU General Public License
-along with GNU Modula-2; see the file COPYING3.  If not see
+Under Section 7 of GPL version 3, you are granted additional
+permissions described in the GCC Runtime Library Exception, version
+3.1, as published by the Free Software Foundation.
+
+You should have received a copy of the GNU General Public License and
+a copy of the GCC Runtime Library Exception along with this program;
+see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
 #   if !defined (PROC_D)
@@ -49,7 +54,7 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #   include "GAssertion.h"
 #   include "GSelective.h"
 
-typedef struct RTint_DespatchVector_p RTint_DespatchVector;
+typedef struct RTint_DispatchVector_p RTint_DispatchVector;
 
 #   define Microseconds 1000000
 #   define DebugTime 0
@@ -62,8 +67,8 @@ typedef struct _T2_a _T2;
 
 typedef enum {input, output, time_} VectorType;
 
-typedef void (*RTint_DespatchVector_t) (unsigned int, unsigned int, void *);
-struct RTint_DespatchVector_p { RTint_DespatchVector_t proc; };
+typedef void (*RTint_DispatchVector_t) (unsigned int, unsigned int, void *);
+struct RTint_DispatchVector_p { RTint_DispatchVector_t proc; };
 
 struct _T1_r {
                VectorType type;
@@ -131,14 +136,14 @@ void RTint_GetTimeVector (unsigned int vec, unsigned int *micro, unsigned int *s
 void * RTint_AttachVector (unsigned int vec, void * p);
 
 /*
-   IncludeVector - includes, vec, into the despatcher list of
+   IncludeVector - includes, vec, into the dispatcher list of
                    possible interrupt causes.
 */
 
 void RTint_IncludeVector (unsigned int vec);
 
 /*
-   ExcludeVector - excludes, vec, from the despatcher list of
+   ExcludeVector - excludes, vec, from the dispatcher list of
                    possible interrupt causes.
 */
 
@@ -153,7 +158,7 @@ void RTint_ExcludeVector (unsigned int vec);
             It only listens for interrupts > pri.
 */
 
-void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsigned int pri);
+void RTint_Listen (unsigned int untilInterrupt, RTint_DispatchVector call, unsigned int pri);
 
 /*
    Init -
@@ -227,7 +232,7 @@ static void SubTime (unsigned int *s, unsigned int *m, Selective_Timeval a, Sele
    activatePending - activates the first interrupt pending and clears it.
 */
 
-static unsigned int activatePending (unsigned int untilInterrupt, RTint_DespatchVector call, unsigned int pri, int maxFd, Selective_SetOfFd *i, Selective_SetOfFd *o, Selective_Timeval *t, Selective_Timeval b4, Selective_Timeval after);
+static unsigned int activatePending (unsigned int untilInterrupt, RTint_DispatchVector call, unsigned int pri, int maxFd, Selective_SetOfFd *i, Selective_SetOfFd *o, Selective_Timeval *t, Selective_Timeval b4, Selective_Timeval after);
 
 /*
    init -
@@ -386,7 +391,7 @@ static void DumpPendingQueue (void)
               /* avoid dangling else.  */
               Selective_GetTime (v->rel, &s, &m);
               Assertion_Assert (m < Microseconds);
-              libc_printf ((char *) "time (%d.%6d secs)\\n", 20, s, m);
+              libc_printf ((char *) "time (%u.%06u secs) (arg = 0x%x)\\n", 34, s, m, v->arg);
             }
           v = v->pending;
         }
@@ -494,7 +499,7 @@ static void SubTime (unsigned int *s, unsigned int *m, Selective_Timeval a, Sele
    activatePending - activates the first interrupt pending and clears it.
 */
 
-static unsigned int activatePending (unsigned int untilInterrupt, RTint_DespatchVector call, unsigned int pri, int maxFd, Selective_SetOfFd *i, Selective_SetOfFd *o, Selective_Timeval *t, Selective_Timeval b4, Selective_Timeval after)
+static unsigned int activatePending (unsigned int untilInterrupt, RTint_DispatchVector call, unsigned int pri, int maxFd, Selective_SetOfFd *i, Selective_SetOfFd *o, Selective_Timeval *t, Selective_Timeval b4, Selective_Timeval after)
 {
   int r;
   unsigned int p;
@@ -558,17 +563,21 @@ static unsigned int activatePending (unsigned int untilInterrupt, RTint_Despatch
                         Assertion_Assert (afm < Microseconds);
                         Selective_GetTime (b4, &b4s, &b4m);
                         Assertion_Assert (b4m < Microseconds);
-                        libc_printf ((char *) "waited %d.%d + %d.%d now is %d.%d\\n", 35, s, m, b4s, b4m, afs, afm);
+                        libc_printf ((char *) "waited %u.%06u + %u.%06u now is %u.%06u\\n", 41, s, m, b4s, b4m, afs, afm);
                       }
                     if (IsGreaterEqual (after, v->abs_))
                       {
                         if (Debugging)
                           {
                             DumpPendingQueue ();
-                            libc_printf ((char *) "time has expired calling despatcher\\n", 37);
+                            libc_printf ((char *) "time has expired calling dispatcher\\n", 37);
                           }
                         (*t) = Selective_KillTime ((*t));  /* so we dont activate this again from our select.  */
                         RTco_signal (lock);  /* so we dont activate this again from our select.  */
+                        if (Debugging)
+                          {
+                            libc_printf ((char *) "call (%d, %d, 0x%x)\\n", 21, v->no, v->priority, v->arg);
+                          }
                         (*call.proc) (v->no, v->priority, v->arg);
                         return TRUE;
                       }
@@ -582,7 +591,7 @@ static unsigned int activatePending (unsigned int untilInterrupt, RTint_Despatch
 
 
               default:
-                CaseException ("../../gm2-floppsie/gcc/m2/gm2-libs/RTint.def", 20, 1);
+                CaseException ("../../gm2-floppsie/gcc/m2/gm2-libs/RTint.def", 25, 1);
                 __builtin_unreachable ();
             }
           v = v->pending;
@@ -736,7 +745,7 @@ void RTint_ReArmTimeVector (unsigned int vec, unsigned int micro, unsigned int s
   v = FindVectorNo (vec);
   if (v == NULL)
     {
-      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 271, (char *) "ReArmTimeVector", 15, (char *) "cannot find vector supplied", 27);
+      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 276, (char *) "ReArmTimeVector", 15, (char *) "cannot find vector supplied", 27);
     }
   else
     {
@@ -761,7 +770,7 @@ void RTint_GetTimeVector (unsigned int vec, unsigned int *micro, unsigned int *s
   v = FindVectorNo (vec);
   if (v == NULL)
     {
-      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 297, (char *) "GetTimeVector", 13, (char *) "cannot find vector supplied", 27);
+      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 302, (char *) "GetTimeVector", 13, (char *) "cannot find vector supplied", 27);
     }
   else
     {
@@ -787,22 +796,27 @@ void * RTint_AttachVector (unsigned int vec, void * p)
   v = FindVectorNo (vec);
   if (v == NULL)
     {
-      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 324, (char *) "AttachVector", 12, (char *) "cannot find vector supplied", 27);
+      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 329, (char *) "AttachVector", 12, (char *) "cannot find vector supplied", 27);
     }
   else
     {
       l = v->arg;
       v->arg = p;
+      if (Debugging)
+        {
+          libc_printf ((char *) "AttachVector %d with 0x%x\\n", 27, vec, p);
+          DumpPendingQueue ();
+        }
       RTco_signal (lock);
       return l;
     }
-  ReturnException ("../../gm2-floppsie/gcc/m2/gm2-libs/RTint.def", 20, 1);
+  ReturnException ("../../gm2-floppsie/gcc/m2/gm2-libs/RTint.def", 25, 1);
   __builtin_unreachable ();
 }
 
 
 /*
-   IncludeVector - includes, vec, into the despatcher list of
+   IncludeVector - includes, vec, into the dispatcher list of
                    possible interrupt causes.
 */
 
@@ -821,7 +835,7 @@ void RTint_IncludeVector (unsigned int vec)
       v = FindVectorNo (vec);
       if (v == NULL)
         {
-          M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 352, (char *) "IncludeVector", 13, (char *) "cannot find vector supplied", 27);
+          M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 362, (char *) "IncludeVector", 13, (char *) "cannot find vector supplied", 27);
         }
       else
         {
@@ -846,7 +860,7 @@ void RTint_IncludeVector (unsigned int vec)
     {
       if (Debugging)
         {
-          libc_printf ((char *) "odd vector %d (fd %d) is already attached to the pending queue\\n", 64, vec, v->File);
+          libc_printf ((char *) "odd vector (%d) type (%d) arg (0x%x) is already attached to the pending queue\\n", 79, vec, v->type, v->arg);
         }
       stop ();
     }
@@ -855,7 +869,7 @@ void RTint_IncludeVector (unsigned int vec)
 
 
 /*
-   ExcludeVector - excludes, vec, from the despatcher list of
+   ExcludeVector - excludes, vec, from the dispatcher list of
                    possible interrupt causes.
 */
 
@@ -868,7 +882,7 @@ void RTint_ExcludeVector (unsigned int vec)
   v = FindPendingVector (vec);
   if (v == NULL)
     {
-      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 395, (char *) "ExcludeVector", 13, (char *) "cannot find pending vector supplied", 35);
+      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 405, (char *) "ExcludeVector", 13, (char *) "cannot find pending vector supplied", 35);
     }
   else
     {
@@ -905,7 +919,7 @@ void RTint_ExcludeVector (unsigned int vec)
             It only listens for interrupts > pri.
 */
 
-void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsigned int pri)
+void RTint_Listen (unsigned int untilInterrupt, RTint_DispatchVector call, unsigned int pri)
 {
   unsigned int found;
   int r;
@@ -960,7 +974,7 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
                         Assertion_Assert (m < Microseconds);
                         if (Debugging)
                           {
-                            libc_printf ((char *) "shortest delay is %d.%d\\n", 25, s, m);
+                            libc_printf ((char *) "shortest delay is %u.%06u\\n", 27, s, m);
                           }
                         Selective_SetTime (t, s, m);
                         found = TRUE;
@@ -969,7 +983,7 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
 
 
                   default:
-                    CaseException ("../../gm2-floppsie/gcc/m2/gm2-libs/RTint.def", 20, 1);
+                    CaseException ("../../gm2-floppsie/gcc/m2/gm2-libs/RTint.def", 25, 1);
                     __builtin_unreachable ();
                 }
               v = v->pending;
@@ -982,7 +996,7 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
         }
       if (((untilInterrupt && (i == NULL)) && (o == NULL)) && ! found)
         {
-          M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 707, (char *) "Listen", 6, (char *) "deadlock found, no more processes to run and no interrupts active", 65);
+          M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 721, (char *) "Listen", 6, (char *) "deadlock found, no more processes to run and no interrupts active", 65);
         }
       /* printf('}
       ') ;  */
@@ -1005,10 +1019,14 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DespatchVector call, unsig
           Selective_SetTime (t, s, m);
           if (Debugging)
             {
-              libc_printf ((char *) "select waiting for %u.%6u seconds\\n", 35, s, m);
+              libc_printf ((char *) "select waiting for %u.%06u seconds\\n", 36, s, m);
             }
           RTco_signal (lock);
           do {
+            if (Debugging)
+              {
+                libc_printf ((char *) "select (.., .., .., %u.%06u)\\n", 30, s, m);
+              }
             r = RTco_select (maxFd+1, (void *) i, (void *) o, NULL, (void *) t);
             if (r == -1)
               {

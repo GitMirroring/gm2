@@ -16,8 +16,13 @@ WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 General Public License for more details.
 
-You should have received a copy of the GNU General Public License
-along with GNU Modula-2; see the file COPYING3.  If not see
+Under Section 7 of GPL version 3, you are granted additional
+permissions described in the GCC Runtime Library Exception, version
+3.1, as published by the Free Software Foundation.
+
+You should have received a copy of the GNU General Public License and
+a copy of the GCC Runtime Library Exception along with this program;
+see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
 #   if !defined (PROC_D)
@@ -80,13 +85,20 @@ char PushBackInput_GetCh (FIO_File f);
            returns the character which has been pushed.
 */
 
-char PushBackInput_PutCh (FIO_File f, char ch);
+char PushBackInput_PutCh (char ch);
 
 /*
-   PutString - pushes a string onto the push back stack., it also
+   PutString - pushes a string onto the push back stack.
 */
 
-void PushBackInput_PutString (FIO_File f, char *a_, unsigned int _a_high);
+void PushBackInput_PutString (char *a_, unsigned int _a_high);
+
+/*
+   PutStr - pushes a dynamic string onto the push back stack.
+            The string, s, is not deallocated.
+*/
+
+void PushBackInput_PutStr (DynamicStrings_String s);
 
 /*
    Error - emits an error message with the appropriate file, line combination.
@@ -250,7 +262,7 @@ char PushBackInput_GetCh (FIO_File f)
            returns the character which has been pushed.
 */
 
-char PushBackInput_PutCh (FIO_File f, char ch)
+char PushBackInput_PutCh (char ch)
 {
   if (StackPtr < MaxPushBackStack)
     {
@@ -259,7 +271,7 @@ char PushBackInput_PutCh (FIO_File f, char ch)
     }
   else
     {
-      Debug_Halt ((char *) "max push back stack exceeded, increase MaxPushBackStack", 55, 125, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/PushBackInput.mod", 52);
+      Debug_Halt ((char *) "max push back stack exceeded, increase MaxPushBackStack", 55, 150, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/PushBackInput.mod", 52);
     }
   return ch;
   /* static analysis guarentees a RETURN statement will be used before here.  */
@@ -268,10 +280,10 @@ char PushBackInput_PutCh (FIO_File f, char ch)
 
 
 /*
-   PutString - pushes a string onto the push back stack., it also
+   PutString - pushes a string onto the push back stack.
 */
 
-void PushBackInput_PutString (FIO_File f, char *a_, unsigned int _a_high)
+void PushBackInput_PutString (char *a_, unsigned int _a_high)
 {
   unsigned int l;
   char a[_a_high+1];
@@ -283,9 +295,30 @@ void PushBackInput_PutString (FIO_File f, char *a_, unsigned int _a_high)
   while (l > 0)
     {
       l -= 1;
-      if ((PushBackInput_PutCh (f, a[l])) != a[l])
+      if ((PushBackInput_PutCh (a[l])) != a[l])
         {
-          Debug_Halt ((char *) "assert failed", 13, 107, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/PushBackInput.mod", 52);
+          Debug_Halt ((char *) "assert failed", 13, 132, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/PushBackInput.mod", 52);
+        }
+    }
+}
+
+
+/*
+   PutStr - pushes a dynamic string onto the push back stack.
+            The string, s, is not deallocated.
+*/
+
+void PushBackInput_PutStr (DynamicStrings_String s)
+{
+  unsigned int i;
+
+  i = DynamicStrings_Length (s);
+  while (i > 0)
+    {
+      i -= 1;
+      if ((PushBackInput_PutCh (DynamicStrings_char (s, (int) i))) != (DynamicStrings_char (s, (int) i)))
+        {
+          Debug_Halt ((char *) "assert failed", 13, 113, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/PushBackInput.mod", 52);
         }
     }
 }

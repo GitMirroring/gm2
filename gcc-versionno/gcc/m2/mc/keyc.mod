@@ -64,6 +64,7 @@ VAR
    seenSSize_t,
 
    seenUnistd,
+   seenSysTypes,
    seenThrow,
    seenFree,
    seenMalloc,
@@ -316,7 +317,8 @@ END useSize_t ;
 
 PROCEDURE useSSize_t ;
 BEGIN
-   seenSSize_t := TRUE
+   seenSSize_t := TRUE ;
+   seenSysTypes := TRUE
 END useSSize_t ;
 
 
@@ -643,6 +645,19 @@ END checkComplex ;
 
 
 (*
+   checkSysTypes - emit header for sys/types.h if necessary.
+*)
+
+PROCEDURE checkSysTypes (p: pretty) ;
+BEGIN
+   IF seenSysTypes
+   THEN
+      print (p, '#   include <sys/types.h>\n')
+   END
+END checkSysTypes ;
+
+
+(*
    genDefs - generate definitions or includes for all
              macros and prototypes used.
 *)
@@ -662,6 +677,7 @@ BEGIN
    checkComplex (p) ;
    checkCtype (p) ;
    checkUnistd (p) ;
+   checkSysTypes (p) ;
    checkM2RTS (p) ;
    checkThrow (p)
 END genDefs ;
@@ -917,6 +933,7 @@ PROCEDURE initMacros ;
 BEGIN
    macros := initTree () ;
    add (macros, 'FILE') ;
+   add (macros, 'EOF') ;
    add (macros, 'stdio') ;
    add (macros, 'stdout') ;
    add (macros, 'stderr') ;
@@ -1027,6 +1044,7 @@ BEGIN
    seenCtype := FALSE ;
    seenSize_t := FALSE ;
    seenSSize_t := FALSE ;
+   seenSysTypes := FALSE ;
    initializedCP := FALSE ;
 
    stack := NIL ;

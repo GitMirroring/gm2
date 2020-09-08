@@ -486,7 +486,7 @@ GM2_DEBUG_STRMEM=
 GM2_FLAGS=-Wunused-variable -fsoft-check-all $(GM2_G) $(GM2_O) \
  -funbounded-by-reference -fpim -fextended-opaque \
  -Wpedantic-cast -Wpedantic-param-names -ffunction-sections \
- -fdata-sections $(GM2_CPP) -fauto-init
+ -fdata-sections $(GM2_CPP) # -fauto-init
 GM2_ISO_FLAGS=-fsoft-check-all $(GM2_G) $(GM2_O) \
  -funbounded-by-reference -fiso -fextended-opaque \
  -Wpedantic-cast -Wpedantic-param-names -ffunction-sections \
@@ -1263,11 +1263,11 @@ BOOTGM2VERSION=trunk
 PGE=${HOME}/GM2/graft-${BOOTGM2VERSION}/build-${BOOTGM2VERSION}/gcc/m2/pge
 BOOTGM2=gm2
 
-MCOPTIONS=-g -c -fsources -fcpp -fsoft-check-all -fm2-g -fauto-init
+MCOPTIONS=-g -c -fsources -fsoft-check-all -fm2-g # -fauto-init
 MCLINK=-g -fmodules -c
 MCLINK=-g
 # GM2SYS=/home/gaius/opt/lib/gcc/x86_64-pc-linux-gnu/$(BOOTGM2VERSION)/m2/m2pim
-GM2SYS=/home/gaius/opt/lib/gcc/x86_64-pc-linux-gnu/10.0.0/m2/m2pim
+GM2SYS=/home/gaius/opt/lib/gcc/x86_64-pc-linux-gnu/11.0.0/m2/m2pim
 GM2PATH=$(srcdir)/m2/mc:$(GM2SYS):$(srcdir)/m2:m2/gm2-auto:$(srcdir)/m2/gm2-libs:$(srcdir)/m2/gm2-libs-iso
 
 mc:  mc-clean mc-devel
@@ -1340,8 +1340,8 @@ m2/boot-bin/mc-devel$(exeext): $(objdir)/m2/gm2-auto/mcp1.mod \
                                 $(objdir)/m2/gm2-auto/mcp3.mod \
                                 $(objdir)/m2/gm2-auto/mcp4.mod \
                                 $(objdir)/m2/gm2-auto/mcp5.mod \
-                                mcflex.c \
-	                        m2/gm2-libs-boot/RTintdummy.o
+                                m2/gm2-libs-boot/RTintdummy.o \
+                                mcflex.c
 	$(HOSTCC) -I$(srcdir)/m2/mc -c -g mcflex.c
 	$(BOOTGM2) $(MCOPTIONS) -I$(GM2PATH) $(srcdir)/m2/mc/decl.mod
 	$(BOOTGM2) $(MCOPTIONS) -I$(GM2PATH) $(srcdir)/m2/mc/mcStream.mod
