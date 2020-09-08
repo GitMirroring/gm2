@@ -1,3 +1,101 @@
+2020-09-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/Make-lang.in:  use 11.0 for mc regen.
+	* gcc/m2/config-lang.in:  removed Ulm build directories.
+	* gcc/m2/gm2-compiler/M2Base.mod:  remove special case for
+	opaque types.  Ensure that different opaque types are incompatible.
+	* gcc/m2/gm2-compiler/M2Preprocess.mod:  (RemoveFiles) has a
+	return integer.
+	* gcc/m2/gm2-compiler/M2Quads.mod:  parameter checking allows
+	ADDRESS and opaque types to be passed.
+	* gcc/m2/gm2-libs/DynamicStrings.mod:  tidied up formatting.
+	(CheckOn) will enable checking thoughout the module.
+	* gcc/m2/mc-boot/GASCII.c:  (rebuilt).
+	* gcc/m2/mc-boot/GASCII.h:  (rebuilt).
+	* gcc/m2/mc-boot/GArgs.c:  (rebuilt).
+	* gcc/m2/mc-boot/GArgs.h:  (rebuilt).
+	* gcc/m2/mc-boot/GAssertion.c:  (rebuilt).
+	* gcc/m2/mc-boot/GAssertion.h:  (rebuilt).
+	* gcc/m2/mc-boot/GBreak.c:  (rebuilt).
+	* gcc/m2/mc-boot/GBreak.h:  (rebuilt).
+	* gcc/m2/mc-boot/GCOROUTINES.h:  (rebuilt).
+	* gcc/m2/mc-boot/GCmdArgs.c:  (rebuilt).
+	* gcc/m2/mc-boot/GCmdArgs.h:  (rebuilt).
+	* gcc/m2/mc-boot/GDebug.c:  (rebuilt).
+	* gcc/m2/mc-boot/GDebug.h:  (rebuilt).
+	* gcc/m2/mc-boot/GDynamicStrings.c:  (rebuilt).
+	* gcc/m2/mc-boot/GDynamicStrings.h:  (rebuilt).
+	* gcc/m2/mc-boot/GEnvironment.c:  (rebuilt).
+	* gcc/m2/mc-boot/GEnvironment.h:  (rebuilt).
+	* gcc/m2/mc-boot/GFIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GFIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GFormatStrings.c:  (rebuilt).
+	* gcc/m2/mc-boot/GFormatStrings.h:  (rebuilt).
+	* gcc/m2/mc-boot/GFpuIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GFpuIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GM2EXCEPTION.c:  (rebuilt).
+	* gcc/m2/mc-boot/GM2EXCEPTION.h:  (rebuilt).
+	* gcc/m2/mc-boot/GM2RTS.c:  (rebuilt).
+	* gcc/m2/mc-boot/GM2RTS.h:  (rebuilt).
+	* gcc/m2/mc-boot/GMemUtils.c:  (rebuilt).
+	* gcc/m2/mc-boot/GMemUtils.h:  (rebuilt).
+	* gcc/m2/mc-boot/GNumberIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GNumberIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GPushBackInput.c:  (rebuilt).
+	* gcc/m2/mc-boot/GPushBackInput.h:  (rebuilt).
+	* gcc/m2/mc-boot/GRTExceptions.c:  (rebuilt).
+	* gcc/m2/mc-boot/GRTExceptions.h:  (rebuilt).
+	* gcc/m2/mc-boot/GRTco.h:  (rebuilt).
+	* gcc/m2/mc-boot/GRTint.c:  (rebuilt).
+	* gcc/m2/mc-boot/GRTint.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSArgs.c:  (rebuilt).
+	* gcc/m2/mc-boot/GSArgs.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSFIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GSFIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSYSTEM.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSelective.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStdIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStdIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStorage.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStorage.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStrCase.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStrCase.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStrIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStrIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStrLib.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStrLib.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStringConvert.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStringConvert.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSysExceptions.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSysStorage.c:  (rebuilt).
+	* gcc/m2/mc-boot/GSysStorage.h:  (rebuilt).
+	* gcc/m2/mc-boot/GTimeString.c:  (rebuilt).
+	* gcc/m2/mc-boot/GTimeString.h:  (rebuilt).
+	* gcc/m2/mc-boot/GUnixArgs.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gdecl.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gdtoa.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gerrno.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gkeyc.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gldtoa.h:  (rebuilt).
+	* gcc/m2/mc-boot/Glibc.h:  (rebuilt).
+	* gcc/m2/mc-boot/Glibm.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp1.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp2.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp3.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp4.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp5.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gtermios.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gvarargs.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gwrapc.h:  (rebuilt).
+	* gcc/m2/mc/keyc.mod:  (initMacros) include EOF.
+	* (useSSize_t) New function.  (genDefs) call checkSysTypes.
+	* (checkSysTypes) New function.
+	* gcc/m2/mc/varargs.mod:  (varargs_copy) convert result of
+	* pointer subtraction into CARDINAL.
+	* libgm2/libm2iso/RTco.c:  (stdlib.h) included.
+
 2020-08-23       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-internals.texi:  (changed copyright).
