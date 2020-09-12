@@ -37,7 +37,7 @@ FROM FIO IMPORT exists, openToRead, openToWrite, openForRandom, WriteNBytes, Rea
 
 (*
 #undef GM2_DEBUG_SFIO
-if defined(GM2_DEBUG_SFIO)
+#if defined(GM2_DEBUG_SFIO)
 #  define InitString(X) InitStringDB(X, __FILE__, __LINE__)
 #  define InitStringCharStar(X) InitStringCharStarDB(X, __FILE__, __LINE__)
 #  define InitStringChar(X) InitStringCharDB(X, __FILE__, __LINE__)
@@ -54,7 +54,7 @@ if defined(GM2_DEBUG_SFIO)
 
 PROCEDURE Exists (fname: String) : BOOLEAN ;
 BEGIN
-   RETURN( exists(string(fname), Length(fname)) )
+   RETURN exists (string (fname), Length (fname))
 END Exists ;
 
 
@@ -67,7 +67,7 @@ END Exists ;
 
 PROCEDURE OpenToRead (fname: String) : File ;
 BEGIN
-   RETURN( openToRead(string(fname), Length(fname)) )
+   RETURN openToRead (string (fname), Length (fname))
 END OpenToRead ;
 
 
@@ -80,7 +80,7 @@ END OpenToRead ;
 
 PROCEDURE OpenToWrite (fname: String) : File ;
 BEGIN
-   RETURN( openToWrite(string(fname), Length(fname)) )
+   RETURN openToWrite (string (fname), Length (fname))
 END OpenToWrite ;
 
 
@@ -98,7 +98,7 @@ END OpenToWrite ;
 
 PROCEDURE OpenForRandom (fname: String; towrite, newfile: BOOLEAN) : File ;
 BEGIN
-   RETURN( openForRandom(string(fname), Length(fname), towrite, newfile) )
+   RETURN openForRandom (string (fname), Length (fname), towrite, newfile)
 END OpenForRandom ;
 
 
@@ -130,18 +130,18 @@ VAR
    s: String ;
    c: CARDINAL ;
 BEGIN
-   s := InitString('') ;
-   WHILE (NOT EOLN(file)) AND (NOT EOF(file)) AND IsNoError(file) DO
-      s := ConCatChar(s, ReadChar(file))
+   s := InitString ('') ;
+   WHILE (NOT EOLN (file)) AND (NOT EOF (file)) AND IsNoError (file) DO
+      s := ConCatChar (s, ReadChar (file))
    END ;
-   IF EOLN(file)
+   IF EOLN (file)
    THEN
       (* consume nl *)
-      IF ReadChar(file)=nul
+      IF ReadChar (file) = nul
       THEN
       END
    END ;
-   RETURN( s )
+   RETURN s
 END ReadS ;
 
 
