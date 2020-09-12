@@ -1,3 +1,11 @@
+2020-09-12       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/Make-lang.in:  modify the link rule for mc to
+	include RTcodummy.o.
+	* gcc/m2/gm2-libs/SFIO.mod:  corrected typo in #ifdef.
+	* gcc/m2/mc-boot/Gdecl.c:  (rebuilt).
+	* gcc/m2/mc/decl.mod:  added many case clauses for length.
+
 2020-09-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/Make-lang.in:  use 11.0 for mc regen.
