@@ -81,6 +81,8 @@ END dupPretty ;
 
 PROCEDURE killPretty (VAR p: pretty) ;
 BEGIN
+   p := NIL ;
+   RETURN ;
    DISPOSE (p) ;
    p := NIL
 END killPretty ;

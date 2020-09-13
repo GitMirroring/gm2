@@ -811,7 +811,7 @@ BEGIN
 
       END
    END ;
-   PushAddress(exprStack, e)
+   PushAddress (exprStack, e)
 END InitDesExpr ;
 
 
@@ -1072,10 +1072,10 @@ VAR
    name: Name ;
 BEGIN
    inDesignator := TRUE ;
-   exprStack := KillStackAddress(exprStack) ;
-   exprStack := InitStackAddress() ;
-   PopT(name) ;
-   InitDesExpr(RequestSym(name))
+   exprStack := KillStackAddress (exprStack) ;
+   exprStack := InitStackAddress () ;
+   PopT (name) ;
+   InitDesExpr (RequestSym (name))
 END StartDesConst ;
 
 
@@ -1087,8 +1087,8 @@ PROCEDURE EndDesConst ;
 VAR
    d, e: exprNode ;
 BEGIN
-   e := PopAddress(exprStack) ;
-   d := PopAddress(exprStack) ;
+   e := PopAddress (exprStack) ;
+   d := PopAddress (exprStack) ;
    Assert(d^.tag=designator) ;
    d^.edes.left := e ;
    IncludeIndiceIntoIndex(constList, d) ;
@@ -2270,9 +2270,9 @@ END ResolveConstTypes ;
 
 PROCEDURE Init ;
 BEGIN
-   exprStack := InitStackAddress() ;
-   constList := InitIndex(1) ;
-   desStack := InitStackWord() ;
+   exprStack := InitStackAddress () ;
+   constList := InitIndex (1) ;
+   desStack := InitStackWord () ;
    inDesignator := FALSE
 END Init ;
 

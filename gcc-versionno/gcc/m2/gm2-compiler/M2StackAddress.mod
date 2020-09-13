@@ -29,17 +29,15 @@ CONST
    MaxBucket = 10 ;
 
 TYPE
-   StackBucket     = POINTER TO Bucket ;
-   Bucket          = RECORD
-                         bucket: ARRAY [0..MaxBucket-1] OF ADDRESS ;
-                         items : CARDINAL ;
-                         last  : StackBucket ;
-                      END ;
+   StackBucket     = POINTER TO RECORD
+                                   bucket: ARRAY [0..MaxBucket-1] OF ADDRESS ;
+                                   items : CARDINAL ;
+                                   prev  : StackBucket ;
+                                END ;
 
-   StackOfAddress    = POINTER TO StackDescriptor ;
-   StackDescriptor = RECORD
-                        tail: StackBucket ;
-                     END ;
+   StackOfAddress    = POINTER TO RECORD
+                                     tail: StackBucket ;
+                                  END ;
 
 
 (*
@@ -50,11 +48,11 @@ PROCEDURE InitStackAddress () : StackOfAddress ;
 VAR
    s: StackOfAddress ;
 BEGIN
-   NEW(s) ;
+   NEW (s) ;
    WITH s^ DO
       tail := NIL
    END ;
-   RETURN( s )
+   RETURN s
 END InitStackAddress ;
 
 
@@ -64,12 +62,12 @@ END InitStackAddress ;
 
 PROCEDURE KillBucket (b: StackBucket) : StackBucket ;
 BEGIN
-   IF b#NIL
+   IF b # NIL
    THEN
-      b := KillBucket(b^.last) ;
-      DISPOSE(b)
+      b := KillBucket (b^.prev) ;
+      DISPOSE (b)
    END ;
-   RETURN( NIL )
+   RETURN NIL
 END KillBucket ;
 
 
@@ -81,10 +79,10 @@ PROCEDURE KillStackAddress (s: StackOfAddress) : StackOfAddress ;
 BEGIN
    IF s#NIL
    THEN
-      s^.tail := KillBucket(s^.tail) ;
-      DISPOSE(s)
+      s^.tail := KillBucket (s^.tail) ;
+      DISPOSE (s)
    END ;
-   RETURN( NIL )
+   RETURN NIL
 END KillStackAddress ;
 
 
@@ -99,7 +97,7 @@ BEGIN
    NEW(b) ;
    WITH b^ DO
       items := 0 ;
-      last  := l
+      prev  := l
    END ;
    RETURN( b )
 END InitBucket ;
@@ -157,7 +155,7 @@ BEGIN
             THEN
                InternalError('stack underflow', __FILE__, __LINE__)
             ELSE
-               s^.tail := b^.last
+               s^.tail := b^.prev
             END ;
             DISPOSE(b)
          END ;
@@ -200,7 +198,7 @@ BEGIN
          THEN
             InternalError('stack underflow', __FILE__, __LINE__)
          ELSE
-            s^.tail := b^.last
+            s^.tail := b^.prev
          END ;
          DISPOSE(b)
       END ;
@@ -215,7 +213,7 @@ BEGIN
          ELSE
             Assert(b^.items<n) ;
             DEC(n, b^.items) ;
-            b := b^.last
+            b := b^.prev
          END
       END ;
       InternalError('stack underflow', __FILE__, __LINE__)
@@ -242,7 +240,7 @@ BEGIN
          THEN
             InternalError('stack underflow', __FILE__, __LINE__)
          ELSE
-            s^.tail := b^.last
+            s^.tail := b^.prev
          END ;
          DISPOSE(b)
       END ;
@@ -257,7 +255,7 @@ BEGIN
          ELSE
             b := s^.tail ;
             DEC(n, b^.items) ;
-            s^.tail := s^.tail^.last ;
+            s^.tail := s^.tail^.prev ;
             DISPOSE(b)
          END
       END
@@ -281,8 +279,8 @@ BEGIN
       n := 0 ;
       b := s^.tail ;
       WHILE b#NIL DO
-         INC(n, b^.items) ;
-         b := b^.last
+         INC (n, b^.items) ;
+         b := b^.prev
       END ;
       RETURN( n )
    END

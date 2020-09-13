@@ -39,15 +39,15 @@ EXPORT QUALIFIED ALLOCATE, DEALLOCATE, REALLOCATE, Available, Init ;
               NIL is returned in, a, if ALLOCATE fails.
 *)
 
-PROCEDURE ALLOCATE (VAR a: ADDRESS ; Size: CARDINAL) ;
+PROCEDURE ALLOCATE (VAR a: ADDRESS ; size: CARDINAL) ;
 
 
 (*
-   DEALLOCATE - return, Size, bytes to the heap.
+   DEALLOCATE - return, size, bytes to the heap.
                 The variable, a, is set to NIL.
 *)
 
-PROCEDURE DEALLOCATE (VAR a: ADDRESS ; Size: CARDINAL) ;
+PROCEDURE DEALLOCATE (VAR a: ADDRESS ; size: CARDINAL) ;
 
 
 (*
@@ -58,18 +58,21 @@ PROCEDURE DEALLOCATE (VAR a: ADDRESS ; Size: CARDINAL) ;
                 is resized accordingly.
 *)
 
-PROCEDURE REALLOCATE (VAR a: ADDRESS; Size: CARDINAL) ;
+PROCEDURE REALLOCATE (VAR a: ADDRESS; size: CARDINAL) ;
 
 
 (*
-   Available - returns TRUE if, Size, bytes can be allocated.
+   Available - returns TRUE if, size, bytes can be allocated.
 *)
 
-PROCEDURE Available (Size: CARDINAL) : BOOLEAN;
+PROCEDURE Available (size: CARDINAL) : BOOLEAN;
 
 
 (*
    Init - initializes the heap.
+          This does nothing on a GNU/Linux system.
+          But it remains here since it might be used in an
+          embedded system.
 *)
 
 PROCEDURE Init ;

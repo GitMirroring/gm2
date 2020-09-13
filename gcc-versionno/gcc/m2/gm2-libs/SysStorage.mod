@@ -26,23 +26,65 @@ see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 
 IMPLEMENTATION MODULE SysStorage ;
 
-FROM libc IMPORT malloc, free, realloc ;
+FROM libc IMPORT malloc, free, realloc, memset, getenv, printf ;
 FROM Debug IMPORT Halt ;
+FROM SYSTEM IMPORT ADR ;
 
 
-PROCEDURE ALLOCATE (VAR a: ADDRESS ; Size: CARDINAL) ;
+CONST
+   enableDeallocation = FALSE ;
+   enableZero         =  TRUE ;
+   enableTrace        =  TRUE ;
+
+VAR
+   callno: CARDINAL ;
+   zero,
+   trace : BOOLEAN ;
+
+
+PROCEDURE ALLOCATE (VAR a: ADDRESS ; size: CARDINAL) ;
 BEGIN
-   a := malloc(Size) ;
-   IF a=NIL
+   a := malloc (size) ;
+   IF a = NIL
    THEN
-      Halt('out of memory error', __LINE__, __FILE__)
+      Halt ('out of memory error', __LINE__, __FILE__)
+   END ;
+   IF enableTrace AND trace
+   THEN
+      printf ("<DEBUG-CALL> %d SysStorage.ALLOCATE (0x%x, %d bytes)\n", callno, a, size) ;
+      printf ("<MEM-ALLOC> %ld %d\n", a, size);
+      INC (callno)
    END
 END ALLOCATE ;
 
 
-PROCEDURE DEALLOCATE (VAR a: ADDRESS; Size: CARDINAL);
+PROCEDURE DEALLOCATE (VAR a: ADDRESS; size: CARDINAL);
 BEGIN
-   free(a) ;
+   IF enableTrace AND trace
+   THEN
+      printf ("<DEBUG-CALL> %d SysStorage.DEALLOCATE (0x%x, %d bytes)\n", callno, a, size) ;
+      INC (callno)
+   END ;
+   IF enableZero AND zero
+   THEN
+      IF enableTrace AND trace
+      THEN
+         printf ("  memset (0x%x, 0, %d bytes)\n", a, size)
+      END ;
+      IF memset (a, 0, size) # a
+      THEN
+         Halt ('memset should have returned the first parameter', __LINE__, __FILE__)
+      END
+   END ;
+   IF enableDeallocation
+   THEN
+      IF enableTrace AND trace
+      THEN
+         printf ("  free (0x%x)   %d bytes\n", a, size) ;
+         printf ("<MEM-FREE> %ld %d\n", a, size);
+      END ;
+      free (a)
+   END ;
    a := NIL
 END DEALLOCATE ;
 
@@ -55,43 +97,85 @@ END DEALLOCATE ;
                 is resized accordingly.
 *)
 
-PROCEDURE REALLOCATE (VAR a: ADDRESS; Size: CARDINAL) ;
+PROCEDURE REALLOCATE (VAR a: ADDRESS; size: CARDINAL) ;
 BEGIN
-   IF a=NIL
+   IF a = NIL
    THEN
-      ALLOCATE(a, Size)
+      ALLOCATE (a, size)
    ELSE
-      a := realloc(a, Size) ;
-      IF a=NIL
+      IF enableTrace AND trace
       THEN
-         Halt('out of memory error', __LINE__, __FILE__)
+         printf ("<DEBUG-CALL> %d SysStorage.REALLOCATE (0x%x, %d bytes)\n", callno, a, size) ;
+         INC (callno)
+      END ;
+      IF enableTrace AND trace
+      THEN
+         printf ("  realloc (0x%x, %d bytes)  ->  ", a, size) ;
+         printf ("<MEM-FREE> %ld %d\n", a, size)
+      END ;
+      a := realloc (a, size) ;
+      IF a = NIL
+      THEN
+         Halt ('out of memory error', __LINE__, __FILE__)
+      END ;
+      IF enableTrace AND trace
+      THEN
+         printf ("<MEM-ALLOC> %ld %d\n", a, size) ;
+         printf ("  0x%x  %d bytes\n", a, size)
       END
    END
 END REALLOCATE ;
 
 
-PROCEDURE Available (Size: CARDINAL) : BOOLEAN;
+PROCEDURE Available (size: CARDINAL) : BOOLEAN;
 VAR
    a: ADDRESS ;
 BEGIN
-   a := malloc(Size) ;
-   IF a=NIL
+   IF enableTrace AND trace
    THEN
-      RETURN( FALSE )
+      printf ("<DEBUG-CALL> %d SysStorage.Available (%d bytes)\n", callno, size) ;
+      INC (callno)
+   END ;
+   a := malloc (size) ;
+   IF a = NIL
+   THEN
+      IF enableTrace AND trace
+      THEN
+         printf ("   no\n", size)
+      END ;
+      RETURN FALSE
    ELSE
-      free(a) ;
-      RETURN( TRUE )
+      IF enableTrace AND trace
+      THEN
+         printf ("   yes\n", size)
+      END ;
+      free (a) ;
+      RETURN TRUE
    END
 END Available ;
 
 
 (*
-   Init -
+   Init - initializes the heap.  This does nothing on a GNU/Linux system.
+          But it remains here since it might be used in an embedded system.
 *)
 
 PROCEDURE Init ;
-BEGIN
 END Init ;
 
 
+BEGIN
+   callno := 0 ;
+   IF enableTrace
+   THEN
+      trace := getenv (ADR ("M2DEBUG_SYSSTORAGE_trace")) # NIL
+   ELSE
+      trace := FALSE
+   END ;
+   IF enableZero
+   THEN
+      zero := getenv (ADR ("M2DEBUG_SYSSTORAGE_zero")) # NIL
+   ELSE
+      zero := FALSE
+   END
 END SysStorage.

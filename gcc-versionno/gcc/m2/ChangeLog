@@ -1,3 +1,12 @@
+2020-09-13       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2-compiler/M2StackAddress.mod:  changed tail to prev.
+	Improved formatting and removed redundant intermediate record
+	types.
+	* gm2-compiler/PCSymBuild.mod  improved formatting.
+	* gm2-libs/SysStorage.mod:  implement tracing switch,
+	memzero switch, deallocation switch.
+
 2020-09-12       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/Make-lang.in:  modify the link rule for mc to
