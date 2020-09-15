@@ -107,7 +107,7 @@ FROM SymbolTable IMPORT NulSym,
                         GetDeclaredMod, GetVarBackEndType,
                         GetProcedureBeginEnd,
                         GetString, GetStringLength, IsConstString,
-                        IsConstStringRequiresNul, GetConstStringNullTerminated, IsCString,
+                        IsConstStringM2, IsConstStringC, IsConstStringM2nul, IsConstStringCnul,
                         GetAlignment, IsDeclaredPacked, PutDeclaredPacked,
                         GetDefaultRecordFieldAlignment, IsDeclaredPackedResolved,
                         GetPackedEquivalent,
@@ -231,6 +231,8 @@ VAR
 
 
 PROCEDURE mystop ; BEGIN END mystop ;
+
+PROCEDURE stop ; BEGIN END stop ;
 
 
 (*
@@ -1583,14 +1585,21 @@ VAR
    location: location_t ;
    symtree : Tree ;
 BEGIN
-   location := TokenToLocation(GetDeclaredMod(sym)) ;
-   IF IsConstStringRequiresNul(sym) OR IsCString (sym)
+   IF sym = 12066
    THEN
-      symtree := BuildCStringConstant(KeyToCharStar(GetString(sym)),
-                                      GetStringLength(sym))
+      stop
+   END ;
+   location := TokenToLocation(GetDeclaredMod(sym)) ;
+   IF IsConstStringM2nul (sym) OR IsConstStringCnul (sym)
+   THEN
+      (* in either case the string needs a nul terminator.  If the string
+         is a C variant it will already have had any escape characters applied.
+         The BuildCStringConstant only adds the nul terminator.  *)
+      symtree := BuildCStringConstant (KeyToCharStar (GetString (sym)),
+                                       GetStringLength (sym))
    ELSE
-      symtree := BuildStringConstant(KeyToCharStar(GetString(sym)),
-                                     GetStringLength(sym))
+      symtree := BuildStringConstant (KeyToCharStar (GetString (sym)),
+                                      GetStringLength (sym))
    END ;
    PreAddModGcc(sym, symtree) ;
    WatchRemoveList(sym, todolist) ;
@@ -1712,11 +1721,7 @@ BEGIN
    THEN
       WalkConstructor(sym, p)
    END ;
-   tok := GetDeclaredMod (sym) ;
-   IF IsConstString(sym) AND (GetConstStringNullTerminated(tok, sym) # NulSym)
-   THEN
-      WalkConst(GetConstStringNullTerminated(tok, sym), p)
-   END
+   tok := GetDeclaredMod (sym)
 END WalkConst ;
 
 
@@ -2538,10 +2543,6 @@ END DeclareProcedureToGccSeparateProgram ;
 
 PROCEDURE DeclareProcedureToGcc (Sym: CARDINAL) ;
 BEGIN
-   IF Sym=468
-   THEN
-      mystop
-   END ;
    IF WholeProgram
    THEN
       DeclareProcedureToGccWholeProgram(Sym)
@@ -3983,25 +3984,35 @@ BEGIN
    ELSIF IsConst(sym)
    THEN
       printf2('sym %d IsConst (%a)', sym, n) ;
-      IF IsConstructor(sym)
+      IF IsConstString(sym)
       THEN
-         printf0(' constant constructor ')
+         printf1('  also IsConstString (%a)', n) ;
+         IF IsConstStringM2 (sym)
+         THEN
+            printf0(' a Modula-2 string')
+         ELSIF IsConstStringC (sym)
+         THEN
+            printf0(' a C string')
+         ELSIF IsConstStringM2nul (sym)
+         THEN
+            printf0(' a nul terminated Modula-2 string')
+         ELSIF IsConstStringCnul (sym)
+         THEN
+            printf0(' a nul terminated C string')
+         END
+      ELSIF IsConstructor(sym)
+      THEN
+         printf0(' constant constructor ') ;
+         IncludeType(l, sym)
       ELSIF IsConstSet(sym)
       THEN
-         printf0(' constant constructor set ')
+         printf0(' constant constructor set ') ;
+         IncludeType(l, sym)
       END ;
-      IncludeType(l, sym)
    ELSIF IsConstructor(sym)
    THEN
       printf2('sym %d IsConstructor (non constant) (%a)', sym, n) ;
       IncludeType(l, sym)
-   ELSIF IsConstString(sym)
-   THEN
-      printf2('sym %d IsConstString (%a)', sym, n) ;
-      IF IsConstStringRequiresNul(sym)
-      THEN
-         printf0(' nul terminated')
-      END
    ELSIF IsConstLit(sym)
    THEN
       printf2('sym %d IsConstLit (%a)', sym, n)
@@ -4213,12 +4224,12 @@ BEGIN
    ELSIF IsVar(sym)
    THEN
       printf2('sym %d IsVar (%a)', sym, n)
-   ELSIF IsConst(sym)
-   THEN
-      printf2('sym %d IsConst (%a)', sym, n)
    ELSIF IsConstString(sym)
    THEN
       printf2('sym %d IsConstString (%a)', sym, n)
+   ELSIF IsConst(sym)
+   THEN
+      printf2('sym %d IsConst (%a)', sym, n)
    ELSIF IsConstLit(sym)
    THEN
       printf2('sym %d IsConstLit (%a)', sym, n)

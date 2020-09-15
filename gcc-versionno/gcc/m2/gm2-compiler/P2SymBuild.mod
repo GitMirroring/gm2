@@ -669,7 +669,11 @@ VAR
 BEGIN
    PopTtok (name, tok) ;
    (* slice off the leading and trailing quotes *)
-   Sym := MakeConstLitString(tok, makekey(string(Mark(Slice(Mark(InitStringCharStar(KeyToCharStar(name))), 1, -1))))) ;
+   IF name = 1140
+   THEN
+      stop
+   END ;
+   Sym := MakeConstLitString (tok, makekey (string (Mark (Slice (Mark (InitStringCharStar (KeyToCharStar (name))), 1, -1))))) ;
    PushTFtok (Sym, NulSym, tok) ;
    Annotate ("%1s(%1d)|%3d||constant string")
 END BuildString ;

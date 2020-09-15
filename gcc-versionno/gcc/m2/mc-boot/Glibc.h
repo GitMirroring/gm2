@@ -54,6 +54,8 @@ typedef struct libc_tm_r libc_tm;
 
 typedef struct libc_timeb_r libc_timeb;
 
+typedef struct libc_exitP_p libc_exitP;
+
 typedef libc_tm *libc_ptrToTM;
 
 struct libc_tm_r {
@@ -76,6 +78,9 @@ struct libc_timeb_r {
                       short unsigned int timezone;
                       short unsigned int dstflag;
                     };
+
+typedef int (*libc_exitP_t) (void);
+struct libc_exitP_p { libc_exitP_t proc; };
 
 EXTERN ssize_t libc_write (int d, void * buf, size_t nbytes);
 EXTERN ssize_t libc_read (int d, void * buf, size_t nbytes);
@@ -371,7 +376,7 @@ EXTERN void libc_longjmp (void * env, int val);
    atexit - execute, proc, when the function exit is called.
 */
 
-EXTERN int libc_atexit (PROC proc);
+EXTERN int libc_atexit (libc_exitP proc);
 
 /*
    ttyname - returns a pointer to a string determining the ttyname.

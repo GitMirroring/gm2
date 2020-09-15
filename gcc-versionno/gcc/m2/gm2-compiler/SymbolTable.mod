@@ -407,16 +407,20 @@ TYPE
                     At            : Where ;   (* Where was sym declared/used *)
                  END ;
 
+   ConstStringVariant = (m2str, cstr, m2nulstr, cnulstr) ;
+
    SymConstString
                = RECORD
-                    name         : Name ;       (* Index into name array, name *)
-                                                (* of const.                   *)
-                    String       : Name ;       (* Value of string.            *)
-                    Length       : CARDINAL ;   (* StrLen(String)              *)
-                    NulTerminated: CARDINAL ;   (* Equivalent nul terminated   *)
-                    IsCstring,
-                    IsNulTerminated: BOOLEAN ;  (* Is this string nul terminated? *)
-                    At           : Where ;      (* Where was sym declared/used *)
+                    name           : Name ;       (* Index into name array, name *)
+                                                  (* of const.                   *)
+                    Contents       : Name ;       (* Contents of the string.     *)
+                    Length         : CARDINAL ;   (* StrLen (Contents)           *)
+                    M2Variant,
+                    NulM2Variant,
+                    CVariant,
+                    NulCVariant    : CARDINAL ;   (* variants of the same string *)
+                    StringVariant  : ConstStringVariant ;
+                    At             : Where ;      (* Where was sym declared/used *)
                  END ;
 
    SymConstLit = RECORD
@@ -935,7 +939,7 @@ VAR
    pSym: PtrToSymbol ;
 BEGIN
    sym := FreeSymbol ;
-   IF sym=1271
+   IF sym=12066
    THEN
       stop
    END ;
@@ -3852,47 +3856,87 @@ END MakeConstVar ;
 PROCEDURE MakeConstLitString (tok: CARDINAL; ConstName: Name) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
-   Sym : CARDINAL ;
+   sym : CARDINAL ;
 BEGIN
-   Sym := GetSymKey(ConstLitStringTree, ConstName) ;
-   IF Sym=NulSym
+   sym := GetSymKey (ConstLitStringTree, ConstName) ;
+   IF sym=NulSym
    THEN
-      NewSym(Sym) ;
-      PutSymKey (ConstLitStringTree, ConstName, Sym) ;
-      pSym := GetPsym(Sym) ;
+      NewSym (sym) ;
+      PutSymKey (ConstLitStringTree, ConstName, sym) ;
+      pSym := GetPsym (sym) ;
       WITH pSym^ DO
          SymbolType := ConstStringSym ;
          CASE SymbolType OF
 
-         ConstStringSym : InitConstString (tok, Sym, ConstName, ConstName)
+         ConstStringSym: InitConstString (tok, sym, ConstName, ConstName,
+                                          m2str,
+                                          sym, NulSym, NulSym, NulSym)
 
          ELSE
-            InternalError('expecting ConstString symbol', __FILE__, __LINE__)
+            InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
          END
       END
    END ;
-   RETURN( Sym )
+   RETURN sym
 END MakeConstLitString ;
 
 
 (*
-   InitConstString -
+   BackFillString -
 *)
 
-PROCEDURE InitConstString (tok: CARDINAL; sym: CARDINAL; name: Name; String: Name) ;
+PROCEDURE BackFillString (sym, m2sym, m2nulsym, csym, cnulsym: CARDINAL) ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   pSym := GetPsym(sym) ;
+   IF sym # NulSym
+   THEN
+      pSym := GetPsym (sym) ;
+      WITH pSym^ DO
+         CASE SymbolType OF
+
+         ConstStringSym:  ConstString.M2Variant := m2sym ;
+                          ConstString.NulM2Variant := m2nulsym ;
+                          ConstString.CVariant := csym ;
+                          ConstString.NulCVariant := cnulsym
+
+         ELSE
+            InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+         END
+      END
+   END
+END BackFillString ;
+
+
+(*
+   InitConstString - initialize the constant string and back fill any
+                     previous string variants.
+*)
+
+PROCEDURE InitConstString (tok: CARDINAL; sym: CARDINAL; name, contents: Name;
+                           kind: ConstStringVariant;
+                           m2sym, m2nulsym, csym, cnulsym: CARDINAL) ;
+VAR
+   pSym: PtrToSymbol ;
+BEGIN
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
       SymbolType := ConstStringSym ;
       CASE SymbolType OF
 
       ConstStringSym:  ConstString.name := name ;
-                       PutConstString (tok, sym, String) ;
-                       ConstString.NulTerminated := NulSym ;
-                       ConstString.IsNulTerminated := FALSE ;
-                       ConstString.IsCstring := FALSE ;
+                       ConstString.StringVariant := kind ;
+                       PutConstString (tok, sym, contents) ;
+                       BackFillString (sym,
+                                       m2sym, m2nulsym, csym, cnulsym) ;
+                       BackFillString (m2sym,
+                                       m2sym, m2nulsym, csym, cnulsym) ;
+                       BackFillString (m2nulsym,
+                                       m2sym, m2nulsym, csym, cnulsym) ;
+                       BackFillString (csym,
+                                       m2sym, m2nulsym, csym, cnulsym) ;
+                       BackFillString (cnulsym,
+                                       m2sym, m2nulsym, csym, cnulsym) ;
                        InitWhereDeclaredTok (tok, ConstString.At)
 
       ELSE
@@ -3903,87 +3947,220 @@ END InitConstString ;
 
 
 (*
-   PutCString - sym, is to be declared as a C string.
+   GetConstStringM2 - returns the Modula-2 variant of a string
+                      (with no added nul terminator).
 *)
 
-PROCEDURE PutCString (sym: CARDINAL) ;
+PROCEDURE GetConstStringM2 (sym: CARDINAL) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
-   s   : String ;
 BEGIN
-   pSym := GetPsym(sym) ;
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
-      ConstStringSym :  IF NOT ConstString.IsCstring
-                        THEN
-                           s := HandleEscape (InitStringCharStar (KeyToCharStar (ConstString.String))) ;
-                           ConstString.IsCstring := TRUE ;
-                           ConstString.String := makekey (string(s)) ;
-                           s := KillString (s)
-                        END
+      ConstStringSym:  RETURN ConstString.M2Variant
 
       ELSE
          InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
       END
    END
-END PutCString ;
+END GetConstStringM2 ;
 
 
 (*
-   IsCString - returns TRUE if, sym, is to be declared as a C string.
+   GetConstStringC - returns the C variant of a string
+                     (with no added nul terminator).
 *)
 
-PROCEDURE IsCString (sym: CARDINAL) : BOOLEAN ;
+PROCEDURE GetConstStringC (sym: CARDINAL) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   pSym := GetPsym(sym) ;
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
-      ConstStringSym :  RETURN ConstString.IsCstring
+      ConstStringSym:  RETURN ConstString.CVariant
 
       ELSE
          InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
       END
    END
-END IsCString ;
+END GetConstStringC ;
 
 
 (*
-   GetConstStringNullTerminated - returns the symbol, sym, or another
-                                  ConstString which has the same contents
-                                  as sym, except it will have a trailing nul char.
+   GetConstStringM2nul - returns the Modula-2 variant of a string
+                         (with added nul terminator).
 *)
 
-PROCEDURE GetConstStringNullTerminated (tok: CARDINAL; sym: CARDINAL) : CARDINAL ;
+PROCEDURE GetConstStringM2nul (sym: CARDINAL) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   pSym := GetPsym(sym) ;
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
-      ConstStringSym : IF ConstString.IsNulTerminated
+      ConstStringSym:  RETURN ConstString.NulM2Variant
+
+      ELSE
+         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+      END
+   END
+END GetConstStringM2nul ;
+
+
+(*
+   GetConstStringCnul - returns the C variant of a string
+                        (with no added nul terminator).
+*)
+
+PROCEDURE GetConstStringCnul (sym: CARDINAL) : CARDINAL ;
+VAR
+   pSym: PtrToSymbol ;
+BEGIN
+   pSym := GetPsym (sym) ;
+   WITH pSym^ DO
+      CASE SymbolType OF
+
+      ConstStringSym:  RETURN ConstString.NulCVariant
+
+      ELSE
+         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+      END
+   END
+END GetConstStringCnul ;
+
+
+(*
+   IsConstStringNulTerminated - returns TRUE if the constant string, sym,
+                                should be created with a nul terminator.
+*)
+
+PROCEDURE IsConstStringNulTerminated (sym: CARDINAL) : BOOLEAN ;
+VAR
+   pSym: PtrToSymbol ;
+BEGIN
+   pSym := GetPsym (sym) ;
+   WITH pSym^ DO
+      CASE SymbolType OF
+
+      ConstStringSym:  RETURN ((ConstString.StringVariant = m2nulstr) OR
+                               (ConstString.StringVariant = cnulstr))
+
+      ELSE
+         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+      END
+   END
+END IsConstStringNulTerminated ;
+
+
+(*
+   MakeConstStringCnul - creates a constant string nul terminated string suitable for C.
+                         sym is a ConstString and a new symbol is returned
+                         with the escape sequences converted into characters.
+*)
+
+PROCEDURE MakeConstStringCnul (tok: CARDINAL; sym: CARDINAL) : CARDINAL ;
+VAR
+   pSym  : PtrToSymbol ;
+   newstr: CARDINAL ;
+BEGIN
+   pSym := GetPsym (GetConstStringM2 (sym)) ;
+   WITH pSym^ DO
+      CASE SymbolType OF
+
+      ConstStringSym:  Assert (ConstString.StringVariant = m2str) ;
+                       ConstString.CVariant := MakeConstStringC (tok, sym) ;
+                       IF ConstString.NulCVariant = NulSym
                        THEN
-                          RETURN( ConstString.NulTerminated )
-                       ELSIF ConstString.NulTerminated = NulSym
-                       THEN
-                          NewSym (ConstString.NulTerminated) ;
-                          InitConstString (tok,
-                                           ConstString.NulTerminated,
-                                           ConstString.name,
-                                           ConstString.String) ;
-                          PutConstStringRequiresNul (ConstString.NulTerminated)
+                          NewSym (newstr) ;
+                          ConstString.NulCVariant := newstr ;
+                          InitConstString (tok, newstr, ConstString.name, GetString (ConstString.CVariant),
+                                           cnulstr,
+                                           ConstString.M2Variant, ConstString.NulM2Variant, ConstString.CVariant, ConstString.NulCVariant)
                        END ;
-                       RETURN( ConstString.NulTerminated )
+                       RETURN ConstString.NulCVariant
 
       ELSE
-         InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
+         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
       END
    END
-END GetConstStringNullTerminated ;
+END MakeConstStringCnul ;
+
+
+(*
+   MakeConstStringM2nul - creates a constant string nul terminated string.
+                          sym is a ConstString and a new symbol is returned.
+*)
+
+PROCEDURE MakeConstStringM2nul (tok: CARDINAL; sym: CARDINAL) : CARDINAL ;
+VAR
+   pSym: PtrToSymbol ;
+BEGIN
+   pSym := GetPsym (GetConstStringM2 (sym)) ;
+   WITH pSym^ DO
+      CASE SymbolType OF
+
+      ConstStringSym:  Assert (ConstString.StringVariant = m2str) ;
+                       IF ConstString.NulM2Variant = NulSym
+                       THEN
+                          NewSym (ConstString.NulM2Variant) ;
+                          InitConstString (tok, ConstString.NulM2Variant,
+                                           ConstString.name, ConstString.Contents,
+                                           m2nulstr,
+                                           ConstString.M2Variant, ConstString.NulM2Variant,
+                                           ConstString.CVariant, ConstString.NulCVariant)
+                       END ;
+                       RETURN ConstString.NulM2Variant
+
+      ELSE
+         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+      END
+   END
+END MakeConstStringM2nul ;
+
+
+(*
+   MakeConstStringC - creates a constant string suitable for C.
+                      sym is a Modula-2 ConstString and a new symbol is returned
+                      with the escape sequences converted into characters.
+                      It is not nul terminated.
+*)
+
+PROCEDURE MakeConstStringC (tok: CARDINAL; sym: CARDINAL) : CARDINAL ;
+VAR
+   pSym  : PtrToSymbol ;
+   s     : String ;
+BEGIN
+   pSym := GetPsym (sym) ;
+   WITH pSym^ DO
+      CASE SymbolType OF
+
+      ConstStringSym:  IF ConstString.StringVariant = cstr
+                       THEN
+                          RETURN sym   (* this is already the C variant.  *)
+                       ELSIF ConstString.CVariant = NulSym
+                       THEN
+                          Assert (ConstString.StringVariant = m2str) ;  (* we can only derive string variants from Modula-2 strings.  *)
+                          Assert (sym = ConstString.M2Variant) ;
+                          (* we need to create a new one and return the new symbol.  *)
+                          s := HandleEscape (InitStringCharStar (KeyToCharStar (GetString (ConstString.M2Variant)))) ;
+                          NewSym (ConstString.CVariant) ;
+                          InitConstString (tok, ConstString.CVariant, ConstString.name, makekey (string (s)),
+                                           cstr,
+                                           ConstString.M2Variant, ConstString.NulM2Variant, ConstString.CVariant, ConstString.NulCVariant) ;
+                          s := KillString (s)
+                       END ;
+                       RETURN ConstString.CVariant
+
+      ELSE
+         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+      END
+   END
+END MakeConstStringC ;
 
 
 (*
@@ -3995,47 +4172,49 @@ END GetConstStringNullTerminated ;
 PROCEDURE MakeConstString (tok: CARDINAL; ConstName: Name) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
-   Sym : CARDINAL ;
+   sym : CARDINAL ;
 BEGIN
-   NewSym(Sym) ;
-   PutSymKey(ConstLitStringTree, ConstName, Sym) ;
-   pSym := GetPsym(Sym) ;
+   NewSym (sym) ;
+   PutSymKey (ConstLitStringTree, ConstName, sym) ;
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
       SymbolType := ConstStringSym ;
       CASE SymbolType OF
 
-      ConstStringSym :  InitConstString (tok, Sym, ConstName, NulName)
+      ConstStringSym :  InitConstString (tok, sym, ConstName, NulName,
+                                         m2str, sym, NulSym, NulSym, NulSym)
 
       ELSE
-         InternalError('expecting ConstString symbol', __FILE__, __LINE__)
+         InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
       END
    END ;
-   RETURN( Sym )
+   RETURN sym
 END MakeConstString ;
 
 
 (*
    PutConstString - places a string, String, into a constant symbol, Sym.
-                    Sym maybe a ConstString or a ConstVar. If the later is
+                    Sym maybe a ConstString or a ConstVar.  If the later is
                     true then the ConstVar is converted to a ConstString.
 *)
 
-PROCEDURE PutConstString (tok: CARDINAL; Sym: CARDINAL; String: Name) ;
+PROCEDURE PutConstString (tok: CARDINAL; sym: CARDINAL; contents: Name) ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   pSym := GetPsym(Sym) ;
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
-      ConstStringSym: ConstString.Length := LengthKey (String) ;
-                      ConstString.String := String ;
+      ConstStringSym: ConstString.Length := LengthKey (contents) ;
+                      ConstString.Contents := contents ;
                       InitWhereFirstUsedTok (tok, ConstString.At) |
 
       ConstVarSym   : (* ok altering this to ConstString *)
                       (* copy name and alter symbol.     *)
-                      InitConstString (tok, Sym, ConstVar.name, String) ;
-                      PutConstString (tok, Sym, String)
+                      InitConstString (tok, sym, ConstVar.name, contents,
+                                       m2str,
+                                       sym, NulSym, NulSym, NulSym)
 
       ELSE
          InternalError ('expecting ConstString or ConstVar symbol',
@@ -4046,67 +4225,114 @@ END PutConstString ;
 
 
 (*
-   PutConstStringRequiresNul - records that this string needs to have a trailing nul.
+   IsConstStringM2 - returns whether this conststring is an unaltered Modula-2 string.
 *)
 
-PROCEDURE PutConstStringRequiresNul (sym: CARDINAL) ;
+PROCEDURE IsConstStringM2 (sym: CARDINAL) : BOOLEAN ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   pSym := GetPsym(sym) ;
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
-      ConstStringSym: ConstString.IsNulTerminated := TRUE
+      ConstStringSym: RETURN ConstString.StringVariant = m2str
 
       ELSE
-         InternalError('expecting ConstString symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting ConstString symbol',
+                        __FILE__, __LINE__)
       END
    END
-END PutConstStringRequiresNul ;
+END IsConstStringM2 ;
 
 
 (*
-   IsConstStringRequiresNul - returns the value of RequiresNul for a conststring.
+   IsConstStringC - returns whether this conststring is a C style string
+                    which will have any escape translated.
 *)
 
-PROCEDURE IsConstStringRequiresNul (sym: CARDINAL) : BOOLEAN ;
+PROCEDURE IsConstStringC (sym: CARDINAL) : BOOLEAN ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   pSym := GetPsym(sym) ;
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
-      ConstStringSym: RETURN( ConstString.IsNulTerminated )
+      ConstStringSym: RETURN ConstString.StringVariant = cstr
 
       ELSE
-         InternalError('expecting ConstString symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting ConstString symbol',
+                        __FILE__, __LINE__)
       END
    END
-END IsConstStringRequiresNul ;
+END IsConstStringC ;
 
 
 (*
-   GetString - returns the string of the symbol Sym, note that
-               this is not the same as GetName since the name of a
-               CONST declared string will be different to its value.
+   IsConstStringM2nul - returns whether this conststring is a Modula-2 string which
+                        contains a nul terminator.
+*)
+
+PROCEDURE IsConstStringM2nul (sym: CARDINAL) : BOOLEAN ;
+VAR
+   pSym: PtrToSymbol ;
+BEGIN
+   pSym := GetPsym (sym) ;
+   WITH pSym^ DO
+      CASE SymbolType OF
+
+      ConstStringSym: RETURN ConstString.StringVariant = m2nulstr
+
+      ELSE
+         InternalError ('expecting ConstString symbol',
+                        __FILE__, __LINE__)
+      END
+   END
+END IsConstStringM2nul ;
+
+
+(*
+   IsConstStringCnul - returns whether this conststring is a C style string
+                       which will have any escape translated and also contains
+                       a nul terminator.
+*)
+
+PROCEDURE IsConstStringCnul (sym: CARDINAL) : BOOLEAN ;
+VAR
+   pSym: PtrToSymbol ;
+BEGIN
+   pSym := GetPsym (sym) ;
+   WITH pSym^ DO
+      CASE SymbolType OF
+
+      ConstStringSym: RETURN ConstString.StringVariant = cnulstr
+
+      ELSE
+         InternalError ('expecting ConstString symbol',
+                        __FILE__, __LINE__)
+      END
+   END
+END IsConstStringCnul ;
+
+
+(*
+   GetString - returns the contents of the string symbol sym, note that
+               this is not the same as GetName (unless it was a literal).
 *)
 
 PROCEDURE GetString (Sym: CARDINAL) : Name ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   pSym := GetPsym(Sym) ;
+   pSym := GetPsym (Sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
-      ConstStringSym: RETURN( ConstString.String )
+      ConstStringSym: RETURN ConstString.Contents
 
       ELSE
-         InternalError('expecting ConstString symbol', __FILE__, __LINE__)
+         InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
       END
    END
 END GetString ;
@@ -4120,14 +4346,14 @@ PROCEDURE GetStringLength (Sym: CARDINAL) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   pSym := GetPsym(Sym) ;
+   pSym := GetPsym (Sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
-      ConstStringSym: RETURN( ConstString.Length )
+      ConstStringSym: RETURN ConstString.Length
 
       ELSE
-         InternalError('expecting ConstString symbol', __FILE__, __LINE__)
+         InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
       END
    END
 END GetStringLength ;
@@ -12084,16 +12310,16 @@ END IsConst ;
 
 
 (*
-   IsConstString - returns true if Sym is a string.
+   IsConstString - returns whether sym is a conststring of any variant.
 *)
 
-PROCEDURE IsConstString (Sym: CARDINAL) : BOOLEAN ;
+PROCEDURE IsConstString (sym: CARDINAL) : BOOLEAN ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   pSym := GetPsym(Sym) ;
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
-      RETURN( SymbolType=ConstStringSym )
+      RETURN SymbolType = ConstStringSym
    END
 END IsConstString ;
 
@@ -12627,23 +12853,23 @@ VAR
    pSym: PtrToSymbol ;
    a   : ARRAY [0..10] OF CHAR ;
 BEGIN
-   CheckLegal(Sym) ;
-   pSym := GetPsym(Sym) ;
+   CheckLegal (Sym) ;
+   pSym := GetPsym (Sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
       ConstStringSym: WITH ConstString DO
-                         IF Length=1
+                         IF Length = 1
                          THEN
-                            GetKey(String, a) ;
-                            PushChar(a[0])
+                            GetKey (Contents, a) ;
+                            PushChar (a[0])
                          ELSE
-                            WriteFormat0('ConstString must be length 1')
+                            WriteFormat0 ('ConstString must be length 1')
                          END
                       END
 
       ELSE
-         InternalError('expecting ConstString symbol', __FILE__, __LINE__)
+         InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
       END
    END
 END PushConstString ;
