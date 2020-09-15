@@ -121,6 +121,8 @@ typedef libc_tm *libc_ptrToTM;
 
 typedef struct libc_timeb_r libc_timeb;
 
+typedef struct libc_exitP_p libc_exitP;
+
 typedef struct _T8_r _T8;
 
 typedef _T8 *mcError_error;
@@ -353,6 +355,9 @@ struct libc_timeb_r {
                       short unsigned int timezone;
                       short unsigned int dstflag;
                     };
+
+typedef int (*libc_exitP_t) (void);
+struct libc_exitP_p { libc_exitP_t proc; };
 
 struct _T8_r {
                mcError_error parent;
@@ -2751,7 +2756,7 @@ int libc_shutdown (int s, int how);
 int libc_rename (void * oldpath, void * newpath);
 int libc_setjmp (void * env);
 void libc_longjmp (void * env, int val);
-int libc_atexit (PROC proc);
+int libc_atexit (libc_exitP proc);
 void * libc_ttyname (int filedes);
 unsigned int libc_sleep (unsigned int seconds);
 void mcMetaError_metaError1 (char *m_, unsigned int _m_high, unsigned char *s_, unsigned int _s_high);

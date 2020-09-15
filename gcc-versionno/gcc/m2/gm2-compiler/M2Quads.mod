@@ -65,8 +65,8 @@ FROM SymbolTable IMPORT ModeOfAddr, GetMode, PutMode, GetSymName, IsUnknown,
                         GetWriteLimitQuads, GetReadLimitQuads,
                         GetVarScope,
                         GetModuleQuads, GetProcedureQuads,
-                        GetConstStringNullTerminated, PutCString,
                         MakeProcedure,
+                        MakeConstStringCnul, MakeConstStringM2nul,
                         PutConstString,
                         PutModuleStartQuad, PutModuleEndQuad,
                         PutModuleFinallyStartQuad, PutModuleFinallyEndQuad,
@@ -5381,18 +5381,6 @@ END ManipulatePseudoCallParameters ;
 
 
 (*
-   ConvertStringToC - creates a new ConstString symbol with a C style string.
-*)
-
-PROCEDURE ConvertStringToC (tok: CARDINAL; sym: CARDINAL) : CARDINAL ;
-BEGIN
-   sym := GetConstStringNullTerminated (tok, sym) ;
-   PutCString (sym) ;
-   RETURN sym
-END ConvertStringToC ;
-
-
-(*
    ManipulateParameters - manipulates the procedure parameters in
                           preparation for a procedure call.
                           Prepares Boolean, Unbounded and VAR parameters.
@@ -5487,9 +5475,10 @@ BEGIN
             THEN
                f^.TrueExit := MakeLeftValue(OperandTok(pi), OperandT(pi), RightValue, Address) ;
                MarkAsReadWrite(rw)
-            ELSIF IsConstString(OperandT(pi))
+            ELSIF IsConstString (OperandT (pi))
             THEN
-               f^.TrueExit := MakeLeftValue(OperandTok(pi), ConvertStringToC(OperandTok(pi), OperandT(pi)), RightValue, Address) ;
+               f^.TrueExit := MakeLeftValue (OperandTok (pi),
+                                             MakeConstStringCnul (OperandTok (pi), OperandT (pi)), RightValue, Address) ;
                MarkAsReadWrite(rw)
             ELSIF (GetSType(OperandT(pi))#NulSym) AND IsUnbounded(GetSType(OperandT(pi)))
             THEN
@@ -5533,16 +5522,17 @@ BEGIN
       ELSIF IsForC AND IsConstString(OperandT(pi)) AND
                         (IsUnboundedParam(Proc, i) OR (GetDType(GetParam(Proc, i))=Address))
       THEN
-         f^.TrueExit := MakeLeftValue(OperandTok(pi),
-                                      ConvertStringToC(OperandTok(pi), OperandT(pi)),
-                                      RightValue, Address) ;
-         MarkAsReadWrite(rw)
+         f^.TrueExit := MakeLeftValue (OperandTok (pi),
+                                       MakeConstStringCnul (OperandTok (pi), OperandT (pi)),
+                                       RightValue, Address) ;
+         MarkAsReadWrite (rw)
       ELSIF IsUnboundedParam(Proc, i)
       THEN
          (* always pass constant strings with a nul terminator, but leave the HIGH as before.  *)
-         IF IsConstString(OperandT(pi))
+         IF IsConstString (OperandT(pi))
          THEN
-            f^.TrueExit := GetConstStringNullTerminated(OperandTok(pi), OperandT(pi))
+            (* this is a Modula-2 string which must be nul terminated.  *)
+            f^.TrueExit := MakeConstStringM2nul (OperandTok (pi), OperandT (pi))
          END ;
          t := MakeTemporary (OperandTok (pi), RightValue) ;
          UnboundedType := GetSType(GetParam(Proc, i)) ;

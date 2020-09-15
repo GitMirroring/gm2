@@ -56,6 +56,7 @@ EXPORT QUALIFIED NulSym,
                  MakeConstVar,
                  MakeConstLitString,
                  MakeConstString,
+                 MakeConstStringC, MakeConstStringCnul, MakeConstStringM2nul,
                  MakeType,
                  MakeHiddenType,
                  MakeVar,
@@ -130,6 +131,7 @@ EXPORT QUALIFIED NulSym,
                  GetAlignment, GetDefaultRecordFieldAlignment,
                  PutDeclaredPacked, IsDeclaredPacked, IsDeclaredPackedResolved,
                  GetPackedEquivalent, GetNonPackedEquivalent,
+                 GetConstStringM2, GetConstStringC, GetConstStringM2nul, GetConstStringCnul,
 
                  PutVar,
                  PutLeftValueFrontBackType,
@@ -140,10 +142,7 @@ EXPORT QUALIFIED NulSym,
                  GetVarWritten,
                  PutConst,
                  PutConstString,
-                 PutConstStringRequiresNul,
-                 IsConstStringRequiresNul,
-                 GetConstStringNullTerminated,
-                 PutCString, IsCString,
+
                  PutConstSet,
                  PutConstructor,
                  PutConstructorFrom,
@@ -152,6 +151,7 @@ EXPORT QUALIFIED NulSym,
                  GetVarient,
                  GCFieldVarient,
                  GetVarientTag,
+
                  PutVarientTag,
                  IsRecordFieldAVarientTag,
                  IsEmptyFieldVarient,
@@ -210,6 +210,7 @@ EXPORT QUALIFIED NulSym,
                  IsVar,
                  IsConst,
                  IsConstString,
+                 IsConstStringM2, IsConstStringC, IsConstStringM2nul, IsConstStringCnul,
                  IsConstLit,
                  IsConstSet,
                  IsConstructor,
@@ -1228,49 +1229,44 @@ PROCEDURE PutConst (Sym: CARDINAL; ConstType: CARDINAL) ;
 
 
 (*
-   PutConstString - places a string, String, into a constant symbol, Sym.
-                    Sym maybe a ConstString or a ConstVar. If the later is
+   PutConstString - places contents into a constant symbol, sym.
+                    sym maybe a ConstString or a ConstVar.  If the later is
                     true then the ConstVar is converted to a ConstString.
 *)
 
-PROCEDURE PutConstString (tok: CARDINAL; Sym: CARDINAL; String: Name) ;
+PROCEDURE PutConstString (tok: CARDINAL; sym: CARDINAL; contents: Name) ;
 
 
 (*
-   PutConstStringRequiresNul - records that this string needs to have a trailing nul.
+   GetConstStringM2 - returns the Modula-2 variant of a string
+                      (with no added nul terminator).
 *)
 
-PROCEDURE PutConstStringRequiresNul (sym: CARDINAL) ;
+PROCEDURE GetConstStringM2 (sym: CARDINAL) : CARDINAL ;
 
 
 (*
-   IsConstStringRequiresNul - returns the value of RequiresNul for a conststring.
+   GetConstStringC - returns the C variant of a string
+                     (with no added nul terminator).
 *)
 
-PROCEDURE IsConstStringRequiresNul (sym: CARDINAL) : BOOLEAN ;
+PROCEDURE GetConstStringC (sym: CARDINAL) : CARDINAL ;
 
 
 (*
-   GetConstStringNullTerminated - returns the symbol, sym, or another
-                                  ConstString which has the same contents
-                                  as sym, except it will have a trailing nul char.
+   GetConstStringM2nul - returns the Modula-2 variant of a string
+                         (with added nul terminator).
 *)
 
-PROCEDURE GetConstStringNullTerminated (tok: CARDINAL; sym: CARDINAL) : CARDINAL ;
+PROCEDURE GetConstStringM2nul (sym: CARDINAL) : CARDINAL ;
 
 
 (*
-   PutCString - sym, is to be declared as a C string.
+   GetConstStringCnul - returns the C variant of a string
+                        (with no added nul terminator).
 *)
 
-PROCEDURE PutCString (sym: CARDINAL) ;
-
-
-(*
-   IsCString - returns TRUE if, sym, is to be declared as a C string.
-*)
-
-PROCEDURE IsCString (sym: CARDINAL) : BOOLEAN ;
+PROCEDURE GetConstStringCnul (sym: CARDINAL) : CARDINAL ;
 
 
 (*
@@ -2658,7 +2654,74 @@ PROCEDURE IsConst (Sym: CARDINAL) : BOOLEAN ;
    IsConstString - returns true if Sym is a string.
 *)
 
-PROCEDURE IsConstString (Sym: CARDINAL) : BOOLEAN ;
+PROCEDURE IsConstString (sym: CARDINAL) : BOOLEAN ;
+
+
+(*
+   IsConstStringM2 - returns whether this conststring is an unaltered Modula-2 string.
+*)
+
+PROCEDURE IsConstStringM2 (sym: CARDINAL) : BOOLEAN ;
+
+
+(*
+   IsConstStringC - returns whether this conststring is a C style string
+                    which will have any escape translated.
+*)
+
+PROCEDURE IsConstStringC (sym: CARDINAL) : BOOLEAN ;
+
+
+(*
+   IsConstStringM2nul - returns whether this conststring is a Modula-2 string which
+                        contains a nul terminator.
+*)
+
+PROCEDURE IsConstStringM2nul (sym: CARDINAL) : BOOLEAN ;
+
+
+(*
+   IsConstStringCnul - returns whether this conststring is a C style string
+                       which will have any escape translated and also contains
+                       a nul terminator.
+*)
+
+PROCEDURE IsConstStringCnul (sym: CARDINAL) : BOOLEAN ;
+
+
+(*
+   IsConstStringNulTerminated - returns TRUE if the constant string, sym,
+                                should be created with a nul terminator.
+*)
+
+PROCEDURE IsConstStringNulTerminated (sym: CARDINAL) : BOOLEAN ;
+
+
+(*
+   MakeConstStringCnul - creates a constant string nul terminated string suitable for C.
+                         sym is a ConstString and a new symbol is returned
+                         with the escape sequences converted into characters.
+*)
+
+PROCEDURE MakeConstStringCnul (tok: CARDINAL; sym: CARDINAL) : CARDINAL ;
+
+
+(*
+   MakeConstStringM2nul - creates a constant string nul terminated string.
+                          sym is a ConstString and a new symbol is returned.
+*)
+
+PROCEDURE MakeConstStringM2nul (tok: CARDINAL; sym: CARDINAL) : CARDINAL ;
+
+
+(*
+   MakeConstStringC - creates a constant string suitable for C.
+                      sym is a Modula-2 ConstString and a new symbol is returned
+                      with the escape sequences converted into characters.
+                      It is not nul terminated.
+*)
+
+PROCEDURE MakeConstStringC (tok: CARDINAL; sym: CARDINAL) : CARDINAL ;
 
 
 (*

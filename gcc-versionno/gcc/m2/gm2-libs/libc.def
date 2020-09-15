@@ -66,6 +66,8 @@ TYPE
               dstflag : SHORTCARD ;
            END ;
 
+   exitP = PROCEDURE () : INTEGER ;
+
 
 (*
      ssize_t write (int d, void *buf, size_t nbytes)
@@ -434,7 +436,7 @@ PROCEDURE longjmp (env: ADDRESS; val: INTEGER) ;
    atexit - execute, proc, when the function exit is called.
 *)
 
-PROCEDURE atexit (proc: PROC) : INTEGER ;
+PROCEDURE atexit (proc: exitP) : INTEGER ;
 
 
 (*
