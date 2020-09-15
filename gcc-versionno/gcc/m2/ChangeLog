@@ -1,3 +1,29 @@
+2020-09-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* major changes to ensure that four kinds of strings are
+        produced and remain separate.
+	* gcc/m2/Make-lang.in:  (m2/mc/decl.o) added debugging clause.
+	* gcc/m2/gm2-compiler/M2GCCDeclare.mod:  use IsConstStringM2nul
+        and IsConstStringCnul.
+	* gcc/m2/gm2-compiler/M2Quads.mod:  (ConvertStringToC) removed.
+        (ManipulateParameters) use MakeConstStringCnul and
+        MakeConstStringM2nul.
+	* gcc/m2/gm2-compiler/P2SymBuild.mod:  tidied up formatting.
+	* gcc/m2/gm2-compiler/SymbolTable.def:  export
+        MakeConstStringC, MakeConstStringCnul, MakeConstStringM2nul,
+        IsConstStringM2, IsConstStringC, IsConstStringM2nul, IsConstStringCnul,
+        GetConstStringM2, GetConstStringC, GetConstStringM2nul,
+	GetConstStringCnul.
+	* gcc/m2/gm2-compiler/SymbolTable.mod:  implemented
+        MakeConstStringC, MakeConstStringCnul, MakeConstStringM2nul,
+        IsConstStringM2, IsConstStringC, IsConstStringM2nul, IsConstStringCnul,
+	GetConstStringM2, GetConstStringC, GetConstStringM2nul, GetConstStringCnul.
+	* gcc/m2/gm2-libs/libc.def:  (atexit) corrected prototype to use procedure
+	type which returns an int and no arguments.
+	* gcc/m2/mc-boot/GFIO.c:  rebuilt.
+	* gcc/m2/mc-boot/Gdecl.c:  rebuilt.
+	* gcc/m2/mc-boot/Glibc.h:  rebuilt.
+
 2020-09-13       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2-compiler/M2StackAddress.mod:  changed tail to prev.
