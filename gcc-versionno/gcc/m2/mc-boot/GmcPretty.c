@@ -252,6 +252,8 @@ mcPretty_pretty mcPretty_dupPretty (mcPretty_pretty p)
 
 void mcPretty_killPretty (mcPretty_pretty *p)
 {
+  (*p) = NULL;
+  return;
   Storage_DEALLOCATE ((void **) &(*p), sizeof (_T1));
   (*p) = NULL;
 }

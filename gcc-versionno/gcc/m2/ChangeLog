@@ -2,6 +2,7 @@
 
 	* m2/gm2-libs/SysStorage.mod:  (enableDeallocation = TRUE),
 	(enableZero = FALSE), (enableTrace = FALSE).
+	* m2/mc-boot:  (regenerated).
 
 2020-09-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

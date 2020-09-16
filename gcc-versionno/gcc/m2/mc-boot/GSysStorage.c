@@ -46,19 +46,16 @@ see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 
 #   include "Glibc.h"
 #   include "GDebug.h"
+#   include "GSYSTEM.h"
 
-void SysStorage_ALLOCATE (void * *a, unsigned int Size);
-void SysStorage_DEALLOCATE (void * *a, unsigned int Size);
-
-/*
-   REALLOCATE - attempts to reallocate storage. The address,
-                a, should either be NIL in which case ALLOCATE
-                is called, or alternatively it should have already
-                been initialized by ALLOCATE. The allocated storage
-                is resized accordingly.
-*/
-
-void SysStorage_REALLOCATE (void * *a, unsigned int Size);
+#   define enableDeallocation TRUE
+#   define enableZero FALSE
+#   define enableTrace FALSE
+static unsigned int callno;
+static unsigned int zero;
+static unsigned int trace;
+void SysStorage_ALLOCATE (void * *a, unsigned int size);
+void SysStorage_DEALLOCATE (void * *a, unsigned int size);
 
 /*
    REALLOCATE - attempts to reallocate storage. The address,
@@ -68,26 +65,67 @@ void SysStorage_REALLOCATE (void * *a, unsigned int Size);
                 is resized accordingly.
 */
 
-unsigned int SysStorage_Available (unsigned int Size);
+void SysStorage_REALLOCATE (void * *a, unsigned int size);
 
 /*
-   Init -
+   REALLOCATE - attempts to reallocate storage. The address,
+                a, should either be NIL in which case ALLOCATE
+                is called, or alternatively it should have already
+                been initialized by ALLOCATE. The allocated storage
+                is resized accordingly.
+*/
+
+unsigned int SysStorage_Available (unsigned int size);
+
+/*
+   Init - initializes the heap.  This does nothing on a GNU/Linux system.
+          But it remains here since it might be used in an embedded system.
 */
 
 void SysStorage_Init (void);
 
-void SysStorage_ALLOCATE (void * *a, unsigned int Size)
+void SysStorage_ALLOCATE (void * *a, unsigned int size)
 {
-  (*a) = libc_malloc ((size_t) Size);
+  (*a) = libc_malloc ((size_t) size);
   if ((*a) == NULL)
     {
-      Debug_Halt ((char *) "out of memory error", 19, 38, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/SysStorage.mod", 49);
+      Debug_Halt ((char *) "out of memory error", 19, 50, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/SysStorage.mod", 49);
+    }
+  if (enableTrace && trace)
+    {
+      libc_printf ((char *) "<DEBUG-CALL> %d SysStorage.ALLOCATE (0x%x, %d bytes)\\n", 54, callno, (*a), size);
+      libc_printf ((char *) "<MEM-ALLOC> %ld %d\\n", 20, (*a), size);
+      callno += 1;
     }
 }
 
-void SysStorage_DEALLOCATE (void * *a, unsigned int Size)
+void SysStorage_DEALLOCATE (void * *a, unsigned int size)
 {
-  libc_free ((*a));
+  if (enableTrace && trace)
+    {
+      libc_printf ((char *) "<DEBUG-CALL> %d SysStorage.DEALLOCATE (0x%x, %d bytes)\\n", 56, callno, (*a), size);
+      callno += 1;
+    }
+  if (enableZero && zero)
+    {
+      if (enableTrace && trace)
+        {
+          libc_printf ((char *) "  memset (0x%x, 0, %d bytes)\\n", 30, (*a), size);
+        }
+      if ((libc_memset ((*a), 0, (size_t) size)) != (*a))
+        {
+          Debug_Halt ((char *) "memset should have returned the first parameter", 47, 76, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/SysStorage.mod", 49);
+        }
+    }
+  if (enableDeallocation)
+    {
+      if (enableTrace && trace)
+        {
+          libc_printf ((char *) "  free (0x%x)   %d bytes\\n", 26, (*a), size);
+          libc_printf ((char *) "<MEM-FREE> %ld %d\\n", 19, (*a), size);
+        }
+      libc_free ((*a));
+    }
   (*a) = NULL;
 }
 
@@ -100,18 +138,33 @@ void SysStorage_DEALLOCATE (void * *a, unsigned int Size)
                 is resized accordingly.
 */
 
-void SysStorage_REALLOCATE (void * *a, unsigned int Size)
+void SysStorage_REALLOCATE (void * *a, unsigned int size)
 {
   if ((*a) == NULL)
     {
-      SysStorage_ALLOCATE (a, Size);
+      SysStorage_ALLOCATE (a, size);
     }
   else
     {
-      (*a) = libc_realloc ((*a), (size_t) Size);
+      if (enableTrace && trace)
+        {
+          libc_printf ((char *) "<DEBUG-CALL> %d SysStorage.REALLOCATE (0x%x, %d bytes)\\n", 56, callno, (*a), size);
+          callno += 1;
+        }
+      if (enableTrace && trace)
+        {
+          libc_printf ((char *) "  realloc (0x%x, %d bytes)  ->  ", 32, (*a), size);
+          libc_printf ((char *) "<MEM-FREE> %ld %d\\n", 19, (*a), size);
+        }
+      (*a) = libc_realloc ((*a), (size_t) size);
       if ((*a) == NULL)
         {
-          Debug_Halt ((char *) "out of memory error", 19, 67, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/SysStorage.mod", 49);
+          Debug_Halt ((char *) "out of memory error", 19, 119, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/SysStorage.mod", 49);
+        }
+      if (enableTrace && trace)
+        {
+          libc_printf ((char *) "<MEM-ALLOC> %ld %d\\n", 20, (*a), size);
+          libc_printf ((char *) "  0x%x  %d bytes\\n", 18, (*a), size);
         }
     }
 }
@@ -125,17 +178,30 @@ void SysStorage_REALLOCATE (void * *a, unsigned int Size)
                 is resized accordingly.
 */
 
-unsigned int SysStorage_Available (unsigned int Size)
+unsigned int SysStorage_Available (unsigned int size)
 {
   void * a;
 
-  a = libc_malloc ((size_t) Size);
+  if (enableTrace && trace)
+    {
+      libc_printf ((char *) "<DEBUG-CALL> %d SysStorage.Available (%d bytes)\\n", 49, callno, size);
+      callno += 1;
+    }
+  a = libc_malloc ((size_t) size);
   if (a == NULL)
     {
+      if (enableTrace && trace)
+        {
+          libc_printf ((char *) "   no\\n", 7, size);
+        }
       return FALSE;
     }
   else
     {
+      if (enableTrace && trace)
+        {
+          libc_printf ((char *) "   yes\\n", 8, size);
+        }
       libc_free (a);
       return TRUE;
     }
@@ -145,7 +211,8 @@ unsigned int SysStorage_Available (unsigned int Size)
 
 
 /*
-   Init -
+   Init - initializes the heap.  This does nothing on a GNU/Linux system.
+          But it remains here since it might be used in an embedded system.
 */
 
 void SysStorage_Init (void)
@@ -154,6 +221,23 @@ void SysStorage_Init (void)
 
 void _M2_SysStorage_init (__attribute__((unused)) int argc, __attribute__((unused)) char *argv[])
 {
+  callno = 0;
+  if (enableTrace)
+    {
+      trace = (libc_getenv ("M2DEBUG_SYSSTORAGE_trace")) != NULL;
+    }
+  else
+    {
+      trace = FALSE;
+    }
+  if (enableZero)
+    {
+      zero = (libc_getenv ("M2DEBUG_SYSSTORAGE_zero")) != NULL;
+    }
+  else
+    {
+      zero = FALSE;
+    }
 }
 
 void _M2_SysStorage_finish (__attribute__((unused)) int argc, __attribute__((unused)) char *argv[])
