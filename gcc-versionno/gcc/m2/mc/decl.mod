@@ -4225,6 +4225,7 @@ BEGIN
    assert (n # NIL) ;
    CASE n^.kind OF
 
+   length,
    re,
    im,
    deref,
@@ -4315,6 +4316,7 @@ BEGIN
          ord,
          float,
          trunc,
+         length,
          constexp,
          not,
          neg,
@@ -5329,6 +5331,7 @@ BEGIN
       tsize,
       throw           :  RETURN systemN |
       unreachable,
+      cmplx, re, im,
       min,
       max             :  RETURN NIL |
       vardecl         :  RETURN vardeclF.scope |
@@ -5655,7 +5658,9 @@ BEGIN
       proc            :  RETURN FALSE |
       setvalue        :  RETURN FALSE |
       address         :  RETURN TRUE |
-      procedure       :  RETURN FALSE
+      procedure       :  RETURN FALSE |
+      length,
+      cmplx, re, im   :  RETURN TRUE
 
       END
    END ;
@@ -10545,6 +10550,44 @@ END doHalt ;
 
 
 (*
+   doCreal - emit the appropriate creal function.
+*)
+
+PROCEDURE doCreal (p: pretty; t: node) ;
+BEGIN
+   CASE t^.kind OF
+
+   complex     :  keyc.useComplex ;
+                  outText (p, "creal") |
+   longcomplex :  keyc.useComplex ;
+                  outText (p, "creall") |
+   shortcomplex:  keyc.useComplex ;
+                  outText (p, "crealf")
+
+   END
+END doCreal ;
+
+
+(*
+   doCimag - emit the appropriate cimag function.
+*)
+
+PROCEDURE doCimag (p: pretty; t: node) ;
+BEGIN
+   CASE t^.kind OF
+
+   complex     :  keyc.useComplex ;
+                  outText (p, "cimag") |
+   longcomplex :  keyc.useComplex ;
+                  outText (p, "cimagl") |
+   shortcomplex:  keyc.useComplex ;
+                  outText (p, "cimagf")
+
+   END
+END doCimag ;
+
+
+(*
    doReC -
 *)
 
@@ -10559,13 +10602,7 @@ BEGIN
    ELSE
       HALT
    END ;
-   IF t = realN
-   THEN
-      keyc.useComplex ;
-      outText (p, "creal")
-   ELSE
-      HALT
-   END ;
+   doCreal (p, t) ;
    setNeedSpace (p) ;
    outText (p, '(') ;
    doExprC (p, n^.unaryF.arg) ;
@@ -10588,13 +10625,7 @@ BEGIN
    ELSE
       HALT
    END ;
-   IF t = realN
-   THEN
-      keyc.useComplex ;
-      outText (p, "cimag")
-   ELSE
-      HALT
-   END ;
+   doCimag (p, t) ;
    setNeedSpace (p) ;
    outText (p, '(') ;
    doExprC (p, n^.unaryF.arg) ;
@@ -12457,6 +12488,20 @@ END tryCompleteFromPartial ;
 
 
 (*
+   visitIntrinsicFunction -
+*)
+
+PROCEDURE visitIntrinsicFunction (v: alist; n: node; p: nodeProcedure) ;
+BEGIN
+   assert (isIntrinsicFunction (n)) ;
+   WITH n^.unaryF DO
+      visitNode (v, arg, p) ;
+      visitNode (v, resultType, p)
+   END
+END visitIntrinsicFunction ;
+
+
+(*
    visitUnary -
 *)
 
@@ -13124,13 +13169,13 @@ BEGIN
    exit            :  visitExit (v, n, p) |
    return          :  visitReturn (v, n, p) |
    stmtseq         :  visitStmtSeq (v, n, p) |
-   comment         : |
+   comment         :  |
+   length          :  visitIntrinsicFunction (v, n, p) |
    unreachable,
    throw,
    halt,
    new,
    dispose,
-   length,
    inc,
    dec,
    incl,
@@ -16080,6 +16125,7 @@ BEGIN
    return,
    stmtseq,
    comment         : HALT |  (* should not be duplicating code.  *)
+   length          : HALT |  (* length should have been converted into unary.  *)
    (* base constants.  *)
    nil,
    true,

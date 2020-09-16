@@ -5179,6 +5179,18 @@ static unsigned int isIntrinsic (decl_node n);
 static void doHalt (mcPretty_pretty p, decl_node n);
 
 /*
+   doCreal - emit the appropriate creal function.
+*/
+
+static void doCreal (mcPretty_pretty p, decl_node t);
+
+/*
+   doCimag - emit the appropriate cimag function.
+*/
+
+static void doCimag (mcPretty_pretty p, decl_node t);
+
+/*
    doReC -
 */
 
@@ -5656,6 +5668,12 @@ static unsigned int tryComplete (decl_node n, nodeProcedure c, nodeProcedure t, 
 */
 
 static unsigned int tryCompleteFromPartial (decl_node n, nodeProcedure t);
+
+/*
+   visitIntrinsicFunction -
+*/
+
+static void visitIntrinsicFunction (alists_alist v, decl_node n, nodeProcedure p);
 
 /*
    visitUnary -
@@ -8110,6 +8128,7 @@ static unsigned int isUnary (decl_node n)
   mcDebug_assert (n != NULL);
   switch (n->kind)
     {
+      case length:
       case re:
       case im:
       case deref:
@@ -8213,6 +8232,7 @@ static decl_node makeUnary (nodeT k, decl_node e, decl_node res)
           case ord:
           case float_:
           case trunc:
+          case length:
           case constexp:
           case not_:
           case neg:
@@ -9434,6 +9454,13 @@ static unsigned int needsParen (decl_node n)
 
       case procedure:
         return FALSE;
+        break;
+
+      case length:
+      case cmplx:
+      case re:
+      case im:
+        return TRUE;
         break;
 
 
@@ -15569,6 +15596,68 @@ static void doHalt (mcPretty_pretty p, decl_node n)
 
 
 /*
+   doCreal - emit the appropriate creal function.
+*/
+
+static void doCreal (mcPretty_pretty p, decl_node t)
+{
+  switch (t->kind)
+    {
+      case complex:
+        keyc_useComplex ();
+        outText (p, (char *) "creal", 5);
+        break;
+
+      case longcomplex:
+        keyc_useComplex ();
+        outText (p, (char *) "creall", 6);
+        break;
+
+      case shortcomplex:
+        keyc_useComplex ();
+        outText (p, (char *) "crealf", 6);
+        break;
+
+
+      default:
+        CaseException ("../../gm2-floppsie/gcc/m2/mc/decl.def", 20, 1);
+        __builtin_unreachable ();
+    }
+}
+
+
+/*
+   doCimag - emit the appropriate cimag function.
+*/
+
+static void doCimag (mcPretty_pretty p, decl_node t)
+{
+  switch (t->kind)
+    {
+      case complex:
+        keyc_useComplex ();
+        outText (p, (char *) "cimag", 5);
+        break;
+
+      case longcomplex:
+        keyc_useComplex ();
+        outText (p, (char *) "cimagl", 6);
+        break;
+
+      case shortcomplex:
+        keyc_useComplex ();
+        outText (p, (char *) "cimagf", 6);
+        break;
+
+
+      default:
+        CaseException ("../../gm2-floppsie/gcc/m2/mc/decl.def", 20, 1);
+        __builtin_unreachable ();
+    }
+}
+
+
+/*
    doReC -
 */
 
@@ -15586,16 +15675,7 @@ static void doReC (mcPretty_pretty p, decl_node n)
       M2RTS_HALT (-1);
       __builtin_unreachable ();
     }
-  if (t == realN)
-    {
-      keyc_useComplex ();
-      outText (p, (char *) "creal", 5);
-    }
-  else
-    {
-      M2RTS_HALT (-1);
-      __builtin_unreachable ();
-    }
+  doCreal (p, t);
   mcPretty_setNeedSpace (p);
   outText (p, (char *) "(", 1);
   doExprC (p, n->unaryF.arg);
@@ -15621,16 +15701,7 @@ static void doImC (mcPretty_pretty p, decl_node n)
       M2RTS_HALT (-1);
       __builtin_unreachable ();
     }
-  if (t == realN)
-    {
-      keyc_useComplex ();
-      outText (p, (char *) "cimag", 5);
-    }
-  else
-    {
-      M2RTS_HALT (-1);
-      __builtin_unreachable ();
-    }
+  doCimag (p, t);
   mcPretty_setNeedSpace (p);
   outText (p, (char *) "(", 1);
   doExprC (p, n->unaryF.arg);
@@ -17825,6 +17896,18 @@ static unsigned int tryCompleteFromPartial (decl_node n, nodeProcedure t)
 
 
 /*
+   visitIntrinsicFunction -
+*/
+
+static void visitIntrinsicFunction (alists_alist v, decl_node n, nodeProcedure p)
+{
+  mcDebug_assert (isIntrinsicFunction (n));
+  visitNode (v, n->unaryF.arg, p);
+  visitNode (v, n->unaryF.resultType, p);
+}
+
+
+/*
    visitUnary -
 */
 
@@ -18503,12 +18586,15 @@ static void visitDependants (alists_alist v, decl_node n, nodeProcedure p)
       case comment:
         break;
 
+      case length:
+        visitIntrinsicFunction (v, n, p);
+        break;
+
       case unreachable:
       case throw:
       case halt:
       case new:
       case dispose:
-      case length:
       case inc:
       case dec:
       case incl:
@@ -21266,6 +21352,11 @@ static decl_node doDupExpr (decl_node n)
         __builtin_unreachable ();
         break;
 
+      case length:
+        M2RTS_HALT (-1);  /* length should have been converted into unary.  */
+        __builtin_unreachable ();
+        break;
+
       case nil:
       case true:
       case false:
@@ -22822,6 +22913,9 @@ decl_node decl_getScope (decl_node n)
         break;
 
       case unreachable:
+      case cmplx:
+      case re:
+      case im:
       case min:
       case max:
         return NULL;

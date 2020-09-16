@@ -1,3 +1,10 @@
+2020-09-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/mc:  copied from master branch.
+	* m2/mc/decl.mod: length treated as a unary operator.
+	* m2/mc/mcPretty.mod:  (killPretty) deallocate memory.
+	* m2/mc-boot:  (regenerated).
+
 2020-09-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* major changes to ensure that four kinds of strings are

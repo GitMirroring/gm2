@@ -52,14 +52,14 @@ extern "C" {
               NIL is returned in, a, if ALLOCATE fails.
 */
 
-EXTERN void SysStorage_ALLOCATE (void * *a, unsigned int Size);
+EXTERN void SysStorage_ALLOCATE (void * *a, unsigned int size);
 
 /*
-   DEALLOCATE - return, Size, bytes to the heap.
+   DEALLOCATE - return, size, bytes to the heap.
                 The variable, a, is set to NIL.
 */
 
-EXTERN void SysStorage_DEALLOCATE (void * *a, unsigned int Size);
+EXTERN void SysStorage_DEALLOCATE (void * *a, unsigned int size);
 
 /*
    REALLOCATE - attempts to reallocate storage. The address,
@@ -69,16 +69,19 @@ EXTERN void SysStorage_DEALLOCATE (void * *a, unsigned int Size);
                 is resized accordingly.
 */
 
-EXTERN void SysStorage_REALLOCATE (void * *a, unsigned int Size);
+EXTERN void SysStorage_REALLOCATE (void * *a, unsigned int size);
 
 /*
-   Available - returns TRUE if, Size, bytes can be allocated.
+   Available - returns TRUE if, size, bytes can be allocated.
 */
 
-EXTERN unsigned int SysStorage_Available (unsigned int Size);
+EXTERN unsigned int SysStorage_Available (unsigned int size);
 
 /*
    Init - initializes the heap.
+          This does nothing on a GNU/Linux system.
+          But it remains here since it might be used in an
+          embedded system.
 */
 
 EXTERN void SysStorage_Init (void);
