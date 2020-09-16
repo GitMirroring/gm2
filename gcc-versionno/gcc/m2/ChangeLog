@@ -1,3 +1,8 @@
+2020-09-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-libs/SysStorage.mod:  (enableDeallocation = TRUE),
+	(enableZero = FALSE), (enableTrace = FALSE).
+
 2020-09-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* major changes to ensure that four kinds of strings are

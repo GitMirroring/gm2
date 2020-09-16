@@ -32,9 +32,9 @@ FROM SYSTEM IMPORT ADR ;
 
 
 CONST
-   enableDeallocation = FALSE ;
-   enableZero         =  TRUE ;
-   enableTrace        =  TRUE ;
+   enableDeallocation =  TRUE ;
+   enableZero         = FALSE ;
+   enableTrace        = FALSE ;
 
 VAR
    callno: CARDINAL ;
