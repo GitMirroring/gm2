@@ -1,3 +1,17 @@
+2020-09-23       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-compiler/M2Configure.def:  tidied up comments.
+	* m2/gm2-compiler/M2Quads.mod:  (BuildRealFuncProcCall) tidied up
+	indentation.  (MakeLengthConst) tidied up indentation.
+	(BuildMakeAdrFunction) generate sub expression virtual token, made
+	use of the token position for each parameter.
+	(BuildShiftFunction) generate sub expression virtual token, made
+	use of the token position for each parameter.
+	(BuildRotateFunction) generate sub expression virtual token, made
+	use of the token position for each parameter.
+	* m2/gm2.texi:  changed key and also use buster repository (rather
+	than stretch).
+
 2020-09-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-libs/SysStorage.mod:  (enableDeallocation = TRUE),

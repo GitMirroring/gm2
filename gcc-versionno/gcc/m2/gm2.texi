@@ -2959,25 +2959,27 @@ Contributing to GNU Modula-2}.
 The easiest way to obtain GNU Modula-2 is to install Debian GNU/Linux
 Bullseye and install the prebuilt packages.
 
-If you require Debian Stretch or Buster then you can use the following
-unofficial packages.
-You will need to add repository descriptions to
-your @file{/etc/apt/sources.list} file.
+The easiest way to obtain GNU Modula-2 is to install Debian GNU/Linux
+Bullseye and install the prebuilt packages.
+
+If you require Debian Buster then you can use the following unofficial
+packages.  You will need to add repository descriptions to your
+@file{/etc/apt/sources.list} file.
 
 @example
 #
 #  GNU Modula-2 repo
 #
 
-deb http://floppsie.comp.glam.ac.uk/debian/ stretch main
-deb-src http://floppsie.comp.glam.ac.uk/debian/ stretch main
+deb http://floppsie.comp.glam.ac.uk/debian/ buster main
+deb-src http://floppsie.comp.glam.ac.uk/debian/ buster main
 @end example
 
 Now in a command line terminal type:
 
 @example
-$ sudo gpg --keyserver pgp.mit.edu --recv-keys 41038A7635126B4A
-$ sudo gpg --export --armor 41038A7635126B4A | sudo apt-key add -
+$ sudo gpg --import keyserver.ubuntu.com 29109908987D24D5
+$ sudo gpg --export --armor 29109908987D24D5 | sudo apt-key add -
 $ sudo apt update
 $ sudo apt install gm2-doc gm2
 @end example
@@ -2988,10 +2990,10 @@ As a normal user you can obtain the source code via:
 $ apt-get source gm2
 @end example
 
-@footnote{
-Packages are also built under buster (just replace stretch with buster
-in your @file{/etc/apt/sources.list} file).
-}
+@c @footnote{
+@c Packages are also built under buster (just replace stretch with buster
+@c in your @file{/etc/apt/sources.list} file).
+@c }
 
 @node Development, Building, Debian, Top
 @section How to get source code using git

@@ -4578,7 +4578,7 @@ BEGIN
       GenQuadO (resulttok, FunctValueOp, ReturnVar, NulSym, Proc, TRUE) ;
       IF NOT ForcedFunc
       THEN
-         PushTFtok (ReturnVar, GetSType(Proc), resulttok)
+         PushTFtok (ReturnVar, GetSType (Proc), resulttok)
       END
    END
 END BuildRealFuncProcCall ;
@@ -7529,10 +7529,10 @@ VAR
    s: String ;
    c: CARDINAL ;
 BEGIN
-   l := GetStringLength(sym) ;
-   s := Sprintf1(Mark(InitString("%d")), l) ;
-   c := MakeConstLit(makekey(string(s)), Cardinal) ;
-   s := KillString(s) ;
+   l := GetStringLength (sym) ;
+   s := Sprintf1 (Mark (InitString("%d")), l) ;
+   c := MakeConstLit (makekey (string (s)), Cardinal) ;
+   s := KillString (s) ;
    RETURN c
 END MakeLengthConst ;
 
@@ -8056,58 +8056,62 @@ END BuildIntFunction ;
 
 PROCEDURE BuildMakeAdrFunction ;
 VAR
-   tok           : CARDINAL ;
+   starttok,
+   endtok,
+   resulttok     : CARDINAL ;
    AreConst      : BOOLEAN ;
    i, pi,
    NoOfParameters: CARDINAL ;
    ReturnVar     : CARDINAL ;
 BEGIN
-   PopT(NoOfParameters) ;
+   PopT (NoOfParameters) ;
    IF NoOfParameters>0
    THEN
-      tok := GetTokenNo () ;
-      GenQuad(ParamOp, 0, MakeAdr, MakeAdr) ;
+      starttok := OperandTok (NoOfParameters + 1) ;  (* ADR token.  *)
+      endtok := OperandTok (1) ;  (* last parameter.  *)
+      GenQuad (ParamOp, 0, MakeAdr, MakeAdr) ;
       IF PushParametersLeftToRight
       THEN
          i := NoOfParameters ;
          (* stack index referencing stacked parameter, i *)
          pi := 1 ;
-         WHILE i>0 DO
-            GenQuad(ParamOp, i, MakeAdr, OperandT(pi)) ;
-            DEC(i) ;
-            INC(pi)
+         WHILE i > 0 DO
+            GenQuadO (OperandTok (pi), ParamOp, i, MakeAdr, OperandT (pi), TRUE) ;
+            DEC (i) ;
+            INC (pi)
          END
       ELSE
          i := 1 ;
          (* stack index referencing stacked parameter, i *)
          pi := NoOfParameters ;
-         WHILE i<=NoOfParameters DO
-            GenQuad(ParamOp, i, MakeAdr, OperandT(pi)) ;
-            INC(i) ;
-            DEC(pi)
+         WHILE i <= NoOfParameters DO
+            GenQuadO (OperandTok (pi), ParamOp, i, MakeAdr, OperandT (pi), TRUE) ;
+            INC (i) ;
+            DEC (pi)
          END
       END ;
       AreConst := TRUE ;
       i := 1 ;
-      WHILE i<=NoOfParameters DO
-         IF IsVar(OperandT(i))
+      WHILE i <= NoOfParameters DO
+         IF IsVar (OperandT (i))
          THEN
             AreConst := FALSE ;
-         ELSIF NOT IsConst(OperandT(i))
+         ELSIF NOT IsConst (OperandT (i))
          THEN
             MetaError1 ('problem in the {%E1N} argument for {%EkMAKEADR}, all arguments to {%EkMAKEADR} must be either variables or constants', i)
          END ;
-         INC(i)
+         INC (i)
       END ;
       (* ReturnVar - will have the type of the procedure *)
-      ReturnVar := MakeTemporary (tok, AreConstant(AreConst)) ;
-      PutVar(ReturnVar, GetSType(MakeAdr)) ;
-      GenQuad(FunctValueOp, ReturnVar, NulSym, MakeAdr) ;
-      PopN(NoOfParameters+1) ;
-      PushTF(ReturnVar, GetSType(MakeAdr))
+      resulttok := MakeVirtualTok (starttok, starttok, endtok) ;
+      ReturnVar := MakeTemporary (resulttok, AreConstant(AreConst)) ;
+      PutVar (ReturnVar, GetSType(MakeAdr)) ;
+      GenQuadO (resulttok, FunctValueOp, ReturnVar, NulSym, MakeAdr, TRUE) ;
+      PopN (NoOfParameters+1) ;
+      PushTFtok (ReturnVar, GetSType (MakeAdr), resulttok)
    ELSE
       MetaError1 ('the pseudo procedure {%EkMAKEADR} requires at least one parameter, seen {%E1n}', NoOfParameters) ;
-      PopN(1)
+      PopN (1)
    END
 END BuildMakeAdrFunction ;
 
@@ -8143,31 +8147,36 @@ END BuildMakeAdrFunction ;
 
 PROCEDURE BuildShiftFunction ;
 VAR
+   vartok,
+   exptok,
    tok       : CARDINAL ;
-   ReturnVar,
+   r,
+   procSym,
+   returnVar,
    NoOfParam,
-   OperandSym,
-   TempSym,
-   VarSym    : CARDINAL ;
+   derefExp,
+   Exp,
+   varSet    : CARDINAL ;
 BEGIN
    PopT(NoOfParam) ;
    IF NoOfParam=2
    THEN
-      VarSym := OperandT (2) ;
-      OperandSym := OperandT (1) ;
-      tok := OperandTok (2) ;
-      PopN (NoOfParam + 1) ;
-      IF (GetSType(VarSym)#NulSym) AND IsSet(GetDType(VarSym))
+      PopTrwtok (Exp, r, exptok) ;
+      MarkAsRead (r) ;
+      PopTtok (varSet, vartok) ;
+      PopTtok (procSym, tok) ;
+      IF (GetSType (varSet) # NulSym) AND IsSet (GetDType (varSet))
       THEN
-         TempSym := DereferenceLValue (tok, OperandSym) ;
-         BuildRange (InitShiftCheck (VarSym, TempSym)) ;
-         ReturnVar := MakeTemporary (tok, RightValue) ;
-         PutVar (ReturnVar, GetSType (VarSym)) ;
-         GenQuad (LogicalShiftOp, ReturnVar, VarSym, TempSym) ;
-         PushTFtok (ReturnVar, GetSType(VarSym), tok)
+         tok := MakeVirtualTok (tok, exptok, vartok) ;
+         derefExp := DereferenceLValue (exptok, Exp) ;
+         BuildRange (InitShiftCheck (varSet, derefExp)) ;
+         returnVar := MakeTemporary (tok, RightValue) ;
+         PutVar (returnVar, GetSType (varSet)) ;
+         GenQuad (LogicalShiftOp, returnVar, varSet, derefExp) ;
+         PushTFtok (returnVar, GetSType (varSet), tok)
       ELSE
          MetaError1 ('SYSTEM procedure {%E1kSHIFT} expects a constant or variable which has a type of SET as its first parameter, seen {%E1ad}',
-                     VarSym) ;
+                     varSet) ;
          PushTF (MakeConstLit (MakeKey ('0'), Cardinal), Cardinal)
       END
    ELSE
@@ -8209,28 +8218,33 @@ END BuildShiftFunction ;
 
 PROCEDURE BuildRotateFunction ;
 VAR
+   vartok,
+   exptok,
    tok       : CARDINAL ;
-   ReturnVar,
+   r,
+   procSym,
+   returnVar,
    NoOfParam,
-   TempSym,
-   OperandSym,
-   VarSym    : CARDINAL ;
+   derefExp,
+   Exp,
+   varSet    : CARDINAL ;
 BEGIN
    PopT(NoOfParam) ;
    IF NoOfParam=2
    THEN
-      VarSym := OperandT (2) ;
-      tok := OperandTok (2) ;
-      OperandSym := OperandT (1) ;
-      PopN (NoOfParam + 1) ;
-      IF (GetSType (VarSym) # NulSym) AND IsSet (GetDType (VarSym))
+      PopTrwtok (Exp, r, exptok) ;
+      MarkAsRead (r) ;
+      PopTtok (varSet, vartok) ;
+      PopTtok (procSym, tok) ;
+      IF (GetSType (varSet) # NulSym) AND IsSet (GetDType (varSet))
       THEN
-         TempSym := DereferenceLValue (tok, OperandSym) ;
-         BuildRange (InitRotateCheck (VarSym, TempSym)) ;
-         ReturnVar := MakeTemporary (tok, RightValue) ;
-         PutVar (ReturnVar, GetSType (VarSym)) ;
-         GenQuad (LogicalRotateOp, ReturnVar, VarSym, TempSym) ;
-         PushTFtok (ReturnVar, GetSType (VarSym), tok)
+         tok := MakeVirtualTok (tok, exptok, vartok) ;
+         derefExp := DereferenceLValue (exptok, Exp) ;
+         BuildRange (InitRotateCheck (varSet, derefExp)) ;
+         returnVar := MakeTemporary (tok, RightValue) ;
+         PutVar (returnVar, GetSType (varSet)) ;
+         GenQuad (LogicalRotateOp, returnVar, varSet, derefExp) ;
+         PushTFtok (returnVar, GetSType (varSet), tok)
       ELSE
          WriteFormat0 ('SYSTEM procedure ROTATE expects a constant or variable which has a type of SET as its first parameter') ;
          PushTF (MakeConstLit (MakeKey('0'), Cardinal), Cardinal)
