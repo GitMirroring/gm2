@@ -9049,88 +9049,97 @@ END BuildCmplxFunction ;
 
 PROCEDURE BuildAdrFunction ;
 VAR
+   endtok,
+   combinedTok,
+   procTok,
    tok,
    t,
    UnboundedSym,
    Dim,
    Field,
-   NoOfParam,
-   ProcSym,
-   ReturnVar,
+   noOfParameters,
+   procSym,
+   returnVar,
    Type, rw    : CARDINAL ;
 BEGIN
    DisplayStack ;
-   PopT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+1) ;
-   tok := OperandTok(1) ;
-   IF NoOfParam#1
+   PopT (noOfParameters) ;
+   procSym := OperandT (noOfParameters + 1) ;
+   procTok := OperandTok (noOfParameters + 1) ;  (* token of procedure ADR.  *)
+   endtok := OperandTok (1) ;  (* last parameter.  *)
+   combinedTok := MakeVirtualTok (endtok, procTok, endtok) ;
+   IF noOfParameters # 1
    THEN
-      WriteFormat0('SYSTEM procedure ADR expects 1 parameter') ;
-      PopN(NoOfParam+1) ;    (* destroy the arguments and function *)
-      PushTF(Nil, Address)
-   ELSIF IsConstString(OperandT(1))
+      MetaErrorNT1 (combinedTok,
+                    'SYSTEM procedure ADR expects 1 parameter', procTok) ;
+      PopN (noOfParameters + 1) ;    (* destroy the arguments and function *)
+      PushTF (Nil, Address)
+   ELSIF IsConstString (OperandT (1))
    THEN
-      ReturnVar := MakeLeftValue(tok, OperandT(1), RightValue, GetSType(ProcSym)) ;
-      PopN(NoOfParam+1) ;    (* destroy the arguments and function *)
-      PushTF(ReturnVar, GetSType(ReturnVar))
+      returnVar := MakeLeftValue (combinedTok, OperandT (1), RightValue,
+                                  GetSType (procSym)) ;
+      PopN (noOfParameters + 1) ;    (* destroy the arguments and function *)
+      PushTFtok (returnVar, GetSType (returnVar), combinedTok)
    ELSIF (NOT IsVar(OperandT(1))) AND (NOT IsProcedure(OperandT(1)))
    THEN
-      WriteFormat0('SYSTEM procedure ADR expects a variable, procedure or a constant string as its parameter') ;
-      PopN(NoOfParam+1) ;    (* destroy the arguments and function *)
-      PushTF(Nil, Address)
-   ELSIF IsProcedure(OperandT(1))
+      MetaErrorNT1 (combinedTok,
+                    'SYSTEM procedure ADR expects a variable, procedure or a constant string as its parameter', procTok) ;
+      PopN (noOfParameters + 1) ;    (* destroy the arguments and function *)
+      PushTFtok (Nil, Address, combinedTok)
+   ELSIF IsProcedure (OperandT (1))
    THEN
-      ReturnVar := MakeLeftValue(tok, OperandT(1), RightValue, GetSType(ProcSym)) ;
-      PopN(NoOfParam+1) ;    (* destroy the arguments and function *)
-      PushTF(ReturnVar, GetSType(ReturnVar))
+      returnVar := MakeLeftValue (combinedTok, OperandT (1), RightValue,
+                                  GetSType (procSym)) ;
+      PopN (noOfParameters + 1) ;    (* destroy the arguments and function *)
+      PushTFtok (returnVar, GetSType (returnVar), combinedTok)
    ELSE
-      Type := GetSType(OperandT(1)) ;
+      Type := GetSType (OperandT (1)) ;
       Dim := OperandD (1) ;
-      MarkArrayWritten(OperandT(1)) ;
-      MarkArrayWritten(OperandA(1)) ;
+      MarkArrayWritten (OperandT (1)) ;
+      MarkArrayWritten (OperandA (1)) ;
       (* if the operand is an unbounded which has not been indexed
          then we will lookup its address from the unbounded record.
          Otherwise we obtain the address of the operand.
       *)
-      IF IsUnbounded(Type) AND (Dim=0)
+      IF IsUnbounded (Type) AND (Dim = 0)
       THEN
          (* we will reference the address field of the unbounded structure *)
-         UnboundedSym := OperandT(1) ;
-         rw := OperandRW(1) ;
-         PushTFrw(UnboundedSym, GetSType(UnboundedSym), rw) ;
+         UnboundedSym := OperandT (1) ;
+         rw := OperandRW (1) ;
+         PushTFrw (UnboundedSym, GetSType(UnboundedSym), rw) ;
          Field := GetUnboundedAddressOffset(GetSType(UnboundedSym)) ;
-         PushTF(Field, GetSType(Field)) ;
-         PushT(1) ;
+         PushTF (Field, GetSType(Field)) ;
+         PushT (1) ;
          BuildDesignatorRecord ;
-         PopTrw(ReturnVar, rw) ;
-         IF GetMode(ReturnVar)=LeftValue
+         PopTrw (returnVar, rw) ;
+         IF GetMode (returnVar)=LeftValue
          THEN
-            t := MakeTemporary(tok, RightValue) ;
-            PutVar(t, GetSType(ProcSym)) ;
-            doIndrX(tok, t, ReturnVar) ;
-            ReturnVar := t
+            t := MakeTemporary (combinedTok, RightValue) ;
+            PutVar (t, GetSType (procSym)) ;
+            doIndrX (combinedTok, t, returnVar) ;
+            returnVar := t
          ELSE
-            (* we need to cast ReturnVar into ADDRESS *)
-            t := MakeTemporary(tok, RightValue) ;
-            PutVar(t, GetSType(ProcSym)) ;
-            GenQuad(ConvertOp, t, GetSType(ProcSym), ReturnVar) ;
-            ReturnVar := t
+            (* we need to cast returnVar into ADDRESS *)
+            t := MakeTemporary (combinedTok, RightValue) ;
+            PutVar (t, GetSType (procSym)) ;
+            GenQuad (ConvertOp, t, GetSType (procSym), returnVar) ;
+            returnVar := t
          END
       ELSE
-         ReturnVar := MakeTemporary(tok, RightValue) ;
-         PutVar(ReturnVar, GetSType(ProcSym)) ;
-         IF GetMode(OperandT(1))=LeftValue
+         returnVar := MakeTemporary (combinedTok, RightValue) ;
+         PutVar (returnVar, GetSType (procSym)) ;
+         IF GetMode (OperandT (1)) = LeftValue
          THEN
-            PutVar(ReturnVar, GetSType(ProcSym)) ;
-            GenQuad(ConvertOp, ReturnVar, GetSType(ProcSym), OperandT(1))
+            PutVar (returnVar, GetSType (procSym)) ;
+            GenQuad (ConvertOp, returnVar, GetSType (procSym), OperandT (1))
          ELSE
-            GenQuad(AddrOp, ReturnVar, NulSym, OperandT(1))
+            GenQuad (AddrOp, returnVar, NulSym, OperandT (1))
          END ;
-         rw := OperandMergeRW(1) ;
-         Assert(IsLegal(rw))
+         rw := OperandMergeRW (1) ;
+         Assert (IsLegal (rw))
       END ;
-      PopN(NoOfParam+1) ;    (* destroy the arguments and function *)
-      PushTFrw(ReturnVar, GetSType(ReturnVar), rw)
+      PopN (noOfParameters + 1) ;    (* destroy the arguments and function *)
+      PushTFrwtok (returnVar, GetSType (returnVar), rw, combinedTok)
    END
 END BuildAdrFunction ;
 
@@ -10111,8 +10120,8 @@ BEGIN
    END ;
    IF IsUnused(Field)
    THEN
-      MetaErrors1('record field {%1Dad} was declared as unused by a pragma',
-                  'record field {%1ad} is being used after being declared as unused by a pragma', Field)
+      MetaErrors1 ('record field {%1Dad} was declared as unused by a pragma',
+                   'record field {%1ad} is being used after being declared as unused by a pragma', Field)
    END ;
    Res := MakeComponentRef(MakeComponentRecord(tok,
                                                RightValue, Record), Field) ;

@@ -1,3 +1,8 @@
+2020-09-28       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-compiler/M2Quads.mod:  (BuildAdrFunction) use
+	MakeVirtualToken to convey the ADR expression as a subexpression.
+
 2020-09-23       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-compiler/M2Configure.def:  tidied up comments.
