@@ -1,3 +1,11 @@
+2020-09-29       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-compiler/M2Quads.mod:  (BuildLengthFunction) use
+	MakeVirtualToken to convey the LENGTH expression as a
+	subexpression.  (MakeConstLitTok) New procedure function.
+	(BuildHighFunction) use MakeVirtualToken to convey the LENGTH
+	expression as a	subexpression.
+
 2020-09-28       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-compiler/M2Quads.mod:  (BuildAdrFunction) use

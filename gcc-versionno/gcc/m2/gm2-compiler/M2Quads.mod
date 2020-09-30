@@ -1860,7 +1860,7 @@ BEGIN
          old := MakeTemporary (tok, RightValue) ;
          PutVar(old, GetProtection(tok)) ;
 
-         GenQuadO(tok, SavePriorityOp, old, scope, ProcSym, FALSE) ;
+         GenQuadO (tok, SavePriorityOp, old, scope, ProcSym, FALSE) ;
          PushWord(PriorityStack, old)
       END
    END
@@ -3621,6 +3621,21 @@ BEGIN
       PushTF(MakeConstLit(MakeKey('0'), type), type)
    END
 END PushZero ;
+
+
+(*
+   MakeConstLitTok - creates a const lit symbol at token location, tok, with, type.
+*)
+
+PROCEDURE MakeConstLitTok (tok: CARDINAL; name: Name; type: CARDINAL) : CARDINAL ;
+VAR
+   constLit: CARDINAL ;
+BEGIN
+   constLit := MakeTemporary (tok, ImmediateValue) ;
+   PutVar (constLit, type) ;
+   GenQuadO (tok, BecomesOp, constLit, NulSym, MakeConstLit (name, type), TRUE) ;
+   RETURN constLit
+END MakeConstLitTok ;
 
 
 (*
@@ -7367,19 +7382,23 @@ END BuildDifAdrFunction ;
 
 PROCEDURE BuildHighFunction ;
 VAR
-   tok      : CARDINAL ;
+   functok,
+   combinedtok,
+   paramtok   : CARDINAL ;
    ProcSym,
    Type,
    NoOfParam,
-   Param    : CARDINAL ;
+   Param      : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+1) ;
-   BuildSizeCheckEnd(ProcSym) ;   (* quadruple generation now on *)
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   ProcSym := OperandT (NoOfParam+1) ;
+   functok := OperandTok (NoOfParam + 1) ;
+   BuildSizeCheckEnd (ProcSym) ;   (* quadruple generation now on *)
+   IF NoOfParam = 1
    THEN
       Param := OperandT (1) ;
-      tok := OperandTok (1) ;
+      paramtok := OperandTok (1) ;
+      combinedtok := MakeVirtualTok (paramtok, functok, paramtok) ;
       Type := GetDType (Param) ;
       (* Restore stack to original form *)
       PushT (NoOfParam) ;
@@ -7389,14 +7408,14 @@ BEGIN
          MetaError1 ('base procedure {%EkHIGH} expects a variable or string constant as its parameter {%1d:rather than {%1d}} {%1asa}', Param)
       ELSIF IsUnbounded(Type)
       THEN
-         BuildHighFromUnbounded (tok)
+         BuildHighFromUnbounded (combinedtok)
       ELSE
-         BuildConstHighFromSym (tok)
+         BuildConstHighFromSym (combinedtok)
       END
    ELSE
       MetaError0 ('base procedure {%EkHIGH} requires one parameter') ;
       PopN (2) ;
-      PushTF (MakeConstLit(MakeKey('0'), Cardinal), Cardinal)
+      PushTF (MakeConstLit (MakeKey ('0'), Cardinal), Cardinal)
    END
 END BuildHighFunction ;
 
@@ -7558,64 +7577,68 @@ END MakeLengthConst ;
 
 PROCEDURE BuildLengthFunction ;
 VAR
-   tokno    : CARDINAL ;
+   combinedtok,
+   paramtok,
+   functok    : CARDINAL ;
    ProcSym,
    Type,
    NoOfParam,
    Param,
-   ReturnVar: CARDINAL ;
+   ReturnVar  : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   Param := OperandT(1) ;
-   tokno := OperandTok(NoOfParam+1) ;
+   PopT (NoOfParam) ;
+   Param := OperandT (1) ;
+   paramtok := OperandTok (1) ;
+   functok := OperandTok (NoOfParam + 1) ;
    (* Restore stack to origional form *)
-   PushT(NoOfParam) ;
-   Type  := GetSType(Param) ;  (* get the type from the symbol, not the stack *)
-   IF NoOfParam#1
+   PushT (NoOfParam) ;
+   Type := GetSType (Param) ;  (* get the type from the symbol, not the stack *)
+   IF NoOfParam # 1
    THEN
-      MetaError1 ('base procedure {%E1kLENGTH} expects 1 parameter, seen {%1En} parameters', NoOfParam)
+      MetaErrorT1 (functok, 'base procedure {%E1kLENGTH} expects 1 parameter, seen {%1En} parameters', NoOfParam)
    END ;
-   IF NoOfParam>=1
+   IF NoOfParam >= 1
    THEN
-      IF IsConst(Param) AND (GetSType(Param)=Char)
+      combinedtok := MakeVirtualTok (paramtok, functok, paramtok) ;
+      IF IsConst (Param) AND (GetSType (Param) = Char)
       THEN
-         PopT(NoOfParam) ;
-         PopN(NoOfParam+1) ;
-         ReturnVar := MakeConstLit(MakeKey('1'), Cardinal) ;
-         PushT(ReturnVar)
-      ELSIF IsConstString(Param)
+         PopT (NoOfParam) ;
+         PopN (NoOfParam + 1) ;
+         ReturnVar := MakeConstLitTok (combinedtok, MakeKey ('1'), Cardinal) ;
+         PushTtok (ReturnVar, combinedtok)
+      ELSIF IsConstString (Param)
       THEN
-         PopT(NoOfParam) ;
-         ReturnVar := MakeLengthConst(OperandT(1)) ;
-         PopN(NoOfParam+1) ;
-         PushT(ReturnVar)
+         PopT (NoOfParam) ;
+         ReturnVar := MakeLengthConst (OperandT (1)) ;
+         PopN (NoOfParam + 1) ;
+         PushTtok (ReturnVar, combinedtok)
       ELSE
-         ProcSym := GetQualidentImport(tokno, MakeKey('Length'), MakeKey('M2RTS')) ;
-         IF (ProcSym#NulSym) AND IsProcedure(ProcSym)
+         ProcSym := GetQualidentImport (functok, MakeKey ('Length'), MakeKey ('M2RTS')) ;
+         IF (ProcSym # NulSym) AND IsProcedure (ProcSym)
          THEN
-            PopT(NoOfParam) ;
-            IF IsConst(OperandT(1))
+            PopT (NoOfParam) ;
+            IF IsConst (OperandT (1))
             THEN
                (* we can fold this in M2GenGCC.  *)
-               ReturnVar := MakeTemporary(tokno, ImmediateValue) ;
-               PutVar(ReturnVar, Cardinal) ;
-               GenQuad(StandardFunctionOp, ReturnVar, ProcSym, OperandT(1)) ;
-               PopN(NoOfParam+1) ;
-               PushT(ReturnVar)
+               ReturnVar := MakeTemporary (combinedtok, ImmediateValue) ;
+               PutVar (ReturnVar, Cardinal) ;
+               GenQuad (StandardFunctionOp, ReturnVar, ProcSym, OperandT (1)) ;
+               PopN (NoOfParam + 1) ;
+               PushTtok (ReturnVar, combinedtok)
             ELSE
                (* no we must resolve this at runtime or in the GCC optimizer.  *)
-               PopTF(Param, Type);
-	       PopN(NoOfParam) ;
-	       PushT(ProcSym) ;
-               PushTF(Param, Type) ;
-	       PushT(NoOfParam) ;
+               PopTF (Param, Type);
+	       PopN (NoOfParam) ;
+	       PushTtok (ProcSym, functok) ;
+               PushTFtok (Param, Type, paramtok) ;
+	       PushT (NoOfParam) ;
 	       BuildRealFunctionCall
             END
          ELSE
-            PopT(NoOfParam) ;
-            PopN(NoOfParam+1) ;
-            PushT(MakeConstLit(MakeKey('0'), Cardinal)) ;
-            MetaError0 ('no procedure Length found for substitution to the standard function {%E1kLENGTH} which is required to calculate non constant string lengths')
+            PopT (NoOfParam) ;
+            PopN (NoOfParam + 1) ;
+            PushTtok (MakeConstLitTok (combinedtok, MakeKey ('0'), Cardinal), combinedtok) ;
+            MetaErrorT0 (functok, 'no procedure Length found for substitution to the standard function {%E1kLENGTH} which is required to calculate non constant string lengths')
          END
       END
    ELSE
