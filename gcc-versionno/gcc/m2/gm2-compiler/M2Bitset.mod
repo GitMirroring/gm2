@@ -55,23 +55,23 @@ VAR
 
 PROCEDURE MakeBitset ;
 BEGIN
-   Bitset := MakeSet(BuiltinTokenNo, MakeKey('BITSET')) ;     (* Base Type       *)
+   Bitset := MakeSet (BuiltinTokenNo, MakeKey('BITSET')) ;     (* Base Type       *)
 
    (* MinBitset *)
-   MinBitset := MakeConstLit(MakeKey('0'), Cardinal) ;
+   MinBitset := MakeConstLit (BuiltinTokenNo, MakeKey('0'), Cardinal) ;
 
    (* MaxBitset *)
-   MaxBitset := MakeConstVar(BuiltinTokenNo, MakeKey('MaxBitset')) ;
-   PushCard(GetBitsPerBitset()-1) ;
-   PopValue(MaxBitset) ;
+   MaxBitset := MakeConstVar (BuiltinTokenNo, MakeKey('MaxBitset')) ;
+   PushCard (GetBitsPerBitset()-1) ;
+   PopValue (MaxBitset) ;
 
-   Assert(Word#NulSym) ;
-   Bitnum := MakeSubrange(BuiltinTokenNo, MakeKey('BITNUM')) ;
-   PutSubrange(Bitnum, MinBitset, MaxBitset, Cardinal) ;
-   PutSet(Bitset, Bitnum, FALSE) ;
+   Assert (Word#NulSym) ;
+   Bitnum := MakeSubrange (BuiltinTokenNo, MakeKey('BITNUM')) ;
+   PutSubrange (Bitnum, MinBitset, MaxBitset, Cardinal) ;
+   PutSet (Bitset, Bitnum, FALSE) ;
 
-   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetWordType())) ;
-   PopSize(Bitset)
+   PushIntegerTree (GetSizeOf(BuiltinsLocation(), GetWordType())) ;
+   PopSize (Bitset)
 END MakeBitset ;
 
 

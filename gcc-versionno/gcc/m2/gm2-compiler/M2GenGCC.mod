@@ -4131,12 +4131,12 @@ BEGIN
             END
          ELSE
             (* rewrite the quad to use becomes.  *)
-            d := GetStringLength(op3) ;
-            s := Sprintf1(Mark(InitString("%d")), d) ;
-            result := MakeConstLit(makekey(string(s)), Cardinal) ;
-            s := KillString(s) ;
-            TryDeclareConstant(tokenno, result) ;
-            PutQuad(quad, BecomesOp, op1, NulSym, result)
+            d := GetStringLength (op3) ;
+            s := Sprintf1 (Mark (InitString ("%d")), d) ;
+            result := MakeConstLit (tokenno, makekey (string (s)), Cardinal) ;
+            s := KillString (s) ;
+            TryDeclareConstant (tokenno, result) ;
+            PutQuad (quad, BecomesOp, op1, NulSym, result)
          END
       END
    ELSIF GetSymName(op2)=MakeKey('CAP')

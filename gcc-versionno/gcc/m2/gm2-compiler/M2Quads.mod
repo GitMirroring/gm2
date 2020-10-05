@@ -1263,15 +1263,15 @@ PROCEDURE PutQuadO (QuadNo: CARDINAL;
 VAR
    f: QuadFrame ;
 BEGIN
-   IF QuadNo=BreakAtQuad
+   IF QuadNo = BreakAtQuad
    THEN
       stop
    END ;
    IF QuadrupleGeneration
    THEN
-      EraseQuad(QuadNo) ;
-      AddQuadInformation(QuadNo, Op, Oper1, Oper2, Oper3) ;
-      f := GetQF(QuadNo) ;
+      EraseQuad (QuadNo) ;
+      AddQuadInformation (QuadNo, Op, Oper1, Oper2, Oper3) ;
+      f := GetQF (QuadNo) ;
       WITH f^ DO
          Operator      := Op ;
          Operand1      := Oper1 ;
@@ -2450,12 +2450,12 @@ PROCEDURE CollectLow (sym: CARDINAL) : CARDINAL ;
 VAR
    low, high: CARDINAL ;
 BEGIN
-   IF IsSubrange(sym)
+   IF IsSubrange (sym)
    THEN
-      GetSubrange(sym, high, low) ;
-      RETURN( low )
+      GetSubrange (sym, high, low) ;
+      RETURN low
    ELSE
-      InternalError('expecting Subrange symbol', __FILE__, __LINE__)
+      InternalError ('expecting Subrange symbol', __FILE__, __LINE__)
    END
 END CollectLow ;
 
@@ -2468,12 +2468,12 @@ PROCEDURE CollectHigh (sym: CARDINAL) : CARDINAL ;
 VAR
    low, high: CARDINAL ;
 BEGIN
-   IF IsSubrange(sym)
+   IF IsSubrange (sym)
    THEN
-      GetSubrange(sym, high, low) ;
-      RETURN( high )
+      GetSubrange (sym, high, low) ;
+      RETURN high
    ELSE
-      InternalError('expecting Subrange symbol', __FILE__, __LINE__)
+      InternalError ('expecting Subrange symbol', __FILE__, __LINE__)
    END
 END CollectHigh ;
 
@@ -2507,26 +2507,26 @@ VAR
    f: QuadFrame ;
    q: CARDINAL ;
 BEGIN
-   q := GetFirstQuad() ;
-   IF q#0
+   q := GetFirstQuad () ;
+   IF q # 0
    THEN
       REPEAT
-         f := GetQF(q) ;
+         f := GetQF (q) ;
          WITH f^ DO
             CASE Operator OF
 
-            SubrangeLowOp :  Operand3 := CollectLow(Operand3) ;
+            SubrangeLowOp :  Operand3 := CollectLow (Operand3) ;
                              Operator := BecomesOp |
-            SubrangeHighOp:  Operand3 := CollectHigh(Operand3) ;
+            SubrangeHighOp:  Operand3 := CollectHigh (Operand3) ;
                              Operator := BecomesOp |
-            OptParamOp    :  Operand3 := GetOptArgInit(Operand3) ;
+            OptParamOp    :  Operand3 := GetOptArgInit (Operand3) ;
                              Operator := ParamOp
 
             ELSE
             END ;
             q := Next
          END
-      UNTIL q=0
+      UNTIL q = 0
    END
 END BackPatchSubrangesAndOptParam ;
 
@@ -3565,28 +3565,28 @@ END BuildElsif2 ;
                                             |------------|
 *)
 
-PROCEDURE PushOne (type: CARDINAL; message: ARRAY OF CHAR) ;
+PROCEDURE PushOne (tok: CARDINAL; type: CARDINAL; message: ARRAY OF CHAR) ;
 BEGIN
-   IF type=NulSym
+   IF type = NulSym
    THEN
-      PushTF(MakeConstLit(MakeKey('1'), NulSym), NulSym)
-   ELSIF IsEnumeration(type)
+      PushTF (MakeConstLit (tok, MakeKey('1'), NulSym), NulSym)
+   ELSIF IsEnumeration (type)
    THEN
-      IF NoOfElements(type)=0
+      IF NoOfElements (type) = 0
       THEN
          MetaErrorString1 (ConCat (InitString ('enumeration type only has one element {%1Dad} and therefore '),
                                    Mark (InitString (message))),
                            type) ;
-         PushZero(type)
+         PushZero (tok, type)
       ELSE
-         PushTF(Convert, NulSym) ;
-         PushT(type) ;
-         PushT(MakeConstLit(MakeKey('1'), ZType)) ;
-         PushT(2) ;          (* Two parameters *)
+         PushTF (Convert, NulSym) ;
+         PushT (type) ;
+         PushT (MakeConstLit (tok, MakeKey ('1'), ZType)) ;
+         PushT (2) ;          (* Two parameters *)
          BuildConvertFunction
       END
    ELSE
-      PushTF(MakeConstLit(MakeKey('1'), type), type)
+      PushTF (MakeConstLit (tok, MakeKey ('1'), type), type)
    END
 END PushOne ;
 
@@ -3605,37 +3605,22 @@ END PushOne ;
                                             |------------|
 *)
 
-PROCEDURE PushZero (type: CARDINAL) ;
+PROCEDURE PushZero (tok: CARDINAL; type: CARDINAL) ;
 BEGIN
-   IF type=NulSym
+   IF type = NulSym
    THEN
-      PushTF(MakeConstLit(MakeKey('0'), NulSym), NulSym)
-   ELSIF IsEnumeration(type)
+      PushTFtok (MakeConstLit (tok, MakeKey ('0'), NulSym), NulSym, tok)
+   ELSIF IsEnumeration (type)
    THEN
-      PushTF(Convert, NulSym) ;
-      PushT(type) ;
-      PushT(MakeConstLit(MakeKey('0'), ZType)) ;
-      PushT(2) ;          (* Two parameters *)
+      PushTFtok (Convert, NulSym, tok) ;
+      PushTtok (type, tok) ;
+      PushTtok (MakeConstLit (tok, MakeKey ('0'), ZType), tok) ;
+      PushT (2) ;          (* Two parameters *)
       BuildConvertFunction
    ELSE
-      PushTF(MakeConstLit(MakeKey('0'), type), type)
+      PushTFtok (MakeConstLit (tok, MakeKey ('0'), type), type, tok)
    END
 END PushZero ;
-
-
-(*
-   MakeConstLitTok - creates a const lit symbol at token location, tok, with, type.
-*)
-
-PROCEDURE MakeConstLitTok (tok: CARDINAL; name: Name; type: CARDINAL) : CARDINAL ;
-VAR
-   constLit: CARDINAL ;
-BEGIN
-   constLit := MakeTemporary (tok, ImmediateValue) ;
-   PutVar (constLit, type) ;
-   GenQuadO (tok, BecomesOp, constLit, NulSym, MakeConstLit (name, type), TRUE) ;
-   RETURN constLit
-END MakeConstLitTok ;
 
 
 (*
@@ -3658,15 +3643,15 @@ END MakeConstLitTok ;
 
 PROCEDURE BuildPseudoBy ;
 VAR
-   e, t: CARDINAL ;
+   e, t, tok: CARDINAL ;
 BEGIN
-   PopTF(e, t) ;
-   PushTF(e, t) ;
+   PopTFtok (e, t, tok) ;
+   PushTFtok (e, t, tok) ;
    IF t=NulSym
    THEN
-      t := GetSType(e)
+      t := GetSType (e)
    END ;
-   PushOne(t, 'the implied FOR loop increment will cause an overflow {%1ad}')
+   PushOne (tok, t, 'the implied FOR loop increment will cause an overflow {%1ad}')
 END BuildPseudoBy ;
 
 
@@ -3680,11 +3665,11 @@ VAR
    d, dt,
    e, et: CARDINAL ;
 BEGIN
-   PopTF(e, et) ;
-   PopTF(d, dt) ;
-   BuildRange(InitForLoopToRangeCheck(d, e)) ;
-   PushTF(d, dt) ;
-   PushTF(e, et)
+   PopTF (e, et) ;
+   PopTF (d, dt) ;
+   BuildRange (InitForLoopToRangeCheck (d, e)) ;
+   PushTF (d, dt) ;
+   PushTF (e, et)
 END BuildForLoopToRangeCheck ;
 
 
@@ -3759,6 +3744,10 @@ VAR
    l1, l2    : LineNote ;
    e1, e2,
    Id        : Name ;
+   e1tok,
+   e2tok,
+   idtok,
+   bytok     : CARDINAL ;
    FinalValue,
    exit1,
    IdSym,
@@ -3772,103 +3761,103 @@ BEGIN
    l2 := PopLineNo() ;
    l1 := PopLineNo() ;
    UseLineNote(l1) ;
-   PushFor(0) ;
-   PopTF(BySym, ByType) ;
-   PopT(e2) ;
-   PopT(e1) ;
-   PopT(Id) ;
-   IdSym := RequestSym(Id) ;
-   IF NOT IsExpressionCompatible(GetSType(e1), GetSType(e2))
+   PushFor (0) ;
+   PopTFtok (BySym, ByType, bytok) ;
+   PopTtok (e2, e2tok) ;
+   PopTtok (e1, e1tok) ;
+   PopTtok (Id, idtok) ;
+   IdSym := RequestSym (Id) ;
+   IF NOT IsExpressionCompatible (GetSType (e1), GetSType (e2))
    THEN
       MetaError2 ('incompatible types found in {%EkFOR} loop header, initial expression {%E1tsad} and final expression {%E2tsad}',
                  e1, e2) ;
-      CheckExpressionCompatible(GetSType(e1), GetSType(e2))
+      CheckExpressionCompatible (GetSType (e1), GetSType (e2))
    END ;
-   IF NOT IsExpressionCompatible(GetSType(e1), ByType)
+   IF NOT IsExpressionCompatible( GetSType (e1), ByType)
    THEN
       MetaError2 ('incompatible types found in {%EkFOR} loop header, initial expression {%E1tsad} and {%kBY} {%E2tsad}',
                   e2, BySym) ;
-      CheckExpressionCompatible(GetSType(e1), ByType)
-   ELSIF NOT IsExpressionCompatible(GetSType(e2), ByType)
+      CheckExpressionCompatible (GetSType (e1), ByType)
+   ELSIF NOT IsExpressionCompatible (GetSType (e2), ByType)
    THEN
       MetaError2 ('incompatible types found in {%EkFOR} loop header, final expression {%E1tsad} and {%kBY} {%E2tsad}',
                   e2, BySym) ;
-      CheckExpressionCompatible(GetSType(e2), ByType)
+      CheckExpressionCompatible (GetSType (e2), ByType)
    END ;
-   BuildRange(InitForLoopBeginRangeCheck(IdSym, e1)) ;
-   PushT(IdSym) ;
-   PushT(e1) ;
+   BuildRange (InitForLoopBeginRangeCheck (IdSym, e1)) ;
+   PushTtok (IdSym, idtok) ;
+   PushTtok (e1, e1tok) ;
    BuildAssignmentWithoutBounds(TRUE, TRUE) ;
 
-   UseLineNote(l2) ;
-   FinalValue := MakeTemporary (GetTokenNo(),
+   UseLineNote (l2) ;
+   FinalValue := MakeTemporary (e2tok,
                                 AreConstant(IsConst(e1) AND IsConst(e2) AND
                                             IsConst(BySym))) ;
-   PutVar(FinalValue, GetSType(IdSym)) ;
-   etype := MixTypes(GetSType(e1), GetSType(e2), GetTokenNo()) ;
-   e1 := doConvert(etype, e1) ;
-   e2 := doConvert(etype, e2) ;
+   PutVar (FinalValue, GetSType (IdSym)) ;
+   etype := MixTypes (GetSType (e1), GetSType (e2), e2tok) ;
+   e1 := doConvert (etype, e1) ;
+   e2 := doConvert (etype, e2) ;
 
-   PushTF(FinalValue, GetSType(FinalValue)) ;
-   PushTF(e2, GetSType(e2)) ;  (* FinalValue := ((e1-e2) DIV By) * By + e1 *)
-   PushT(MinusTok) ;
-   PushTF(e1, GetSType(e1)) ;
-   doBuildBinaryOp(TRUE, FALSE) ;
-   PushT(DivideTok) ;
-   PushTF(BySym, ByType) ;
-   doBuildBinaryOp(FALSE, FALSE) ;
-   PushT(TimesTok) ;
-   PushTF(BySym, ByType) ;
-   doBuildBinaryOp(FALSE, FALSE) ;
-   PushT(PlusTok) ;
-   PushTF(e1, GetSType(e1)) ;
-   doBuildBinaryOp(FALSE, FALSE) ;
+   PushTF (FinalValue, GetSType(FinalValue)) ;
+   PushTFtok (e2, GetSType(e2), e2tok) ;  (* FinalValue := ((e1-e2) DIV By) * By + e1 *)
+   PushT (MinusTok) ;
+   PushTFtok (e1, GetSType(e1), e1tok) ;
+   doBuildBinaryOp (TRUE, FALSE) ;
+   PushT (DivideTok) ;
+   PushTFtok (BySym, ByType, bytok) ;
+   doBuildBinaryOp (FALSE, FALSE) ;
+   PushT (TimesTok) ;
+   PushTFtok (BySym, ByType, bytok) ;
+   doBuildBinaryOp (FALSE, FALSE) ;
+   PushT (PlusTok) ;
+   PushTFtok (e1, GetSType(e1), e1tok) ;
+   doBuildBinaryOp (FALSE, FALSE) ;
    BuildForLoopToRangeCheck ;
-   BuildAssignmentWithoutBounds(FALSE, FALSE) ;
+   BuildAssignmentWithoutBounds (FALSE, FALSE) ;
 
    (* q+1 if >=      by        0  q+..2 *)
    (* q+2 GotoOp                  q+3   *)
-   PushTF(BySym, ByType) ;  (* BuildRelOp  1st parameter *)
-   PushT(GreaterEqualTok) ; (*             2nd parameter *)
-                                        (* 3rd parameter *)
-   PushZero(ByType) ;
+   PushTFtok (BySym, ByType, bytok) ;  (* BuildRelOp  1st parameter *)
+   PushT (GreaterEqualTok) ;           (*             2nd parameter *)
+                                       (* 3rd parameter *)
+   PushZero (bytok, ByType) ;
 
    BuildRelOp ;
    PopBool(t, f) ;
    BackPatch(f, NextQuad) ;
    (* q+3 If >=       e1  e2      q+5  *)
    (* q+4 GotoOp                  Exit *)
-   PushTF(e1, GetSType(e1)) ; (* BuildRelOp  1st parameter *)
-   PushT(GreaterEqualTok) ;  (*             2nd parameter *)
-   PushTF(e2, GetSType(e2)) ; (*             3rd parameter *)
+   PushTFtok (e1, GetSType(e1), e1tok) ;  (* BuildRelOp  1st parameter *)
+   PushT(GreaterEqualTok) ;               (*             2nd parameter *)
+   PushTFtok (e2, GetSType(e2), e2tok) ;  (*             3rd parameter *)
    BuildRelOp ;
-   PopBool(t1, exit1) ;
-   BackPatch(t1, NextQuad) ;
-   PushFor(Merge(PopFor(), exit1)) ;       (* merge exit1 *)
+   PopBool (t1, exit1) ;
+   BackPatch (t1, NextQuad) ;
+   PushFor (Merge (PopFor(), exit1)) ;    (* merge exit1 *)
 
-   GenQuad(GotoOp, NulSym, NulSym, 0) ;
+   GenQuad (GotoOp, NulSym, NulSym, 0) ;
    ForLoop := NextQuad-1 ;
 
    (* ELSE *)
 
-   BackPatch(t, NextQuad) ;
-   PushTF(e2, GetSType(e2)) ; (* BuildRelOp  1st parameter *)
-   PushT(GreaterEqualTok) ;   (*             2nd parameter *)
-   PushTF(e1, GetSType(e1)) ; (*             3rd parameter *)
+   BackPatch (t, NextQuad) ;
+   PushTFtok (e2, GetSType(e2), e2tok) ; (* BuildRelOp  1st parameter *)
+   PushT (GreaterEqualTok) ;             (*             2nd parameter *)
+   PushTFtok (e1, GetSType(e1), e1tok) ; (*             3rd parameter *)
    BuildRelOp ;
-   PopBool(t1, exit1) ;
-   BackPatch(t1, NextQuad) ;
-   PushFor(Merge(PopFor(), exit1)) ;       (* merge exit1 *)
+   PopBool (t1, exit1) ;
+   BackPatch (t1, NextQuad) ;
+   PushFor (Merge (PopFor (), exit1)) ;       (* merge exit1 *)
 
    BackPatch(ForLoop, NextQuad) ; (* fixes the start of the for loop *)
    ForLoop := NextQuad ;
 
    (* and set up the stack *)
 
-   PushTF(IdSym, GetSym(IdSym)) ;
-   PushTF(BySym, ByType) ;
-   PushTF(FinalValue, GetSType(FinalValue)) ;
-   PushT(ForLoop)
+   PushTFtok (IdSym, GetSym(IdSym), idtok) ;
+   PushTFtok (BySym, ByType, bytok) ;
+   PushTFtok (FinalValue, GetSType(FinalValue), e2tok) ;
+   PushT (ForLoop)
 END BuildForToByDo ;
 
 
@@ -5643,13 +5632,13 @@ BEGIN
          END ;
          IF IsVarParam(Proc, i)
          THEN
-            MarkArrayWritten(OperandT(pi)) ;
-            MarkArrayWritten(OperandA(pi)) ;
+            MarkArrayWritten (OperandT (pi)) ;
+            MarkArrayWritten (OperandA (pi)) ;
             MarkAsReadWrite(rw) ;
-            AssignUnboundedVar(OperandT(pi), ArraySym, t, ParamType, OperandD(pi))
+            AssignUnboundedVar (OperandTtok (pi), OperandT (pi), ArraySym, t, ParamType, OperandD (pi))
          ELSE
             MarkAsRead(rw) ;
-            AssignUnboundedNonVar(OperandT(pi), ArraySym, t, ParamType, OperandD(pi))
+            AssignUnboundedNonVar (OperandTtok (pi), OperandT (pi), ArraySym, t, ParamType, OperandD (pi))
          END ;
          f^.TrueExit := t
       ELSIF IsVarParam(Proc, i)
@@ -5749,39 +5738,40 @@ END IsSameUnbounded ;
                         ParamType is the TYPE of the parameter
 *)
 
-PROCEDURE AssignUnboundedVar (Sym, ArraySym, UnboundedSym, ParamType: CARDINAL; dim: CARDINAL) ;
+PROCEDURE AssignUnboundedVar (tok: CARDINAL;
+                              Sym, ArraySym, UnboundedSym, ParamType: CARDINAL; dim: CARDINAL) ;
 VAR
    Type: CARDINAL ;
 BEGIN
    IF IsConst(Sym)
    THEN
-      MetaError1('{%1ad} cannot be passed to a VAR formal parameter', Sym)
+      MetaErrorT1 (tok, '{%1ad} cannot be passed to a VAR formal parameter', Sym)
    ELSIF IsVar(Sym)
    THEN
       Type := GetDType(Sym) ;
       IF IsUnbounded(Type)
       THEN
-         IF Type=GetSType(UnboundedSym)
+         IF Type = GetSType (UnboundedSym)
          THEN
             (* Copy Unbounded Symbol ie. UnboundedSym := Sym *)
-            PushT(UnboundedSym) ;
-            PushT(Sym) ;
-            BuildAssignmentWithoutBounds(FALSE, TRUE)
-         ELSIF IsSameUnbounded(Type, GetSType(UnboundedSym)) OR
-               IsGenericSystemType(ParamType)
+            PushT (UnboundedSym) ;
+            PushT (Sym) ;
+            BuildAssignmentWithoutBounds (FALSE, TRUE)
+         ELSIF IsSameUnbounded (Type, GetSType (UnboundedSym)) OR
+               IsGenericSystemType (ParamType)
          THEN
-            UnboundedVarLinkToArray(Sym, ArraySym, UnboundedSym, ParamType, dim)
+            UnboundedVarLinkToArray (tok, Sym, ArraySym, UnboundedSym, ParamType, dim)
          ELSE
-            MetaError1('{%1ad} cannot be passed to a VAR formal parameter', Sym)
+            MetaErrorT1 (tok, '{%1ad} cannot be passed to a VAR formal parameter', Sym)
          END
-      ELSIF IsArray(Type) OR IsGenericSystemType(ParamType)
+      ELSIF IsArray (Type) OR IsGenericSystemType (ParamType)
       THEN
-         UnboundedVarLinkToArray(Sym, ArraySym, UnboundedSym, ParamType, dim)
+         UnboundedVarLinkToArray (tok, Sym, ArraySym, UnboundedSym, ParamType, dim)
       ELSE
-         MetaError1('{%1ad} cannot be passed to a VAR formal parameter', Sym)
+         MetaErrorT1 (tok, '{%1ad} cannot be passed to a VAR formal parameter', Sym)
       END
    ELSE
-      MetaError1('{%1ad} cannot be passed to a VAR formal parameter', Sym)
+      MetaErrorT1 (tok, '{%1ad} cannot be passed to a VAR formal parameter', Sym)
    END
 END AssignUnboundedVar ;
 
@@ -5803,27 +5793,28 @@ END AssignUnboundedVar ;
                            ParamType is the TYPE of the paramater
 *)
 
-PROCEDURE AssignUnboundedNonVar (Sym, ArraySym, UnboundedSym, ParamType: CARDINAL; dim: CARDINAL) ;
+PROCEDURE AssignUnboundedNonVar (tok: CARDINAL;
+                                 Sym, ArraySym, UnboundedSym, ParamType: CARDINAL; dim: CARDINAL) ;
 VAR
    Type: CARDINAL ;
 BEGIN
    IF IsConst (Sym)  (* was IsConstString(Sym) *)
    THEN
-      UnboundedNonVarLinkToArray (Sym, ArraySym, UnboundedSym, ParamType, dim)
+      UnboundedNonVarLinkToArray (tok, Sym, ArraySym, UnboundedSym, ParamType, dim)
    ELSIF IsVar (Sym)
    THEN
       Type := GetDType (Sym) ;
       IF IsUnbounded (Type)
       THEN
-         UnboundedNonVarLinkToArray (Sym, ArraySym, UnboundedSym, ParamType, dim)
+         UnboundedNonVarLinkToArray (tok, Sym, ArraySym, UnboundedSym, ParamType, dim)
       ELSIF IsArray (Type) OR IsGenericSystemType (ParamType)
       THEN
-         UnboundedNonVarLinkToArray (Sym, ArraySym, UnboundedSym, ParamType, dim)
+         UnboundedNonVarLinkToArray (tok, Sym, ArraySym, UnboundedSym, ParamType, dim)
       ELSE
-         MetaError1 ('illegal type parameter {%1Ead} expecting array or dynamic array', Sym)
+         MetaErrorT1 (tok, 'illegal type parameter {%1Ead} expecting array or dynamic array', Sym)
       END
    ELSE
-      MetaError1 ('illegal parameter {%1Ead} which cannot be passed as {%kVAR} {%kARRAY} {%kOF} {%1tsad}', Sym)
+      MetaErrorT1 (tok, 'illegal parameter {%1Ead} which cannot be passed as {%kVAR} {%kARRAY} {%kOF} {%1tsad}', Sym)
    END
 END AssignUnboundedNonVar ;
 
@@ -5858,29 +5849,28 @@ END GenHigh ;
    AssignHighField -
 *)
 
-PROCEDURE AssignHighField (Sym, ArraySym, UnboundedSym, ParamType: CARDINAL;
+PROCEDURE AssignHighField (tok: CARDINAL;
+                           Sym, ArraySym, UnboundedSym, ParamType: CARDINAL;
                            actuali, formali: CARDINAL) ;
 VAR
-   tok      : CARDINAL ;
    ReturnVar,
    ArrayType,
    Field    : CARDINAL ;
 BEGIN
    (* Unbounded.ArrayHigh := HIGH(ArraySym) *)
-   tok := GetTokenNo () ;
-   PushTF(UnboundedSym, GetSType(UnboundedSym)) ;
-   Field := GetUnboundedHighOffset(GetSType(UnboundedSym), formali) ;
-   PushTF(Field, GetSType(Field)) ;
-   PushT(1) ;
+   PushTFtok (UnboundedSym, GetSType (UnboundedSym), tok) ;
+   Field := GetUnboundedHighOffset (GetSType (UnboundedSym), formali) ;
+   PushTFtok (Field, GetSType(Field), tok) ;
+   PushT (1) ;
    BuildDesignatorRecord ;
-   IF IsGenericSystemType(ParamType)
+   IF IsGenericSystemType (ParamType)
    THEN
-      IF IsConstString(Sym)
+      IF IsConstString (Sym)
       THEN
-         PushT(MakeLengthConst(Sym))
+         PushTtok (MakeLengthConst(tok, Sym), tok)
       ELSE
-         ArrayType := GetSType(Sym) ;
-         IF IsUnbounded(ArrayType)
+         ArrayType := GetSType (Sym) ;
+         IF IsUnbounded (ArrayType)
          THEN
             (*
              *  SIZE(parameter) DIV TSIZE(ParamType)
@@ -5892,43 +5882,43 @@ BEGIN
              *  remember SIZE doubles as
              *  (HIGH(a)+1) * SIZE(ArrayType) for unbounded symbols
              *)
-            PushTF(calculateMultipicand(tok, ArraySym, ArrayType, actuali-1), Cardinal) ;
-            PushT(DivideTok) ;        (* Divide by                    *)
-            PushTF(TSize, Cardinal) ; (* TSIZE(ParamType)             *)
-            PushT(ParamType) ;
-            PushT(1) ;                (* 1 parameter for TSIZE()      *)
+            PushTFtok (calculateMultipicand(tok, ArraySym, ArrayType, actuali-1), Cardinal, tok) ;
+            PushT (DivideTok) ;        (* Divide by                    *)
+            PushTFtok (TSize, Cardinal, tok) ; (* TSIZE(ParamType)     *)
+            PushTtok (ParamType, tok) ;
+            PushT (1) ;                (* 1 parameter for TSIZE()      *)
             BuildFunctionCall ;
             BuildBinaryOp
          ELSE
-            (* SIZE(parameter) DIV TSIZE(ParamType)                   *)
-            PushTF(TSize, Cardinal) ;  (* TSIZE(ArrayType)            *)
-            PushT(ArrayType) ;
-            PushT(1) ;                (* 1 parameter for TSIZE()      *)
+            (* SIZE(parameter) DIV TSIZE(ParamType)                    *)
+            PushTFtok (TSize, Cardinal, tok) ;  (* TSIZE(ArrayType)    *)
+            PushTtok (ArrayType, tok) ;
+            PushT (1) ;                (* 1 parameter for TSIZE()      *)
             BuildFunctionCall ;
-            PushT(DivideTok) ;        (* Divide by                    *)
-            PushTF(TSize, Cardinal) ; (* TSIZE(ParamType)             *)
-            PushT(ParamType) ;
-            PushT(1) ;                (* 1 parameter for TSIZE()      *)
+            PushT (DivideTok) ;        (* Divide by                    *)
+            PushTFtok (TSize, Cardinal, tok) ; (* TSIZE(ParamType)     *)
+            PushTtok (ParamType, tok) ;
+            PushT (1) ;                (* 1 parameter for TSIZE()      *)
             BuildFunctionCall ;
             BuildBinaryOp
          END ;
          (* now convert from no of elements into HIGH by subtracting 1 *)
-         PushT(MinusTok) ;            (* -1                           *)
-         PushT(MakeConstLit(MakeKey('1'), Cardinal)) ;
+         PushT (MinusTok) ;           (* -1                            *)
+         PushTtok (MakeConstLit (tok, MakeKey('1'), Cardinal), tok) ;
          BuildBinaryOp
       END
    ELSE
       ReturnVar := MakeTemporary (tok, RightValue) ;
-      PutVar(ReturnVar, Cardinal) ;
-      IF (actuali#formali) AND (ArraySym#NulSym) AND IsUnbounded(GetSType(ArraySym))
+      PutVar (ReturnVar, Cardinal) ;
+      IF (actuali # formali) AND (ArraySym # NulSym) AND IsUnbounded (GetSType (ArraySym))
       THEN
-         GenHigh(tok, ReturnVar, actuali, ArraySym)
+         GenHigh (tok, ReturnVar, actuali, ArraySym)
       ELSE
-         GenHigh(tok, ReturnVar, formali, Sym)
+         GenHigh (tok, ReturnVar, formali, Sym)
       END ;
-      PushTFtok(ReturnVar, GetSType(ReturnVar), tok)
+      PushTFtok (ReturnVar, GetSType(ReturnVar), tok)
    END ;
-   BuildAssignmentWithoutBounds(FALSE, TRUE)
+   BuildAssignmentWithoutBounds (FALSE, TRUE)
 END AssignHighField ;
 
 
@@ -5936,27 +5926,28 @@ END AssignHighField ;
    AssignHighFields -
 *)
 
-PROCEDURE AssignHighFields (Sym, ArraySym, UnboundedSym, ParamType: CARDINAL; dim: CARDINAL) ;
+PROCEDURE AssignHighFields (tok: CARDINAL;
+                            Sym, ArraySym, UnboundedSym, ParamType: CARDINAL; dim: CARDINAL) ;
 VAR
    type            : CARDINAL ;
    actuali, formali,
    actualn, formaln: CARDINAL ;
 BEGIN
-   type := GetDType(Sym) ;
+   type := GetDType (Sym) ;
    actualn := 1 ;
-   IF (type#NulSym) AND (IsUnbounded(type) OR IsArray(type))
+   IF (type # NulSym) AND (IsUnbounded (type) OR IsArray (type))
    THEN
-      actualn := GetDimension(type)
+      actualn := GetDimension (type)
    END ;
-   actuali := dim+1 ;
+   actuali := dim + 1 ;
    formali := 1 ;
-   formaln := GetDimension(GetDType(UnboundedSym)) ;
-   WHILE (actuali<actualn) AND (formali<formaln) DO
-      AssignHighField(Sym, ArraySym, UnboundedSym, NulSym, actuali, formali) ;
-      INC(actuali) ;
-      INC(formali)
+   formaln := GetDimension (GetDType (UnboundedSym)) ;
+   WHILE (actuali < actualn) AND (formali < formaln) DO
+      AssignHighField (tok, Sym, ArraySym, UnboundedSym, NulSym, actuali, formali) ;
+      INC (actuali) ;
+      INC (formali)
    END ;
-   AssignHighField(Sym, ArraySym, UnboundedSym, ParamType, actuali, formali)
+   AssignHighField (tok, Sym, ArraySym, UnboundedSym, ParamType, actuali, formali)
 END AssignHighFields ;
 
 
@@ -5966,24 +5957,25 @@ END AssignHighFields ;
                                 NON VAR variety.
 *)
 
-PROCEDURE UnboundedNonVarLinkToArray (Sym, ArraySym, UnboundedSym, ParamType: CARDINAL; dim: CARDINAL) ;
+PROCEDURE UnboundedNonVarLinkToArray (tok: CARDINAL;
+                                      Sym, ArraySym, UnboundedSym, ParamType: CARDINAL; dim: CARDINAL) ;
 VAR
    Field,
    AddressField: CARDINAL ;
 BEGIN
    (* Unbounded.ArrayAddress := to be assigned at runtime.  *)
-   PushTF(UnboundedSym, GetSType(UnboundedSym)) ;
+   PushTFtok (UnboundedSym, GetSType (UnboundedSym), tok) ;
 
    Field := GetUnboundedAddressOffset(GetSType(UnboundedSym)) ;
-   PushTF(Field, GetSType(Field)) ;
-   PushT(1) ;
+   PushTFtok (Field, GetSType(Field), tok) ;
+   PushT (1) ;
    BuildDesignatorRecord ;
-   PopT(AddressField) ;
+   PopT (AddressField) ;
 
    (* caller saves non var unbounded array contents.  *)
-   GenQuad(UnboundedOp, AddressField, NulSym, Sym) ;
+   GenQuadO (tok, UnboundedOp, AddressField, NulSym, Sym, FALSE) ;
 
-   AssignHighFields(Sym, ArraySym, UnboundedSym, ParamType, dim)
+   AssignHighFields (tok, Sym, ArraySym, UnboundedSym, ParamType, dim)
 END UnboundedNonVarLinkToArray ;
 
 
@@ -5992,30 +5984,31 @@ END UnboundedNonVarLinkToArray ;
                              UnboundedSym. The parameter is a VAR variety.
 *)
 
-PROCEDURE UnboundedVarLinkToArray (Sym, ArraySym, UnboundedSym, ParamType: CARDINAL; dim: CARDINAL) ;
+PROCEDURE UnboundedVarLinkToArray (tok: CARDINAL;
+                                   Sym, ArraySym, UnboundedSym, ParamType: CARDINAL; dim: CARDINAL) ;
 VAR
    SymType,
    Field  : CARDINAL ;
 BEGIN
-   SymType := GetSType(Sym) ;
+   SymType := GetSType (Sym) ;
    (* Unbounded.ArrayAddress := ADR(Sym) *)
-   PushTF(UnboundedSym, GetSType(UnboundedSym)) ;
-   Field := GetUnboundedAddressOffset(GetSType(UnboundedSym)) ;
-   PushTF(Field, GetSType(Field)) ;
-   PushT(1) ;
+   PushTFtok (UnboundedSym, GetSType (UnboundedSym), tok) ;
+   Field := GetUnboundedAddressOffset (GetSType (UnboundedSym)) ;
+   PushTFtok (Field, GetSType (Field), tok) ;
+   PushT (1) ;
    BuildDesignatorRecord ;
-   PushTF(Adr, Address) ;   (* ADR(Sym)                     *)
-   IF IsUnbounded(SymType) AND (dim=0)
+   PushTFtok (Adr, Address, tok) ;   (* ADR(Sym)                     *)
+   IF IsUnbounded (SymType) AND (dim = 0)
    THEN
-      PushTFAD (Sym, SymType, UnboundedSym, dim)
+      PushTFADtok (Sym, SymType, UnboundedSym, dim, tok)
    ELSE
-      PushTFAD (Sym, SymType, ArraySym, dim)
+      PushTFADtok (Sym, SymType, ArraySym, dim, tok)
    END ;
-   PushT(1) ;               (* 1 parameter for ADR()        *)
+   PushT (1) ;               (* 1 parameter for ADR()        *)
    BuildFunctionCall ;
-   BuildAssignmentWithoutBounds(FALSE, TRUE) ;
+   BuildAssignmentWithoutBounds (FALSE, TRUE) ;
 
-   AssignHighFields(Sym, ArraySym, UnboundedSym, ParamType, dim)
+   AssignHighFields (tok, Sym, ArraySym, UnboundedSym, ParamType, dim)
 END UnboundedVarLinkToArray ;
 
 
@@ -6054,33 +6047,33 @@ VAR
    NoOfParam,
    ProcSym  : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+1) ;
-   PushT(NoOfParam) ;
+   PopT (NoOfParam) ;
+   ProcSym := OperandT (NoOfParam + 1) ;
+   PushT (NoOfParam) ;
    (* Compile time stack restored to entry state *)
-   IF ProcSym=New
+   IF ProcSym = New
    THEN
       BuildNewProcedure
-   ELSIF ProcSym=Dispose
+   ELSIF ProcSym = Dispose
    THEN
       BuildDisposeProcedure
-   ELSIF ProcSym=Inc
+   ELSIF ProcSym = Inc
    THEN
       BuildIncProcedure
-   ELSIF ProcSym=Dec
+   ELSIF ProcSym = Dec
    THEN
       BuildDecProcedure
-   ELSIF ProcSym=Incl
+   ELSIF ProcSym = Incl
    THEN
       BuildInclProcedure
-   ELSIF ProcSym=Excl
+   ELSIF ProcSym = Excl
    THEN
       BuildExclProcedure
-   ELSIF ProcSym=Throw
+   ELSIF ProcSym = Throw
    THEN
       BuildThrowProcedure
    ELSE
-      InternalError('pseudo procedure not implemented yet', __FILE__, __LINE__)
+      InternalError ('pseudo procedure not implemented yet', __FILE__, __LINE__)
    END
 END BuildPseudoProcedureCall ;
 
@@ -6092,12 +6085,12 @@ END BuildPseudoProcedureCall ;
 
 PROCEDURE GetItemPointedTo (Sym: CARDINAL) : CARDINAL ;
 BEGIN
-   IF IsPointer(Sym)
+   IF IsPointer (Sym)
    THEN
-      RETURN( GetSType(Sym) )
-   ELSIF IsVar(Sym) OR IsType(Sym)
+      RETURN GetSType (Sym)
+   ELSIF IsVar (Sym) OR IsType (Sym)
    THEN
-      RETURN( GetItemPointedTo(GetSType(Sym)) )
+      RETURN GetItemPointedTo (GetSType (Sym))
    END
 END GetItemPointedTo ;
 
@@ -6129,18 +6122,20 @@ END GetItemPointedTo ;
 
 PROCEDURE BuildThrowProcedure ;
 VAR
+   functok  : CARDINAL ;
    op       : CARDINAL ;
    NoOfParam: CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   functok  := OperandTtok (NoOfParam + 1) ;
+   IF NoOfParam = 1
    THEN
-      op := OperandT(NoOfParam) ;
-      GenQuad(ThrowOp, NulSym, NulSym, op)
+      op := OperandT (NoOfParam) ;
+      GenQuadO (functok, ThrowOp, NulSym, NulSym, op, FALSE)
    ELSE
-      MetaError1 ('the pseudo procedure %{1Ea} takes one INTEGER parameter', Throw)
+      MetaErrorT1 (functok, 'the pseudo procedure %{1Ea} takes one INTEGER parameter', Throw)
    END ;
-   PopN(NoOfParam+1)
+   PopN (NoOfParam+1)
 END BuildThrowProcedure ;
 
 
@@ -6150,9 +6145,9 @@ END BuildThrowProcedure ;
                   is unaltered.
 *)
 
-PROCEDURE BuildReThrow ;
+PROCEDURE BuildReThrow (tokenno: CARDINAL) ;
 BEGIN
-   GenQuad(ThrowOp, NulSym, NulSym, NulSym)
+   GenQuadO (tokenno, ThrowOp, NulSym, NulSym, NulSym, FALSE)
 END BuildReThrow ;
 
 
@@ -6339,7 +6334,7 @@ END BuildDisposeProcedure ;
                                      |------------|
 *)
 
-PROCEDURE CheckRangeIncDec (des, expr: CARDINAL; tok: Name) ;
+PROCEDURE CheckRangeIncDec (tokenpos: CARDINAL; des, expr: CARDINAL; tok: Name) ;
 VAR
    dtype, etype: CARDINAL ;
 BEGIN
@@ -6349,13 +6344,13 @@ BEGIN
    THEN
       IF tok=PlusTok
       THEN
-         BuildRange(InitIncRangeCheck(des, expr))
+         BuildRange (InitIncRangeCheck (des, expr))
       ELSE
-         BuildRange(InitDecRangeCheck(des, expr))
+         BuildRange (InitDecRangeCheck (des, expr))
       END
    END ;
 
-   IF IsExpressionCompatible(dtype, etype)
+   IF IsExpressionCompatible (dtype, etype)
    THEN
       (* the easy case simulate a straightforward macro *)
       PushTF(des, dtype) ;
@@ -6366,14 +6361,14 @@ BEGIN
       IF (IsOrdinalType(dtype) OR (dtype=Address) OR IsPointer(dtype)) AND
          (IsOrdinalType(etype) OR (etype=Address) OR IsPointer(etype))
       THEN
-         PushTF(des, dtype) ;
-         PushT(tok) ;
-         PushTF(Convert, NulSym) ;
-         PushT(dtype) ;
-         PushT(expr) ;
-         PushT(2) ;          (* Two parameters *)
+         PushTF (des, dtype) ;
+         PushT (tok) ;
+         PushTF (Convert, NulSym) ;
+         PushT (dtype) ;
+         PushT (expr) ;
+         PushT (2) ;          (* Two parameters *)
          BuildConvertFunction ;
-         doBuildBinaryOp(FALSE, TRUE)
+         doBuildBinaryOp (FALSE, TRUE)
       ELSE
          IF tok=PlusTok
          THEN
@@ -6381,7 +6376,7 @@ BEGIN
          ELSE
             MetaError0 ('cannot perform {%EkDEC} using non ordinal types')
          END ;
-         PushTF(MakeConstLit(MakeKey('0'), NulSym), NulSym)
+         PushTFtok (MakeConstLit (tokenpos, MakeKey ('0'), NulSym), NulSym, tokenpos)
       END
    END
 END CheckRangeIncDec ;
@@ -6419,16 +6414,18 @@ END CheckRangeIncDec ;
 
 PROCEDURE BuildIncProcedure ;
 VAR
+   proctok   : CARDINAL ;
    NoOfParam,
    dtype,
    OperandSym,
    VarSym,
    TempSym   : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
+   PopT (NoOfParam) ;
+   proctok := OperandTtok (NoOfParam + 1) ;
    IF (NoOfParam = 1) OR (NoOfParam = 2)
    THEN
-      VarSym := OperandT(NoOfParam) ;  (* bottom/first parameter *)
+      VarSym := OperandT (NoOfParam) ;  (* bottom/first parameter *)
       IF IsVar (VarSym)
       THEN
          dtype := GetDType (VarSym) ;
@@ -6436,19 +6433,22 @@ BEGIN
          THEN
             OperandSym := DereferenceLValue (OperandTok (1), OperandT (1))
          ELSE
-            PushOne (dtype, 'the {%EkINC} will cause an overflow {%1ad}') ;
+            PushOne (proctok, dtype, 'the {%EkINC} will cause an overflow {%1ad}') ;
 	    PopT (OperandSym)
          END ;
 
          PushT (VarSym) ;
          TempSym := DereferenceLValue (OperandTok (NoOfParam), VarSym) ;
-         CheckRangeIncDec (TempSym, OperandSym, PlusTok) ;  (* TempSym + OperandSym *)
+         CheckRangeIncDec (proctok, TempSym, OperandSym, PlusTok) ;  (* TempSym + OperandSym *)
          BuildAssignmentWithoutBounds (FALSE, TRUE)   (* VarSym := TempSym + OperandSym *)
       ELSE
-         MetaError1 ('base procedure {%EkINC} expects a variable as a parameter but was given {%1Ed}', VarSym)
+         MetaErrorT1 (proctok,
+                      'base procedure {%EkINC} expects a variable as a parameter but was given {%1Ed}',
+                      VarSym)
       END
    ELSE
-      MetaError0 ('the base procedure {%EkINC} expects 1 or 2 parameters')
+      MetaErrorT0 (proctok,
+                   'the base procedure {%EkINC} expects 1 or 2 parameters')
    END ;
    PopN (NoOfParam + 1)
 END BuildIncProcedure ;
@@ -6486,6 +6486,7 @@ END BuildIncProcedure ;
 
 PROCEDURE BuildDecProcedure ;
 VAR
+   proctok,
    NoOfParam,
    dtype,
    OperandSym,
@@ -6493,29 +6494,33 @@ VAR
    TempSym   : CARDINAL ;
 BEGIN
    PopT (NoOfParam) ;
+   proctok := OperandTtok (NoOfParam + 1) ;
    IF (NoOfParam = 1) OR (NoOfParam = 2)
    THEN
       VarSym := OperandT (NoOfParam) ;  (* bottom/first parameter *)
-      IF IsVar(VarSym)
+      IF IsVar (VarSym)
       THEN
-         dtype := GetDType(VarSym) ;
-         IF NoOfParam=2
+         dtype := GetDType (VarSym) ;
+         IF NoOfParam = 2
          THEN
             OperandSym := DereferenceLValue (OperandTok (1), OperandT (1))
          ELSE
-            PushOne(dtype, 'the {%EkDEC} will cause an overflow {%1ad}') ;
-	    PopT(OperandSym)
+            PushOne (proctok, dtype, 'the {%EkDEC} will cause an overflow {%1ad}') ;
+	    PopT (OperandSym)
          END ;
 
-         PushT(VarSym) ;
-         TempSym := DereferenceLValue(OperandTok (NoOfParam), VarSym) ;
-         CheckRangeIncDec (TempSym, OperandSym, MinusTok) ;  (* TempSym - OperandSym *)
+         PushT (VarSym) ;
+         TempSym := DereferenceLValue (OperandTok (NoOfParam), VarSym) ;
+         CheckRangeIncDec (proctok, TempSym, OperandSym, MinusTok) ;  (* TempSym - OperandSym *)
          BuildAssignmentWithoutBounds (FALSE, TRUE)   (* VarSym := TempSym - OperandSym *)
       ELSE
-         MetaError1 ('base procedure {%EkDEC} expects a variable as a parameter but was given {%1Ed}', VarSym)
+         MetaErrorT1 (proctok,
+                      'base procedure {%EkDEC} expects a variable as a parameter but was given {%1Ed}',
+                      VarSym)
       END
    ELSE
-      MetaError0 ('the base procedure {%EkDEC} expects 1 or 2 parameters')
+      MetaErrorT0 (proctok,
+                   'the base procedure {%EkDEC} expects 1 or 2 parameters')
    END ;
    PopN (NoOfParam + 1)
 END BuildDecProcedure ;
@@ -6573,36 +6578,42 @@ END DereferenceLValue ;
 
 PROCEDURE BuildInclProcedure ;
 VAR
-   tok1      : CARDINAL ;
+   proctok,
+   optok     : CARDINAL ;
    NoOfParam,
    DerefSym,
    OperandSym,
    VarSym    : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=2
+   PopT (NoOfParam) ;
+   proctok := OperandTtok (NoOfParam + 1) ;
+   IF NoOfParam = 2
    THEN
-      VarSym := OperandT(2) ;
-      MarkArrayWritten(OperandA(2)) ;
-      OperandSym := OperandT(1) ;
-      tok1 := OperandTok(1) ;
-      IF IsVar(VarSym)
+      VarSym := OperandT (2) ;
+      MarkArrayWritten (OperandA (2)) ;
+      OperandSym := OperandT (1) ;
+      optok := OperandTok (1) ;
+      IF IsVar (VarSym)
       THEN
-         IF IsSet(GetDType(VarSym))
+         IF IsSet (GetDType (VarSym))
          THEN
-            DerefSym := DereferenceLValue (tok1, OperandSym) ;
-            BuildRange(InitInclCheck(VarSym, DerefSym)) ;
-            GenQuad(InclOp, VarSym, NulSym, DerefSym)
+            DerefSym := DereferenceLValue (optok, OperandSym) ;
+            BuildRange (InitInclCheck (VarSym, DerefSym)) ;
+            GenQuadO (proctok, InclOp, VarSym, NulSym, DerefSym, FALSE)
          ELSE
-            MetaError1 ('the first parameter to {%EkINCL} must be a set variable but is {%E1d}', VarSym)
+            MetaErrorT1 (proctok,
+                         'the first parameter to {%EkINCL} must be a set variable but is {%E1d}',
+                         VarSym)
          END
       ELSE
-         MetaError1 ('base procedure {%EkINCL} expects a variable as a parameter but is {%E1d}', VarSym)
+         MetaErrorT1 (proctok,
+                      'base procedure {%EkINCL} expects a variable as a parameter but is {%E1d}',
+                      VarSym)
       END
    ELSE
-      MetaError0 ('the base procedure {%EkINCL} expects 1 or 2 parameters')
+      MetaErrorT0 (proctok, 'the base procedure {%EkINCL} expects 1 or 2 parameters')
    END ;
-   PopN(NoOfParam+1)
+   PopN (NoOfParam + 1)
 END BuildInclProcedure ;
 
 
@@ -6633,36 +6644,43 @@ END BuildInclProcedure ;
 
 PROCEDURE BuildExclProcedure ;
 VAR
-   tok1      : CARDINAL ;
+   proctok,
+   optok     : CARDINAL ;
    NoOfParam,
    DerefSym,
    OperandSym,
    VarSym    : CARDINAL ;
 BEGIN
    PopT (NoOfParam) ;
+   proctok := OperandTtok (NoOfParam + 1) ;
    IF NoOfParam=2
    THEN
       VarSym := OperandT (2) ;
       MarkArrayWritten (OperandA(2)) ;
       OperandSym := OperandT (1) ;
-      tok1 := OperandTok (1) ;
+      optok := OperandTok (1) ;
       IF IsVar (VarSym)
       THEN
          IF IsSet (GetDType (VarSym))
          THEN
-            DerefSym := DereferenceLValue (tok1, OperandSym) ;
+            DerefSym := DereferenceLValue (optok, OperandSym) ;
             BuildRange (InitExclCheck (VarSym, DerefSym)) ;
-            GenQuad (ExclOp, VarSym, NulSym, DerefSym)
+            GenQuadO (proctok, ExclOp, VarSym, NulSym, DerefSym, FALSE)
          ELSE
-            MetaError1 ('the first parameter to {%EkEXCL} must be a set variable but is {%E1d}', VarSym)
+            MetaErrorT1 (proctok,
+                         'the first parameter to {%EkEXCL} must be a set variable but is {%E1d}',
+                         VarSym)
          END
       ELSE
-         MetaError1 ('base procedure {%EkEXCL} expects a variable as a parameter but is {%E1d}', VarSym)
+         MetaErrorT1 (proctok,
+                      'base procedure {%EkEXCL} expects a variable as a parameter but is {%E1d}',
+                      VarSym)
       END
    ELSE
-      MetaError0 ('the base procedure {%EkEXCL} expects 1 or 2 parameters')
+      MetaErrorT0 (proctok,
+                   'the base procedure {%EkEXCL} expects 1 or 2 parameters')
    END ;
-   PopN (NoOfParam+1)
+   PopN (NoOfParam + 1)
 END BuildExclProcedure ;
 
 
@@ -6766,21 +6784,25 @@ END CheckBuildFunction ;
 
 PROCEDURE BuildFunctionCall ;
 VAR
-   tokpos,
+   paramtok,
+   combinedtok,
+   functok,
    NoOfParam,
-   ProcSym  : CARDINAL ;
+   ProcSym    : CARDINAL ;
 BEGIN
    PopT (NoOfParam) ;
-   tokpos  := OperandTtok (NoOfParam+1) ;
-   ProcSym := OperandT (NoOfParam+1) ;
+   functok  := OperandTtok (NoOfParam + 1) ;
+   ProcSym := OperandT (NoOfParam + 1) ;
    ProcSym := SkipConst (ProcSym) ;
    PushT (NoOfParam) ;
    (* Compile time stack restored to entry state *)
    IF IsUnknown (ProcSym)
    THEN
-      MetaErrorT1 (tokpos, 'procedure function {%1Ea} is undefined', ProcSym) ;
-      PopN (NoOfParam+2) ;
-      PushT (MakeConstLit (MakeKey ('0'), NulSym))   (* fake return value to continue compiling *)
+      paramtok := OperandTtok (1) ;
+      combinedtok := MakeVirtualTok (functok, functok, paramtok) ;
+      MetaErrorT1 (functok, 'procedure function {%1Ea} is undefined', ProcSym) ;
+      PopN (NoOfParam + 2) ;
+      PushT (MakeConstLit (combinedtok, MakeKey ('0'), NulSym))   (* fake return value to continue compiling *)
    ELSIF IsAModula2Type (ProcSym)
    THEN
       ManipulatePseudoCallParameters ;
@@ -6826,48 +6848,54 @@ END BuildFunctionCall ;
 
 PROCEDURE BuildConstFunctionCall ;
 VAR
+   functok,
+   combinedtok,
+   paramtok,
    ConstExpression,
    NoOfParam,
    ProcSym        : CARDINAL ;
 BEGIN
    PopT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+1) ;
-   PushT(NoOfParam) ;
-   IF (ProcSym#Convert) AND
-      (IsPseudoBaseFunction(ProcSym) OR
-       IsPseudoSystemFunctionConstExpression(ProcSym) OR
-       (IsProcedure(ProcSym) AND IsProcedureBuiltin(ProcSym)))
+   ProcSym := OperandT (NoOfParam + 1) ;
+   functok := OperandTtok (NoOfParam + 1) ;
+   PushT (NoOfParam) ;
+   IF (ProcSym # Convert) AND
+      (IsPseudoBaseFunction (ProcSym) OR
+       IsPseudoSystemFunctionConstExpression (ProcSym) OR
+       (IsProcedure (ProcSym) AND IsProcedureBuiltin (ProcSym)))
    THEN
       BuildFunctionCall
    ELSE
-      IF IsAModula2Type(ProcSym)
+      IF IsAModula2Type (ProcSym)
       THEN
          (* type conversion *)
-         IF NoOfParam=1
+         IF NoOfParam = 1
          THEN
-            ConstExpression := OperandT(NoOfParam+1) ;
-            PopN(NoOfParam+2) ;
+            ConstExpression := OperandT (NoOfParam + 1) ;
+            paramtok := OperandTtok (NoOfParam + 1) ;
+            PopN (NoOfParam + 2) ;
             (*
                Build macro: CONVERT( ProcSym, ConstExpression )
             *)
-            PushTF(Convert, NulSym) ;
-            PushT(ProcSym) ;
-            PushT(ConstExpression) ;
-            PushT(2) ;          (* Two parameters *)
+            PushTFtok (Convert, NulSym, functok) ;
+            PushTtok (ProcSym, functok) ;
+            PushTtok (ConstExpression, paramtok) ;
+            PushT (2) ;          (* Two parameters *)
             BuildConvertFunction
          ELSE
-            MetaError0 ('{%E}a constant type conversion can only have one argument')
+            MetaErrorT0 (functok, '{%E}a constant type conversion can only have one argument')
          END
       ELSE
          (* error issue message and fake return stack *)
          IF Iso
          THEN
-            MetaError0 ('the only functions permissible in a constant expression are: {%kCAP}, {%kCHR}, {%kCMPLX}, {%kFLOAT}, {%kHIGH}, {%kIM}, {%kLENGTH}, {%kMAX}, {%kMIN}, {%kODD}, {%kORD}, {%kRE}, {%kSIZE}, {%kTSIZE}, {%kTRUNC}, {%kVAL} and gcc builtins')
+            MetaErrorT0 (functok, 'the only functions permissible in a constant expression are: {%kCAP}, {%kCHR}, {%kCMPLX}, {%kFLOAT}, {%kHIGH}, {%kIM}, {%kLENGTH}, {%kMAX}, {%kMIN}, {%kODD}, {%kORD}, {%kRE}, {%kSIZE}, {%kTSIZE}, {%kTRUNC}, {%kVAL} and gcc builtins')
          ELSE
-            MetaError0 ('the only functions permissible in a constant expression are: {%kCAP}, {%kCHR}, {%kFLOAT}, {%kHIGH}, {%kMAX}, {%kMIN}, {%kODD}, {%kORD}, {%kSIZE}, {%kTSIZE}, {%kTRUNC}, {%kVAL} and gcc builtins')
+            MetaErrorT0 (functok, 'the only functions permissible in a constant expression are: {%kCAP}, {%kCHR}, {%kFLOAT}, {%kHIGH}, {%kMAX}, {%kMIN}, {%kODD}, {%kORD}, {%kSIZE}, {%kTSIZE}, {%kTRUNC}, {%kVAL} and gcc builtins')
          END ;
-         PopN(NoOfParam+2) ;
-         PushT(MakeConstLit(MakeKey('0'), NulSym))   (* fake return value to continue compiling *)
+         PopN (NoOfParam+2) ;
+         combinedtok := MakeVirtualTok (functok, functok, paramtok) ;
+         PushT (MakeConstLit (combinedtok, MakeKey('0'), NulSym))   (* fake return value to continue compiling *)
       END
    END
 END BuildConstFunctionCall ;
@@ -7039,6 +7067,7 @@ VAR
 BEGIN
    PopT (NoOfParam) ;
    ProcSym := OperandT (NoOfParam+1) ;
+   ProcSym := SkipConst (ProcSym) ;
    PushT (NoOfParam) ;
    (* Compile time stack restored to entry state *)
    IF ProcSym = High
@@ -7159,41 +7188,47 @@ END BuildPseudoFunctionCall ;
 
 PROCEDURE BuildAddAdrFunction ;
 VAR
-   tok1      : CARDINAL ;
+   combinedtok,
+   vartok,
+   functok,
+   optok      : CARDINAL ;
    ReturnVar,
    NoOfParam,
    OperandSym,
-   VarSym    : CARDINAL ;
+   VarSym     : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
+   PopT (NoOfParam) ;
+   functok := OperandTtok (NoOfParam + 1) ;
    IF NoOfParam=2
    THEN
       VarSym := OperandT (2) ;
+      vartok := OperandTtok (2) ;
       OperandSym := OperandT (1) ;
-      tok1 := OperandTok (1) ;
-      PopN (NoOfParam+1) ;
+      optok := OperandTok (1) ;
+      combinedtok := MakeVirtualTok (functok, functok, optok) ;
+      PopN (NoOfParam + 1) ;
       IF IsVar (VarSym)
       THEN
          IF IsReallyPointer (VarSym) OR (GetSType (VarSym) = Address)
          THEN
-            ReturnVar := MakeTemporary (tok1, RightValue) ;
+            ReturnVar := MakeTemporary (combinedtok, RightValue) ;
             PutVar (ReturnVar, Address) ;
-            GenQuad (AddOp, ReturnVar, VarSym, DereferenceLValue (tok1, OperandSym)) ;
-            PushTFtok (ReturnVar, Address, tok1)
+            GenQuad (AddOp, ReturnVar, VarSym, DereferenceLValue (optok, OperandSym)) ;
+            PushTFtok (ReturnVar, Address, combinedtok)
          ELSE
-            MetaError1 ('the first parameter to ADDADR {%1Ea} must be a variable of type ADDRESS or a {%EkPOINTER}, rather than a {%1Etsd}',
-                        VarSym) ;
-            PushTFtok (MakeConstLit(MakeKey('0'), Address), Address, tok1)
+            MetaErrorT1 (functok,
+                         'the first parameter to ADDADR {%1Ea} must be a variable of type ADDRESS or a {%EkPOINTER}, rather than a {%1Etsd}',
+                         VarSym) ;
+            PushTFtok (MakeConstLit (combinedtok, MakeKey('0'), Address), Address, combinedtok)
          END
       ELSE
-         MetaError0 ('{%E}SYSTEM procedure ADDADR expects a variable of type ADDRESS or POINTER as its first parameter') ;
-         PushTFtok (MakeConstLit(MakeKey('0'), Address), Address, tok1)
+         MetaErrorT0 (functok, '{%E}SYSTEM procedure ADDADR expects a variable of type ADDRESS or POINTER as its first parameter') ;
+         PushTFtok (MakeConstLit (combinedtok, MakeKey('0'), Address), Address, combinedtok)
       END
    ELSE
-      tok1 := GetTokenNo () ;
-      MetaError0 ('{%E}SYSTEM procedure ADDADR expects 2 parameters') ;
+      MetaErrorT0 (functok, '{%E}SYSTEM procedure ADDADR expects 2 parameters') ;
       PopN (NoOfParam + 1) ;
-      PushTFtok (MakeConstLit (MakeKey ('0'), Address), Address, tok1)
+      PushTFtok (MakeConstLit (functok, MakeKey ('0'), Address), Address, functok)
    END
 END BuildAddAdrFunction ;
 
@@ -7226,41 +7261,51 @@ END BuildAddAdrFunction ;
 
 PROCEDURE BuildSubAdrFunction ;
 VAR
-   tok1, tok2: CARDINAL ;
+   functok,
+   combinedtok,
+   optok,
+   vartok     : CARDINAL ;
    ReturnVar,
    NoOfParam,
    OperandSym,
-   VarSym    : CARDINAL ;
+   VarSym     : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=2
+   PopT (NoOfParam) ;
+   functok := OperandTtok (NoOfParam + 1) ;
+   OperandSym := OperandT (1) ;
+   optok := OperandTok (1) ;
+   IF NoOfParam = 2
    THEN
       VarSym := OperandT (2) ;
-      tok2 := OperandTok (1) ;
-      OperandSym := OperandT (1) ;
-      tok1 := OperandTok (1) ;
+      vartok := OperandTok (2) ;
+      combinedtok := MakeVirtualTok (functok, functok, optok) ;
       PopN (NoOfParam + 1) ;
       IF IsVar (VarSym)
       THEN
-         IF IsReallyPointer(VarSym) OR (GetSType(VarSym)=Address)
+         IF IsReallyPointer (VarSym) OR (GetSType (VarSym) = Address)
          THEN
-            ReturnVar := MakeTemporary (tok2, RightValue) ;
+            ReturnVar := MakeTemporary (combinedtok, RightValue) ;
             PutVar (ReturnVar, Address) ;
-            GenQuad (SubOp, ReturnVar, VarSym, DereferenceLValue (tok1, OperandSym)) ;
-            PushTFtok (ReturnVar, Address, tok1)
+            GenQuad (SubOp, ReturnVar, VarSym, DereferenceLValue (optok, OperandSym)) ;
+            PushTFtok (ReturnVar, Address, combinedtok)
          ELSE
-            MetaError1 ('the first parameter to SUBADR {%1Ea} must be a variable of type ADDRESS or a {%EkPOINTER}, rather than a {%1Etsd}',
-                        VarSym) ;
-            PushTF (MakeConstLit(MakeKey('0'), Address), Address)
+            MetaErrorT1 (functok,
+                         'the first parameter to {%EkSUBADR} {%1Ea} must be a variable of type ADDRESS or a {%EkPOINTER}, rather than a {%1Etsd}',
+                         VarSym) ;
+            PushTFtok (MakeConstLit (vartok, MakeKey('0'), Address), Address, vartok)
          END
       ELSE
-         MetaError0 ('{%E}SYSTEM procedure SUBADR expects a variable of type ADDRESS or POINTER as its first parameter') ;
-         PushTF (MakeConstLit (MakeKey('0'), Address), Address)
+         combinedtok := MakeVirtualTok (functok, functok, optok) ;
+         MetaErrorT0 (combinedtok,
+                      '{%E}SYSTEM procedure {%EkSUBADR} expects a variable of type ADDRESS or POINTER as its first parameter') ;
+         PushTFtok (MakeConstLit (combinedtok, MakeKey ('0'), Address), Address, combinedtok)
       END
    ELSE
-      MetaError0 ('{%E}SYSTEM procedure SUBADR expects 2 parameters') ;
+      combinedtok := MakeVirtualTok (functok, functok, optok) ;
+      MetaErrorT0 (functok,
+                   '{%E}SYSTEM procedure {%EkSUBADR} expects 2 parameters') ;
       PopN (NoOfParam+1) ;
-      PushTF (MakeConstLit (MakeKey('0'), Address), Address)
+      PushTFtok (MakeConstLit (combinedtok, MakeKey('0'), Address), Address, combinedtok)
    END
 END BuildSubAdrFunction ;
 
@@ -7294,55 +7339,61 @@ END BuildSubAdrFunction ;
 
 PROCEDURE BuildDifAdrFunction ;
 VAR
-   tok1, tok2: CARDINAL ;
+   functok,
+   optok,
+   vartok,
+   combinedtok: CARDINAL ;
    TempVar,
    NoOfParam,
    OperandSym,
-   VarSym    : CARDINAL ;
+   VarSym     : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=2
+   PopT (NoOfParam) ;
+   functok := OperandTtok (NoOfParam + 1) ;
+   OperandSym := OperandT (1) ;
+   optok := OperandTok (1) ;
+   IF NoOfParam = 2
    THEN
-      VarSym := OperandT(2) ;
-      OperandSym := OperandT(1) ;
-      tok1 := OperandTok (1) ;
-      tok2 := OperandTok (2) ;
-      PopN (NoOfParam+1) ;
+      VarSym := OperandT (2) ;
+      vartok := OperandTok (2) ;
+      combinedtok := MakeVirtualTok (functok, functok, optok) ;
+      PopN (NoOfParam + 1) ;
       IF IsVar (VarSym)
       THEN
          IF IsReallyPointer (VarSym) OR (GetSType (VarSym) = Address)
          THEN
             IF IsReallyPointer (OperandSym) OR (GetSType (OperandSym) = Address)
             THEN
-               TempVar := MakeTemporary(tok2, RightValue) ;
-               PutVar(TempVar, Address) ;
-               GenQuad(SubOp, TempVar, VarSym, DereferenceLValue(tok1, OperandSym)) ;
+               TempVar := MakeTemporary (vartok, RightValue) ;
+               PutVar (TempVar, Address) ;
+               GenQuad (SubOp, TempVar, VarSym, DereferenceLValue (optok, OperandSym)) ;
                (*
                   Build macro: CONVERT( INTEGER, TempVar )
                *)
-               PushTF(Convert, NulSym) ;
-               PushT(Integer) ;
-               PushT(TempVar) ;
-               PushT(2) ;          (* Two parameters *)
+               PushTFtok (Convert, NulSym, functok) ;
+               PushTtok (Integer, functok) ;
+               PushTtok (TempVar, vartok) ;
+               PushT (2) ;          (* Two parameters *)
                BuildConvertFunction
             ELSE
-               MetaError1 ('the second parameter to DIFADR {%1Ea} must be a variable of type ADDRESS or a {%EkPOINTER}, rather than a {%1Etsd}',
+               MetaError1 ('the second parameter to {%EkDIFADR } {%1Ea} must be a variable of type ADDRESS or a {%EkPOINTER}, rather than a {%1Etsd}',
                            OperandSym) ;
-               PushTF(MakeConstLit(MakeKey('0'), Integer), Integer)
+               PushTFtok (MakeConstLit (combinedtok, MakeKey ('0'), Integer), Integer, combinedtok)
             END
          ELSE
-            MetaError1 ('the first parameter to DIFADR {%1Ea} must be a variable of type ADDRESS or a {%EkPOINTER}, rather than a {%1Etsd}',
+            MetaError1 ('the first parameter to {%EkDIFADR } {%1Ea} must be a variable of type ADDRESS or a {%EkPOINTER}, rather than a {%1Etsd}',
                         VarSym) ;
-            PushTF(MakeConstLit(MakeKey('0'), Integer), Integer)
+            PushTFtok (MakeConstLit (combinedtok, MakeKey ('0'), Integer), Integer, combinedtok)
          END
       ELSE
-         MetaError0 ('{%E}SYSTEM procedure DIFADR expects a variable of type ADDRESS or POINTER as its first parameter') ;
-         PushTF(MakeConstLit(MakeKey('0'), Integer), Integer)
+         MetaError0 ('{%E}SYSTEM procedure {%EkDIFADR } expects a variable of type ADDRESS or POINTER as its first parameter') ;
+         PushTFtok (MakeConstLit (combinedtok, MakeKey('0'), Integer), Integer, combinedtok)
       END
    ELSE
-      MetaError0 ('{%E}SYSTEM procedure DIFADR expects 2 parameters') ;
-      PopN(NoOfParam+1) ;
-      PushTF(MakeConstLit(MakeKey('0'), Integer), Integer)
+      combinedtok := MakeVirtualTok (functok, functok, optok) ;
+      MetaErrorT0 (functok, '{%E}SYSTEM procedure {%EkDIFADR } expects 2 parameters') ;
+      PopN (NoOfParam+1) ;
+      PushTFtok (MakeConstLit (combinedtok, MakeKey('0'), Integer), Integer, combinedtok)
    END
 END BuildDifAdrFunction ;
 
@@ -7415,7 +7466,7 @@ BEGIN
    ELSE
       MetaError0 ('base procedure {%EkHIGH} requires one parameter') ;
       PopN (2) ;
-      PushTF (MakeConstLit (MakeKey ('0'), Cardinal), Cardinal)
+      PushTFtok (MakeConstLit (functok, MakeKey ('0'), Cardinal), Cardinal, functok)
    END
 END BuildHighFunction ;
 
@@ -7542,7 +7593,7 @@ END GetQualidentImport ;
    MakeLengthConst - creates a constant which contains the length of string, sym.
 *)
 
-PROCEDURE MakeLengthConst (sym: CARDINAL) : CARDINAL ;
+PROCEDURE MakeLengthConst (tok: CARDINAL; sym: CARDINAL) : CARDINAL ;
 VAR
    l: CARDINAL ;
    s: String ;
@@ -7550,7 +7601,7 @@ VAR
 BEGIN
    l := GetStringLength (sym) ;
    s := Sprintf1 (Mark (InitString("%d")), l) ;
-   c := MakeConstLit (makekey (string (s)), Cardinal) ;
+   c := MakeConstLit (tok, makekey (string (s)), Cardinal) ;
    s := KillString (s) ;
    RETURN c
 END MakeLengthConst ;
@@ -7604,12 +7655,12 @@ BEGIN
       THEN
          PopT (NoOfParam) ;
          PopN (NoOfParam + 1) ;
-         ReturnVar := MakeConstLitTok (combinedtok, MakeKey ('1'), Cardinal) ;
+         ReturnVar := MakeConstLit (combinedtok, MakeKey ('1'), Cardinal) ;
          PushTtok (ReturnVar, combinedtok)
       ELSIF IsConstString (Param)
       THEN
          PopT (NoOfParam) ;
-         ReturnVar := MakeLengthConst (OperandT (1)) ;
+         ReturnVar := MakeLengthConst (combinedtok, OperandT (1)) ;
          PopN (NoOfParam + 1) ;
          PushTtok (ReturnVar, combinedtok)
       ELSE
@@ -7637,7 +7688,7 @@ BEGIN
          ELSE
             PopT (NoOfParam) ;
             PopN (NoOfParam + 1) ;
-            PushTtok (MakeConstLitTok (combinedtok, MakeKey ('0'), Cardinal), combinedtok) ;
+            PushTtok (MakeConstLit (combinedtok, MakeKey ('0'), Cardinal), combinedtok) ;
             MetaErrorT0 (functok, 'no procedure Length found for substitution to the standard function {%E1kLENGTH} which is required to calculate non constant string lengths')
          END
       END
@@ -7683,54 +7734,64 @@ END BuildLengthFunction ;
 
 PROCEDURE BuildOddFunction ;
 VAR
-   tok      : CARDINAL ;
+   combinedtok,
+   optok,
+   functok    : CARDINAL ;
    NoOfParam,
-   Res, Var : CARDINAL ;
+   Res, Var   : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
+   PopT (NoOfParam) ;
+   functok := OperandTok (NoOfParam + 1) ;
    IF NoOfParam=1
    THEN
       Var := OperandT (1) ;
-      tok := OperandTok (1) ;
+      optok := OperandTok (1) ;
+      combinedtok := MakeVirtualTok (functok, functok, optok) ;
       IF IsVar(Var) OR IsConst(Var)
       THEN
-         PopN(NoOfParam+1) ;
+         PopN (NoOfParam + 1) ;
          (*
             Build macro: VAL(BOOLEAN, (x MOD 2))
          *)
 
          (* compute (x MOD 2) *)
-         PushTF(Var, GetSType(Var)) ;
-         PushT(ModTok) ;
-         PushTF(MakeConstLit(MakeKey('2'), ZType), ZType) ;
+         PushTFtok (Var, GetSType (Var), optok) ;
+         PushT (ModTok) ;
+         PushTFtok (MakeConstLit (optok, MakeKey ('2'), ZType), ZType, optok) ;
          BuildBinaryOp ;
-         PopT(Res) ;
+         PopT (Res) ;
 
          (* compute IF ...=0 *)
-         PushT(Res) ;
-         PushT(EqualTok) ;
-         PushTF(MakeConstLit(MakeKey('0'), ZType), ZType) ;
+         PushTtok (Res, optok) ;
+         PushT (EqualTok) ;
+         PushTFtok (MakeConstLit (optok, MakeKey ('0'), ZType), ZType, optok) ;
          BuildRelOp ;
          BuildThenIf ;
 
-         Res := MakeTemporary (tok, RightValue) ;
-         PutVar(Res, Boolean) ;
+         Res := MakeTemporary (combinedtok, RightValue) ;
+         PutVar (Res, Boolean) ;
 
-         PushT(Res) ;
-         PushT(False) ;
-         BuildAssignment (GetTokenNo ()) ;
+         PushTtok (Res, combinedtok) ;
+         PushTtok (False, combinedtok) ;
+         BuildAssignment (combinedtok) ;
          BuildElse ;
-         PushT(Res) ;
-         PushT(True) ;
-         BuildAssignment (GetTokenNo ()) ;
+         PushTtok (Res, combinedtok) ;
+         PushTtok (True, combinedtok) ;
+         BuildAssignment (combinedtok) ;
          BuildEndIf ;
 
-         PushT(Res)
+         PushTtok (Res, combinedtok)
       ELSE
-         MetaError1 ('the parameter to {%E1kODD} must be a variable or constant, seen {%E1ad}', Var)
+         MetaErrorT1 (combinedtok,
+                      'the parameter to {%E1kODD} must be a variable or constant, seen {%E1ad}',
+                      Var) ;
+         PushTtok (False, combinedtok)
       END
    ELSE
-      MetaError1 ('the pseudo procedure {%E1kODD} only has one parameter, seen {%E1n} parameters', NoOfParam)
+      MetaErrorT1 (combinedtok,
+                   'the pseudo procedure {%E1kODD} only has one parameter, seen {%E1n} parameters',
+                   NoOfParam) ;
+      PushTtok (False, combinedtok)
    END
 END BuildOddFunction ;
 
@@ -7772,31 +7833,39 @@ END BuildOddFunction ;
 
 PROCEDURE BuildAbsFunction ;
 VAR
-   tok      : CARDINAL ;
+   functok,
+   combinedtok,
+   optok      : CARDINAL ;
    NoOfParam,
    ProcSym,
    Res, Var : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   functok := OperandTok (NoOfParam + 1) ;
+   IF NoOfParam = 1
    THEN
       Var := OperandT (1) ;
-      tok := OperandTok (1) ;
+      optok := OperandTok (1) ;
+      combinedtok := MakeVirtualTok (functok, functok, vartok) ;
       IF IsVar(Var) OR IsConst(Var)
       THEN
-         ProcSym := OperandT(NoOfParam+1) ;
-         PopN(NoOfParam+1) ;
+         ProcSym := OperandT (NoOfParam + 1) ;
+         PopN (NoOfParam + 1) ;
 
-         Res := MakeTemporary(tok, AreConstant(IsConst(Var))) ;
-         PutVar(Res, GetSType(Var)) ;
+         Res := MakeTemporary (combinedtok, AreConstant (IsConst (Var))) ;
+         PutVar (Res, GetSType (Var)) ;
 
-         GenQuad(StandardFunctionOp, Res, ProcSym, Var) ;
-         PushTFtok (Res, GetSType(Var), tok)
+         GenQuadO (combinedtok, StandardFunctionOp, Res, ProcSym, Var, FALSE) ;
+         PushTFtok (Res, GetSType (Var), combinedtok)
       ELSE
-         MetaError1 ('the parameter to {%E1kABS} must be a variable or constant, seen {%E1ad}', Var)
+         MetaErrorT1 (combinedtok,
+                      'the parameter to {%A1kABS} must be a variable or constant, seen {%E1ad}',
+                      Var)
       END
    ELSE
-      MetaError1 ('the pseudo procedure {%E1kABS} only has one parameter, seen {%E1n} parameters', NoOfParam)
+      MetaErrorT1 (functok,
+                   'the pseudo procedure {%A1kABS} only has one parameter, seen {%E1n} parameters',
+                   NoOfParam)
    END
 END BuildAbsFunction ;
 
@@ -7825,30 +7894,38 @@ END BuildAbsFunction ;
 
 PROCEDURE BuildCapFunction ;
 VAR
-   tok      : CARDINAL ;
+   functok,
+   combinedtok,
+   optok      : CARDINAL ;
    NoOfParam,
    ProcSym,
    Res, Var : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   functok := OperandTok (NoOfParam + 1) ;
+   IF NoOfParam = 1
    THEN
-      Var := OperandT(1) ;
-      tok := OperandTok (1) ;
-      IF IsVar(Var) OR IsConst(Var)
+      Var := OperandT (1) ;
+      optok := OperandTok (1) ;
+      IF IsVar (Var) OR IsConst (Var)
       THEN
-         ProcSym := OperandT(NoOfParam+1) ;
-         PopN(NoOfParam+1) ;
+         ProcSym := OperandT (NoOfParam + 1) ;
+         PopN (NoOfParam + 1) ;
 
-         Res := MakeTemporary(tok, AreConstant(IsConst(Var))) ;
-         PutVar(Res, Char) ;
-         GenQuad(StandardFunctionOp, Res, ProcSym, Var) ;
-         PushTFtok(Res, Char, tok)
+         combinedtok := MakeVirtualTok (functok, functok, vartok) ;
+         Res := MakeTemporary (combinedtok, AreConstant (IsConst (Var))) ;
+         PutVar (Res, Char) ;
+         GenQuadO (combinedtok, StandardFunctionOp, Res, ProcSym, Var, FALSE) ;
+         PushTFtok (Res, Char, combinedtok)
       ELSE
-         WriteFormat0('argument to CAP must be a variable or constant')
+         MetaErrorT1 (functok,
+                      'the parameter to {%A1kCAP} must be a variable or constant, seen {%E1ad}',
+                      Var)
       END
    ELSE
-      WriteFormat0('the pseudo procedure CAP only has one parameter')
+      MetaErrorT1 (functok,
+                   'the pseudo procedure {%A1kCAP} only has one parameter, seen {%E1n} parameters',
+                   NoOfParam)
    END
 END BuildCapFunction ;
 
@@ -7888,31 +7965,37 @@ END BuildCapFunction ;
 
 PROCEDURE BuildChrFunction ;
 VAR
-   tok      : CARDINAL ;
+   functok,
+   optok      : CARDINAL ;
    NoOfParam,
-   Var      : CARDINAL ;
+   Var        : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   functok := OperandTok (NoOfParam + 1) ;
+   IF NoOfParam = 1
    THEN
-      Var := OperandT(1) ;
-      tok := OperandTok (1) ;
-      IF IsVar(Var) OR IsConst(Var)
+      Var := OperandT (1) ;
+      optok := OperandTok (1) ;
+      IF IsVar (Var) OR IsConst (Var)
       THEN
-         PopN(NoOfParam+1) ;
+         PopN (NoOfParam + 1) ;
          (*
             Build macro: CONVERT( CHAR, Var )
          *)
-         PushTF(Convert, NulSym) ;
-         PushT(Char) ;
-         PushTtok(Var, tok) ;
-         PushT(2) ;          (* Two parameters *)
+         PushTFtok (Convert, NulSym, functok) ;
+         PushTtok (Char, functok) ;
+         PushTtok (Var, optok) ;
+         PushT (2) ;          (* Two parameters *)
          BuildConvertFunction
       ELSE
-         WriteFormat0('argument to CHR must be a variable or constant')
+         MetaErrorT1 (functok,
+                      'the parameter to {%A1kCHR} must be a variable or constant, seen {%E1ad}',
+                      Var)
       END
    ELSE
-      WriteFormat0('the pseudo procedure CHR only has one parameter')
+      MetaErrorT1 (functok,
+                   'the pseudo procedure {%A1kCHR} only has one parameter, seen {%E1n} parameters',
+                   NoOfParam)
    END
 END BuildChrFunction ;
 
@@ -7952,34 +8035,38 @@ END BuildChrFunction ;
 
 PROCEDURE BuildOrdFunction (Sym: CARDINAL) ;
 VAR
-   tok      : CARDINAL ;
+   functok,
+   optok    : CARDINAL ;
    NoOfParam,
    Type, Var: CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   functok := OperandTok (NoOfParam + 1) ;
+   IF NoOfParam = 1
    THEN
-      Var := OperandT(1) ;
-      tok := OperandTok (1) ;
-      IF IsVar(Var) OR IsConst(Var)
+      Var := OperandT (1) ;
+      optok := OperandTok (1) ;
+      IF IsVar (Var) OR IsConst (Var)
       THEN
-         Type := GetSType(Sym) ;
-         PopN(NoOfParam+1) ;
+         Type := GetSType (Sym) ;
+         PopN (NoOfParam + 1) ;
          (*
             Build macro: CONVERT( CARDINAL, Var )
          *)
-         PushTF(Convert, NulSym) ;
-         PushT(Type) ;
-         PushTtok(Var, tok) ;
-         PushT(2) ;          (* Two parameters *)
+         PushTFtok (Convert, NulSym, functok) ;
+         PushTtok (Type, optok) ;
+         PushTtok (Var, optok) ;
+         PushT (2) ;          (* Two parameters *)
          BuildConvertFunction
       ELSE
-         MetaError2 ('the parameter to {%E1k%a} must be a variable or constant, seen {%2ad}',
-                     Sym, Var)
+         MetaErrorT2 (functok,
+                      'the parameter to {%A1k%a} must be a variable or constant, seen {%2ad}',
+                      Sym, Var)
       END
    ELSE
-      MetaError2 ('the pseudo procedure {%E1k%a} only has one parameter, seen {%2n} parameters',
-                  Sym, NoOfParam)
+      MetaErrorT2 (functok,
+                   'the pseudo procedure {%A1k%a} only has one parameter, seen {%2n} parameters',
+                   Sym, NoOfParam)
    END
 END BuildOrdFunction ;
 
@@ -8019,34 +8106,40 @@ END BuildOrdFunction ;
 
 PROCEDURE BuildIntFunction (Sym: CARDINAL) ;
 VAR
-   tok      : CARDINAL ;
+   combinedtok,
+   functok,
+   optok      : CARDINAL ;
    NoOfParam,
-   Type, Var: CARDINAL ;
+   Type, Var  : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   functok := OperandTok (NoOfParam + 1) ;
+   IF NoOfParam = 1
    THEN
       Var := OperandT (1) ;
-      tok := OperandTok (1) ;
-      IF IsVar(Var) OR IsConst(Var)
+      optok := OperandTok (1) ;
+      IF IsVar (Var) OR IsConst (Var)
       THEN
-         Type := GetSType(Sym) ;  (* return type of function *)
-         PopN(NoOfParam+1) ;
-         (*
-            Build macro: CONVERT( CARDINAL, Var )
-         *)
-         PushTF(Convert, NulSym) ;
-         PushT(Type) ;
-         PushTtok(Var, tok) ;
-         PushT(2) ;          (* Two parameters *)
+         Type := GetSType (Sym) ;  (* return type of function *)
+         PopN (NoOfParam + 1) ;
+         (* Build macro: CONVERT( CARDINAL, Var ).  *)
+         PushTFtok (Convert, NulSym, functok) ;
+         PushTtok (Type, functok) ;
+         PushTtok (Var, optok) ;
+         PushT (2) ;          (* Two parameters *)
          BuildConvertFunction
       ELSE
-         MetaError2 ('the parameter to {%E1k%a} must be a variable or constant, seen {%2ad}',
-                     Sym, Var)
+         combinedtok := MakeVirtualTok (functok, vartok, vartok) ;
+         MetaErrorT2 (combinedtok,
+                      'the parameter to {%E1k%a} must be a variable or constant, seen {%2ad}',
+                      Sym, Var) ;
+         PushTtok (combinedtok, MakeConstLit (combinedtok, MakeKey ('0'), ZType))
       END
    ELSE
-      MetaError2 ('the pseudo procedure {%E1k%a} only has one parameter, seen {%2n} parameters',
-                  Sym, NoOfParam)
+      MetaErrorT2 (functok,
+                   'the pseudo procedure {%E1k%a} only has one parameter, seen {%2n} parameters',
+                   Sym, NoOfParam) ;
+      PushTtok (functok, MakeConstLit (functok, MakeKey ('0'), ZType))
    END
 END BuildIntFunction ;
 
@@ -8079,6 +8172,7 @@ END BuildIntFunction ;
 
 PROCEDURE BuildMakeAdrFunction ;
 VAR
+   functok,
    starttok,
    endtok,
    resulttok     : CARDINAL ;
@@ -8088,6 +8182,7 @@ VAR
    ReturnVar     : CARDINAL ;
 BEGIN
    PopT (NoOfParameters) ;
+   functok := OperandTok (NoOfParameters + 1) ;
    IF NoOfParameters>0
    THEN
       starttok := OperandTok (NoOfParameters + 1) ;  (* ADR token.  *)
@@ -8134,7 +8229,8 @@ BEGIN
       PushTFtok (ReturnVar, GetSType (MakeAdr), resulttok)
    ELSE
       MetaError1 ('the pseudo procedure {%EkMAKEADR} requires at least one parameter, seen {%E1n}', NoOfParameters) ;
-      PopN (1)
+      PopN (1) ;
+      PushTFtok (Nil, GetSType (MakeAdr), functok)
    END
 END BuildMakeAdrFunction ;
 
@@ -8170,43 +8266,49 @@ END BuildMakeAdrFunction ;
 
 PROCEDURE BuildShiftFunction ;
 VAR
+   combinedtok,
+   paramtok,
+   functok,
    vartok,
-   exptok,
-   tok       : CARDINAL ;
+   exptok     : CARDINAL ;
    r,
    procSym,
    returnVar,
    NoOfParam,
    derefExp,
    Exp,
-   varSet    : CARDINAL ;
+   varSet     : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
+   PopT (NoOfParam) ;
+   paramtok := OperandTok (1) ;
+   functok := OperandTok (NoOfParam + 1) ;
    IF NoOfParam=2
    THEN
       PopTrwtok (Exp, r, exptok) ;
       MarkAsRead (r) ;
       PopTtok (varSet, vartok) ;
-      PopTtok (procSym, tok) ;
+      PopT (procSym) ;
+      combinedtok := MakeVirtualTok (functok, exptok, vartok) ;
       IF (GetSType (varSet) # NulSym) AND IsSet (GetDType (varSet))
       THEN
-         tok := MakeVirtualTok (tok, exptok, vartok) ;
          derefExp := DereferenceLValue (exptok, Exp) ;
          BuildRange (InitShiftCheck (varSet, derefExp)) ;
-         returnVar := MakeTemporary (tok, RightValue) ;
+         returnVar := MakeTemporary (combinedtok, RightValue) ;
          PutVar (returnVar, GetSType (varSet)) ;
          GenQuad (LogicalShiftOp, returnVar, varSet, derefExp) ;
-         PushTFtok (returnVar, GetSType (varSet), tok)
+         PushTFtok (returnVar, GetSType (varSet), combinedtok)
       ELSE
          MetaError1 ('SYSTEM procedure {%E1kSHIFT} expects a constant or variable which has a type of SET as its first parameter, seen {%E1ad}',
                      varSet) ;
-         PushTF (MakeConstLit (MakeKey ('0'), Cardinal), Cardinal)
+         PushTFtok (MakeConstLit (combinedtok, MakeKey ('0'), Cardinal), Cardinal, combinedtok)
       END
    ELSE
-      MetaError1 ('the pseudo procedure {%EkSHIFT} requires at least two parameters, seen {%E1n}',
-                  NoOfParam) ;
-      PopN (NoOfParam+1) ;
-      PushTF (MakeConstLit (MakeKey ('0'), Cardinal), Cardinal)
+      combinedtok := MakeVirtualTok (functok, functok, paramtok) ;
+      MetaErrorT1 (functok,
+                   'the pseudo procedure {%EkSHIFT} requires at least two parameters, seen {%E1n}',
+                   NoOfParam) ;
+      PopN (NoOfParam + 1) ;
+      PushTFtok (MakeConstLit (combinedtok, MakeKey ('0'), Cardinal), Cardinal, combinedtok)
    END
 END BuildShiftFunction ;
 
@@ -8241,41 +8343,48 @@ END BuildShiftFunction ;
 
 PROCEDURE BuildRotateFunction ;
 VAR
+   paramtok,
+   combinedtok,
+   functok,
    vartok,
-   exptok,
-   tok       : CARDINAL ;
+   exptok     : CARDINAL ;
    r,
    procSym,
    returnVar,
    NoOfParam,
    derefExp,
    Exp,
-   varSet    : CARDINAL ;
+   varSet     : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=2
+   PopT (NoOfParam) ;
+   paramtok := OperandTok (1) ;
+   functok := OperandTok (NoOfParam + 1) ;
+   IF NoOfParam = 2
    THEN
       PopTrwtok (Exp, r, exptok) ;
       MarkAsRead (r) ;
       PopTtok (varSet, vartok) ;
-      PopTtok (procSym, tok) ;
+      PopT (procSym) ;
       IF (GetSType (varSet) # NulSym) AND IsSet (GetDType (varSet))
       THEN
-         tok := MakeVirtualTok (tok, exptok, vartok) ;
+         combinedtok := MakeVirtualTok (functok, functok, exptok) ;
          derefExp := DereferenceLValue (exptok, Exp) ;
          BuildRange (InitRotateCheck (varSet, derefExp)) ;
-         returnVar := MakeTemporary (tok, RightValue) ;
+         returnVar := MakeTemporary (combinedtok, RightValue) ;
          PutVar (returnVar, GetSType (varSet)) ;
-         GenQuad (LogicalRotateOp, returnVar, varSet, derefExp) ;
-         PushTFtok (returnVar, GetSType (varSet), tok)
+         GenQuadO (combinedtok, LogicalRotateOp, returnVar, varSet, derefExp, TRUE) ;
+         PushTFtok (returnVar, GetSType (varSet), combinedtok)
       ELSE
-         WriteFormat0 ('SYSTEM procedure ROTATE expects a constant or variable which has a type of SET as its first parameter') ;
-         PushTF (MakeConstLit (MakeKey('0'), Cardinal), Cardinal)
+         MetaErrorT0 (functok,
+                      'SYSTEM procedure {%EkROTATE} expects a constant or variable which has a type of SET as its first parameter') ;
+         PushTFtok (MakeConstLit (functok, MakeKey('0'), Cardinal), Cardinal, functok)
       END
    ELSE
-      WriteFormat0 ('SYSTEM procedure ROTATE expects 2 parameters') ;
-      PopN (NoOfParam+1) ;
-      PushTF (MakeConstLit (MakeKey ('0'), Cardinal), Cardinal)
+      MetaErrorT1 (functok,
+                   'SYSTEM procedure {%EkROTATE} expects 2 parameters and was given {%1n} parameters',
+                   NoOfParam) ;
+      PopN (NoOfParam + 1) ;
+      PushTFtok (MakeConstLit (functok, MakeKey ('0'), Cardinal), Cardinal, functok)
    END
 END BuildRotateFunction ;
 
@@ -8315,7 +8424,7 @@ END BuildRotateFunction ;
 
 PROCEDURE BuildValFunction ;
 VAR
-   n        : Name ;
+   functok  : CARDINAL ;
    NoOfParam,
    ProcSym,
    Exp, Type: CARDINAL ;
@@ -8324,6 +8433,7 @@ VAR
    exptok   : CARDINAL ;
 BEGIN
    PopT (NoOfParam) ;
+   functok := OperandTok (NoOfParam + 1) ;
    IF NoOfParam = 2
    THEN
       PopTrwtok (Exp, r, exptok) ;
@@ -8332,8 +8442,11 @@ BEGIN
       PopTtok (ProcSym, tok) ;
       IF IsUnknown (Type)
       THEN
-         n := GetSymName (Type) ;
-         WriteFormat1 ('undeclared type found in VAL (%a)', n)
+         (* not sensible to try and recover when we dont know the return type.  *)
+         MetaErrorT1 (typetok,
+                      'undeclared type found in builtin procedure function {%AkVAL} {%A1ad}',
+                      Type)
+         (* non recoverable error.  *)
       ELSIF (IsSet (Type) OR IsEnumeration (Type) OR IsSubrange (Type) OR
              IsType (Type) OR IsPointer (Type) OR IsProcType (Type)) AND
              (IsVar (Exp) OR IsConst (Exp) OR IsProcedure (Exp))
@@ -8347,10 +8460,16 @@ BEGIN
          PushT (2) ;          (* Two parameters *)
          BuildConvertFunction
       ELSE
-         WriteFormat0 ('the builtin type conversion procedure function VAL has the following formal parameter declaration VAL(type, expression)')
+         (* not sensible to try and recover when we dont know the return type.  *)
+         MetaErrorT0 (functok,
+                      'the builtin procedure {%AkVAL} has thw following formal parameter declaration {%kVAL} (type, expression)')
+         (* non recoverable error.  *)
       END
    ELSE
-      WriteFormat0 ('the pseudo procedure VAL has 2 parameters, a type and an expression')
+      (* not sensible to try and recover when we dont know the return type.  *)
+      MetaErrorT1 (functok,
+                   'the builtin procedure {%AkVAL} expects 2 parameters, a type and an expression, but was given {%1n} parameters', NoOfParam)
+      (* non recoverable error.  *)
    END
 END BuildValFunction ;
 
@@ -8390,50 +8509,65 @@ END BuildValFunction ;
 
 PROCEDURE BuildCastFunction ;
 VAR
-   tok      : CARDINAL ;
-   n        : Name ;
+   combinedtok,
+   typetok,
+   functok,
+   vartok     : CARDINAL ;
+   n          : Name ;
    ReturnVar,
    NoOfParam,
-   Var, Type: CARDINAL ;
+   Var, Type  : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=2
+   PopT (NoOfParam) ;
+   functok := OperandTok (NoOfParam + 1) ;
+   IF NoOfParam = 2
    THEN
       Type := OperandT (2) ;
+      typetok := OperandTok (2) ;
       Var := OperandT (1) ;
-      tok := OperandTok (1) ;
-      IF IsUnknown(Type)
+      vartok := OperandTok (1) ;
+      IF IsUnknown (Type)
       THEN
          n := GetSymName (Type) ;
          WriteFormat1 ('undeclared type found in CAST (%a)', n)
-      ELSIF IsSet(Type) OR IsEnumeration(Type) OR IsSubrange(Type) OR IsType(Type) OR
-            IsPointer(Type) OR IsArray(Type) OR IsProcType(Type)
+      ELSIF IsSet (Type) OR IsEnumeration (Type) OR IsSubrange (Type) OR IsType (Type) OR
+            IsPointer (Type) OR IsArray (Type) OR IsProcType (Type)
       THEN
-         IF IsConst(Var)
+         IF IsConst (Var)
          THEN
             PopN (NoOfParam+1) ;
             (*
                Build macro: Type( Var )
             *)
-            PushTF (Type, NulSym) ;
-            PushT (Var) ;
+            PushTFtok (Type, NulSym, typetok) ;
+            PushTtok (Var, vartok) ;
             PushT (1) ;          (* one parameter *)
             BuildTypeCoercion
-         ELSIF IsVar(Var) OR IsProcedure(Var)
+         ELSIF IsVar (Var) OR IsProcedure (Var)
          THEN
-            PopN (NoOfParam+1) ;
-            ReturnVar := MakeTemporary (tok, RightValue) ;
+            PopN (NoOfParam + 1) ;
+            combinedtok := MakeVirtualTok (functok, functok, vartok) ;
+            ReturnVar := MakeTemporary (combinedtok, RightValue) ;
             PutVar (ReturnVar, Type) ;
-            GenQuad (CastOp, ReturnVar, Type, Var) ;
-            PushTFtok (ReturnVar, Type, tok)
+            GenQuadO (combinedtok, CastOp, ReturnVar, Type, Var, FALSE) ;
+            PushTFtok (ReturnVar, Type, combinedtok)
          ELSE
-            WriteFormat0 ('second parameter to CAST must either be a variable or procedure or a constant, the formal parameters to cast are CAST(type, variable or constant or procedure)')
+            (* not sensible to try and recover when we dont know the return type.  *)
+            MetaErrorT0 (functok,
+                         'the second parameter to the builtin procedure {%AkCAST} must either be a variable, constant or a procedure.  The formal parameters to cast are CAST(type, variable or constant or procedure)')
+            (* non recoverable error.  *)
          END
       ELSE
-         WriteFormat0 ('formal paramater declaration of the builtin procedure function CAST is CAST(type, variable or procedure or constant)')
+         (* not sensible to try and recover when we dont know the return type.  *)
+         MetaErrorT0 (functok,
+                      'the builtin procedure {%AkCAST} has the following formal parameter declaration {%kCAST} (type, expression)')
+         (* non recoverable error.  *)
       END
    ELSE
-      WriteFormat0 ('the pseudo procedure CAST has 2 parameters, a type and expression')
+      (* not sensible to try and recover when we dont know the return type.  *)
+      MetaErrorT1 (functok,
+                   'the builtin procedure {%AkCAST} `expects 2 parameters, a type and an expression, but was given {%1n} parameters', NoOfParam)
+      (* non recoverable error.  *)
    END
 END BuildCastFunction ;
 
@@ -8474,56 +8608,64 @@ END BuildCastFunction ;
 
 PROCEDURE BuildConvertFunction ;
 VAR
-   n         : Name ;
+   combinedtok,
+   functok,
    typetok,
-   exptok,
-   tok       : CARDINAL ;
+   exptok     : CARDINAL ;
    t, r,
    Exp, Type,
    ProcSym,
    NoOfParam,
-   ReturnVar : CARDINAL ;
+   ReturnVar  : CARDINAL ;
 BEGIN
    PopT (NoOfParam) ;
-   IF NoOfParam # 2
+   functok := OperandTok (NoOfParam + 1) ;
+   IF NoOfParam = 2
    THEN
-      WriteFormat0 ('builtin procedure function CONVERT expects 2 parameters')
-   ELSE
       PopTrwtok (Exp, r, exptok) ;
       MarkAsRead (r) ;
       PopTtok (Type, typetok) ;
-      PopTtok (ProcSym, tok) ;
+      PopT (ProcSym) ;
       IF IsUnknown (Type)
       THEN
-         n := GetSymName (Type) ;
-         WriteFormat1 ('undeclared type found in CONVERT (%a)', n)
+         (* we cannot recover if we dont have a type.  *)
+         MetaErrorT1 (typetok, 'undeclared type {%A1ad} found in {%kCONVERT}', Type)
+         (* non recoverable error.  *)
       ELSIF IsUnknown (Exp)
       THEN
-         n := GetSymName (Exp) ;
-         WriteFormat1 ('undeclared variable found in CONVERT (%a)', n)
+         (* we cannot recover if we dont have a type.  *)
+         MetaErrorT1 (typetok, 'unknown {%A1d} {%1ad} found in {%kCONVERT}', Exp)
+         (* non recoverable error.  *)
       ELSIF (IsSet (Type) OR IsEnumeration (Type) OR IsSubrange (Type) OR
-             IsType (Type) OR IsPointer(Type) OR IsProcType (Type) OR IsRecord (Type)) AND
+             IsType (Type) OR IsPointer (Type) OR IsProcType (Type) OR IsRecord (Type)) AND
             (IsVar (Exp) OR IsConst (Exp) OR IsProcedure (Exp))
       THEN
          (* firstly dereference Var *)
          IF GetMode (Exp) = LeftValue
          THEN
-            tok := MakeVirtualTok (tok, exptok, typetok) ;
-            t := MakeTemporary (tok, RightValue) ;
+            t := MakeTemporary (exptok, RightValue) ;
             PutVar (t, GetSType (Exp)) ;
             CheckPointerThroughNil (exptok, Exp) ;
             doIndrX (exptok, t, Exp) ;
             Exp := t
          END ;
 
-         ReturnVar := MakeTemporary (tok, AreConstant (IsConst (Exp))) ;
-         tok := MakeVirtualTok (tok, tok, exptok) ;
+         combinedtok := MakeVirtualTok (functok, functok, exptok) ;
+         ReturnVar := MakeTemporary (combinedtok, AreConstant (IsConst (Exp))) ;
          PutVar (ReturnVar, Type) ;
-         GenQuadO (tok, ConvertOp, ReturnVar, Type, Exp, TRUE) ;
-         PushTFtok (ReturnVar, Type, tok)
+         GenQuadO (combinedtok, ConvertOp, ReturnVar, Type, Exp, TRUE) ;
+         PushTFtok (ReturnVar, Type, combinedtok)
       ELSE
-         WriteFormat0 ('builtin procedure function CONVERT is declared with the following formal parameters CONVERT (type, expression)')
+         (* not sensible to try and recover when we dont know the return type.  *)
+         MetaErrorT0 (functok,
+                      'the builtin procedure {%AkCONVERT} has the following formal parameter declaration {%kCONVERT} (type, expression)')
+         (* non recoverable error.  *)
       END
+   ELSE
+      (* not sensible to try and recover when we dont know the return type.  *)
+      MetaErrorT1 (functok,
+                   'the builtin procedure {%AkCONVERT} expects 2 parameters, a type and an expression, but was given {%1n} parameters', NoOfParam)
+      (* non recoverable error.  *)
    END
 END BuildConvertFunction ;
 
@@ -8532,21 +8674,19 @@ END BuildConvertFunction ;
    CheckBaseTypeValue - checks to see whether the value, min, really exists.
 *)
 
-PROCEDURE CheckBaseTypeValue (type: CARDINAL;
+PROCEDURE CheckBaseTypeValue (tok: CARDINAL;
+                              type: CARDINAL;
                               min: CARDINAL;
-                              n: ARRAY OF CHAR) : CARDINAL ;
-VAR
-   n1, n2: Name ;
+                              func: CARDINAL) : CARDINAL ;
 BEGIN
-   IF (type=Real) OR (type=LongReal) OR (type=ShortReal)
+   IF (type = Real) OR (type = LongReal) OR (type = ShortReal)
    THEN
       PushValue (min) ;
       IF NOT IsValueAndTreeKnown ()
       THEN
-         n1 := MakeKey (n) ;
-         n2 := GetSymName (type) ;
-         WriteFormat2 ('%a(%a) cannot be calculated at compile time for the target architecture', n1, n2) ;
-         RETURN MakeConstLit (MakeKey ('1.0'), RType)
+         MetaErrorT2 (tok,
+                      '{%1Ead} ({%2ad}) cannot be calculated at compile time for the target architecture', func, type) ;
+         RETURN MakeConstLit (tok, MakeKey ('1.0'), RType)
       END
    END ;
    RETURN min
@@ -8557,9 +8697,8 @@ END CheckBaseTypeValue ;
    GetTypeMin - returns the minimium value of type.
 *)
 
-PROCEDURE GetTypeMin (tok: CARDINAL; type: CARDINAL) : CARDINAL ;
+PROCEDURE GetTypeMin (tok: CARDINAL; func, type: CARDINAL) : CARDINAL ;
 VAR
-   n       : Name ;
    min, max: CARDINAL ;
 BEGIN
    IF IsSubrange (type)
@@ -8570,11 +8709,11 @@ BEGIN
       RETURN min
    ELSIF IsSet (SkipType (type))
    THEN
-      RETURN GetTypeMin (tok, GetSType(SkipType(type)))
-   ELSIF IsBaseType(type) OR IsEnumeration(type)
+      RETURN GetTypeMin (tok, func, GetSType (SkipType (type)))
+   ELSIF IsBaseType (type) OR IsEnumeration (type)
    THEN
       GetBaseTypeMinMax (type, min, max) ;
-      min := CheckBaseTypeValue (type, min, 'MIN') ;
+      min := CheckBaseTypeValue (tok, type, min, func) ;
       RETURN min
    ELSIF IsSystemType (type)
    THEN
@@ -8582,21 +8721,21 @@ BEGIN
       RETURN min
    ELSIF GetSType (type) = NulSym
    THEN
-      n := GetSymName(type) ;
-      WriteFormat1('unable to obtain the MIN value for type %a', n)
+      MetaErrorT1 (tok,
+                   'unable to obtain the {%AkMIN} value for type {%1Aad}', type)
+      (* non recoverable error.  *)
    ELSE
-      RETURN GetTypeMin (tok, GetSType (type))
+      RETURN GetTypeMin (tok, func, GetSType (type))
    END
 END GetTypeMin ;
 
 
 (*
-   GetTypeMax -
+   GetTypeMax - returns the maximum value of type.
 *)
 
-PROCEDURE GetTypeMax (tok: CARDINAL; type: CARDINAL) : CARDINAL ;
+PROCEDURE GetTypeMax (tok: CARDINAL; func, type: CARDINAL) : CARDINAL ;
 VAR
-   n       : Name ;
    min, max: CARDINAL ;
 BEGIN
    IF IsSubrange (type)
@@ -8607,11 +8746,11 @@ BEGIN
       RETURN max
    ELSIF IsSet (SkipType (type))
    THEN
-      RETURN GetTypeMax (tok, GetSType (SkipType (type)))
+      RETURN GetTypeMax (tok, func, GetSType (SkipType (type)))
    ELSIF IsBaseType (type) OR IsEnumeration (type)
    THEN
       GetBaseTypeMinMax (type, min, max) ;
-      max := CheckBaseTypeValue (type, max, 'MAX') ;
+      min := CheckBaseTypeValue (tok, type, min, func) ;
       RETURN max
    ELSIF IsSystemType (type)
    THEN
@@ -8619,10 +8758,11 @@ BEGIN
       RETURN max
    ELSIF GetSType (type) = NulSym
    THEN
-      n := GetSymName (type) ;
-      WriteFormat1 ('unable to obtain the MAX value for type %a', n)
+      MetaErrorT1 (tok,
+                   'unable to obtain the {%AkMAX} value for type {%1Aad}', type)
+      (* non recoverable error.  *)
    ELSE
-      RETURN GetTypeMax (tok, GetSType(type))
+      RETURN GetTypeMax (tok, func, GetSType (type))
    END
 END GetTypeMax ;
 
@@ -8646,32 +8786,40 @@ END GetTypeMax ;
 
 PROCEDURE BuildMinFunction ;
 VAR
-   tok      : CARDINAL ;
+   optok    : CARDINAL ;
+   func,
    min,
    NoOfParam,
    Var      : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   func := OperandT (NoOfParam + 1) ;
+   IF NoOfParam = 1
    THEN
       Var := OperandT (1) ;
-      tok := OperandTok (1) ;
+      optok := OperandTok (1) ;
       PopN (NoOfParam+1) ;    (* destroy arguments to this function *)
       IF IsAModula2Type (Var)
       THEN
-         min := GetTypeMin (tok, Var) ;
-         PushTFtok (min, GetSType (min), tok)
-      ELSIF IsVar(Var)
+         min := GetTypeMin (optok, func, Var) ;
+         PushTFtok (min, GetSType (min), optok)
+      ELSIF IsVar (Var)
       THEN
-         min := GetTypeMin (tok, GetSType (Var)) ;
-         PushTFtok (min, GetSType(Var), tok)
+         min := GetTypeMin (optok, func, GetSType (Var)) ;
+         PushTFtok (min, GetSType(Var), optok)
       ELSE
-         WriteFormat0('parameter to MIN must be a type or a variable') ;
-         PushT(MakeConstLit(MakeKey('0'), ZType))   (* put a legal value on the stack *)
+         (* we dont know the type therefore cannot fake a return.  *)
+         MetaErrorT1 (optok,
+                      'parameter to {%AkMIN} must be a type or a variable, seen {%1Aad}',
+                      Var)
+         (* non recoverable error.  *)
       END
    ELSE
-      WriteFormat0('the pseudo function MIN only has one parameter') ;
-      PushT(MakeConstLit(MakeKey('0'), ZType))   (* put a legal value on the stack *)
+      (* we dont know the type therefore cannot fake a return.  *)
+      MetaErrorT1 (optok,
+                   'the pseudo builtin procedure function {%AkMIN} only has one parameter, seen  {%1An}',
+                   NoOfParam)
+      (* non recoverable error.  *)
    END
 END BuildMinFunction ;
 
@@ -8695,32 +8843,44 @@ END BuildMinFunction ;
 
 PROCEDURE BuildMaxFunction ;
 VAR
-   tok      : CARDINAL ;
+   combinedtok,
+   functok,
+   vartok     : CARDINAL ;
+   func,
    max,
    NoOfParam,
-   Var      : CARDINAL ;
+   Var        : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   func := OperandT (NoOfParam + 1) ;
+   functok := OperandTtok (NoOfParam + 1) ;
+   IF NoOfParam = 1
    THEN
       Var := OperandT (1) ;
-      tok := OperandTok (1) ;
-      PopN (NoOfParam+1) ;    (* destroy arguments to this function *)
+      vartok := OperandTok (1) ;
+      PopN (NoOfParam + 1) ;    (* destroy arguments to this function *)
       IF IsAModula2Type (Var)
       THEN
-         max := GetTypeMax (tok, Var) ;
-         PushTFtok (max, GetSType (max), tok)
+         combinedtok := MakeVirtualTok (functok, functok, vartok) ;
+         max := GetTypeMax (vartok, func, Var) ;
+         PushTFtok (max, GetSType (max), combinedtok)
       ELSIF IsVar(Var)
       THEN
-         max := GetTypeMax (tok, GetSType (Var)) ;
-         PushTFtok (max, GetSType (Var), tok)
+         max := GetTypeMax (vartok, func, GetSType (Var)) ;
+         PushTFtok (max, GetSType (Var), combinedtok)
       ELSE
-         WriteFormat0 ('parameter to MAX must be a type or a variable') ;
-         PushT (MakeConstLit (MakeKey ('0'), ZType))   (* put a legal value on the stack *)
+         (* we dont know the type therefore cannot fake a return.  *)
+         MetaErrorT1 (vartok,
+                      'parameter to {%AkMAX} must be a type or a variable, seen {%1Aad}',
+                      Var)
+         (* non recoverable error.  *)
       END
    ELSE
-      WriteFormat0 ('the pseudo function MAX only has one parameter') ;
-      PushT (MakeConstLit (MakeKey ('0'), ZType))   (* put a legal value on the stack *)
+      (* we dont know the type therefore cannot fake a return.  *)
+      MetaErrorT1 (vartok,
+                   'the pseudo builtin procedure function {%AkMAX} only has one parameter, seen {%1An}',
+                   NoOfParam)
+      (* non recoverable error.  *)
    END
 END BuildMaxFunction ;
 
@@ -8760,46 +8920,54 @@ END BuildMaxFunction ;
 
 PROCEDURE BuildTruncFunction (Sym: CARDINAL) ;
 VAR
+   vartok,
+   functok  : CARDINAL ;
    NoOfParam: CARDINAL ;
    ProcSym,
    Type,
    Var      : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   Assert(IsTrunc(OperandT(NoOfParam+1))) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   Assert (IsTrunc (OperandT (NoOfParam+1))) ;
+   functok := OperandTtok (NoOfParam + 1) ;
+   IF NoOfParam = 1
    THEN
-      ProcSym := RequestSym(MakeKey('CONVERT')) ;
-      IF (ProcSym#NulSym) AND IsProcedure(ProcSym)
+      ProcSym := RequestSym (MakeKey ('CONVERT')) ;
+      IF (ProcSym # NulSym) AND IsProcedure (ProcSym)
       THEN
-         Var := OperandT(1) ;
-         Type := GetSType(Sym) ;
-         PopN(NoOfParam+1) ;    (* destroy arguments to this function *)
-         IF IsVar(Var) OR IsConst(Var)
+         Var := OperandT (1) ;
+         vartok := OperandTtok (1) ;
+         Type := GetSType (Sym) ;
+         PopN (NoOfParam + 1) ;    (* destroy arguments to this function *)
+         IF IsVar (Var) OR IsConst (Var)
          THEN
-            IF IsRealType(GetSType(Var))
+            IF IsRealType (GetSType (Var))
             THEN
-               (*
-                  Build macro: CONVERT( INTEGER, Var )
-               *)
-               PushTF(ProcSym, NulSym) ;
-               PushT(Type) ;
-               PushT(Var) ;
-               PushT(2) ;          (* Two parameters *)
+               (* build macro: CONVERT( INTEGER, Var ).  *)
+               PushTFtok (ProcSym, NulSym, functok) ;
+               PushTtok (Type, functok) ;
+               PushTtok (Var, vartok) ;
+               PushT (2) ;          (* two parameters *)
                BuildConvertFunction
             ELSE
-               WriteFormat0('argument to TRUNC must be a float point type') ;
-               PushTF(MakeConstLit(MakeKey('0'), Type), Type)
+               MetaErrorT1 (functok,
+                            'argument to {%1E%ad} must be a float point type', Sym) ;
+               PushTFtok (MakeConstLit (functok, MakeKey('0'), Type), Type, functok)
             END
          ELSE
-            WriteFormat0('argument to TRUNC must be a variable or constant') ;
-            PushTF(MakeConstLit(MakeKey('0'), Type), Type)
+            MetaErrorT2 (functok,
+                         'argument to {%1E%ad} must be a variable or constant, seen {%2ad}',
+                         Sym, Var) ;
+            PushTFtok (MakeConstLit (functok, MakeKey('0'), Type), Type, functok)
          END
       ELSE
-         InternalError('CONVERT procedure not found for TRUNC substitution', __FILE__, __LINE__)
+         InternalError ('CONVERT procedure not found for TRUNC substitution', __FILE__, __LINE__)
       END
    ELSE
-      WriteFormat0('the pseudo procedure TRUNC only has one parameter')
+      (* we dont know the type therefore cannot fake a return.  *)
+      MetaErrorT1 (functok,
+                   'the pseudo builtin procedure function {%AkTRUNC} only has one parameter, seen  {%1An}', NoOfParam)
+      (* non recoverable error.  *)
    END
 END BuildTruncFunction ;
 
@@ -8839,38 +9007,45 @@ END BuildTruncFunction ;
 
 PROCEDURE BuildFloatFunction (Sym: CARDINAL) ;
 VAR
+   vartok,
+   functok  : CARDINAL ;
    NoOfParam: CARDINAL ;
    Type,
    Var,
    ProcSym  : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   functok := OperandTtok (NoOfParam + 1) ;
+   Type := GetSType (Sym) ;
+   IF NoOfParam = 1
    THEN
-      ProcSym := RequestSym(MakeKey('CONVERT')) ;
-      IF (ProcSym#NulSym) AND IsProcedure(ProcSym)
+      ProcSym := RequestSym (MakeKey ('CONVERT')) ;
+      IF (ProcSym # NulSym) AND IsProcedure (ProcSym)
       THEN
-         Var := OperandT(1) ;
-         IF IsVar(Var) OR IsConst(Var)
+         Var := OperandT (1) ;
+         vartok := OperandTtok (1) ;
+         IF IsVar (Var) OR IsConst (Var)
          THEN
-            Type := GetSType(Sym) ;
-            PopN(NoOfParam+1) ;    (* destroy arguments to this function *)
-            (*
-               Build macro: CONVERT( REAL, Var )
-            *)
-            PushTF(ProcSym, NulSym) ;
-            PushT(Type) ;
-            PushT(Var) ;
-            PushT(2) ;          (* Two parameters *)
+            PopN (NoOfParam + 1) ;    (* destroy arguments to this function.  *)
+            (* build macro: CONVERT (REAL, Var).  *)
+            PushTFtok (ProcSym, NulSym, functok) ;
+            PushTtok (Type, functok) ;
+            PushTtok (Var, vartok) ;
+            PushT(2) ;          (* two parameters.  *)
             BuildConvertFunction
          ELSE
-            WriteFormat0('argument to FLOAT must be a variable or constant')
+            MetaErrorT1 (functok,
+                         'argument to {%1E%ad} must be a variable or constant', ProcSym) ;
+            PushTFtok (MakeConstLit (functok, MakeKey('0.0'), Type), Type, functok)
          END
       ELSE
-         InternalError('CONVERT procedure not found for FLOAT substitution', __FILE__, __LINE__)
+         InternalError ('CONVERT procedure not found for FLOAT substitution', __FILE__, __LINE__)
       END
    ELSE
-      WriteFormat0('the pseudo procedure FLOAT only has one parameter')
+      MetaErrorT1 (functok,
+                   'the builtin procedure function {%1Ead} only has one parameter',
+                   Sym) ;
+      PushTFtok (MakeConstLit (functok, MakeKey('0.0'), Type), Type, functok)
    END
 END BuildFloatFunction ;
 
@@ -8903,29 +9078,42 @@ END BuildFloatFunction ;
 
 PROCEDURE BuildReFunction ;
 VAR
-   tok      : CARDINAL ;
-   NoOfParam: CARDINAL ;
+   func,
+   combinedtok,
+   vartok,
+   functok    : CARDINAL ;
+   NoOfParam  : CARDINAL ;
    ReturnVar,
-   Var      : CARDINAL ;
+   Var        : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
+   PopT (NoOfParam) ;
+   functok := OperandTtok (NoOfParam + 1) ;
+   func := OperandT (NoOfParam + 1) ;
    IF NoOfParam=1
    THEN
       Var := OperandT (1) ;
-      tok := OperandTok (1) ;
+      vartok := OperandTok (1) ;
+      combinedtok := MakeVirtualTok (functok, functok, vartok) ;
       IF IsVar(Var) OR IsConst(Var)
       THEN
-         ReturnVar := MakeTemporary (tok, AreConstant (IsConst (Var))) ;
+         ReturnVar := MakeTemporary (combinedtok, AreConstant (IsConst (Var))) ;
          PutVar (ReturnVar, ComplexToScalar (GetSType (Var))) ;
-         GenQuad (StandardFunctionOp, ReturnVar, Re, Var) ;
+         GenQuadO (combinedtok, StandardFunctionOp, ReturnVar, Re, Var, FALSE) ;
          PopN (NoOfParam+1) ;  (* destroy arguments to this function *)
-         PushTFtok (ReturnVar, GetSType (ReturnVar), tok)
+         PushTFtok (ReturnVar, GetSType (ReturnVar), combinedtok)
       ELSE
          PopN (NoOfParam+1) ;  (* destroy arguments to this function *)
-         PushTF (MakeConstLit (MakeKey ('1.0'), RType), RType)
+         PushTFtok (MakeConstLit (combinedtok, MakeKey ('1.0'), RType), RType, combinedtok) ;
+         MetaErrorT2 (functok,
+                      'the parameter to the builtin procedure function {%1Ead} must be a constant or a variable, seen {%2ad}',
+                      func, Var)
       END
    ELSE
-      WriteFormat0 ('the pseudo procedure RE only has one parameter')
+      PopN (NoOfParam+1) ;  (* destroy arguments to this function *)
+      PushTFtok (MakeConstLit (functok, MakeKey ('1.0'), RType), RType, functok) ;
+      MetaErrorT2 (functok,
+                   'the builtin procedure function {%1Ead} only has one parameter, seen {%2n}',
+                   func, NoOfParam)
    END
 END BuildReFunction ;
 
@@ -8958,29 +9146,42 @@ END BuildReFunction ;
 
 PROCEDURE BuildImFunction ;
 VAR
-   tok      : CARDINAL ;
-   NoOfParam: CARDINAL ;
+   func,
+   combinedtok,
+   vartok,
+   functok    : CARDINAL ;
+   NoOfParam  : CARDINAL ;
    ReturnVar,
-   Var      : CARDINAL ;
+   Var        : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
+   PopT (NoOfParam) ;
+   functok := OperandTtok (NoOfParam + 1) ;
+   func := OperandT (NoOfParam + 1) ;
    IF NoOfParam=1
    THEN
       Var := OperandT (1) ;
-      tok := OperandTok (1) ;
+      vartok := OperandTok (1) ;
+      combinedtok := MakeVirtualTok (functok, functok, vartok) ;
       IF IsVar(Var) OR IsConst(Var)
       THEN
-         ReturnVar := MakeTemporary(tok, AreConstant (IsConst (Var))) ;
+         ReturnVar := MakeTemporary (combinedtok, AreConstant (IsConst (Var))) ;
          PutVar (ReturnVar, ComplexToScalar (GetSType (Var))) ;
-         GenQuad (StandardFunctionOp, ReturnVar, Im, Var) ;
+         GenQuadO (combinedtok, StandardFunctionOp, ReturnVar, Im, Var, FALSE) ;
          PopN (NoOfParam+1) ;  (* destroy arguments to this function *)
-         PushTFtok (ReturnVar, GetSType (ReturnVar), tok)
+         PushTFtok (ReturnVar, GetSType (ReturnVar), combinedtok)
       ELSE
-         PopN(NoOfParam+1) ;  (* destroy arguments to this function *)
-         PushTF (MakeConstLit (MakeKey ('1.0'), RType), RType)
+         PopN (NoOfParam+1) ;  (* destroy arguments to this function *)
+         PushTFtok (MakeConstLit (combinedtok, MakeKey ('1.0'), RType), RType, combinedtok) ;
+         MetaErrorT2 (functok,
+                      'the parameter to the builtin procedure function {%1Ead} must be a constant or a variable, seen {%2ad}',
+                      func, Var)
       END
    ELSE
-      WriteFormat0 ('the pseudo procedure IM only has one parameter')
+      PopN (NoOfParam+1) ;  (* destroy arguments to this function *)
+      PushTFtok (MakeConstLit (functok, MakeKey ('1.0'), RType), RType, functok) ;
+      MetaErrorT2 (functok,
+                   'the builtin procedure function {%1Ead} only has one parameter, seen {%2n}',
+                   func, NoOfParam)
    END
 END BuildImFunction ;
 
@@ -9013,33 +9214,52 @@ END BuildImFunction ;
 
 PROCEDURE BuildCmplxFunction ;
 VAR
-   tok      : CARDINAL ;
-   NoOfParam: CARDINAL ;
+   functok,
+   endtok,
+   combinedtok: CARDINAL ;
+   NoOfParam  : CARDINAL ;
+   func,
    ReturnVar,
-   l, r     : CARDINAL ;
+   l, r       : CARDINAL ;
 BEGIN
    PopT (NoOfParam) ;
+   functok := OperandTtok (NoOfParam + 1) ;
+   func := OperandT (NoOfParam + 1) ;
    IF NoOfParam = 2
    THEN
       l := OperandT (2) ;
       r := OperandT (1) ;
-      tok := OperandTok (2) ;
+      endtok := OperandTok (1) ;
+      combinedtok := MakeVirtualTok (functok, functok, endtok) ;
       IF (IsVar(l) OR IsConst(l)) AND
          (IsVar(r) OR IsConst(r))
       THEN
          CheckExpressionCompatible (GetSType(l), GetSType(r)) ;
-         ReturnVar := MakeTemporary (tok, AreConstant(IsConst(l) AND IsConst(r))) ;
+         ReturnVar := MakeTemporary (combinedtok, AreConstant (IsConst (l) AND IsConst (r))) ;
          PutVar (ReturnVar, GetCmplxReturnType (GetDType (l), GetDType (r))) ;
-         GenQuad (StandardFunctionOp, ReturnVar, Cmplx, Make2Tuple (l, r)) ;
+         GenQuadO (combinedtok, StandardFunctionOp, ReturnVar, Cmplx, Make2Tuple (l, r), TRUE) ;
          PopN (NoOfParam+1) ;   (* destroy arguments to this function *)
-         PushTFtok (ReturnVar, GetSType (ReturnVar), tok)
+         PushTFtok (ReturnVar, GetSType (ReturnVar), combinedtok)
       ELSE
-         WriteFormat0 ('the pseudo procedure CMPLX requires two parameters') ;
-         PopN(NoOfParam+1) ;  (* destroy arguments to this function *)
-         PushTF (MakeConstLit(MakeKey('1.0'), RType), RType)
+         IF IsVar (l) OR IsConst (l)
+         THEN
+            MetaErrorT2 (functok,
+                      'the builtin procedure {%1Ead} requires two parameters, both must be variables or constants but the second parameter is {%2d}',
+                      func, r)
+         ELSE
+            MetaErrorT2 (functok,
+                         'the builtin procedure {%1Ead} requires two parameters, both must be variables or constants but the first parameter is {%2d}',
+                      func, l)
+         END ;
+         PopN (NoOfParam+1) ;  (* destroy arguments to this function *)
+         PushTFtok (MakeConstLit (combinedtok, MakeKey ('1.0'), CType), CType, combinedtok)
       END
    ELSE
-      WriteFormat0 ('the pseudo procedure CMPLX requires two parameters')
+      MetaErrorT2 (functok,
+                   'the builtin procedure {%1Ead} requires two parameters, seen {%2n}',
+                   func, NoOfParam) ;
+      PopN (NoOfParam + 1) ;  (* destroy arguments to this function *)
+      PushTFtok (MakeConstLit (combinedtok, MakeKey ('1.0'), CType), CType, combinedtok)
    END
 END BuildCmplxFunction ;
 
@@ -9075,7 +9295,6 @@ VAR
    endtok,
    combinedTok,
    procTok,
-   tok,
    t,
    UnboundedSym,
    Dim,
@@ -9194,56 +9413,66 @@ END BuildAdrFunction ;
 
 PROCEDURE BuildSizeFunction ;
 VAR
-   tok         : CARDINAL ;
-   n           : Name ;
+   resulttok,
+   paramtok,
+   functok     : CARDINAL ;
    dim         : CARDINAL ;
    Type,
    NoOfParam,
    ProcSym,
    ReturnVar   : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+1) ;
-   IF NoOfParam#1
+   PopT (NoOfParam) ;
+   ProcSym := OperandT (NoOfParam + 1) ;
+   functok := OperandTtok (NoOfParam + 1) ;
+   IF NoOfParam # 1
    THEN
-      WriteFormat0('SYSTEM procedure SIZE expects 1 parameter') ;
-      ReturnVar := MakeConstLit(MakeKey('0'), Cardinal)
-   ELSIF IsAModula2Type(OperandT(1))
+      MetaErrorT1 (functok,
+                   '{%E} SYSTEM procedure function {%kSIZE} requires one parameter, seen {%1n}',
+                   NoOfParam) ;
+      resulttok := functok ;
+      ReturnVar := MakeConstLit (resulttok, MakeKey('0'), Cardinal)
+   ELSIF IsAModula2Type (OperandT (1))
    THEN
-      tok := OperandTok(1) ;
-      BuildSizeCheckEnd(ProcSym) ;   (* quadruple generation now on *)
-      ReturnVar := MakeTemporary (tok, ImmediateValue) ;
-      GenQuad(SizeOp, ReturnVar, NulSym, OperandT(1))
-   ELSIF IsVar(OperandT(1))
+      paramtok := OperandTok (1) ;
+      resulttok := MakeVirtualTok (functok, functok, paramtok) ;
+      BuildSizeCheckEnd (ProcSym) ;   (* quadruple generation now on *)
+      ReturnVar := MakeTemporary (resulttok, ImmediateValue) ;
+      GenQuadO (resulttok, SizeOp, ReturnVar, NulSym, OperandT(1), TRUE)
+   ELSIF IsVar (OperandT (1))
    THEN
-      BuildSizeCheckEnd(ProcSym) ;   (* quadruple generation now on *)
-      Type := GetSType(OperandT(1)) ;
-      tok := OperandTok(1) ;
-      IF IsUnbounded(Type)
+      BuildSizeCheckEnd (ProcSym) ;   (* quadruple generation now on *)
+      Type := GetSType (OperandT (1)) ;
+      paramtok := OperandTok (1) ;
+      resulttok := MakeVirtualTok (functok, functok, paramtok) ;
+      IF IsUnbounded (Type)
       THEN
          (* eg. SIZE(a)  ; where a is unbounded dereference HIGH and multiply by the TYPE *)
-         dim := OperandD(1) ;
-         IF dim=0
+         dim := OperandD (1) ;
+         IF dim = 0
          THEN
-            ReturnVar := calculateMultipicand(tok, OperandT(1), Type, dim)
+            ReturnVar := calculateMultipicand (resulttok, OperandT (1), Type, dim)
          ELSE
-            ReturnVar := calculateMultipicand(tok, OperandA(1), Type, dim)
+            ReturnVar := calculateMultipicand (resulttok, OperandA (1), Type, dim)
          END
       ELSE
-         ReturnVar := MakeTemporary(tok, ImmediateValue) ;
-         IF Type=NulSym
+         ReturnVar := MakeTemporary (resulttok, ImmediateValue) ;
+         IF Type = NulSym
          THEN
-            n := GetSymName(OperandT(1)) ;
-            WriteFormat1('cannot get the type and size of variable (%a)', n)
+            MetaErrorT1 (resulttok,
+                         'cannot get the type and size of {%E1ad}', OperandT (1))
          END ;
-         GenQuad(SizeOp, ReturnVar, NulSym, Type)
+         GenQuadO (resulttok, SizeOp, ReturnVar, NulSym, Type, TRUE)
       END
    ELSE
-      WriteFormat0('SYSTEM procedure SIZE expects a variable as its parameter') ;
-      ReturnVar := MakeConstLit(MakeKey('0'), Cardinal)
+      resulttok := functok ;
+      MetaErrorT1 (resulttok,
+                   '{%E}SYSTEM procedure {%kSIZE} expects a variable as its parameter, seen {%E1d}',
+                   OperandT (1)) ;
+      ReturnVar := MakeConstLit (resulttok, MakeKey('0'), Cardinal)
    END ;
-   PopN(NoOfParam+1) ;       (* destroy the arguments and function *)
-   PushTF(ReturnVar, GetSType(ProcSym))
+   PopN (NoOfParam+1) ;       (* destroy the arguments and function *)
+   PushTFtok (ReturnVar, GetSType(ProcSym), resulttok)
 END BuildSizeFunction ;
 
 
@@ -9275,42 +9504,61 @@ END BuildSizeFunction ;
 
 PROCEDURE BuildTSizeFunction ;
 VAR
-   tok      : CARDINAL ;
+   resulttok,
+   paramtok,
+   functok  : CARDINAL ;
    NoOfParam: CARDINAL ;
    ProcSym,
    Record,
    ReturnVar: CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+1) ;
-   tok := OperandTok(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   ProcSym := OperandT (NoOfParam + 1) ;
+   functok := OperandTtok (NoOfParam) ;
+   IF NoOfParam = 1
    THEN
-      IF IsAModula2Type(OperandT(1))
+      paramtok := OperandTtok (1) ;
+      resulttok := MakeVirtualTok (functok, functok, paramtok) ;
+      IF IsAModula2Type (OperandT (1))
       THEN
-         ReturnVar := MakeTemporary(tok, ImmediateValue) ;
-         GenQuad(SizeOp, ReturnVar, NulSym, OperandT(1))
-      ELSIF IsVar(OperandT(1))
+         ReturnVar := MakeTemporary (resulttok, ImmediateValue) ;
+         GenQuadO (resulttok, SizeOp, ReturnVar, NulSym, OperandT (1), FALSE)
+      ELSIF IsVar (OperandT (1))
       THEN
-         ReturnVar := MakeTemporary(tok, ImmediateValue) ;
-         GenQuad(SizeOp, ReturnVar, NulSym, GetSType(OperandT(1)))
+         ReturnVar := MakeTemporary (resulttok, ImmediateValue) ;
+         GenQuadO (resulttok, SizeOp, ReturnVar, NulSym, GetSType(OperandT(1)), FALSE)
       ELSE
-         WriteFormat0('SYSTEM procedure TSIZE expects the first parameter to be a type or variable') ;
-         ReturnVar := MakeConstLit(MakeKey('0'), Cardinal)
+         MetaErrorT1 (resulttok,
+                      '{%E}SYSTEM procedure function {%kTSIZE} expects a variable as its first parameter, seen {%E1d}',
+                      OperandT (1)) ;
+         ReturnVar := MakeConstLit (resulttok, MakeKey ('0'), Cardinal)
       END
+   ELSIF NoOfParam = 0
+   THEN
+      MetaErrorT0 (resulttok,
+                   '{%E}SYSTEM procedure function {%kTSIZE} expects either one or two parameters, seen none') ;
+      resulttok := functok ;
+      ReturnVar := MakeConstLit (resulttok, MakeKey ('0'), Cardinal)
    ELSE
-      Record := OperandT(NoOfParam) ;
-      IF IsRecord(Record)
+      Record := OperandT (NoOfParam) ;
+      paramtok := OperandTtok (1) ;
+      resulttok := OperandTtok (NoOfParam) ;
+      IF IsRecord (Record)
       THEN
-         ReturnVar := MakeTemporary(tok, ImmediateValue) ;
-         GenQuad(SizeOp, ReturnVar, NulSym, Record)
+         paramtok := OperandTtok (1) ;
+         resulttok := MakeVirtualTok (functok, functok, paramtok) ;
+         ReturnVar := MakeTemporary (resulttok, ImmediateValue) ;
+         GenQuadO (resulttok, SizeOp, ReturnVar, NulSym, Record, FALSE)
       ELSE
-         WriteFormat0('SYSTEM procedure TSIZE expects the first parameter to be a record type') ;
-         ReturnVar := MakeConstLit(MakeKey('0'), Cardinal)
+         resulttok := MakeVirtualTok (functok, functok, paramtok) ;
+         MetaErrorT1 (resulttok,
+                      '{%E}SYSTEM procedure function {%kTSIZE} expects the first parameter to be a record type, seen {%E1d}',
+                      Record) ;
+         ReturnVar := MakeConstLit (resulttok, MakeKey ('0'), Cardinal)
       END
    END ;
    PopN (NoOfParam+1) ;       (* destroy the arguments and function *)
-   PushTFtok (ReturnVar, GetSType(ProcSym), tok)
+   PushTFtok (ReturnVar, GetSType (ProcSym), resulttok)
 END BuildTSizeFunction ;
 
 
@@ -9342,42 +9590,61 @@ END BuildTSizeFunction ;
 
 PROCEDURE BuildTBitSizeFunction ;
 VAR
-   tok      : CARDINAL ;
+   resulttok,
+   paramtok,
+   functok  : CARDINAL ;
    NoOfParam: CARDINAL ;
    ProcSym,
    Record,
    ReturnVar: CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+1) ;
-   tok := OperandTok(NoOfParam) ;
-   IF NoOfParam=1
+   PopT (NoOfParam) ;
+   ProcSym := OperandT (NoOfParam + 1) ;
+   functok := OperandTtok (NoOfParam) ;
+   IF NoOfParam = 1
    THEN
-      IF IsAModula2Type(OperandT(1))
+      paramtok := OperandTtok (1) ;
+      resulttok := MakeVirtualTok (functok, functok, paramtok) ;
+      IF IsAModula2Type (OperandT (1))
       THEN
-         ReturnVar := MakeTemporary (tok, ImmediateValue) ;
-         GenQuad(StandardFunctionOp, ReturnVar, ProcSym, OperandT(1)) ;
-      ELSIF IsVar(OperandT(1))
+         ReturnVar := MakeTemporary (resulttok, ImmediateValue) ;
+         GenQuadO (resulttok, StandardFunctionOp, ReturnVar, ProcSym, OperandT (1), FALSE)
+      ELSIF IsVar (OperandT (1))
       THEN
-         ReturnVar := MakeTemporary (tok, ImmediateValue) ;
-         GenQuad(StandardFunctionOp, ReturnVar, ProcSym, OperandT(1)) ;
+         ReturnVar := MakeTemporary (resulttok, ImmediateValue) ;
+         GenQuadO (resulttok, StandardFunctionOp, ReturnVar, ProcSym, OperandT(1), FALSE)
       ELSE
-         WriteFormat0('SYSTEM procedure TBITSIZE expects the first parameter to be a type or variable') ;
-         ReturnVar := MakeConstLit(MakeKey('0'), Cardinal)
+         MetaErrorT1 (resulttok,
+                      '{%E}SYSTEM procedure function {%kTBITSIZE} expects a variable as its first parameter, seen {%E1d}',
+                      OperandT (1)) ;
+         ReturnVar := MakeConstLit (resulttok, MakeKey ('0'), Cardinal)
       END
+   ELSIF NoOfParam = 0
+   THEN
+      MetaErrorT0 (resulttok,
+                   '{%E}SYSTEM procedure function {%kTBITSIZE} expects either one or two parameters, seen none') ;
+      resulttok := functok ;
+      ReturnVar := MakeConstLit (resulttok, MakeKey ('0'), Cardinal)
    ELSE
-      Record := OperandT(NoOfParam) ;
-      IF IsRecord(Record)
+      Record := OperandT (NoOfParam) ;
+      paramtok := OperandTtok (1) ;
+      resulttok := OperandTtok (NoOfParam) ;
+      IF IsRecord (Record)
       THEN
-         ReturnVar := MakeTemporary (tok, ImmediateValue) ;
+         paramtok := OperandTtok (1) ;
+         resulttok := MakeVirtualTok (functok, functok, paramtok) ;
+         ReturnVar := MakeTemporary (resulttok, ImmediateValue) ;
          GenQuad(StandardFunctionOp, ReturnVar, ProcSym, OperandT(1)) ;
       ELSE
-         WriteFormat0('SYSTEM procedure TBITSIZE expects the first parameter to be a record type') ;
-         ReturnVar := MakeConstLit(MakeKey('0'), Cardinal)
+         resulttok := MakeVirtualTok (functok, functok, paramtok) ;
+         MetaErrorT1 (resulttok,
+                      '{%E}SYSTEM procedure function {%kTBITSIZE} expects the first parameter to be a record type, seen {%E1d}',
+                      Record) ;
+         ReturnVar := MakeConstLit (resulttok, MakeKey ('0'), Cardinal)
       END
    END ;
-   PopN(NoOfParam+1) ;       (* destroy the arguments and function *)
-   PushTFtok (ReturnVar, GetSType(ProcSym), tok)
+   PopN (NoOfParam + 1) ;       (* destroy the arguments and function *)
+   PushTFtok (ReturnVar, GetSType (ProcSym), resulttok)
 END BuildTBitSizeFunction ;
 
 
@@ -10036,6 +10303,7 @@ END CheckReturnType ;
 
 (*
    BuildReturn - Builds the Return part of the procedure.
+                 tokno is the location of the RETURN keyword.
                  The Stack is expected to contain:
 
 
@@ -10059,24 +10327,24 @@ BEGIN
    THEN
       PopBool(t, f) ;
       (* Des will be a boolean type *)
-      Des := MakeTemporary(tokno, RightValue) ;
-      PutVar(Des, Boolean) ;
-      PushTF(Des, Boolean) ;
-      PushBool(t, f) ;
-      BuildAssignmentWithoutBounds(FALSE, TRUE) ;
-      PushTF(Des, Boolean)
+      Des := MakeTemporary (tokno, RightValue) ;
+      PutVar (Des, Boolean) ;
+      PushTF (Des, Boolean) ;
+      PushBool (t, f) ;
+      BuildAssignmentWithoutBounds (FALSE, TRUE) ;
+      PushTF (Des, Boolean)
    END ;
-   PopTF(e1, t1) ;
-   IF e1#NulSym
+   PopTF (e1, t1) ;
+   IF e1 # NulSym
    THEN
       (* this will check that the type returned is compatible with
          the formal return type of the procedure.  *)
-      CheckReturnType(tokno, CurrentProc, e1, t1) ;
+      CheckReturnType (tokno, CurrentProc, e1, t1) ;
       (* dereference LeftValue if necessary *)
-      IF GetMode(e1)=LeftValue
+      IF GetMode (e1) = LeftValue
       THEN
-         t2 := GetSType(CurrentProc) ;
-         e2 := MakeTemporary(tokno, RightValue) ;
+         t2 := GetSType (CurrentProc) ;
+         e2 := MakeTemporary (tokno, RightValue) ;
          PutVar(e2, t2) ;
          CheckPointerThroughNil (tokno, e1) ;
          doIndrX(tokno, e2, e1) ;
@@ -10314,7 +10582,7 @@ BEGIN
       GenHigh (tok, tk, dim, arraySym) ;
       tl := MakeTemporary (tok, RightValue) ;
       PutVar(tl, Cardinal) ;
-      GenQuadO (tok, AddOp, tl, tk, MakeConstLit(MakeKey('1'), Cardinal), TRUE) ;
+      GenQuadO (tok, AddOp, tl, tk, MakeConstLit (tok, MakeKey ('1'), Cardinal), TRUE) ;
       tj := calculateMultipicand (tok, arraySym, arrayType, dim) ;
       ti := MakeTemporary (tok, RightValue) ;
       PutVar (ti, Cardinal) ;
@@ -13361,6 +13629,28 @@ BEGIN
    END ;
    PushAddress(BoolStack, f)
 END PushTFAD ;
+
+
+(*
+   PushTFADtok - Push True, False, Array, Dim, numbers onto the
+                 True/False stack.  True and False are assumed to
+                 contain Symbols or Ident etc.
+*)
+
+PROCEDURE PushTFADtok (True, False, Array, Dim: WORD; tokno: CARDINAL) ;
+VAR
+   f: BoolFrame ;
+BEGIN
+   f := newBoolFrame () ;
+   WITH f^ DO
+      TrueExit := True ;
+      FalseExit := False ;
+      Unbounded := Array ;
+      Dimension := Dim ;
+      tokenno := tokno
+   END ;
+   PushAddress (BoolStack, f)
+END PushTFADtok ;
 
 
 (*

@@ -2551,7 +2551,7 @@ END ToSetValue ;
                   an array type.
 *)
 
-PROCEDURE ToArrayValue (f: listOfFields) : listOfElements ;
+PROCEDURE ToArrayValue (tok: CARDINAL; f: listOfFields) : listOfElements ;
 VAR
    g   : listOfFields ;
    r, s: listOfElements ;
@@ -2562,7 +2562,7 @@ BEGIN
       NewElement(s) ;
       WITH s^ DO
          element := f^.field ;
-         by      := MakeConstLit(MakeKey('1'), ZType) ;
+         by      := MakeConstLit (tok, MakeKey('1'), ZType) ;
          next    := r
       END ;
       IF r=NIL
@@ -2640,7 +2640,7 @@ BEGIN
       ELSIF (type=constructor) AND (t=array)
       THEN
          type := array ;
-         arrayValues := ToArrayValue(fieldValues) ;
+         arrayValues := ToArrayValue (tokenno, fieldValues) ;
          RETURN( v )
       ELSIF (type=constructor) AND (t=record)
       THEN
@@ -2859,7 +2859,7 @@ BEGIN
                 NewElement(e) ;
                 WITH e^ DO
                    element := op1 ;
-                   by      := MakeConstLit(MakeKey('1'), ZType) ;
+                   by      := MakeConstLit (tokenno, MakeKey('1'), ZType) ;
                    next    := NIL
                 END ;
                 AddElementToEnd(v, e) |
@@ -4638,11 +4638,11 @@ BEGIN
             THEN
                IF IsArray(SkipType(constructorType)) AND (GetType(SkipType(constructorType))=Char)
                THEN
-                  RETURN( MakeConstLit(MakeKey('0'), Char) )
+                  RETURN MakeConstLit (tokenno, MakeKey('0'), Char)
                ELSE
                   MetaErrorT2 (tokenno,
                                'the {%1EN} element does not exist in the {%2ad} array declaration used by the compound literal', i, constructorType) ;
-                  RETURN( NulSym )
+                  RETURN NulSym
                END
             END
          END

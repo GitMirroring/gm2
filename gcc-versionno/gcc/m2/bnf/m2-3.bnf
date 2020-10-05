@@ -1321,7 +1321,7 @@ ProcedureBlockBody := NormalPart [
 
 NormalPart := StatementSequence =:
 
-ExceptionalPart := StatementSequence                                       % BuildReThrow %
+ExceptionalPart := StatementSequence                                       % BuildReThrow (GetTokenNo()) %
                  =:
 
 Declaration := "CONST" { ConstantDeclaration ";" } |

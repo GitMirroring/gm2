@@ -3759,48 +3759,42 @@ END PutConstIntoTypeTree ;
 
 
 (*
-   MakeConstLit - returns a constant literal of type, constType.
-                  It tests to see if this constant is already known in
-                  which case it returns the original.  Otherwise it
-                  creates a new constant literal of type, constType.
+   MakeConstLit - returns a constant literal of type, constType, with a constName,
+                  at location, tok.
 *)
 
-PROCEDURE MakeConstLit (ConstName: Name; constType: CARDINAL) : CARDINAL ;
+PROCEDURE MakeConstLit (tok: CARDINAL; constName: Name; constType: CARDINAL) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
    Sym : CARDINAL ;
 BEGIN
    IF constType=NulSym
    THEN
-      constType := GetConstLitType (ConstName)
+      constType := GetConstLitType (constName)
    END ;
-   Sym := GetConstFromTypeTree(ConstName, constType) ;
-   IF Sym=NulSym
-   THEN
-      NewSym(Sym) ;
-      PutConstIntoTypeTree(ConstName, constType, Sym) ;
-      pSym := GetPsym(Sym) ;
-      WITH pSym^ DO
-         SymbolType := ConstLitSym ;
-         CASE SymbolType OF
+   NewSym (Sym) ;
+   pSym := GetPsym (Sym) ;
+   WITH pSym^ DO
+      SymbolType := ConstLitSym ;
+      CASE SymbolType OF
 
-         ConstLitSym : ConstLit.name := ConstName ;
-                       ConstLit.Value := InitValue() ;
-                       PushString(ConstName) ;
-                       PopInto(ConstLit.Value) ;
-                       ConstLit.Type := constType ;
-                       ConstLit.IsSet := FALSE ;
-                       ConstLit.IsConstructor := FALSE ;
-                       ConstLit.FromType := NulSym ;     (* type is determined FromType *)
-                       ConstLit.UnresFromType := FALSE ; (* is Type resolved?           *)
-                       InitWhereDeclared(ConstLit.At)
+      ConstLitSym : ConstLit.name := constName ;
+                    ConstLit.Value := InitValue () ;
+                    PushString (constName) ;
+                    PopInto (ConstLit.Value) ;
+                    ConstLit.Type := constType ;
+                    ConstLit.IsSet := FALSE ;
+                    ConstLit.IsConstructor := FALSE ;
+                    ConstLit.FromType := NulSym ;     (* type is determined FromType *)
+                    ConstLit.UnresFromType := FALSE ; (* is Type resolved?           *)
+                    InitWhereDeclaredTok (tok, ConstLit.At) ;
+                    InitWhereFirstUsedTok (tok, ConstLit.At)
 
-         ELSE
-            InternalError('expecting ConstLit symbol', __FILE__, __LINE__)
-         END
+      ELSE
+         InternalError('expecting ConstLit symbol', __FILE__, __LINE__)
       END
    END ;
-   RETURN( Sym )
+   RETURN Sym
 END MakeConstLit ;
 
 
@@ -5346,39 +5340,39 @@ VAR
    needsLong,
    needsUnsigned: BOOLEAN ;
 BEGIN
-   s := InitStringCharStar(KeyToCharStar(name)) ;
+   s := InitStringCharStar (KeyToCharStar (name)) ;
    IF char(s, -1)='C'
    THEN
-      s := KillString(s) ;
-      RETURN( Char )
+      s := KillString (s) ;
+      RETURN Char
    ELSE
-      IF Index(s, '.', 0)#-1   (* found a '.' in our constant *)
+      IF Index (s, '.', 0) # -1   (* found a '.' in our constant *)
       THEN
-         s := KillString(s) ;
-         RETURN( RType )
+         s := KillString (s) ;
+         RETURN RType
       END ;
-      CASE char(s, -1) OF
+      CASE char (s, -1) OF
 
-      'H':  DetermineSizeOfConstant(string(s), 16,
-                                    needsLong, needsUnsigned) |
-      'B':  DetermineSizeOfConstant(string(s), 8,
-                                    needsLong, needsUnsigned) |
-      'A':  DetermineSizeOfConstant(string(s), 2,
-                                    needsLong, needsUnsigned)
+      'H':  DetermineSizeOfConstant (string (s), 16,
+                                     needsLong, needsUnsigned) |
+      'B':  DetermineSizeOfConstant (string (s), 8,
+                                     needsLong, needsUnsigned) |
+      'A':  DetermineSizeOfConstant (string (s), 2,
+                                     needsLong, needsUnsigned)
 
       ELSE
-         DetermineSizeOfConstant(string(s), 10,
-                                 needsLong, needsUnsigned)
+         DetermineSizeOfConstant (string (s), 10,
+                                  needsLong, needsUnsigned)
       END ;
-      s := KillString(s) ;
+      s := KillString (s) ;
       IF needsLong AND needsUnsigned
       THEN
-         RETURN( LongCard )
+         RETURN LongCard
       ELSIF needsLong AND (NOT needsUnsigned)
       THEN
-         RETURN( LongInt )
+         RETURN LongInt
       END ;
-      RETURN( ZType )
+      RETURN ZType
    END
 END GetConstLitType ;
 

@@ -641,8 +641,8 @@ VAR
    tok : CARDINAL ;
 BEGIN
    PopTtok (name, tok) ;
-   Sym := MakeConstLit (name, NulSym) ;
-   PushTFtok (Sym, GetType(Sym), tok) ;
+   Sym := MakeConstLit (tok, name, NulSym) ;
+   PushTFtok (Sym, GetType (Sym), tok) ;
    Annotate ("%1s(%1d)||constant number")
 END BuildNumber ;
 

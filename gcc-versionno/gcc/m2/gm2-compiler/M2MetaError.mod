@@ -65,7 +65,7 @@ CONST
    ColorDebug = FALSE ;
 
 TYPE
-   errorType = (none, error, warning, note, chained) ;
+   errorType = (none, error, warning, note, chained, aborta) ;
    colorType = (unsetColor, noColor, quoteColor, filenameColor, errorColor,
                 warningColor, noteColor, keywordColor, locusColor,
                 insertColor, deleteColor, typeColor, range1Color, range2Color) ;
@@ -93,6 +93,7 @@ TYPE
 VAR
    lastRoot  : Error ;
    lastColor : colorType ;
+   seenAbort : BOOLEAN ;
 
 
 (*
@@ -419,6 +420,7 @@ BEGIN
 
                "K":  RETURN errorColor |   (* keyword errors start with the fatal error color.  *)
                "E":  RETURN errorColor |
+               "A":  RETURN errorColor |
                "O":  RETURN noteColor |
                "W":  RETURN warningColor |
                "C":  RETURN lastColor
@@ -474,7 +476,7 @@ END killErrorBlock ;
                        )
                  =:
 
-   op := {'a'|'q'|'t'|'d'|'n'|'s'|'D'|'I'|'U'|'E'|'W'} then =:
+   op := {'a'|'q'|'t'|'d'|'n'|'s'|'D'|'I'|'U'|'E'|'W'|'A'} then =:
 
    then := [ ':' ebnf ] =:
 *)
@@ -919,6 +921,7 @@ BEGIN
 
       chained:  doChain (eb, tok) |
       none,
+      aborta,
       error  :  IF eb.e=NIL
                 THEN
                    eb.e := NewError (tok)
@@ -1165,6 +1168,8 @@ BEGIN
       'M':  declaredMod (eb, sym, bol) |
       'U':  used (eb, sym, bol) |
       'E':  eb.type := error |
+      'A':  eb.type := aborta ;
+            seenAbort := TRUE |
       'W':  eb.type := warning |
       'O':  eb.type := note |
       'C':  eb.chain := TRUE |
@@ -1523,7 +1528,8 @@ BEGIN
    error  :  printf0 ("error") |
    warning:  printf0 ("warning") |
    note   :  printf0 ("note") |
-   chained:  printf0 ("chained")
+   chained:  printf0 ("chained") |
+   aborta :  printf0 ("abort")
 
    END
 END dumpErrorType ;
@@ -1666,7 +1672,8 @@ BEGIN
    flushColor (eb) ;
    defaultError (eb, tok) ;
    ErrorString (eb.e, Dup (eb.out)) ;
-   killErrorBlock (eb)
+   killErrorBlock (eb) ;
+   checkAbort
 END MetaErrorStringT0 ;
 
 
@@ -1687,7 +1694,8 @@ BEGIN
    flushColor (eb) ;
    defaultError (eb, tok) ;
    ErrorString (eb.e, Dup (eb.out)) ;
-   killErrorBlock (eb)
+   killErrorBlock (eb) ;
+   checkAbort
 END MetaErrorStringT1 ;
 
 
@@ -1709,7 +1717,8 @@ BEGIN
    flushColor (eb) ;
    defaultError (eb, tok) ;
    ErrorString (eb.e, Dup (eb.out)) ;
-   killErrorBlock (eb)
+   killErrorBlock (eb) ;
+   checkAbort
 END MetaErrorStringT2 ;
 
 
@@ -1733,7 +1742,8 @@ BEGIN
    flushColor (eb) ;
    defaultError (eb, tok) ;
    ErrorString (eb.e, Dup (eb.out)) ;
-   killErrorBlock (eb)
+   killErrorBlock (eb) ;
+   checkAbort
 END MetaErrorStringT3 ;
 
 
@@ -1757,7 +1767,8 @@ BEGIN
    flushColor (eb) ;
    defaultError (eb, tok) ;
    ErrorString (eb.e, Dup (eb.out)) ;
-   killErrorBlock (eb)
+   killErrorBlock (eb) ;
+   checkAbort
 END MetaErrorStringT4 ;
 
 
@@ -1918,6 +1929,20 @@ PROCEDURE MetaErrorString4 (m: String; s1, s2, s3, s4: CARDINAL) ;
 BEGIN
    MetaErrorStringT4 (GetTokenNo (), m, s1, s2, s3, s4)
 END MetaErrorString4 ;
+
+
+(*
+   checkAbort - checks to see if the boolean flag seenAbort has been set,
+                if so it flushes all existing errors and terminates.
+*)
+
+PROCEDURE checkAbort ;
+BEGIN
+   IF seenAbort
+   THEN
+      FlushErrors
+   END
+END checkAbort ;
 
 
 (*
@@ -2089,5 +2114,6 @@ END MetaString4 ;
 
 BEGIN
    lastRoot := NIL ;
-   lastColor := noColor
+   lastColor := noColor ;
+   seenAbort := FALSE
 END M2MetaError.

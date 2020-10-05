@@ -618,13 +618,11 @@ PROCEDURE MakeHiddenType (tok: CARDINAL; TypeName: Name) : CARDINAL ;
 
 
 (*
-   MakeConstLit - returns a constant literal of type, constType.
-                  It tests to see if this constant is already known in
-                  which case it returns the original.  Otherwise it
-                  creates a new constant literal of type, constType.
+   MakeConstLit - returns a constant literal of type, constType, with a constName,
+                  at location, tok.
 *)
 
-PROCEDURE MakeConstLit (ConstName: Name; constType: CARDINAL) : CARDINAL ;
+PROCEDURE MakeConstLit (tok: CARDINAL; constName: Name; constType: CARDINAL) : CARDINAL ;
 
 
 (*

@@ -2978,7 +2978,7 @@ deb-src http://floppsie.comp.glam.ac.uk/debian/ buster main
 Now in a command line terminal type:
 
 @example
-$ sudo gpg --import keyserver.ubuntu.com 29109908987D24D5
+$ sudo gpg --keyserver keyserver.ubuntu.com --recv-keys 29109908987D24D5
 $ sudo gpg --export --armor 29109908987D24D5 | sudo apt-key add -
 $ sudo apt update
 $ sudo apt install gm2-doc gm2

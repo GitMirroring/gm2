@@ -647,7 +647,7 @@ PROCEDURE BuildRetry ;
                   is unaltered.
 *)
 
-PROCEDURE BuildReThrow ;
+PROCEDURE BuildReThrow (tokenno: CARDINAL) ;
 
 
 (*

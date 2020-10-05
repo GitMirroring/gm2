@@ -74,7 +74,9 @@ EXPORT QUALIFIED MetaError0, MetaError1, MetaError2, MetaError3, MetaError4,
               module and if these do not exist then it falls back to
               the definition module.
     {%1U}     sets the error message to where symbol 1 was first used.
-    {%E}      error (default)
+    {%A}      abort, issue non recoverable error message (this should
+              not used for internal errors).
+    {%E}      error (default recoverable error).
     {%W}      message is a warning, not an error.
     {%O}      message is a note, not an error.
     {%Kword}  the string word is quoted and rendered as a keyword.

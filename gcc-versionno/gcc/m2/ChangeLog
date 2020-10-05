@@ -1,3 +1,36 @@
+2020-10-05       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2.texi:  corrected key commands for debian packages.
+	* m2/gm2-compiler/SymbolTable.def:  (MakeConstLit) additional
+	parameter which denotes token location of creation.
+	* m2/gm2-compiler/SymbolTable.mod:  (MakeConstLit) additional
+	parameter which denotes token location of creation.
+	* m2/gm2-compiler/MetaError.def:  New %A specifier for non
+	recoverable user errors.
+	* m2/gm2-compiler/MetaError.mod:  New %A specifier for non
+	recoverable user errors.  Implemented and wrappers applied to
+	exported procedures.  New error kind, abort.
+	* m2/gm2-compiler/M2Quads.mod:  all MakeConstLit references
+	changed to include extra location information.
+	* m2/gm2-compiler/M2Quads.mod:  many changes throughout
+	relating to MakeConstLit requiring an extra parameter.  All
+	builtin procedure functions now use virtual tokens where
+	sensible to convey subexpressions being created.  Many error
+	messages create subexpressions to give more precise locations.
+	* m2/gm2-compiler/M2ALU.mod:  (ToArrayValue) extra parameter to
+	denote token location of creation.
+	* m2/gm2-compiler/M2Bitset.mod:  (MakeBitset) change calls to
+	MakeConstLit to use BuiltinTokenNo.
+	* m2/bnf/m2-3.bnf:  (BuildReThrow) pass tokenno.
+	* m2/gm2-compiler/M2System.mod:  (AttemptToCreateSetType) changed
+	all calls to MakeConstLit to use BuiltinTokenNo.
+	* m2/gm2-compiler/M2GenGCC.mod:  (FoldStandardFunction) changed
+	calls to MakeConstLit.
+	* m2/gm2-compiler/M2Range.mod:  (MakeAndDeclareConstLit) pass
+	token location to MakeConstLit.
+	* m2/gm2-compiler/P2SymBuild.mod:  (BuildNumber) use token
+	location and pass it to MakeConstLit.
+
 2020-09-29       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-compiler/M2Quads.mod:  (BuildLengthFunction) use

@@ -1993,9 +1993,9 @@ PROCEDURE MakeAndDeclareConstLit (tokenno: CARDINAL; n: Name; type: CARDINAL) : 
 VAR
    constant: CARDINAL ;
 BEGIN
-   constant := MakeConstLit(MakeKey('0'), ZType) ;
-   TryDeclareConstant(tokenno, constant) ;  (* use quad tokenno, rather than the range tokenNo *)
-   Assert(GccKnowsAbout(constant)) ;
+   constant := MakeConstLit (tokenno, MakeKey('0'), ZType) ;
+   TryDeclareConstant (tokenno, constant) ;  (* use quad tokenno, rather than the range tokenNo *)
+   Assert (GccKnowsAbout (constant)) ;
    RETURN constant
 END MakeAndDeclareConstLit ;
 

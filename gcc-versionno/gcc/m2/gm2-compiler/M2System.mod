@@ -205,8 +205,8 @@ BEGIN
    ELSE
       (* create base type *)
       type := MakeSet (BuiltinTokenNo, MakeKey (name)) ;
-      low := MakeConstLit (MakeKey ('0'), Cardinal) ;
-      high := MakeConstLit (MakeKey (highBit), Cardinal) ;
+      low := MakeConstLit (BuiltinTokenNo, MakeKey ('0'), Cardinal) ;
+      high := MakeConstLit (BuiltinTokenNo, MakeKey (highBit), Cardinal) ;
       subrange := MakeSubrange (BuiltinTokenNo, NulName) ;
       PutSubrange (subrange, low, high, Cardinal) ;
       PutSet (type, subrange, FALSE) ;
