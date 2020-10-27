@@ -1,3 +1,11 @@
+2020-10-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-gcc/gcc-consolidation.h:  include tree-nested.h.
+	* m2/gm2-gcc/m2statement.c:  rewrite the nested function
+	iteration code using new methods.
+	* m2/gm2-lang.c:  rewrite the nested function
+	iteration code using new methods.
+
 2020-10-05       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2.texi:  corrected key commands for debian packages.

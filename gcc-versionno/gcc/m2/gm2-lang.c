@@ -696,7 +696,8 @@ gm2_genericize (tree fndecl)
 
   /* Dump all nested functions now.  */
   cgn = cgraph_node::get_create (fndecl);
-  for (cgn = cgn->nested; cgn; cgn = cgn->next_nested)
+  for (cgn = first_nested_function (cgn);
+       cgn != NULL; cgn = next_nested_function (cgn))
     gm2_genericize (cgn->decl);
 }
 

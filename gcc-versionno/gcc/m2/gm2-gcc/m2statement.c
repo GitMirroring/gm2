@@ -107,8 +107,9 @@ gm2_gimplify_function_node (tree fndecl)
   dump_function (TDI_original, fndecl);
   gimplify_function_tree (fndecl);
 
-  cgn = cgraph_node::get (fndecl);
-  for (cgn = cgn->nested; cgn; cgn = cgn->next_nested)
+  cgn = cgraph_node::get_create (fndecl);
+  for (cgn = first_nested_function (cgn);
+       cgn != NULL; cgn = next_nested_function (cgn))
     gm2_gimplify_function_node (cgn->decl);
 }
 
