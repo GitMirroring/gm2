@@ -12,6 +12,8 @@
 	* gcc/m2/gm2-lang.c:  (convert_loc) added assert.
 	* gcc/m2/gm2-libs-iso/SysClock.mod:  (tidied up formatting).
 	* gcc/m2/gm2-libs/Args.def:  (tidied up formatting).
+	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeBecomes) disabled
+        debugging.
 
 2020-10-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

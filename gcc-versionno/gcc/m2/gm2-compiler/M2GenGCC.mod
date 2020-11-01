@@ -3180,9 +3180,11 @@ BEGIN
          THEN
             IF IsSubrange (GetType (op1)) AND (GetType (op1) # GetType (op3))
             THEN
+               (*
                debug_tree (Mod2Gcc (op3)) ;
                debug_tree (Mod2Gcc (op1)) ;
                debug_tree (Mod2Gcc (GetType (op1))) ;
+               *)
                t := BuildAssignmentTree (location,
                                          Mod2Gcc (op1),
                                          ToSubrange (location,
