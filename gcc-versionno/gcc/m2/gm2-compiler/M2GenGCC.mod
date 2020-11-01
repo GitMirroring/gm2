@@ -197,7 +197,7 @@ FROM m2expr IMPORT GetIntegerZero, GetIntegerOne,
                    BuildAddAddress,
                    BuildIfInRangeGoto, BuildIfNotInRangeGoto ;
 
-FROM m2tree IMPORT Tree ;
+FROM m2tree IMPORT Tree, debug_tree ;
 FROM m2linemap IMPORT location_t ;
 
 FROM m2decl IMPORT BuildStringConstant, DeclareKnownConstant, GetBitsPerBitset,
@@ -229,7 +229,7 @@ FROM m2block IMPORT RememberConstant, pushGlobalScope, popGlobalScope, finishFun
 
 FROM m2misc IMPORT DebugTree ;
 
-FROM m2convert IMPORT BuildConvert, ConvertConstantAndCheck, ToCardinal, ConvertString ;
+FROM m2convert IMPORT BuildConvert, ConvertConstantAndCheck, ToCardinal, ConvertString, ToSubrange ;
 
 FROM m2except IMPORT BuildThrow, BuildTryBegin, BuildTryEnd,
                      BuildCatchBegin, BuildCatchEnd ;
@@ -3150,17 +3150,17 @@ BEGIN
                    'assignment check caught mismatch between {%1Ead} and {%2ad}',
                    op1, op3)
    END ;
-   IF IsConst(op1) AND (NOT GccKnowsAbout(op1))
+   IF IsConst (op1) AND (NOT GccKnowsAbout (op1))
    THEN
-      ConstantKnownAndUsed(op1, CheckConstant(CurrentQuadToken, op1, op3))
-   ELSIF IsConstString(op3) AND (SkipTypeAndSubrange(GetType(op1))#Char)
+      ConstantKnownAndUsed (op1, CheckConstant (CurrentQuadToken, op1, op3))
+   ELSIF IsConstString (op3) AND (SkipTypeAndSubrange (GetType (op1)) # Char)
    THEN
-      DoCopyString(CurrentQuadToken, t, op3t, SkipType(GetType(op1)), op3) ;
-      AddStatement(location,
-                   MaybeDebugBuiltinMemcpy(location, CurrentQuadToken,
-                                           BuildAddr(location, Mod2Gcc(op1), FALSE),
-                                           BuildAddr(location, op3t, FALSE),
-                                           t))
+      DoCopyString (CurrentQuadToken, t, op3t, SkipType (GetType (op1)), op3) ;
+      AddStatement (location,
+                    MaybeDebugBuiltinMemcpy(location, CurrentQuadToken,
+                                            BuildAddr (location, Mod2Gcc (op1), FALSE),
+                                            BuildAddr (location, op3t, FALSE),
+                                            t))
    ELSE
       IF ((IsGenericSystemType(SkipType(GetType(op1))) #
            IsGenericSystemType(SkipType(GetType(op3)))) OR
@@ -3178,9 +3178,26 @@ BEGIN
       ELSE
          IF checkBecomes (quad, op1, op3)
          THEN
+            IF IsSubrange (GetType (op1)) AND (GetType (op1) # GetType (op3))
+            THEN
+               debug_tree (Mod2Gcc (op3)) ;
+               debug_tree (Mod2Gcc (op1)) ;
+               debug_tree (Mod2Gcc (GetType (op1))) ;
+               t := BuildAssignmentTree (location,
+                                         Mod2Gcc (op1),
+                                         ToSubrange (location,
+                                                     Mod2Gcc (GetType (op1)),
+                                                     Mod2Gcc (op3)))
+            ELSE
+               t := BuildAssignmentTree (location,
+                                         Mod2Gcc (op1),
+                                         FoldConstBecomes (CurrentQuadToken, op1, op3))
+            END
+            (*
             t := BuildAssignmentTree (location,
                                       Mod2Gcc (op1),
                                       FoldConstBecomes (CurrentQuadToken, op1, op3))
+            *)
          ELSE
             SubQuad (quad)  (* we don't want multiple errors for the quad.  *)
          END
@@ -3198,14 +3215,14 @@ PROCEDURE LValueToGenericPtr (location: location_t; sym: CARDINAL) : Tree ;
 VAR
    t: Tree ;
 BEGIN
-   t := Mod2Gcc(sym) ;
-   IF t=NIL
+   t := Mod2Gcc (sym) ;
+   IF t = NIL
    THEN
-      InternalError('expecting symbol to be resolved', __FILE__, __LINE__)
+      InternalError ('expecting symbol to be resolved', __FILE__, __LINE__)
    END ;
-   IF GetMode(sym)=LeftValue
+   IF GetMode (sym) = LeftValue
    THEN
-      t := BuildConvert(location, GetPointerType(), t, FALSE)
+      t := BuildConvert (location, GetPointerType (), t, FALSE)
    END ;
    RETURN t
 END LValueToGenericPtr ;
@@ -3221,19 +3238,19 @@ VAR
    n       : Tree ;
    location: location_t ;
 BEGIN
-   n := Mod2Gcc(sym) ;
-   location := TokenToLocation(GetDeclaredMod(sym)) ;
-   IF n=NIL
+   n := Mod2Gcc (sym) ;
+   location := TokenToLocation (GetDeclaredMod (sym)) ;
+   IF n = NIL
    THEN
-      InternalError('expecting symbol to be resolved', __FILE__, __LINE__)
+      InternalError ('expecting symbol to be resolved', __FILE__, __LINE__)
    END ;
-   IF GetMode(sym)=LeftValue
+   IF GetMode (sym) = LeftValue
    THEN
-      n := BuildConvert(location, GetPointerType(), n, FALSE)
+      n := BuildConvert (location, GetPointerType (), n, FALSE)
    ELSE
-      n := BuildConvert(location, type, n, FALSE)
+      n := BuildConvert (location, type, n, FALSE)
    END ;
-   RETURN( n )
+   RETURN n
 END LValueToGenericPtrOrConvert ;
 
 

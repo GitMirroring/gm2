@@ -35,6 +35,8 @@ FROM wraptime IMPORT timeval, timezone, tm,
                      GetMonth, GetDay, GetHour, GetMinute,
                      GetSecond, SetTimeval, SetTimezone ;
 
+IMPORT Args ;
+
 VAR
    canget,
    canset,
@@ -51,12 +53,12 @@ VAR
    tv: timeval ;
    tz: timezone ;
 BEGIN
-   tz := InitTimezone() ;
-   tv := InitTimeval() ;
-   canget := gettimeofday(tv, tz)=0 ;
-   canset := canget AND (settimeofday(tv, tz)=0) ;
-   tz := KillTimezone(tz) ;
-   tv := KillTimeval(tv)
+   tz := InitTimezone () ;
+   tv := InitTimeval () ;
+   canget := gettimeofday (tv, tz) = 0 ;
+   canset := canget AND (settimeofday (tv, tz) = 0) ;
+   tz := KillTimezone (tz) ;
+   tv := KillTimeval (tv)
 END determineAccess ;
 
 
@@ -67,7 +69,7 @@ BEGIN
    THEN
       determineAccess
    END ;
-   RETURN( canget )
+   RETURN canget
 END CanGetClock ;
 
 
@@ -78,7 +80,7 @@ BEGIN
    THEN
       determineAccess
    END ;
-   RETURN( canset )
+   RETURN canset
 END CanSetClock ;
 
 
@@ -91,25 +93,35 @@ BEGIN
       1:  |
       2:  IF ((year MOD 4=0) AND (year MOD 100#0)) OR (year MOD 400=0)
           THEN
-             RETURN( day<=29 )
+             RETURN day<=29
           ELSE
-             RETURN( day<=28 )
+             RETURN day<=28
           END |
       3:  |
-      4:  RETURN( day<=30 ) |
+      4:  RETURN day<=30 |
       5:  |
-      6:  RETURN( day<=30 ) |
+      6:  RETURN day<=30 |
       7:  |
       8:  |
-      9:  RETURN( day<=30 ) |
+      9:  RETURN day<=30 |
       10: |
-      11: RETURN( day<=30 ) |
+      11: RETURN day<=30 |
       12:
 
       END
    END ;
    RETURN( TRUE )
 END IsValidDateTime ;
+
+
+(*
+   foo -
+*)
+
+PROCEDURE foo () : CARDINAL ;
+BEGIN
+   RETURN 1
+END foo ;
 
 
 PROCEDURE GetClock (VAR userData: DateTime) ;
@@ -119,32 +131,35 @@ VAR
    tv: timeval ;
    tz: timezone ;
 BEGIN
-   IF CanGetClock()
+   IF CanGetClock ()
    THEN
-      tv := InitTimeval() ;
-      tz := InitTimezone() ;
-      IF gettimeofday(tv, tz)=0
+      tv := InitTimeval () ;
+      tz := InitTimezone () ;
+      IF gettimeofday (tv, tz)=0
       THEN
-         m := InitTM() ;
-         m := localtime_r(tv, m) ;
+         m := InitTM () ;
+         (* m := localtime_r (tv, m) ; *)
          WITH userData DO
-            year := GetYear(m) ;
-            month := GetMonth(m)+1 ;
-            day := GetDay(m) ;
-            hour := GetHour(m) ;
-            minute := GetMinute(m) ;
-            second := GetSecond(m) ;
-            fractions := GetFractions(tv) ;
-            zone := GetDST(tz) ;
-            summerTimeFlag := GetSummerTime(tz)
+         (*
+            year := GetYear (m) ;
+         *)
+            month := Args.Narg () (* GetMonth (m) *) (* + 1 *) ;
+            (*
+            day := GetDay (m) ;
+            hour := GetHour (m) ;
+            minute := GetMinute (m) ;
+            second := GetSecond (m) ;
+            fractions := GetFractions (tv) ;
+            zone := GetDST (tz) ;
+            summerTimeFlag := GetSummerTime (tz)
+            *)
          END ;
-         m := KillTM(m) ;
-         m := KillTM(m)
+         m := KillTM (m)
       ELSE
          HALT
       END ;
-      tv := KillTimeval(tv) ;
-      tz := KillTimezone(tz)
+      tv := KillTimeval (tv) ;
+      tz := KillTimezone (tz)
    END
 END GetClock ;
 
@@ -160,23 +175,23 @@ BEGIN
    1:  |
    2:  IF ((year MOD 4=0) AND (year MOD 100#0)) OR (year MOD 400=0)
        THEN
-          RETURN( 29 )
+          RETURN 29
        ELSE
-          RETURN( 28 )
+          RETURN 28
        END |
    3:  |
-   4:  RETURN( 30 ) |
+   4:  RETURN 30 |
    5:  |
-   6:  RETURN( 30 ) |
+   6:  RETURN 30 |
    7:  |
    8:  |
-   9:  RETURN( 30 ) |
+   9:  RETURN 30 |
    10: |
-   11: RETURN( 30 ) |
+   11: RETURN 30 |
    12: |
 
    END ;
-   RETURN( 31 )
+   RETURN 31
 END daysInMonth ;
 
 
@@ -186,11 +201,11 @@ END daysInMonth ;
 
 PROCEDURE dayInYear (day, month, year: CARDINAL) : CARDINAL ;
 BEGIN
-   WHILE month>1 DO
-      INC(day, daysInMonth(year, month)) ;
-      DEC(month)
+   WHILE month > 1 DO
+      INC (day, daysInMonth (year, month)) ;
+      DEC (month)
    END ;
-   RETURN( day )
+   RETURN day
 END dayInYear ;
 
 
@@ -205,12 +220,12 @@ VAR
    yearOffset: CARDINAL ;  (* days since Jan 1st 1970 *)
 BEGIN
    yearOffset := janFirst1970 ;
-   WHILE year>1970 DO
-      DEC(year) ;
-      INC(yearOffset, dayInYear(31, 12, year))
+   WHILE year > 1970 DO
+      DEC (year) ;
+      INC (yearOffset, dayInYear (31, 12, year))
    END ;
-   INC(yearOffset, dayInYear(day, month, year)) ;
-   RETURN( yearOffset MOD 7 )
+   INC (yearOffset, dayInYear (day, month, year)) ;
+   RETURN yearOffset MOD 7
 END dayInWeek ;
 
 
@@ -221,36 +236,36 @@ VAR
    tv: timeval ;
    tz: timezone ;
 BEGIN
-   IF CanSetClock()
+   IF CanSetClock ()
    THEN
-      tv := InitTimeval() ;
-      tz := InitTimezone() ;
-      IF gettimeofday(tv, tz)=0
+      tv := InitTimeval () ;
+      tz := InitTimezone () ;
+      IF gettimeofday (tv, tz) = 0
       THEN
          (* fill in as many of tv, tz fields from userData as we can *)
          WITH userData DO
             IF summerTimeFlag
             THEN
-               SetTimeval(tv, second, minute, hour, day, month, year,
-                          dayInYear(day, month, year),
-                          dayInWeek(day, month, year),
-                          1) ;
-               SetTimezone(tz, 1, zone)
+               SetTimeval (tv, second, minute, hour, day, month, year,
+                           dayInYear(day, month, year),
+                           dayInWeek(day, month, year),
+                           1) ;
+               SetTimezone (tz, 1, zone)
             ELSE
-               SetTimeval(tv, second, minute, hour, day, month, year,
-                          dayInYear(day, month, year),
-                          dayInWeek(day, month, year),
-                          0) ;
-               SetTimezone(tz, 0, zone)
+               SetTimeval (tv, second, minute, hour, day, month, year,
+                           dayInYear(day, month, year),
+                           dayInWeek(day, month, year),
+                           0) ;
+               SetTimezone (tz, 0, zone)
             END ;
-            IF settimeofday(tv, tz)#0
+            IF settimeofday (tv, tz)#0
             THEN
                (* error, which we ignore *)
             END
          END
       END ;
-      tv := KillTimeval(tv) ;
-      tz := KillTimezone(tz)
+      tv := KillTimeval (tv) ;
+      tz := KillTimezone (tz)
    END
 END SetClock ;
 

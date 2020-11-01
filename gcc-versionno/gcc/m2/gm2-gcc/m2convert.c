@@ -65,6 +65,7 @@ m2convert_ConvertString (tree type, tree expr)
   return m2decl_BuildStringConstantType (len, str, type);
 }
 
+
 /* (taken from c-common.c and trimmed for Modula-2)
 
    Checks if expression EXPR of real/integer type cannot be converted to
@@ -320,6 +321,22 @@ convert_and_check (location_t loc, tree type, tree expr)
   return result;
 }
 
+
+/* ToSubrange convert an expression to a subrange type.  */
+
+tree
+m2convert_ToSubrange (location_t location, tree type, tree expr)
+{
+  return build1 (CONVERT_EXPR, m2tree_skip_type_decl (type), expr);
+  //  return fold_convert_loc (location, m2tree_skip_type_decl (type), expr);
+#if 0
+  return m2type_BuildSubrangeType (location, NULL, type,
+				   m2type_GetMinFrom (location, type),
+				   m2type_GetMaxFrom (location, type));
+#endif
+}
+
+
 static tree
 doOrdinal (tree value)
 {
@@ -349,7 +366,7 @@ converting_ISO_generic (location_t location, tree type, tree value,
   tree value_type = m2tree_skip_type_decl (TREE_TYPE (value));
 
   if (value_type == type)
-    /* we let the caller deal with this */
+    /* we let the caller deal with this.  */
     return FALSE;
 
   if ((TREE_CODE (value) == INTEGER_CST) && (type == generic_type))
@@ -465,11 +482,11 @@ m2convert_BuildConvert (location_t location, tree type, tree value,
       if (TREE_TYPE (value) == m2type_GetM2CharType ())
 
         /* passing a const char to an array [..] of char.  So we convert
-        const char into the correct length string.  */
+	   const char into the correct length string.  */
         return convert_char_to_array (location, type, value);
       if (TREE_CODE (value) == STRING_CST)
         /* convert a string into an array constant, padding with zeros if
-         * necessary.  */
+           necessary.  */
         return convert_string_to_array (location, type, value);
     }
 

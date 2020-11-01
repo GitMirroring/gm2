@@ -1,3 +1,18 @@
+2020-11-01       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/gm2-compiler/M2GenGCC.mod:  (CodeBecomes) interim
+          checkin with debugging info enabled.
+	* gcc/m2/gm2-gcc/m2convert.c:  (ToSubrange) New procedure function.
+	* gcc/m2/gm2-gcc/m2convert.def:  (ToSubrange) New procedure function.
+	* gcc/m2/gm2-gcc/m2convert.h:  (ToSubrange) New procedure function.
+	* gcc/m2/gm2-gcc/m2statement.c:  (BuildAssignmentTree) added assert.
+	* gcc/m2/gm2-gcc/m2tree.c:  (debug_tree) added.
+	* gcc/m2/gm2-gcc/m2tree.def:  (debug_tree) added.
+	* gcc/m2/gm2-gcc/m2tree.h:  (debug_tree) added.
+	* gcc/m2/gm2-lang.c:  (convert_loc) added assert.
+	* gcc/m2/gm2-libs-iso/SysClock.mod:  (tidied up formatting).
+	* gcc/m2/gm2-libs/Args.def:  (tidied up formatting).
+
 2020-10-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-gcc/gcc-consolidation.h:  include tree-nested.h.

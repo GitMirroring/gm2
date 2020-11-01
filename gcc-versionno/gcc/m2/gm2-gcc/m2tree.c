@@ -123,3 +123,10 @@ m2tree_IsAConstant (tree t)
          || (TREE_CODE (t) == REAL_CST) || (TREE_CODE (t) == COMPLEX_CST)
          || (TREE_CODE (t) == STRING_CST);
 }
+
+
+void
+m2tree_debug_tree (tree t)
+{
+  debug_tree (t);
+}

@@ -774,6 +774,7 @@ convert_loc (location_t location, tree type, tree expr)
   if (type == TREE_TYPE (expr))
     return expr;
 
+  gcc_assert (TYPE_MAIN_VARIANT (type) != NULL);
   if (TYPE_MAIN_VARIANT (type) == TYPE_MAIN_VARIANT (TREE_TYPE (expr)))
     return fold_convert (type, expr);
 

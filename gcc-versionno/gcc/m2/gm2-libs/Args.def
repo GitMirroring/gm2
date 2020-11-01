@@ -42,7 +42,7 @@ PROCEDURE GetArg (VAR a: ARRAY OF CHAR ; i: CARDINAL) : BOOLEAN ;
           command line.
 *)
 
-PROCEDURE Narg() : CARDINAL ;
+PROCEDURE Narg () : CARDINAL ;
 
 
 END Args.

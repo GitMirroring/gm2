@@ -194,6 +194,7 @@ m2statement_BuildAssignmentTree (location_t location, tree des, tree expr)
                      m2expr_BuildAddr (location, expr, FALSE));
   else
     {
+      gcc_assert (TREE_CODE (TREE_TYPE (des)) != TYPE_DECL);
       if (TREE_TYPE (expr) == TREE_TYPE (des))
         result = build2 (MODIFY_EXPR, TREE_TYPE (des), des, expr);
       else

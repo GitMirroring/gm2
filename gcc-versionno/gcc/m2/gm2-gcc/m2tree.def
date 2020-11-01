@@ -35,6 +35,7 @@ PROCEDURE skip_type_decl (type: Tree) : Tree ;
 PROCEDURE is_type (type: Tree) : BOOLEAN ;
 PROCEDURE is_array (array: Tree) : BOOLEAN ;
 PROCEDURE is_var (var: Tree) : BOOLEAN ;
+PROCEDURE debug_tree (t: Tree) ;
 
 
 END m2tree.

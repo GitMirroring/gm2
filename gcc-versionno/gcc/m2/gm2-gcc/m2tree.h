@@ -20,13 +20,20 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 <http://www.gnu.org/licenses/>.  */
 
 #if !defined(m2tree_h)
-
 #define m2tree_h
 #if defined(m2tree_c)
+#if defined(__GNUG__)
+#define EXTERN extern "C"
+#else /* !__GNUG__.  */
 #define EXTERN
-#else /* !m2tree_c.  */
+#endif /* !__GNUG__.  */
+#else /* m2tree_c.  */
+#if defined(__GNUG__)
+#define EXTERN extern "C"
+#else /* !__GNUG__.  */
 #define EXTERN extern
-#endif /* !m2tree_c.  */
+#endif /* !__GNUG__.  */
+#endif /* m2tree_c.  */
 
 #include "input.h"
 
@@ -38,7 +45,9 @@ EXTERN tree m2tree_skip_const_decl (tree exp);
 EXTERN int m2tree_IsTreeOverflow (tree value);
 EXTERN int m2tree_IsOrdinal (tree type);
 EXTERN int m2tree_IsAConstant (tree t);
+EXTERN void m2tree_debug_tree (tree t);
 EXTERN tree m2tree_skip_reference_type (tree exp);
+
 
 #ifndef SET_WORD_SIZE
 /* gross hack.  */
