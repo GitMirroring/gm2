@@ -3178,28 +3178,9 @@ BEGIN
       ELSE
          IF checkBecomes (quad, op1, op3)
          THEN
-            IF IsSubrange (GetType (op1)) AND (GetType (op1) # GetType (op3))
-            THEN
-               (*
-               debug_tree (Mod2Gcc (op3)) ;
-               debug_tree (Mod2Gcc (op1)) ;
-               debug_tree (Mod2Gcc (GetType (op1))) ;
-               *)
-               t := BuildAssignmentTree (location,
-                                         Mod2Gcc (op1),
-                                         ToSubrange (location,
-                                                     Mod2Gcc (GetType (op1)),
-                                                     Mod2Gcc (op3)))
-            ELSE
-               t := BuildAssignmentTree (location,
-                                         Mod2Gcc (op1),
-                                         FoldConstBecomes (CurrentQuadToken, op1, op3))
-            END
-            (*
             t := BuildAssignmentTree (location,
                                       Mod2Gcc (op1),
                                       FoldConstBecomes (CurrentQuadToken, op1, op3))
-            *)
          ELSE
             SubQuad (quad)  (* we don't want multiple errors for the quad.  *)
          END

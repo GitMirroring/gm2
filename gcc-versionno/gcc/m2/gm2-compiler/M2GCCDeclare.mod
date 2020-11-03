@@ -3598,16 +3598,19 @@ END DeclareEnumeration ;
 
 PROCEDURE DeclareSubrange (sym: CARDINAL) : Tree ;
 VAR
+   type,
    gccsym   : Tree ;
    high, low: CARDINAL ;
    location: location_t ;
 BEGIN
-   location := TokenToLocation(GetDeclaredMod(sym)) ;
-   GetSubrange(sym, high, low) ;
-   gccsym := BuildSubrangeType(location,
-                               KeyToCharStar(GetFullSymName(sym)),
-                               Mod2Gcc(GetSType(sym)), Mod2Gcc(low), Mod2Gcc(high)) ;
-   RETURN( gccsym )
+   location := TokenToLocation (GetDeclaredMod (sym)) ;
+   GetSubrange (sym, high, low) ;
+   (* type := BuildSmallestTypeRange (location, Mod2Gcc(low), Mod2Gcc(high)) ; *)
+   type := Mod2Gcc (GetSType (sym)) ;
+   gccsym := BuildSubrangeType (location,
+                                KeyToCharStar (GetFullSymName(sym)),
+                                type, Mod2Gcc (low), Mod2Gcc (high)) ;
+   RETURN gccsym
 END DeclareSubrange ;
 
 

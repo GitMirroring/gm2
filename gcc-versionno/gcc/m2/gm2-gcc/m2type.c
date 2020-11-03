@@ -2481,36 +2481,29 @@ tree
 m2type_BuildSubrangeType (location_t location, char *name, tree type,
                           tree lowval, tree highval)
 {
-  tree btype = m2tree_skip_type_decl (type);
-  tree lo = copy_node (m2convert_BuildConvert (
-      location, btype, m2expr_FoldAndStrip (lowval), FALSE));
-  tree hi = copy_node (m2convert_BuildConvert (
-      location, btype, m2expr_FoldAndStrip (highval), FALSE));
-  tree id = build_range_type (btype, lo, hi);
+  tree range_type;
 
   m2assert_AssertLocation (location);
+  type = m2tree_skip_type_decl (type);
+
+  /* First build a type with the base range.  */
+  range_type = build_range_type (type, TYPE_MIN_VALUE (type),
+				 TYPE_MAX_VALUE (type));
+
 #if 0
-  if (tree_int_cst_sgn (lo) < 0)
-    TYPE_UNSIGNED (id) = FALSE;
-  else
-    TYPE_UNSIGNED (id) = TRUE;
+  /* Then set the actual range.  */
+  SET_TYPE_RM_MIN_VALUE (range_type, lowval);
+  SET_TYPE_RM_MAX_VALUE (range_type, highval);
 #endif
 
-  TYPE_UNSIGNED (id) = get_unsigned (type);
-  layout_type (id);
+  if ((name != NULL) && (strcmp (name, "") != 0))
+    {
+      /* declared as TYPE foo = [x..y];  */
+      range_type = m2type_DeclareKnownType (location, name, range_type);
+      layout_type (m2tree_skip_type_decl (range_type));
+    }
 
-  if ((name == NULL) || (strcmp (name, "") == 0))
-    {
-      /* no modula-2 name thus return id.  */
-      return id;
-    }
-  else
-    {
-      /* obviously declared as TYPE foo = [x..y];  */
-      id = m2type_DeclareKnownType (location, name, id);
-      layout_type (m2tree_skip_type_decl (id));
-      return id;
-    }
+  return range_type;
 }
 
 /* BuildCharConstantChar - creates a character constant given a character, ch.  */
