@@ -31,7 +31,7 @@ FROM SymbolTable IMPORT NulSym, GetLowestType, PutReadQuad, RemoveReadQuad,
                         IsParameter, GetDeclaredMod, IsVarParam, GetNthParam,
                         ModeOfAddr ;
 
-FROM m2tree IMPORT Tree ;
+FROM m2tree IMPORT Tree, debug_tree ;
 FROM m2linemap IMPORT ErrorAt, GetFilenameFromLocation, GetColumnNoFromLocation, GetLineNoFromLocation ;
 
 FROM m2type IMPORT GetMinFrom, GetMaxFrom,
@@ -45,7 +45,7 @@ FROM m2expr IMPORT CompareTrees, BuildSub, BuildAdd, GetIntegerZero, GetIntegerO
                    BuildAddr, BuildIndirect, BuildGreaterThan, BuildLessThan,
                    BuildGreaterThanOrEqual,
                    GetPointerZero, BuildNegate, BuildEqualTo, BuildLessThanOrEqual,
-                   IsTrue, IsFalse ;
+                   IsTrue, IsFalse, TreeOverflow ;
 
 FROM m2convert IMPORT BuildConvert ;
 FROM m2statement IMPORT BuildParam ;
@@ -987,44 +987,46 @@ END FoldNil ;
 
 
 (*
-   GetMinMax - returns TRUE if we know the max and min of a type, t.
+   GetMinMax - returns TRUE if we know the max and min of m2type.
 *)
 
-PROCEDURE GetMinMax (tokenno: CARDINAL; t: CARDINAL; VAR min, max: Tree) : BOOLEAN ;
+PROCEDURE GetMinMax (tokenno: CARDINAL; type: CARDINAL; VAR min, max: Tree) : BOOLEAN ;
 VAR
    minC, maxC: CARDINAL ;
    location  : location_t ;
 BEGIN
    location := TokenToLocation(tokenno) ;
-   Assert(IsAModula2Type(t)) ;
-   IF GccKnowsAbout(t) AND (NOT IsPointer(t)) AND
-      (NOT IsArray(t)) AND (NOT IsRecord(t)) AND
-      (NOT IsRecord(t)) AND (NOT IsUnbounded(t)) AND
-      (NOT IsProcType(t)) AND (NOT IsRealType(t)) AND
-      (NOT IsRealN(t)) AND (NOT IsComplexType(t)) AND
-      (NOT IsComplexN(t)) AND
-      (t#Address) AND (NOT IsSet(t)) AND
-      (t#Word) AND (t#Loc) AND (t#Byte) AND (NOT IsWordN(t))
+   Assert (IsAModula2Type (type)) ;
+   IF GccKnowsAbout(type) AND (NOT IsPointer(type)) AND
+      (NOT IsArray(type)) AND (NOT IsRecord(type)) AND
+      (NOT IsRecord(type)) AND (NOT IsUnbounded(type)) AND
+      (NOT IsProcType(type)) AND (NOT IsRealType(type)) AND
+      (NOT IsRealN(type)) AND (NOT IsComplexType(type)) AND
+      (NOT IsComplexN(type)) AND
+      (type#Address) AND (NOT IsSet(type)) AND
+      (type#Word) AND (type#Loc) AND (type#Byte) AND (NOT IsWordN(type))
    THEN
-      IF IsSubrange(t)
+      IF IsSubrange(type)
       THEN
-         GetSubrange(t, maxC, minC) ;
+         GetSubrange(type, maxC, minC) ;
          max := Mod2Gcc(maxC) ;
          min := Mod2Gcc(minC)
-      ELSIF IsEnumeration(t)
+      ELSIF IsEnumeration(type)
       THEN
-         GetBaseTypeMinMax(t, minC, maxC) ;
+         GetBaseTypeMinMax(type, minC, maxC) ;
          max := Mod2Gcc(maxC) ;
          min := Mod2Gcc(minC)
       ELSE
-         max := GetMaxFrom(location, Mod2Gcc(t)) ;
-         min := GetMinFrom(location, Mod2Gcc(t))
+         max := GetMaxFrom(location, Mod2Gcc(type)) ;
+         min := GetMinFrom(location, Mod2Gcc(type))
       END ;
-      max := BuildConvert(location, Mod2Gcc(t), max, FALSE) ;
-      min := BuildConvert(location, Mod2Gcc(t), min, FALSE) ;
-      RETURN( TRUE )
+      max := BuildConvert (location, Mod2Gcc(type), max, FALSE) ;
+      Assert (NOT TreeOverflow (max)) ;
+      min := BuildConvert (location, Mod2Gcc(type), min, FALSE) ;
+      Assert (NOT TreeOverflow (min)) ;
+      RETURN TRUE
    ELSE
-      RETURN( FALSE )
+      RETURN FALSE
    END
 END GetMinMax ;
 
@@ -1039,19 +1041,34 @@ PROCEDURE OutOfRange (tokenno: CARDINAL;
                       max: Tree;
                       type: CARDINAL) : BOOLEAN ;
 BEGIN
-   PushIntegerTree(StringToChar(Mod2Gcc(expr), type, expr)) ;
-   PushIntegerTree(min) ;
-   IF Less(tokenno)
+   IF TreeOverflow (min)
    THEN
-      RETURN( TRUE )
+      WriteString ("overflow detected in min\n"); WriteLn ;
+      debug_tree (min)
    END ;
-   PushIntegerTree(StringToChar(Mod2Gcc(expr), type, expr)) ;
-   PushIntegerTree(max) ;
-   IF Gre(tokenno)
+   IF TreeOverflow (max)
    THEN
-      RETURN( TRUE )
+      WriteString ("overflow detected in max\n"); WriteLn ;
+      debug_tree (max)
    END ;
-   RETURN( FALSE )
+   IF TreeOverflow (max)
+   THEN
+      WriteString ("overflow detected in expr\n"); WriteLn ;
+      debug_tree (StringToChar(Mod2Gcc(expr), type, expr));
+   END ;
+   PushIntegerTree (StringToChar (Mod2Gcc (expr), type, expr)) ;
+   PushIntegerTree (min) ;
+   IF Less (tokenno)
+   THEN
+      RETURN TRUE
+   END ;
+   PushIntegerTree (StringToChar (Mod2Gcc (expr), type, expr)) ;
+   PushIntegerTree (max) ;
+   IF Gre (tokenno)
+   THEN
+      RETURN TRUE
+   END ;
+   RETURN FALSE
 END OutOfRange ;
 
 
@@ -1862,24 +1879,24 @@ VAR
    p       : Range ;
    min, max: Tree ;
 BEGIN
-   p := GetIndice(RangeIndex, r) ;
+   p := GetIndice (RangeIndex, r) ;
    WITH p^ DO
-      TryDeclareConstant(tokenno, des) ;   (* use quad tokenno, rather than the range tokenNo *)
-      TryDeclareConstant(tokenno, expr) ;  (* use quad tokenno, rather than the range tokenNo *)
+      TryDeclareConstant (tokenno, des) ;   (* use quad tokenno, rather than the range tokenNo *)
+      TryDeclareConstant (tokenno, expr) ;  (* use quad tokenno, rather than the range tokenNo *)
       IF desLowestType#NulSym
       THEN
-         IF GccKnowsAbout(expr) AND IsConst(expr) AND
-            GetMinMax(tokenno, desLowestType, min, max)
+         IF GccKnowsAbout (expr) AND IsConst (expr) AND
+            GetMinMax (tokenno, desLowestType, min, max)
          THEN
-            IF OutOfRange(tokenno, min, expr, max, desLowestType)
+            IF OutOfRange (tokenno, min, expr, max, desLowestType)
             THEN
-               MetaErrorT3(tokenNo,
+               MetaErrorT3 (tokenNo,
                            'index {%2Wa} out of range found while attempting to access an element of a static array {%1a} in the {%3N} array subscript',
-                           des, expr, dimension) ;
-               PutQuad(q, ErrorOp, NulSym, NulSym, r)
+                            des, expr, dimension) ;
+               PutQuad (q, ErrorOp, NulSym, NulSym, r)
             ELSE
                (* range check is unnecessary *)
-               SubQuad(q)
+               SubQuad (q)
             END
          END
       END
@@ -2799,22 +2816,22 @@ VAR
    desMin, desMax: Tree ;
    location      : location_t ;
 BEGIN
-   location := TokenToLocation(tokenno) ;
-   p := GetIndice(RangeIndex, r) ;
+   location := TokenToLocation (tokenno) ;
+   p := GetIndice (RangeIndex, r) ;
    WITH p^ DO
-      TryDeclareConstant(tokenNo, expr) ;
-      IF GccKnowsAbout(expr) AND GccKnowsAbout(desLowestType)
+      TryDeclareConstant (tokenNo, expr) ;
+      IF GccKnowsAbout (expr) AND GccKnowsAbout (desLowestType)
       THEN
-         IF GetMinMax(tokenno, desLowestType, desMin, desMax)
+         IF GetMinMax (tokenno, desLowestType, desMin, desMax)
          THEN
-            IfOutsideLimitsDo(tokenno, desMin,
-                              BuildConvert(location, GetTreeType(desMin), DeReferenceLValue(tokenno, expr), FALSE),
-                              desMax, r, function, message)
+            IfOutsideLimitsDo (tokenno, desMin,
+                               BuildConvert (location, GetTreeType (desMin), DeReferenceLValue (tokenno, expr), FALSE),
+                               desMax, r, function, message)
          ELSE
-            InternalError('should have resolved the bounds of the static array', __FILE__, __LINE__)
+            InternalError ('should have resolved the bounds of the static array', __FILE__, __LINE__)
          END
       ELSE
-         InternalError('should have resolved these types', __FILE__, __LINE__)
+         InternalError ('should have resolved these types', __FILE__, __LINE__)
       END
    END
 END CodeStaticArraySubscript ;

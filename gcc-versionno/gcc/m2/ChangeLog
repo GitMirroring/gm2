@@ -1,3 +1,14 @@
+2020-11-10       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-compiler/M2Quads.mod:  improved comment and tidied up
+          formatting.
+	* m2/gm2-compiler/M2Range.def:  (GetMinMax) rename parameter.
+        * m2/gm2-compiler/M2Range.mod:  (OutOfRange) detect overflow of
+          constants.  (GetMinMax) add asserts against overflow.
+	* m2/gm2-gcc/m2type.c:  (BuildSubrangeType) detect overflow
+          and generate error.  (BuildSubrangeType) set TYPE_UNSIGNED using
+          base type.
+
 2020-11-03       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/gm2-compiler/M2GCCDeclare.mod:  (DeclareSubrange) reverted.

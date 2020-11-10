@@ -10544,18 +10544,18 @@ BEGIN
    (* now make Adr point to the address of the indexed element *)
    Adr := MakeTemporary (tok, LeftValue) ;
    (*
-      Ok in the future must reference the array element by its lvalue
-      - but we contain the type of the referenced entity
+      From now on it must reference the array element by its lvalue
+      - so we create the type of the referenced entity
    *)
 
    BackEndType := MakePointer (tok, NulName) ;
-   PutPointer (BackEndType, GetDType(Type)) ;
+   PutPointer (BackEndType, GetDType (Type)) ;
    (* PutVar(Adr, BackEndType) ; *)
-   PutLeftValueFrontBackType (Adr, GetDType(Type), BackEndType) ;
+   PutLeftValueFrontBackType (Adr, GetDType (Type), BackEndType) ;
 
    GenQuadO (tok, ArrayOp, Adr, Index, Array, TRUE) ;
    PopN (2) ;   (* remove all parameters to this procedure *)
-   PushTFDrw (Adr, GetSType(Adr), Dim, rw)
+   PushTFDrw (Adr, GetSType (Adr), Dim, rw)
 END BuildStaticArray ;
 
 

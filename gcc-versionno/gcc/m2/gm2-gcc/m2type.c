@@ -220,7 +220,7 @@ gm2_finish_build_array_type (tree arrayType, tree elt_type, tree index_type,
   arrayType = gm2_canonicalize_array (index_type, type);
   if (arrayType != old)
     internal_error (
-        "[%s:%d]:array declaration has changed canonicalization has failed",
+        "[%s:%d]:array declaration canonicalization has failed",
         __FILE__, __LINE__);
 
   if (!COMPLETE_TYPE_P (arrayType))
@@ -2486,10 +2486,19 @@ m2type_BuildSubrangeType (location_t location, char *name, tree type,
   m2assert_AssertLocation (location);
   type = m2tree_skip_type_decl (type);
 
+  lowval = m2expr_FoldAndStrip (lowval);
+  highval = m2expr_FoldAndStrip (highval);
+
+  if (m2expr_TreeOverflow (lowval))
+    error ("low bound for the subrange has overflowed");
+  if (m2expr_TreeOverflow (highval))
+    error ("high bound for the subrange has overflowed");
+
   /* First build a type with the base range.  */
   range_type = build_range_type (type, TYPE_MIN_VALUE (type),
 				 TYPE_MAX_VALUE (type));
 
+  TYPE_UNSIGNED (range_type) = TYPE_UNSIGNED (type);
 #if 0
   /* Then set the actual range.  */
   SET_TYPE_RM_MIN_VALUE (range_type, lowval);
