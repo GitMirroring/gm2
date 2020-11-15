@@ -1073,10 +1073,10 @@ END OutOfRange ;
 
 
 (*
-   HaveHandler -
+   HandlerExists -
 *)
 
-PROCEDURE HaveHandler (r: CARDINAL) : BOOLEAN ;
+PROCEDURE HandlerExists (r: CARDINAL) : BOOLEAN ;
 VAR
    p: Range ;
 BEGIN
@@ -1116,7 +1116,7 @@ BEGIN
          InternalError('enumeration value unknown', __FILE__, __LINE__)
       END
    END
-END HaveHandler ;
+END HandlerExists ;
 
 
 (*
@@ -2237,7 +2237,7 @@ VAR
    f       : Tree ;
    location: location_t ;
 BEGIN
-   IF HaveHandler (r)
+   IF HandlerExists (r)
    THEN
       IF message = NIL
       THEN
