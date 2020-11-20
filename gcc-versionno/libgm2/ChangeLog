@@ -1,3 +1,10 @@
+2020-11-20      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libgm2/Makefile.in:  (rebuilt).
+	* libgm2/aclocal.m4:  (rebuilt).
+	* libgm2/configure:  (rebuilt).
+	* libgm2/configure.ac:  (libtool_VERSION=17.0.0)
+
 2020-06-18      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libgm2/Makefile.in:  (rebuilt).
