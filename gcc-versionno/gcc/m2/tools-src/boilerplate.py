@@ -91,6 +91,8 @@ def analyseComment (text, f):
             lic += "v2"
         elif text.find ("version 3") > 0:
             lic += "v3"
+        if text.find ("GCC Runtime Library Exception") > 0:
+            lic += "x"
         now = datetime.datetime.now ()
         for d in range (1984, now.year+1):
             if text.find (str (d)) > 0:
