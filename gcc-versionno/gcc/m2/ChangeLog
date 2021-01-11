@@ -1,0 +1,13 @@
+2020-01-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* lang.opt:  commented out descriptions for options which are
+	used by C.
+	* updated all dates for the New Year.
+	* tools-src/boilerplate.py:  detect GCC with runtime exceptions
+	licence.
+	* New year ChangeLog file.
+
+2020-01-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* configure.ac:  avoid comparing SYSTEM.o between stages during
+	bootstrap checks.
