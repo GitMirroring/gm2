@@ -11,3 +11,11 @@
 
 	* configure.ac:  avoid comparing SYSTEM.o between stages during
 	bootstrap checks.
+
+2020-01-12       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2-compiler/M2Quads.mod:  (BuildOddFunction) combinedok initialize
+	before use during error case.  (BuildMinFunction) rewritten to
+	initialize all tokens before use when an error condition occurs.
+	(BuildConstFunctionCall) initialize paramtok and combinedtok before
+	use.

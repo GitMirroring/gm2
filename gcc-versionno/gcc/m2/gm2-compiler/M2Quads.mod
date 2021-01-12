@@ -506,7 +506,7 @@ BEGIN
    ELSE
       InternalError('unexpected operator', __FILE__, __LINE__)
    END ;
-   RETURN( Op )
+   RETURN Op
 END Opposite ;
 
 
@@ -6893,8 +6893,14 @@ BEGIN
          ELSE
             MetaErrorT0 (functok, 'the only functions permissible in a constant expression are: {%kCAP}, {%kCHR}, {%kFLOAT}, {%kHIGH}, {%kMAX}, {%kMIN}, {%kODD}, {%kORD}, {%kSIZE}, {%kTSIZE}, {%kTRUNC}, {%kVAL} and gcc builtins')
          END ;
+	 IF NoOfParam > 0
+	 THEN
+            paramtok := OperandTtok (NoOfParam + 1) ;
+            combinedtok := MakeVirtualTok (functok, functok, paramtok)
+         ELSE
+	    combinedtok := functok
+         END ;
          PopN (NoOfParam+2) ;
-         combinedtok := MakeVirtualTok (functok, functok, paramtok) ;
          PushT (MakeConstLit (combinedtok, MakeKey('0'), NulSym))   (* fake return value to continue compiling *)
       END
    END
@@ -7788,10 +7794,10 @@ BEGIN
          PushTtok (False, combinedtok)
       END
    ELSE
-      MetaErrorT1 (combinedtok,
+      MetaErrorT1 (functok,
                    'the pseudo procedure {%E1kODD} only has one parameter, seen {%E1n} parameters',
                    NoOfParam) ;
-      PushTtok (False, combinedtok)
+      PushTtok (False, functok)
    END
 END BuildOddFunction ;
 
@@ -8786,37 +8792,41 @@ END GetTypeMax ;
 
 PROCEDURE BuildMinFunction ;
 VAR
-   optok    : CARDINAL ;
+   combinedtok,
+   functok,
+   vartok     : CARDINAL ;
    func,
    min,
    NoOfParam,
-   Var      : CARDINAL ;
+   Var        : CARDINAL ;
 BEGIN
    PopT (NoOfParam) ;
    func := OperandT (NoOfParam + 1) ;
+   functok := OperandTtok (NoOfParam + 1) ;
    IF NoOfParam = 1
    THEN
       Var := OperandT (1) ;
-      optok := OperandTok (1) ;
+      vartok := OperandTok (1) ;
       PopN (NoOfParam+1) ;    (* destroy arguments to this function *)
+      combinedtok := MakeVirtualTok (functok, functok, vartok) ;
       IF IsAModula2Type (Var)
       THEN
-         min := GetTypeMin (optok, func, Var) ;
-         PushTFtok (min, GetSType (min), optok)
+         min := GetTypeMin (vartok, func, Var) ;
+         PushTFtok (min, GetSType (min), combinedtok)
       ELSIF IsVar (Var)
       THEN
-         min := GetTypeMin (optok, func, GetSType (Var)) ;
-         PushTFtok (min, GetSType(Var), optok)
+         min := GetTypeMin (vartok, func, GetSType (Var)) ;
+         PushTFtok (min, GetSType (Var), combinedtok)
       ELSE
          (* we dont know the type therefore cannot fake a return.  *)
-         MetaErrorT1 (optok,
+         MetaErrorT1 (vartok,
                       'parameter to {%AkMIN} must be a type or a variable, seen {%1Aad}',
                       Var)
          (* non recoverable error.  *)
       END
    ELSE
       (* we dont know the type therefore cannot fake a return.  *)
-      MetaErrorT1 (optok,
+      MetaErrorT1 (functok,
                    'the pseudo builtin procedure function {%AkMIN} only has one parameter, seen  {%1An}',
                    NoOfParam)
       (* non recoverable error.  *)
@@ -8859,9 +8869,9 @@ BEGIN
       Var := OperandT (1) ;
       vartok := OperandTok (1) ;
       PopN (NoOfParam + 1) ;    (* destroy arguments to this function *)
+      combinedtok := MakeVirtualTok (functok, functok, vartok) ;
       IF IsAModula2Type (Var)
       THEN
-         combinedtok := MakeVirtualTok (functok, functok, vartok) ;
          max := GetTypeMax (vartok, func, Var) ;
          PushTFtok (max, GetSType (max), combinedtok)
       ELSIF IsVar(Var)
@@ -8877,7 +8887,7 @@ BEGIN
       END
    ELSE
       (* we dont know the type therefore cannot fake a return.  *)
-      MetaErrorT1 (vartok,
+      MetaErrorT1 (functok,
                    'the pseudo builtin procedure function {%AkMAX} only has one parameter, seen {%1An}',
                    NoOfParam)
       (* non recoverable error.  *)
@@ -9259,7 +9269,7 @@ BEGIN
                    'the builtin procedure {%1Ead} requires two parameters, seen {%2n}',
                    func, NoOfParam) ;
       PopN (NoOfParam + 1) ;  (* destroy arguments to this function *)
-      PushTFtok (MakeConstLit (combinedtok, MakeKey ('1.0'), CType), CType, combinedtok)
+      PushTFtok (MakeConstLit (functok, MakeKey ('1.0'), CType), CType, functok)
    END
 END BuildCmplxFunction ;
 
@@ -9535,9 +9545,9 @@ BEGIN
       END
    ELSIF NoOfParam = 0
    THEN
+      resulttok := functok ;
       MetaErrorT0 (resulttok,
                    '{%E}SYSTEM procedure function {%kTSIZE} expects either one or two parameters, seen none') ;
-      resulttok := functok ;
       ReturnVar := MakeConstLit (resulttok, MakeKey ('0'), Cardinal)
    ELSE
       Record := OperandT (NoOfParam) ;
@@ -9621,10 +9631,10 @@ BEGIN
       END
    ELSIF NoOfParam = 0
    THEN
-      MetaErrorT0 (resulttok,
-                   '{%E}SYSTEM procedure function {%kTBITSIZE} expects either one or two parameters, seen none') ;
       resulttok := functok ;
-      ReturnVar := MakeConstLit (resulttok, MakeKey ('0'), Cardinal)
+      MetaErrorT0 (functok,
+                   '{%E}SYSTEM procedure function {%kTBITSIZE} expects either one or two parameters, seen none') ;
+      ReturnVar := MakeConstLit (functok, MakeKey ('0'), Cardinal)
    ELSE
       Record := OperandT (NoOfParam) ;
       paramtok := OperandTtok (1) ;
