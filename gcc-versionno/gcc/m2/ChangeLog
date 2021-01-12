@@ -19,3 +19,5 @@
 	initialize all tokens before use when an error condition occurs.
 	(BuildConstFunctionCall) initialize paramtok and combinedtok before
 	use.
+	* m2pp.c:  (pl) renamed as ptcl and declared as external.
+	* m2pp.h:  (ptcl) declared as external.

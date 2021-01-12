@@ -42,6 +42,8 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #define M2PP_C
 #include "m2/m2pp.h"
 
+#undef DEBUGGING
+
 typedef struct pretty_t
 {
   int needs_space;
@@ -244,10 +246,10 @@ ptl (tree t)
   killPretty (state);
 }
 
-/* pl - print TREE_CHAINed list.  */
+/* ptcl - print TREE_CHAINed list.  */
 
-static void
-pl (tree t)
+void
+ptcl (tree t)
 {
   pretty *state = initPretty (FALSE);
 

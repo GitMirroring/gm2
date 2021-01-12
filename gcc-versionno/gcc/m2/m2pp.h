@@ -33,6 +33,7 @@ EXTERN void pe (tree t);
 EXTERN void pt (tree t);
 EXTERN void ptl (tree t);
 EXTERN void pv (tree t);
+EXTERN void ptcl (tree t);
 
 
 #   undef EXTERN
