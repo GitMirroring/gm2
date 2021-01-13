@@ -1,17 +1,33 @@
 2020-01-13       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* gcc/m2/Make-lang.in:  updated dates and also the bootstrap path for mc.
-	* gcc/m2/bnf/m2-1.bnf:  altered grammar to include <* noreturn *> attribute.
-	* gcc/m2/bnf/m2-2.bnf:  altered grammar to include <* noreturn *> attribute.
-	* gcc/m2/bnf/m2-3.bnf:  altered grammar to include <* noreturn *> attribute.
-	* gcc/m2/bnf/m2-c.bnf:  altered grammar to include <* noreturn *> attribute.
-	* gcc/m2/bnf/m2-h.bnf:  altered grammar to include <* noreturn *> attribute.
-	* gcc/m2/bnf/m2.bnf:  altered grammar to include <* noreturn *> attribute.
-	* gcc/m2/bnf/mc-1.bnf:  altered grammar to include <* noreturn *> attribute.
-	* gcc/m2/bnf/mc-2.bnf:  altered grammar to include <* noreturn *> attribute.
-	* gcc/m2/bnf/mc-3.bnf:  altered grammar to include <* noreturn *> attribute.
-	* gcc/m2/bnf/mc-4.bnf:  altered grammar to include <* noreturn *> attribute.
-	* gcc/m2/bnf/mc-5.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/gm2l.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/gm2m.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/Make-lang.in:  updated dates and also the bootstrap path
+	for mc.
+	* gcc/m2/bnf/m2-1.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/m2-2.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/m2-3.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/m2-c.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/m2-h.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/m2.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/mc-1.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/mc-2.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/mc-3.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/mc-4.bnf:  altered grammar to include <* noreturn *>
+	attribute.
+	* gcc/m2/bnf/mc-5.bnf:  altered grammar to include <* noreturn *>
+	attribute.
 	* gcc/m2/gm2-compiler/M2BasicBlock.mod:  (ConvertQuads2BasicBlock) removed
 	unused variable.
 	* gcc/m2/gm2-compiler/M2Error.def:  (InternalError) added <* noreturn *>.
