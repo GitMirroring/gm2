@@ -2256,6 +2256,7 @@ VAR
    val     : Tree ;
    location: location_t ;
 BEGIN
+   location := TokenToLocation (CurrentQuadToken) ;
    n := q ;
    REPEAT
       IF op1>0
@@ -2336,13 +2337,14 @@ VAR
    val     : Tree ;
    location: location_t ;
 BEGIN
+   location := TokenToLocation (tokenno) ;
    resolved := TRUE ;
    n := q ;
    r := op1 ;
    REPEAT
       IF r>0
       THEN
-         TryDeclareConstant(CurrentQuadToken, op3) ;
+         TryDeclareConstant (tokenno, op3) ;
          IF NOT GccKnowsAbout(op3)
          THEN
             resolved := FALSE
@@ -2360,12 +2362,12 @@ BEGIN
       bits := GetIntegerZero(location) ;
       val := GetPointerZero(location) ;
       REPEAT
-         location := TokenToLocation(CurrentQuadToken) ;
+         location := TokenToLocation(tokenno) ;
          IF (op=ParamOp) AND (op1>0)
          THEN
             IF GetType(op3)=NulSym
             THEN
-               MetaErrorT0 (CurrentQuadToken,
+               MetaErrorT0 (tokenno,
                             'must supply typed constants to {%kMAKEADR}')
             ELSE
                type := GetType(op3) ;
@@ -2384,7 +2386,7 @@ BEGIN
       UNTIL op=FunctValueOp ;
       IF CompareTrees(bits, max)>0
       THEN
-         MetaErrorT0 (CurrentQuadToken,
+         MetaErrorT0 (tokenno,
                       'total number of bit specified as parameters to {%kMAKEADR} exceeds address width')
       END ;
       PutConst(r, Address) ;
@@ -2433,7 +2435,7 @@ BEGIN
    REPEAT
       IF r>0
       THEN
-         TryDeclareConstant(CurrentQuadToken, op3) ;
+         TryDeclareConstant(tokenno, op3) ;
          IF NOT GccKnowsAbout(op3)
          THEN
             resolved := FALSE
@@ -2467,14 +2469,14 @@ BEGIN
 
       IF IsProcedureBuiltin(procedure) AND CanUseBuiltin(procedure)
       THEN
-         location := TokenToLocation(CurrentQuadToken) ;
+         location := TokenToLocation(tokenno) ;
          val := FoldAndStrip(UseBuiltin(procedure)) ;
          PutConst(r, GetType(procedure)) ;
          AddModGcc(r, DeclareKnownConstant(location, Mod2Gcc(GetType(procedure)), val)) ;
          p(r) ;
          SetLastFunction(NIL)
       ELSE
-         MetaErrorT1 (CurrentQuadToken, 'gcc builtin procedure {%1Ead} cannot be used in a constant expression', procedure) ;
+         MetaErrorT1 (tokenno, 'gcc builtin procedure {%1Ead} cannot be used in a constant expression', procedure) ;
       END ;
       NoChange := FALSE ;
       SubQuad(n)
@@ -2649,8 +2651,8 @@ VAR
    location: location_t ;
 BEGIN
    TryDeclareConstant(tokenno, op3) ;  (* checks to see whether it is a constant literal and declares it *)
-   TryDeclareConstructor(CurrentQuadToken, quad, op3) ;
-   location := TokenToLocation(CurrentQuadToken) ;
+   TryDeclareConstructor(tokenno, quad, op3) ;
+   location := TokenToLocation(tokenno) ;
    IF IsConst(op1) AND IsConstant(op3)
    THEN
       (* constant folding taking place, but have we resolved op3 yet? *)
@@ -2876,7 +2878,7 @@ BEGIN
 *)
       IF SkipType(GetTypeMode(op1))#SkipType(GetTypeMode(op3))
       THEN
-         DescribeTypeError(CurrentQuadToken, op1, op3) ;
+         DescribeTypeError(tokenno, op1, op3) ;
          RETURN( Mod2Gcc(op1) ) (* we might crash if we execute the BuildAssignmentTree with op3 *)
       END
    END ;
@@ -3291,7 +3293,7 @@ BEGIN
    (* firstly ensure that constant literals are declared *)
    TryDeclareConstant(tokenno, op3) ;
    TryDeclareConstant(tokenno, op2) ;
-   location := TokenToLocation(CurrentQuadToken) ;
+   location := TokenToLocation(tokenno) ;
    IF IsConst(op2) AND IsConst(op3)
    THEN
       IF GccKnowsAbout(op2) AND GccKnowsAbout(op3)
@@ -3374,7 +3376,6 @@ VAR
    op        : QuadOperator ;
    op1, op2,
    op3       : CARDINAL ;
-   quadpos,
    op1pos,
    op2pos,
    op3pos,
@@ -3392,7 +3393,7 @@ BEGIN
    DeclareConstant (op2pos, op2) ;
    location := TokenToLocation (op1pos) ;
 
-   type := MixTypes (FindType (op2), FindType (op3), quadpos) ;
+   type := MixTypes (FindType (op2), FindType (op3), op3pos) ;
    ConvertBinaryOperands (location, tl, tr, type, op2, op3) ;
 
    lowestType := GetLType (op1) ;
@@ -3403,13 +3404,13 @@ BEGIN
    ELSE
       tv := binop (location, tl, tr, NIL, NIL, NIL)
    END ;
-   CheckOrResetOverflow (quadpos, tv, MustCheckOverflow (quad)) ;
+   CheckOrResetOverflow (op1pos, tv, MustCheckOverflow (quad)) ;
    IF IsConst (op1)
    THEN
       (* still have a constant which was not resolved, pass it to gcc.  *)
-      Assert (MixTypes (FindType (op3), FindType (op2), quadpos) # NulSym) ;
+      Assert (MixTypes (FindType (op3), FindType (op2), op3pos) # NulSym) ;
 
-      PutConst (op1, MixTypes (FindType (op3), FindType (op2), quadpos)) ;
+      PutConst (op1, MixTypes (FindType (op3), FindType (op2), op3pos)) ;
       ConstantKnownAndUsed (op1, DeclareKnownConstant (location, Mod2Gcc (GetType (op3)), tv))
    ELSE
       t := BuildAssignmentTree (location, Mod2Gcc (op1), tv)
@@ -4436,7 +4437,7 @@ BEGIN
    (* firstly try and ensure that constants are declared *)
    TryDeclareConstant(tokenno, op2) ;
    TryDeclareConstant(tokenno, op3) ;
-   location := TokenToLocation(CurrentQuadToken) ;
+   location := TokenToLocation(tokenno) ;
 
    IF IsConst(op2) AND IsConstSet(op2) AND
       IsConst(op3) AND IsConstSet(op3) AND
@@ -5047,7 +5048,7 @@ VAR
 BEGIN
    (* firstly ensure that any constant literal is declared *)
    TryDeclareConstant(tokenno, op3) ;
-   location := TokenToLocation(CurrentQuadToken) ;
+   location := TokenToLocation(tokenno) ;
 
    IF IsConst(op3)
    THEN
@@ -5102,7 +5103,7 @@ VAR
 BEGIN
    (* firstly try and ensure that constants are declared *)
    TryDeclareConstant(tokenno, op3) ;
-   location := TokenToLocation(CurrentQuadToken) ;
+   location := TokenToLocation(tokenno) ;
 
    IF IsConst(op3) AND IsConstSet(op3) AND
       IsConst(op1)
@@ -5118,7 +5119,7 @@ BEGIN
          AddModGcc(op1,
                    DeclareKnownConstant(location,
                                         Mod2Gcc(GetType(op3)),
-                                        PopSetTree(CurrentQuadToken))) ;
+                                        PopSetTree(tokenno))) ;
          p(op1) ;
          NoChange := FALSE ;
          SubQuad(quad)
@@ -6326,7 +6327,7 @@ BEGIN
          THEN
             FoldCoerce(tokenno, p, quad, op1, op2, op3)
          ELSE
-            MetaErrorT0 (CurrentQuadToken,
+            MetaErrorT0 (tokenno,
                          '{%E}procedure address can only be stored in an address sized operand')
          END
       ELSIF IsConst(op3)

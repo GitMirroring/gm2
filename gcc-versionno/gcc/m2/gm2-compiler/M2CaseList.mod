@@ -24,7 +24,7 @@ IMPLEMENTATION MODULE M2CaseList ;
 
 FROM M2Debug IMPORT Assert ;
 FROM M2GCCDeclare IMPORT TryDeclareConstant, GetTypeMin, GetTypeMax ;
-FROM M2MetaError IMPORT MetaError2, MetaErrorT1, MetaError1, MetaErrorT2, MetaErrorT3, MetaErrorT4, MetaErrorString1 ;
+FROM M2MetaError IMPORT MetaError1, MetaError2, MetaErrorT0, MetaErrorT1, MetaErrorT2, MetaErrorT3, MetaErrorT4, MetaErrorString1 ;
 FROM M2Error IMPORT InternalError ;
 FROM M2Range IMPORT OverlapsRange, IsEqual, IsGreater ;
 FROM M2ALU IMPORT PushIntegerTree, PopIntegerTree, Addn, Sub, PushInt ;
@@ -248,7 +248,6 @@ VAR
    r       : RangePair ;
    min,
    max,
-   tag,
    type,
    i, j    : CARDINAL ;
 BEGIN
@@ -579,7 +578,6 @@ END DisposeRanges ;
 
 PROCEDURE SubBitRange (set: SetRange; lo, hi: Tree; tokenno: CARDINAL) : SetRange ;
 VAR
-   dummy: CARDINAL ;
    h, i : SetRange ;
 BEGIN
    h := set ;
@@ -613,7 +611,7 @@ BEGIN
          THEN
             IF IsGreater(h^.low, lo) OR IsGreater(hi, h^.high)
             THEN
-               MetaErrorT1(tokenno, 'variant case range lies outside tag value', dummy)
+               MetaErrorT0 (tokenno, 'variant case range lies outside tag value')
             ELSE
                IF IsEqual(h^.low, lo)
                THEN
@@ -760,7 +758,6 @@ PROCEDURE MissingCaseBounds (tokenno: CARDINAL; c: CARDINAL) : BOOLEAN ;
 VAR
    p      : CaseDescriptor ;
    type,
-   tag    : CARDINAL ;
    missing: BOOLEAN ;
    set    : SetRange ;
 BEGIN
