@@ -136,7 +136,7 @@ END TranslateNameToCharStar ;
                    to give up.
 *)
 
-PROCEDURE InternalError (message: ARRAY OF CHAR; file: ARRAY OF CHAR; line: CARDINAL) ;
+PROCEDURE InternalError (message: ARRAY OF CHAR; file: ARRAY OF CHAR; line: CARDINAL) <* noreturn *> ;
 BEGIN
    IF NOT InInternal
    THEN

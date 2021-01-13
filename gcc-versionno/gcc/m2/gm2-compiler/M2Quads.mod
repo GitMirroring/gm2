@@ -2437,7 +2437,7 @@ BEGIN
    IF IsVar (sym) AND GetVarPointerCheck (sym)
    THEN
       (* PutVarPointerCheck(sym, FALSE) ;  (* so we do not detect this again *) *)
-      BuildRange(InitPointerRangeCheck (tokpos, sym, GetMode (sym) = LeftValue))
+      BuildRange (InitPointerRangeCheck (tokpos, sym, GetMode (sym) = LeftValue))
    END
 END CheckPointerThroughNil ;
 
@@ -2540,13 +2540,13 @@ PROCEDURE CheckCompatibleWithBecomes (sym: CARDINAL) ;
 BEGIN
    IF IsType(sym)
    THEN
-      MetaError1('in assignment, cannot assign a value to a type {%1a}', sym)
+      MetaError1 ('an assignment cannot assign a value to a type {%1a}', sym)
    ELSIF IsProcedure(sym)
    THEN
-      MetaError1('in assignment, cannot assign a value to a procedure {%1a}', sym)
+      MetaError1 ('an assignment cannot assign a value to a procedure {%1a}', sym)
    ELSIF IsFieldEnumeration(sym)
    THEN
-      MetaError1('in assignment, cannot assign a value to an enumeration field {%1a}', sym)
+      MetaError1 ('an assignment cannot assign a value to an enumeration field {%1a}', sym)
    END
 END CheckCompatibleWithBecomes ;
 
@@ -2589,8 +2589,8 @@ PROCEDURE MarkAsReadWrite (sym: CARDINAL) ;
 BEGIN
    IF (sym#NulSym) AND IsVar(sym)
    THEN
-      PutReadQuad(sym, RightValue, NextQuad) ;
-      PutWriteQuad(sym, RightValue, NextQuad)
+      PutReadQuad (sym, RightValue, NextQuad) ;
+      PutWriteQuad (sym, RightValue, NextQuad)
    END
 END MarkAsReadWrite ;
 
@@ -2603,7 +2603,7 @@ PROCEDURE MarkAsRead (sym: CARDINAL) ;
 BEGIN
    IF (sym#NulSym) AND IsVar(sym)
    THEN
-      PutReadQuad(sym, RightValue, NextQuad)
+      PutReadQuad (sym, RightValue, NextQuad)
    END
 END MarkAsRead ;
 

@@ -109,7 +109,7 @@ PROCEDURE system (a: ADDRESS) : INTEGER ;
      kill(2V) system call.
 *)
 
-PROCEDURE abort ;
+PROCEDURE abort <* noreturn *> ;
 
 
 (*
@@ -167,7 +167,7 @@ PROCEDURE isatty (fd: INTEGER) : INTEGER ;
           returned.
 *)
 
-PROCEDURE exit (r: INTEGER) ;
+PROCEDURE exit (r: INTEGER) <* noreturn *> ;
 
 
 (*

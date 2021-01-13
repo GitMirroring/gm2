@@ -569,7 +569,9 @@ TYPE
 		       built,
 		       checking,
                        returnopt,
-		       vararg         :  BOOLEAN ;
+		       vararg,
+		       noreturnused,
+		       noreturn       :  BOOLEAN ;
 		       paramcount     :  CARDINAL ;
                        optarg         :  node ;
 		       returnType     :  node ;
@@ -2133,6 +2135,8 @@ BEGIN
 	 procedureF.built := FALSE ;
          procedureF.returnopt := FALSE ;
          procedureF.optarg := NIL ;
+	 procedureF.noreturnused := FALSE ;
+         procedureF.noreturn := FALSE ;
          procedureF.vararg := FALSE ;
          procedureF.checking := FALSE ;
 	 procedureF.paramcount := 0 ;
@@ -8245,7 +8249,7 @@ END doProcedureComment ;
    doProcedureHeadingC -
 *)
 
-PROCEDURE doProcedureHeadingC (n: node) ;
+PROCEDURE doProcedureHeadingC (n: node; prototype: BOOLEAN) ;
 VAR
    i, h: CARDINAL ;
    p, q: node ;
@@ -8285,7 +8289,12 @@ BEGIN
    THEN
       outText (doP, "void")
    END ;
-   print (doP, ")")
+   print (doP, ")") ;
+   IF n^.procedureF.noreturn AND prototype
+   THEN
+      setNeedSpace (doP) ;
+      outText (doP, "__attribute__ ((noreturn))")
+   END
 END doProcedureHeadingC ;
 
 
@@ -8418,7 +8427,7 @@ BEGIN
       IF NOT (getExtendedOpaque () AND isDefForC (getScope (n)))
       THEN
          keyc.enterScope (n) ;
-         doProcedureHeadingC (n) ;
+         doProcedureHeadingC (n, TRUE) ;
          print (doP, ";\n") ;
          keyc.leaveScope (n)
       END
@@ -11532,7 +11541,7 @@ BEGIN
 
    keyc.enterScope (n) ;
 
-   doProcedureHeadingC (n) ;
+   doProcedureHeadingC (n, FALSE) ;
    outText (doP, "\n") ;
    doP := outKc (doP, "{\n") ;
    s := getcurline (doP) ;
@@ -13916,7 +13925,7 @@ BEGIN
    IF isExported (n)
    THEN
       keyc.enterScope (n) ;
-      doProcedureHeadingC (n) ;
+      doProcedureHeadingC (n, TRUE) ;
       print (doP, ";\n") ;
       keyc.leaveScope (n)
    END
@@ -16242,6 +16251,23 @@ BEGIN
 
    END
 END doDupExpr ;
+
+
+(*
+   setNoReturn - sets noreturn field inside procedure.
+*)
+
+PROCEDURE setNoReturn (n: node; value: BOOLEAN) ;
+BEGIN
+   assert (n#NIL) ;
+   assert (isProcedure (n)) ;
+   IF n^.procedureF.noreturnused AND (n^.procedureF.noreturn # value)
+   THEN
+      metaError1 ('{%1DMad} definition module and implementation module have different <* noreturn *> attributes', n) ;
+   END ;
+   n^.procedureF.noreturn := value ;
+   n^.procedureF.noreturnused := TRUE
+END setNoReturn ;
 
 
 (*

@@ -227,8 +227,7 @@ END GenMain ;
 
 PROCEDURE GenExternals ;
 VAR
-   funcname,
-   s       : String ;
+   funcname: String ;
    i, n    : CARDINAL ;
 BEGIN
    IF ExitNeeded
@@ -291,8 +290,7 @@ END GenExternals ;
 
 PROCEDURE GenInitializationCalls ;
 VAR
-   funcname,
-   s       : String ;
+   funcname: String ;
    i, n    : CARDINAL ;
 BEGIN
    n := HighIndice(FunctionList) ;
@@ -345,8 +343,7 @@ END GenInitializationCalls ;
 
 PROCEDURE GenFinalizationCalls ;
 VAR
-   funcname,
-   s       : String ;
+   funcname: String ;
    i, n    : CARDINAL ;
 BEGIN
    IF CPlusPlus

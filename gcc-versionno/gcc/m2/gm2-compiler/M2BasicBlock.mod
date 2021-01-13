@@ -142,7 +142,6 @@ VAR
    LastQuadCall,
    LastQuadReturn     : BOOLEAN ;
    Quad               : CARDINAL ;
-   b                  : BasicBlock ;
    CurrentBB          : BasicBlock ;
    LastBB             : BasicBlock ;
 BEGIN

@@ -108,7 +108,7 @@ VAR
 PROCEDURE CheckFileName (tok: CARDINAL; name: Name; ModuleType: ARRAY OF CHAR) ;
 VAR
    ext,
-   basename: CARDINAL ;
+   basename: INTEGER ;
    s,
    FileName: String ;
 BEGIN
@@ -153,7 +153,7 @@ END CheckFileName ;
 
 PROCEDURE P1StartBuildDefinitionModule ;
 VAR
-   n, name  : Name ;
+   name     : Name ;
    language,
    ModuleSym: CARDINAL ;
 BEGIN
@@ -639,7 +639,6 @@ END CheckExplicitExported ;
 
 PROCEDURE BuildImportInnerModule ;
 VAR
-   outer,
    Sym, ModSym,
    i, n       : CARDINAL ;
 BEGIN
@@ -702,8 +701,8 @@ END BuildImportInnerModule ;
 PROCEDURE BuildExportInnerModule ;
 VAR
    PrevMod,
-   Sym, ModSym,
-   i, n       : CARDINAL ;
+   Sym,
+   i, n   : CARDINAL ;
 BEGIN
    (* --fixme-- *)
    PopT(n) ;       (* n   = # of the Ident List *)

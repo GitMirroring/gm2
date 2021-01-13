@@ -132,7 +132,7 @@ END InstallInitialProcedure ;
           then calling HALT with no parameter.
 *)
 
-PROCEDURE HALT ([exitcode: INTEGER = -1]) ;
+PROCEDURE HALT ([exitcode: INTEGER = -1]) <* noreturn *> ;
 BEGIN
    IF exitcode#-1
    THEN
@@ -163,7 +163,7 @@ END HALT ;
                not call ExecuteTerminationProcedures.
 *)
 
-PROCEDURE Terminate ;
+PROCEDURE Terminate <* noreturn *> ;
 BEGIN
    exit(ExitValue)
 END Terminate ;
@@ -188,7 +188,7 @@ END ErrorString ;
 PROCEDURE ErrorMessage (message: ARRAY OF CHAR;
                         file: ARRAY OF CHAR;
                         line: CARDINAL;
-                        function: ARRAY OF CHAR) ;
+                        function: ARRAY OF CHAR) <* noreturn *> ;
 VAR
    LineNo: ARRAY [0..10] OF CHAR ;
 BEGIN

@@ -1,16 +1,195 @@
-2020-01-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+2020-01-13       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* lang.opt:  commented out descriptions for options which are
-	used by C.
-	* updated all dates for the New Year.
-	* tools-src/boilerplate.py:  detect GCC with runtime exceptions
-	licence.
-	* New year ChangeLog file.
-
-2020-01-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
-
-	* configure.ac:  avoid comparing SYSTEM.o between stages during
-	bootstrap checks.
+	* gcc/m2/Make-lang.in:  updated dates and also the bootstrap path for mc.
+	* gcc/m2/bnf/m2-1.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/m2-2.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/m2-3.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/m2-c.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/m2-h.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/m2.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/mc-1.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/mc-2.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/mc-3.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/mc-4.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/bnf/mc-5.bnf:  altered grammar to include <* noreturn *> attribute.
+	* gcc/m2/gm2-compiler/M2BasicBlock.mod:  (ConvertQuads2BasicBlock) removed
+	unused variable.
+	* gcc/m2/gm2-compiler/M2Error.def:  (InternalError) added <* noreturn *>.
+	* gcc/m2/gm2-compiler/M2Error.mod:  (InternalError) added <* noreturn *>.
+	* gcc/m2/gm2-compiler/M2Quads.mod:  (CheckCompatibleWithBecomes) improved
+	error messages and tidied up formatting.
+	* gcc/m2/gm2-compiler/M2StackAddress.mod:  (PushAddress) removed unused variable.
+	* gcc/m2/gm2-compiler/P0SymBuild.mod:  (pc) added comment.
+	* gcc/m2/gm2-compiler/P1SymBuild.mod:  (CheckFileName) corrected type of basename.
+	(P1StartBuildDefinitionModule) removed unused variable.  (BuildImportInnerModule)
+	removed unused variable.  (BuildExportInnerModule) removed unused variable.
+	* gcc/m2/gm2-compiler/SymbolTable.mod:  (IsLegal) removed useless comparison.
+	* gcc/m2/gm2-compiler/gm2lgen.mod:  (GenExternals) removed unused variable.
+	(GenInitializationCalls) removed unused variable.  (GenFinalizationCalls)
+	removed unused variable.
+	* gcc/m2/gm2-libs/M2RTS.def:  (Terminate) added <* noreturn *>.  (HALT)
+	added <* noreturn *>.  (Halt) added <* noreturn *>.  (ErrorMessage)
+	added <* noreturn *>.
+	* gcc/m2/gm2-libs/M2RTS.mod:  (Terminate) added <* noreturn *>.  (HALT)
+	added <* noreturn *>.  (Halt) added <* noreturn *>.  (ErrorMessage)
+	added <* noreturn *>.
+	* gcc/m2/gm2-libs/libc.def:  (abort) <* noreturn *>.  (exit) <* noreturn *>.
+	* gcc/m2/mc-boot/GASCII.c:  (rebuilt).
+	* gcc/m2/mc-boot/GASCII.h:  (rebuilt).
+	* gcc/m2/mc-boot/GArgs.c:  (rebuilt).
+	* gcc/m2/mc-boot/GArgs.h:  (rebuilt).
+	* gcc/m2/mc-boot/GAssertion.c:  (rebuilt).
+	* gcc/m2/mc-boot/GAssertion.h:  (rebuilt).
+	* gcc/m2/mc-boot/GBreak.c:  (rebuilt).
+	* gcc/m2/mc-boot/GBreak.h:  (rebuilt).
+	* gcc/m2/mc-boot/GCOROUTINES.h:  (rebuilt).
+	* gcc/m2/mc-boot/GCmdArgs.c:  (rebuilt).
+	* gcc/m2/mc-boot/GCmdArgs.h:  (rebuilt).
+	* gcc/m2/mc-boot/GDebug.c:  (rebuilt).
+	* gcc/m2/mc-boot/GDebug.h:  (rebuilt).
+	* gcc/m2/mc-boot/GDynamicStrings.c:  (rebuilt).
+	* gcc/m2/mc-boot/GDynamicStrings.h:  (rebuilt).
+	* gcc/m2/mc-boot/GEnvironment.c:  (rebuilt).
+	* gcc/m2/mc-boot/GEnvironment.h:  (rebuilt).
+	* gcc/m2/mc-boot/GFIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GFIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GFormatStrings.c:  (rebuilt).
+	* gcc/m2/mc-boot/GFormatStrings.h:  (rebuilt).
+	* gcc/m2/mc-boot/GFpuIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GFpuIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GIndexing.c:  (rebuilt).
+	* gcc/m2/mc-boot/GIndexing.h:  (rebuilt).
+	* gcc/m2/mc-boot/GM2EXCEPTION.c:  (rebuilt).
+	* gcc/m2/mc-boot/GM2EXCEPTION.h:  (rebuilt).
+	* gcc/m2/mc-boot/GM2RTS.c:  (rebuilt).
+	* gcc/m2/mc-boot/GM2RTS.h:  (rebuilt).
+	* gcc/m2/mc-boot/GMemUtils.c:  (rebuilt).
+	* gcc/m2/mc-boot/GMemUtils.h:  (rebuilt).
+	* gcc/m2/mc-boot/GNumberIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GNumberIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GPushBackInput.c:  (rebuilt).
+	* gcc/m2/mc-boot/GPushBackInput.h:  (rebuilt).
+	* gcc/m2/mc-boot/GRTExceptions.c:  (rebuilt).
+	* gcc/m2/mc-boot/GRTExceptions.h:  (rebuilt).
+	* gcc/m2/mc-boot/GRTco.h:  (rebuilt).
+	* gcc/m2/mc-boot/GRTint.c:  (rebuilt).
+	* gcc/m2/mc-boot/GRTint.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSArgs.c:  (rebuilt).
+	* gcc/m2/mc-boot/GSArgs.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSFIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GSFIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSYSTEM.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSelective.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStdIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStdIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStorage.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStorage.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStrCase.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStrCase.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStrIO.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStrIO.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStrLib.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStrLib.h:  (rebuilt).
+	* gcc/m2/mc-boot/GStringConvert.c:  (rebuilt).
+	* gcc/m2/mc-boot/GStringConvert.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSysExceptions.h:  (rebuilt).
+	* gcc/m2/mc-boot/GSysStorage.c:  (rebuilt).
+	* gcc/m2/mc-boot/GSysStorage.h:  (rebuilt).
+	* gcc/m2/mc-boot/GTimeString.c:  (rebuilt).
+	* gcc/m2/mc-boot/GTimeString.h:  (rebuilt).
+	* gcc/m2/mc-boot/GUnixArgs.h:  (rebuilt).
+	* gcc/m2/mc-boot/Galists.c:  (rebuilt).
+	* gcc/m2/mc-boot/Galists.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gdecl.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gdecl.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gdtoa.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gerrno.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gkeyc.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gkeyc.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gldtoa.h:  (rebuilt).
+	* gcc/m2/mc-boot/Glibc.h:  (rebuilt).
+	* gcc/m2/mc-boot/Glibm.h:  (rebuilt).
+	* gcc/m2/mc-boot/Glists.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcComment.c:  (rebuilt).
+	* gcc/m2/mc-boot/GmcComment.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcComp.c:  (rebuilt).
+	* gcc/m2/mc-boot/GmcComp.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcDebug.c:  (rebuilt).
+	* gcc/m2/mc-boot/GmcDebug.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcError.c:  (rebuilt).
+	* gcc/m2/mc-boot/GmcError.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcFileName.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcLexBuf.c:  (rebuilt).
+	* gcc/m2/mc-boot/GmcLexBuf.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcMetaError.c:  (rebuilt).
+	* gcc/m2/mc-boot/GmcMetaError.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcOptions.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcPreprocess.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcPretty.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcPrintf.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcQuiet.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcReserved.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcSearch.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcStack.c:  (rebuilt).
+	* gcc/m2/mc-boot/GmcStack.h:  (rebuilt).
+	* gcc/m2/mc-boot/GmcStream.c:  (rebuilt).
+	* gcc/m2/mc-boot/GmcStream.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcflex.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp1.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp1.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp2.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp2.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp3.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp3.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp4.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp4.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp5.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gmcp5.h:  (rebuilt).
+	* gcc/m2/mc-boot/GnameKey.c:  (rebuilt).
+	* gcc/m2/mc-boot/GnameKey.h:  (rebuilt).
+	* gcc/m2/mc-boot/GsymbolKey.c:  (rebuilt).
+	* gcc/m2/mc-boot/GsymbolKey.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gtermios.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gtop.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gvarargs.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gvarargs.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gwlists.c:  (rebuilt).
+	* gcc/m2/mc-boot/Gwlists.h:  (rebuilt).
+	* gcc/m2/mc-boot/Gwrapc.h:  (rebuilt).
+	* gcc/m2/mc/decl.def:  (setNoReturn) new procedure.
+	* gcc/m2/mc/decl.mod:  (doProcedureHeadingC) added extra parameter for heading.
+	(setNoReturn) new procedure.
+	* libgm2/Makefile.am:  updated dates.
+	* libgm2/aclocal.m4:  (rebuilt).
+	* libgm2/autogen.sh:  updated dates.
+	* libgm2/configure:  (rebuilt).
+	* libgm2/configure.ac:  updated dates.
+	* libgm2/libm2cor/KeyBoardLEDs.c:  updated dates.
+	* libgm2/libm2cor/Makefile.am:  updated dates.
+	* libgm2/libm2iso/ChanConsts.h:  updated dates.
+	* libgm2/libm2iso/ErrnoCategory.c:  updated dates.
+	* libgm2/libm2iso/Makefile.am:  updated dates.
+	* libgm2/libm2iso/RTco.c:  updated dates.
+	* libgm2/libm2iso/wrapsock.c:  updated dates.
+	* libgm2/libm2iso/wraptime.c:  updated dates.
+	* libgm2/libm2log/Break.c:  updated dates.
+	* libgm2/libm2log/Makefile.am:  updated dates.
+	* libgm2/libm2min/Makefile.am:  updated dates.
+	* libgm2/libm2min/libc.c:  updated dates.
+	* libgm2/libm2pim/Makefile.am:  updated dates.
+	* libgm2/libm2pim/Selective.c:  updated dates.
+	* libgm2/libm2pim/SysExceptions.c:  updated dates.
+	* libgm2/libm2pim/UnixArgs.c:  updated dates.
+	* libgm2/libm2pim/dtoa.c:  updated dates.
+	* libgm2/libm2pim/errno.c:  updated dates.
+	* libgm2/libm2pim/getopt.c:  updated dates.
+	* libgm2/libm2pim/ldtoa.c:  updated dates.
+	* libgm2/libm2pim/sckt.c:  updated dates.
+	* libgm2/libm2pim/target.c:  updated dates.
+	* libgm2/libm2pim/termios.c:  updated dates.
+	* libgm2/libm2pim/wrapc.c:  updated dates.
 
 2020-01-12       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
@@ -21,3 +200,17 @@
 	use.
 	* m2pp.c:  (pl) renamed as ptcl and declared as external.
 	* m2pp.h:  (ptcl) declared as external.
+
+2020-01-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* configure.ac:  avoid comparing SYSTEM.o between stages during
+	bootstrap checks.
+
+2020-01-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* lang.opt:  commented out descriptions for options which are
+	used by C.
+	* updated all dates for the New Year.
+	* tools-src/boilerplate.py:  detect GCC with runtime exceptions
+	licence.
+	* New year ChangeLog file.

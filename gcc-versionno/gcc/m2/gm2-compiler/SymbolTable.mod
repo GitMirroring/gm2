@@ -13252,7 +13252,7 @@ END DumpSymbols ;
 
 PROCEDURE IsLegal (sym: CARDINAL) : BOOLEAN ;
 BEGIN
-   RETURN( (sym>=0) AND (sym<FreeSymbol) )
+   RETURN sym < FreeSymbol
 END IsLegal ;
 
 

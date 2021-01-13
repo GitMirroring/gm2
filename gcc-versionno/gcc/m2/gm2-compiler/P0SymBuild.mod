@@ -117,7 +117,7 @@ END DisplayBlock ;
 
 
 (*
-   pc -
+   pc - an interactive debugging aid callable from gdb.
 *)
 
 PROCEDURE pc ;

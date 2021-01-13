@@ -1258,16 +1258,21 @@ m2/gm2-compiler-boot/$(SRC_PREFIX)%.h: $(srcdir)/m2/gm2-compiler-boot/%.def $(MC
 #  the default rule used generate mc, eventually it will be
 #  replaced by mc-bootstrap.
 #
-BOOTGM2VERSION=svn-trunc
-BOOTGM2VERSION=trunk
-PGE=${HOME}/GM2/graft-${BOOTGM2VERSION}/build-${BOOTGM2VERSION}/gcc/m2/pge
+
+# PGE is only needed by 'make mc-maintainer' when regenerating the C version of mc from the
+# source of mc written in m2.
+# This reference is to an out of build tree copy of pge, as the in build tree is built by mc.
+
+PGE=${HOME}/GM2/graft-combine/build-gm2-master-enabled/gcc/m2/pge
 BOOTGM2=gm2
 
 MCOPTIONS=-g -c -fsources -fsoft-check-all -fm2-g # -fauto-init
 MCLINK=-g -fmodules -c
 MCLINK=-g
-# GM2SYS=/home/gaius/opt/lib/gcc/x86_64-pc-linux-gnu/$(BOOTGM2VERSION)/m2/m2pim
-GM2SYS=/home/gaius/opt/lib/gcc/x86_64-pc-linux-gnu/11.0.0/m2/m2pim
+
+# this is only needed by 'make mc-maintainer' for regenerating the C version of mc.
+
+GM2SYS=${HOME}/opt/lib/gcc/x86_64-pc-linux-gnu/11.0.0/m2/m2pim
 GM2PATH=$(srcdir)/m2/mc:$(GM2SYS):$(srcdir)/m2:m2/gm2-auto:$(srcdir)/m2/gm2-libs:$(srcdir)/m2/gm2-libs-iso
 
 mc:  mc-clean mc-devel

@@ -108,8 +108,6 @@ END InitBucket ;
 *)
 
 PROCEDURE PushAddress (s: StackOfAddress; w: ADDRESS) ;
-VAR
-   t: StackOfAddress ;
 BEGIN
    IF s=NIL
    THEN

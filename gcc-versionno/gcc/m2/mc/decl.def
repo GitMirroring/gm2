@@ -1393,6 +1393,13 @@ PROCEDURE isRange (n: node) : BOOLEAN ;
 
 
 (*
+   setNoReturn - sets noreturn field inside procedure.
+*)
+
+PROCEDURE setNoReturn (n: node; value: BOOLEAN) ;
+
+
+(*
    dupExpr - duplicate the expression nodes, it does not duplicate
              variables, literals, constants but only the expression
              operators (including function calls and parameter lists).
