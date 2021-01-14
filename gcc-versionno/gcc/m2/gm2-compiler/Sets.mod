@@ -68,7 +68,6 @@ VAR
    bits,
    o, j: CARDINAL ;
    b   : PtrToBitset ;
-   r   : INTEGER ;
    a   : ADDRESS ;
    v   : PtrToByte ;
 BEGIN

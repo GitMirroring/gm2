@@ -121,7 +121,7 @@ END PerformVariableKeywordCheck ;
 
 PROCEDURE CheckAsciiName (previous, s1, newblock, s2: CARDINAL) ;
 VAR
-   a1, a2, a3: Name ;
+   a1, a2: Name ;
 BEGIN
    a1 := GetSymName (s1) ;
    a2 := GetSymName (s2) ;

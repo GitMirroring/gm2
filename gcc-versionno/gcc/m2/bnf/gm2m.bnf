@@ -179,9 +179,8 @@ END BeginBlock ;
 
 PROCEDURE EndBlock ;
 VAR
-   b      : BlockInfoPtr ;
-   i, n   : CARDINAL ;
-   modname: Name ;
+   b   : BlockInfoPtr ;
+   i, n: CARDINAL ;
 BEGIN
    b := pBlock^.Prev ;
    WITH pBlock^ DO
@@ -1561,8 +1560,6 @@ END DisplayObjects ;
 *)
 
 PROCEDURE GM2Make ;
-VAR
-   s: String ;
 BEGIN
    FormatString('OPTIONS= ') ;
    FormatS(Options) ;

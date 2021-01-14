@@ -757,7 +757,7 @@ END ErrorRanges ;
 PROCEDURE MissingCaseBounds (tokenno: CARDINAL; c: CARDINAL) : BOOLEAN ;
 VAR
    p      : CaseDescriptor ;
-   type,
+   type   : CARDINAL ;
    missing: BOOLEAN ;
    set    : SetRange ;
 BEGIN

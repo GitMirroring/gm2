@@ -200,8 +200,7 @@ END checkSubrange ;
 PROCEDURE checkArrayTypeEquivalence (result: status; tinfo: tInfo;
                                      left, right: CARDINAL) : status ;
 VAR
-   lSub , rSub : CARDINAL ;
-   lType, rType: CARDINAL ;
+   lSub , rSub: CARDINAL ;
 BEGIN
    IF isFalse (result)
    THEN

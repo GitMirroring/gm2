@@ -1,3 +1,14 @@
+2020-01-14       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* bnf/gm2m.bnf:  removed unused local variables.
+	* gm2-compiler/M2CaseList.mod:  removed unused local variables.
+	* gm2-compiler/M2Check.mod:  removed unused local variables.
+	* gm2-compiler/M2DebugStack.mod:  removed unused local variables.
+	* gm2-compiler/M2Range.mod:  removed unused local variables.
+	* gm2-compiler/M2Students.mod:  removed unused local variables.
+	* gm2-compiler/Sets.mod:  removed unused local variables.
+	* gm2-libs/IO.mod:  removed unused local variables.
+
 2020-01-13       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-compiler/M2CaseList.mod:  (DisposeRanges) remove

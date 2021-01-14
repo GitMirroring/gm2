@@ -330,7 +330,6 @@ END doNameLength ;
 
 PROCEDURE doSymNameLength (VAR l: CARDINAL; o: WORD) ;
 VAR
-   n: Name ;
    s: String ;
 BEGIN
    s := InitStringCharStar(KeyToCharStar(GetSymName(o))) ;
@@ -360,7 +359,6 @@ END doNumberLength ;
 
 PROCEDURE doSymbolLength (VAR l: CARDINAL; o: WORD) ;
 VAR
-   i: CARDINAL ;
    s: String ;
 BEGIN
    s := symDesc(o, InitString('')) ;

@@ -1979,8 +1979,6 @@ END FoldCaseBounds ;
 *)
 
 PROCEDURE CodeCaseBounds (tokenno: CARDINAL; caseList: CARDINAL; function, message: String) ;
-VAR
-   d: CARDINAL ;
 BEGIN
    IF CaseBoundsResolved(tokenno, caseList)
    THEN
@@ -2440,7 +2438,6 @@ END BuildIfCallHandler ;
 
 PROCEDURE RangeCheckReal (p: Range; r: CARDINAL; function, message: String) ;
 VAR
-   s        : String ;
    e,
    condition: Tree ;
    location : location_t ;
@@ -2723,8 +2720,7 @@ PROCEDURE CodeInclExcl (tokenno: CARDINAL;
                         r: CARDINAL; function, message: String) ;
 VAR
    p             : Range ;
-   t, condition,
-   e,
+   t, e,
    desMin, desMax: Tree ;
    location      : location_t ;
 BEGIN
@@ -2846,7 +2842,6 @@ PROCEDURE CodeDynamicArraySubscript (tokenno: CARDINAL;
 VAR
    UnboundedType: CARDINAL ;
    p            : Range ;
-   condition,
    high, e      : Tree ;
    location     : location_t ;
 BEGIN
@@ -3138,12 +3133,11 @@ END CodeNil ;
 PROCEDURE CodeWholeNonPos (tokenno: CARDINAL;
                            r: CARDINAL; function, message: String) ;
 VAR
-   zero,
-   UnboundedType: CARDINAL ;
-   p            : Range ;
+   zero     : CARDINAL ;
+   p        : Range ;
    condition,
-   high, e      : Tree ;
-   location     : location_t ;
+   e        : Tree ;
+   location : location_t ;
 BEGIN
    p := GetIndice(RangeIndex, r) ;
    WITH p^ DO
@@ -3169,12 +3163,11 @@ END CodeWholeNonPos ;
 PROCEDURE CodeWholeZero (tokenno: CARDINAL;
                          r: CARDINAL; function, message: String) ;
 VAR
-   zero,
-   UnboundedType: CARDINAL ;
-   p            : Range ;
+   zero     : CARDINAL ;
+   p        : Range ;
    condition,
-   high, e      : Tree ;
-   location     : location_t ;
+   e        : Tree ;
+   location : location_t ;
 BEGIN
    p := GetIndice(RangeIndex, r) ;
    WITH p^ DO

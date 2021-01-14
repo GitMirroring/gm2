@@ -263,8 +263,8 @@ END BufferedMode ;
 
 PROCEDURE UnBufferedMode (fd: INTEGER; input: BOOLEAN) ;
 VAR
-   term: TERMIOS ;
-   r   : INTEGER ;
+   term  : TERMIOS ;
+   result: INTEGER ;
 BEGIN
    IF IsDefaultFd(fd)
    THEN
@@ -276,9 +276,9 @@ BEGIN
       doraw(term) ;
       IF input
       THEN
-         r := tcsetattr(fd, tcsflush(), term)
+         result := tcsetattr(fd, tcsflush(), term)
       ELSE
-         r := tcsetattr(fd, tcsdrain(), term)
+         result := tcsetattr(fd, tcsdrain(), term)
       END
    END ;
    term := KillTermios(term)
@@ -294,9 +294,8 @@ END UnBufferedMode ;
 
 PROCEDURE EchoOn (fd: INTEGER; input: BOOLEAN) ;
 VAR
-   term: TERMIOS ;
-   res : INTEGER ;
-   r   : INTEGER ;
+   term  : TERMIOS ;
+   result: INTEGER ;
 BEGIN
    term := InitTermios() ;
    IF tcgetattr(fd, term)=0
@@ -304,9 +303,9 @@ BEGIN
       setFlag(term, lecho, TRUE) ;
       IF input
       THEN
-         r := tcsetattr(fd, tcsflush(), term)
+         result := tcsetattr(fd, tcsflush(), term)
       ELSE
-         r := tcsetattr(fd, tcsdrain(), term)
+         result := tcsetattr(fd, tcsdrain(), term)
       END
    END ;
    term := KillTermios(term)
@@ -322,9 +321,8 @@ END EchoOn ;
 
 PROCEDURE EchoOff (fd: INTEGER; input: BOOLEAN) ;
 VAR
-   term: TERMIOS ;
-   res : INTEGER ;
-   r   : INTEGER ;
+   term  : TERMIOS ;
+   result: INTEGER ;
 BEGIN
    term := InitTermios() ;
    IF tcgetattr(fd, term)=0
@@ -332,9 +330,9 @@ BEGIN
       setFlag(term, lecho, FALSE) ;
       IF input
       THEN
-         r := tcsetattr(fd, tcsflush(), term)
+         result := tcsetattr(fd, tcsflush(), term)
       ELSE
-         r := tcsetattr(fd, tcsdrain(), term)
+         result := tcsetattr(fd, tcsdrain(), term)
       END
    END ;
    term := KillTermios(term)
