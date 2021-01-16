@@ -1,3 +1,7 @@
+2021-01-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* patches/gcc/trunk/02-patches:  (corrected path depth).
+
 2021-01-14       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* bnf/gm2m.bnf:  removed unused local variables.
