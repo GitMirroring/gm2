@@ -1,7 +1,9 @@
 #!/usr/bin/python3
 
-# Copyright (C) 2000-2019
-#               Free Software Foundation, Inc.
+# def2texi.py creates texi library documentation for all exported procedures.
+# Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
+
+# Copyright (C) 2000-2021 Free Software Foundation, Inc.
 # This file is part of GNU Modula-2.
 #
 # GNU Modula-2 is free software; you can redistribute it and/or modify

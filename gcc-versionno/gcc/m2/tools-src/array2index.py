@@ -1,23 +1,25 @@
 #!/usr/bin/python3
 
-# Copyright (C) 2010
-#               Free Software Foundation, Inc.
+# array2index.py utility to convert static arrays into a dynamic equivalent.
+
+# Copyright (C) 2011-2021 Free Software Foundation, Inc.
+#
 # This file is part of GNU Modula-2.
 #
 # GNU Modula-2 is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 3, or (at your option)
 # any later version.
-# 
+#
 # GNU Modula-2 is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
-# 
+#
 # You should have received a copy of the GNU General Public License
 # along with GNU Modula-2; see the file COPYING.  If not, write to the
 # Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
-# 02110-1301, USA. 
+# 02110-1301, USA.
 #
 
 import sys
@@ -118,7 +120,7 @@ def isBegin (i):
 
 def isEnd (i):
     return (len(i)>3) and (i[0:3]=='END')
-    
+
 
 #
 #  getVarIndent - return the variable indent (where ':' occurs)
@@ -212,7 +214,7 @@ def scanStatements ():
             n = getIndent(i)
             y = i.find('[', x)+1
             z = i.find(']', y)
-            print("indexing ", i[y:z]) 
+            print("indexing ", i[y:z])
             d['pSym'] = i[y:z]
             j = n * ' '
             j += 'pSym := GetPsym(%s) ;\n' % i[y:z]
@@ -224,7 +226,7 @@ def scanStatements ():
                 n = getIndent(i)
                 y = i.find('[', x)+1
                 z = i.find(']', y)
-                print("indexing ", i[y:z]) 
+                print("indexing ", i[y:z])
                 d['pCall'] = i[y:z]
                 j = n * ' '
                 j += 'pCall := GetPcall(%s) ;\n' % i[y:z]
@@ -247,7 +249,7 @@ def scanVar ():
         i = getNext()
     putNext(i)
     return v
-    
+
 #
 #  scanProcedure - returns the list of modified lines within
 #                  a procedure.
@@ -293,7 +295,7 @@ def scanLines (l):
             o += scanProcedure()
         i = getNext()
     return o
-    
+
 
 #
 #  Usage - display a single line summarising usage.
@@ -306,7 +308,7 @@ def Usage():
 #
 #  collectArgs - return inputfile, outputfile.
 #
-    
+
 def collectArgs():
     debug('collectArgs')
     inputfile="-"

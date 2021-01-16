@@ -1,6 +1,48 @@
 2021-01-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* patches/gcc/trunk/02-patches:  (corrected path depth).
+	* gcc/m2/Make-lang.in:  added dependancies $(PLUGIN_HEADERS) alongside
+	$(TARGET_H).
+	* gcc/m2/config-lang.in:  corrected dates.
+	* gcc/m2/configure.ac:  corrected dates.
+	* gcc/m2/gm2-internals.texi:  corrected dates.
+	* gcc/m2/gm2-lang.c:  corrected dates.
+	* gcc/m2/gm2-lang.h:  corrected dates.
+	* gcc/m2/gm2.texi:  corrected dates.
+	* gcc/m2/gnu.texi:  corrected dates.
+	* gcc/m2/lang-options.h:  corrected dates.
+	* gcc/m2/lang-specs.h:  corrected dates.
+	* gcc/m2/lang.opt:  corrected dates.
+	* gcc/m2/m2-link-support.h:  corrected dates.
+	* gcc/m2/m2-tree.def:  corrected dates.
+	* gcc/m2/m2.flex:  corrected dates.
+	* gcc/m2/mc-boot-ch/GRTco.c:  corrected dates.
+	* gcc/m2/mc/mc.flex:  corrected dates.
+	* gcc/m2/mc/mcComment.h:  corrected dates.
+	* gcc/m2/mc/mcLexBuf.h:  corrected dates.
+	* gcc/m2/mc/mcReserved.h:  corrected dates.
+	* gcc/m2/tools-src/array2index.py:  corrected dates.
+	* gcc/m2/tools-src/buildpg:  corrected dates.
+	* gcc/m2/tools-src/buildsyntax:  corrected dates.
+	* gcc/m2/tools-src/createUlmSys:  corrected dates.
+	* gcc/m2/tools-src/def2texi.py:  corrected dates.
+	* gcc/m2/tools-src/incfile:  corrected dates.
+	* gcc/m2/tools-src/makeSystem:  corrected dates.
+	* gcc/m2/tools-src/makeconfigure:  corrected dates.
+	* gcc/m2/tools-src/makeversion:  corrected dates.
+	* gcc/m2/tools-src/tidydates.py:  corrected dates.
+	* gcc/m2/www/gm2-logo.ms:  corrected dates.
+	* gcc/m2/www/tools/texi2tr/src/config.py:  corrected dates.
+	* gcc/m2/www/tools/texi2tr/src/navigation.py:  corrected dates.
+	* gcc/m2/www/tools/texi2tr/src/outputdev.py:  corrected dates.
+	* gcc/m2/www/tools/texi2tr/src/texi2tr.py:  corrected dates.
+	* gcc/m2/www/Makefile.in:  regenerted.
+	* libgm2/Makefile.in:  regenerted.
+	* libgm2/libm2cor/Makefile.in:  regenerted.
+	* libgm2/libm2iso/Makefile.in:  regenerted.
+	* libgm2/libm2log/Makefile.in:  regenerted.
+	* libgm2/libm2min/Makefile.in:  regenerted.
+	* libgm2/libm2pim/Makefile.in:  regenerted.
 
 2021-01-14       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

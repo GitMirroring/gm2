@@ -1,5 +1,7 @@
 \input texinfo
 @c -*-texinfo-*-
+@c Copyright (C) 2001-2021 Free Software Foundation, Inc.
+@c This is part of the GM2 manual.
 
 @c
 @c User level documentation for GNU Modula-2
@@ -16,7 +18,7 @@
 @include gcc-common.texi
 
 @c Copyright years for this manual.
-@set copyrights-gm2 1999-2020
+@set copyrights-gm2 1999-2021
 
 @copying
 @c man begin COPYRIGHT
