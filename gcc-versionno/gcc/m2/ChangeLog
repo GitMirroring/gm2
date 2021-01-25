@@ -1,3 +1,10 @@
+2021-01-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+        * gcc/m2/Make-lang.in:  supply subdirectory parameter to makeversion.
+        Invoke makeversion without changing into a subdirectory.
+        * gcc/m2/tools-src/makeversion:  added subdirectory argument.
+        All output files are placed into the supplied subdirectory.
+
 2021-01-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* patches/gcc/trunk/02-patches:  (corrected path depth).

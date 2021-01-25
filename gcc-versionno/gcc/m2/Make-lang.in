@@ -108,7 +108,7 @@ m2/gm2spec.o: $(srcdir)/m2/gm2spec.c $(SYSTEM_H) $(GCC_H) $(CONFIG_H) \
 m2/gm2version.c: gm2version-check; @true
 
 gm2version-check:
-	cd m2 ; bash ../$(srcdir)/m2/tools-src/makeversion -p ../$(srcdir)
+	bash $(srcdir)/m2/tools-src/makeversion -p $(srcdir) m2
 	$(STAMP) gm2version-check
 
 gm2version.o: m2/gm2version.c
@@ -225,7 +225,7 @@ Builtins.texi-check:  m2/gm2-libs/Builtins.def
 m2/version.texi: gm2-version.texi-check; @true
 
 gm2-version.texi-check:
-	cd m2 ; bash ../$(srcdir)/m2/tools-src/makeversion -t ../$(srcdir)
+	bash $(srcdir)/m2/tools-src/makeversion -t $(srcdir) m2
 	$(STAMP) gm2-version.texi-check
 
 $(objdir)/m2/gm2-tools:
@@ -1070,9 +1070,8 @@ m2/gm2-compiler-boot/M2Version.o: m2/gm2-compiler-boot/M2Version.mod $(MCDEPS) $
 m2/gm2-compiler-boot/M2Version.mod: M2Version-check; @true
 
 M2Version-check:
-	cd m2/gm2-compiler-boot ; bash ../../$(srcdir)/m2/tools-src/makeversion -m ../../$(srcdir)
+	bash $(srcdir)/m2/tools-src/makeversion -m $(srcdir) m2/gm2-compiler-boot
 	$(STAMP) M2Version-check
-
 
 #
 #  now for the rules which build objects in the gm2-compiler gm2-libs directories
@@ -1133,7 +1132,7 @@ m2/gm2-compiler/M2Version.o: m2/gm2-compiler/M2Version.mod
 	$(GM2_1) $(GM2_FLAGS) -c -I$(srcdir)/m2/gm2-compiler -I$(srcdir)/m2/gm2-libs -I$(srcdir)/m2/gm2-gcc -I$(srcdir)/m2/gm2-libiberty $< -o $@
 
 m2/gm2-compiler/M2Version.mod:
-	cd m2/gm2-compiler ; bash ../../$(srcdir)/m2/tools-src/makeversion -m ../../$(srcdir)
+	bash $(srcdir)/m2/tools-src/makeversion -m $(srcdir) m2/gm2-compiler
 
 m2/gm2-libs-iso/%.o: $(srcdir)/m2/gm2-libs-iso/%.c m2/gm2-libs/gm2-libs-host.h
 	$(CC) -DBUILD_GM2_LIBS_TARGET -DBUILD_GM2_LIBS -c $(CFLAGS) -Im2/gm2-libs -I$(srcdir)/m2 -Im2/gm2-libs-boot $(INCLUDES) $< -o $@
@@ -1680,7 +1679,7 @@ m2/gm2-compiler-paranoid/gm2.a: \
 	$(RANLIB) $@
 
 m2/gm2-compiler-paranoid/M2Version.mod:
-	cd m2/gm2-compiler-paranoid ; /bin/bash ../../$(srcdir)/m2/tools-src/makeversion -m ../../$(srcdir)
+	/bin/bash $(srcdir)/m2/tools-src/makeversion -m $(srcdir) m2/gm2-compiler-paranoid
 
 m2/gm2-compiler-paranoid/M2Version.o: m2/gm2-compiler-paranoid/M2Version.mod
 	$(GM2_2) $(GM2_FLAGS) -c -I$(srcdir)/m2/gm2-compiler -I$(srcdir)/m2/gm2-libs -I$(srcdir)/m2/gm2-gcc $< -o $@
