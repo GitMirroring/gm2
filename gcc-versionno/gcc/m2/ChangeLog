@@ -4,6 +4,7 @@
         Invoke makeversion without changing into a subdirectory.
         * gcc/m2/tools-src/makeversion:  added subdirectory argument.
         All output files are placed into the supplied subdirectory.
+	* gcc/m2/patches/gcc/trunk/15-patches:  (New file) git front end patch.
 
 2021-01-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
