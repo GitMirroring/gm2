@@ -1,5 +1,5 @@
---- gcc-master.orig/configure	2020-06-30 19:04:26.487308502 +0100
-+++ gcc-master/configure	2020-06-30 19:18:37.902682735 +0100
+--- git-gcc/configure	2021-01-27 10:18:11.174735164 +0000
++++ gm2-floppsie/configure	2021-01-27 12:58:15.702970949 +0000
 @@ -612,6 +612,7 @@
  DLLTOOL_FOR_TARGET
  AS_FOR_TARGET
@@ -8,7 +8,7 @@
  GDC_FOR_TARGET
  GOC_FOR_TARGET
  GFORTRAN_FOR_TARGET
-@@ -755,6 +756,7 @@
+@@ -756,6 +757,7 @@
  docdir
  oldincludedir
  includedir
@@ -16,7 +16,7 @@
  localstatedir
  sharedstatedir
  sysconfdir
-@@ -791,6 +793,7 @@
+@@ -792,6 +794,7 @@
  enable_libquadmath
  enable_libquadmath_support
  enable_libada
@@ -24,7 +24,7 @@
  enable_libssp
  enable_libstdcxx
  enable_liboffloadmic
-@@ -869,6 +872,7 @@
+@@ -870,6 +873,7 @@
  GFORTRAN_FOR_TARGET
  GOC_FOR_TARGET
  GDC_FOR_TARGET
@@ -32,7 +32,7 @@
  AR_FOR_TARGET
  AS_FOR_TARGET
  DLLTOOL_FOR_TARGET
-@@ -921,6 +925,7 @@
+@@ -922,6 +926,7 @@
  sysconfdir='${prefix}/etc'
  sharedstatedir='${prefix}/com'
  localstatedir='${prefix}/var'
@@ -40,7 +40,7 @@
  includedir='${prefix}/include'
  oldincludedir='/usr/include'
  docdir='${datarootdir}/doc/${PACKAGE}'
-@@ -1173,6 +1178,15 @@
+@@ -1174,6 +1179,15 @@
    | -silent | --silent | --silen | --sile | --sil)
      silent=yes ;;
  
@@ -56,7 +56,7 @@
    -sbindir | --sbindir | --sbindi | --sbind | --sbin | --sbi | --sb)
      ac_prev=sbindir ;;
    -sbindir=* | --sbindir=* | --sbindi=* | --sbind=* | --sbin=* \
-@@ -1310,7 +1324,7 @@
+@@ -1311,7 +1325,7 @@
  for ac_var in	exec_prefix prefix bindir sbindir libexecdir datarootdir \
  		datadir sysconfdir sharedstatedir localstatedir includedir \
  		oldincludedir docdir infodir htmldir dvidir pdfdir psdir \
@@ -65,7 +65,7 @@
  do
    eval ac_val=\$$ac_var
    # Remove trailing slashes.
-@@ -1470,6 +1484,7 @@
+@@ -1471,6 +1485,7 @@
    --sysconfdir=DIR        read-only single-machine data [PREFIX/etc]
    --sharedstatedir=DIR    modifiable architecture-independent data [PREFIX/com]
    --localstatedir=DIR     modifiable single-machine data [PREFIX/var]
@@ -73,7 +73,7 @@
    --libdir=DIR            object code libraries [EPREFIX/lib]
    --includedir=DIR        C header files [PREFIX/include]
    --oldincludedir=DIR     C header files for non-gcc [/usr/include]
-@@ -1523,6 +1538,7 @@
+@@ -1524,6 +1539,7 @@
    --disable-libquadmath-support
                            disable libquadmath support for Fortran
    --enable-libada         build libada directory
@@ -81,7 +81,7 @@
    --enable-libssp         build libssp directory
    --disable-libstdcxx     do not build libstdc++-v3 directory
    --enable-liboffloadmic=ARG
-@@ -1658,6 +1674,8 @@
+@@ -1659,6 +1675,8 @@
                GOC for the target
    GDC_FOR_TARGET
                GDC for the target
@@ -90,7 +90,7 @@
    AR_FOR_TARGET
                AR for the target
    AS_FOR_TARGET
-@@ -2817,6 +2835,7 @@
+@@ -2818,6 +2836,7 @@
  		target-libffi \
  		target-libobjc \
  		target-libada \
@@ -98,7 +98,7 @@
  		target-libgo \
  		target-libphobos \
  		target-zlib"
-@@ -3146,6 +3165,15 @@
+@@ -3147,6 +3166,15 @@
    noconfigdirs="$noconfigdirs gnattools"
  fi
  
@@ -114,7 +114,7 @@
  # Check whether --enable-libssp was given.
  if test "${enable_libssp+set}" = set; then :
    enableval=$enable_libssp; ENABLE_LIBSSP=$enableval
-@@ -12239,6 +12267,167 @@
+@@ -13244,6 +13272,167 @@
  
  
  
@@ -282,7 +282,7 @@
  cat > conftest.c << \EOF
  #ifdef __GNUC__
    gcc_yay;
-@@ -15910,6 +16099,51 @@
+@@ -16915,6 +17104,51 @@
    fi
  fi
  
@@ -334,11 +334,12 @@
  { $as_echo "$as_me:${as_lineno-$LINENO}: checking where to find the target ld" >&5
  $as_echo_n "checking where to find the target ld... " >&6; }
  if test "x${build}" != "x${host}" ; then
-@@ -16471,6 +16705,7 @@
+@@ -17476,6 +17710,8 @@
  # Specify what files to not compare during bootstrap.
  
  compare_exclusions="gcc/cc*-checksum\$(objext) | gcc/ada/*tools/*"
 +compare_exclusions="$compare_exclusions | *m2/*/M2Version*\$(objext)"
++compare_exclusions="$compare_exclusions | *m2/*/SYSTEM*\$(objext)"
  case "$target" in
    hppa*64*-*-hpux*) ;;
    hppa*-*-hpux*) compare_exclusions="$compare_exclusions | */libgcc/lib2funcs* | gcc/function-tests.o" ;;

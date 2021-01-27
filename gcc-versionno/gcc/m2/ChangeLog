@@ -67,6 +67,7 @@
 	* m2/gm2-gcc/m2type.h:  corrected dates.
 	* m2/gm2-gcc/rtegraph.c:  corrected dates.
 	* m2/gm2-gcc/rtegraph.h:  corrected dates.
+	* m2/patches/gcc/trunk:  rebuilt all patches.
 
 2021-01-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

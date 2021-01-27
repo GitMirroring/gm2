@@ -1,5 +1,5 @@
---- gcc-git/configure.ac	2021-01-10 19:06:51.701903620 +0000
-+++ gm2-floppsie/configure.ac	2021-01-11 17:44:02.741474114 +0000
+--- git-gcc/configure.ac	2021-01-27 10:18:11.174735164 +0000
++++ gm2-floppsie/configure.ac	2021-01-27 12:58:00.794865361 +0000
 @@ -163,6 +163,7 @@
  		target-libffi \
  		target-libobjc \

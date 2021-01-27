@@ -1,5 +1,5 @@
---- gcc-master.orig/gcc/c-family/cppspec.c	2020-06-30 19:04:27.127305030 +0100
-+++ gcc-master/gcc/c-family/cppspec.c	2020-06-30 19:05:11.895061996 +0100
+--- git-gcc/gcc/c-family/cppspec.c	2021-01-27 10:18:11.942740709 +0000
++++ gm2-floppsie/gcc/c-family/cppspec.c	2021-01-27 12:58:00.798865389 +0000
 @@ -198,3 +198,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

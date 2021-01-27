@@ -1,6 +1,6 @@
---- gcc-master.orig/gcc/cp/g++spec.c	2020-06-30 19:04:27.559302683 +0100
-+++ gcc-master/gcc/cp/g++spec.c	2020-06-30 19:05:12.295059825 +0100
-@@ -403,3 +403,9 @@
+--- git-gcc/gcc/cp/g++spec.c	2021-01-27 10:18:12.410744089 +0000
++++ gm2-floppsie/gcc/cp/g++spec.c	2021-01-27 12:58:00.798865389 +0000
+@@ -434,3 +434,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */
  int lang_specific_extra_outfiles = 0;  /* Not used for C++.  */
