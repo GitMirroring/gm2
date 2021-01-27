@@ -61,15 +61,15 @@ PROCEDURE GetArg (VAR s: String; i: CARDINAL) : BOOLEAN ;
 VAR
    ppc: PtrToPtrToChar ;
 BEGIN
-   IF i<ArgC
+   IF i < ArgC
    THEN
-      ppc := ADDRESS(ArgV + (i*TSIZE(PtrToChar))) ;
-      s   := InitStringCharStar(ppc^) ;
+      ppc := ADDRESS (VAL (PtrToPtrToChar, ArgV) + (i * CARDINAL (TSIZE(PtrToChar)))) ;
+      s   := InitStringCharStar (ppc^) ;
 
-      RETURN( TRUE )
+      RETURN TRUE
    ELSE
       s := NIL ;
-      RETURN( FALSE )
+      RETURN FALSE
    END ;
 END GetArg ;
 

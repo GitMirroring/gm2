@@ -911,6 +911,7 @@ noBitsRequired (tree values)
     return m2decl_BuildIntegerConstant (bits + 1);
 }
 
+#if 0
 /* build_set_type - creates a set type from the, domain, [low..high].
    The values low..high all have type, range_type.  */
 
@@ -939,6 +940,7 @@ build_set_type (tree domain, tree range_type, int allow_void, int ispacked)
 
   return type;
 }
+
 
 /* convert_type_to_range - does the conversion and copies the range
    type */
@@ -980,6 +982,7 @@ convert_type_to_range (tree type)
   layout_type (itype);
   return itype;
 }
+#endif
 
 /* build_bitset_type - builds the type BITSET which is exported from
    SYSTEM.  It also builds BITNUM (the subrange from which BITSET is
@@ -2463,15 +2466,6 @@ m2type_BuildArrayStringConstructor (location_t location, tree arrayType,
                            FALSE);
     }
   return m2type_BuildEndArrayConstructor (c);
-}
-
-/* get_unsigned - return TRUE if the type, t, is unsigned.  */
-
-static int
-get_unsigned (tree t)
-{
-  t = m2tree_skip_type_decl (t);
-  return TYPE_UNSIGNED (t);
 }
 
 /* BuildSubrangeType - creates a subrange of, type, with, lowval,
