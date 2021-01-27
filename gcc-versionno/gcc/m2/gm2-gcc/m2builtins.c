@@ -1,6 +1,6 @@
 /* m2builtins.c provides an interface to the GCC builtins.
 
-Copyright (C) 2012-2020 Free Software Foundation, Inc.
+Copyright (C) 2012-2021 Free Software Foundation, Inc.
 Contributed by Gaius Mulley <gaius@glam.ac.uk>.
 
 This file is part of GNU Modula-2.
@@ -40,13 +40,13 @@ along with GNU Modula-2; see the file COPYING3.  If not see
     if (!(X))                                                                 \
       {                                                                       \
         debug_tree (Y);                                                       \
-        internal_error ("[%s:%d]:condition `%s' failed", __FILE__, __LINE__,  \
+        internal_error ("%s:%d:assertion of condition `%s' failed", __FILE__, __LINE__,  \
                         #X);                                                  \
       }                                                                       \
   }
 #define ERROR(X)                                                              \
   {                                                                           \
-    internal_error ("[%s:%d]:%s", __FILE__, __LINE__, X);                     \
+    internal_error ("%s:%d:%s", __FILE__, __LINE__, X);                     \
   }
 
 typedef enum {
@@ -482,21 +482,6 @@ builtin_function (location_t location, const char *name, tree type,
 
   m2block_pushDecl (decl);
   return decl;
-
-#if 0
-  tree decl = build_decl (location, FUNCTION_DECL, get_identifier (name), type);
-
-  DECL_EXTERNAL (decl) = 1;
-  TREE_PUBLIC (decl) = 1;
-  if (library_name)
-    SET_DECL_ASSEMBLER_NAME (decl, get_identifier (library_name));
-
-  m2block_pushDecl (decl);
-  DECL_BUILT_IN_CLASS (decl) = fclass;
-  DECL_FUNCTION_CODE (decl) = function_code;
-
-  return decl;
-#endif
 }
 
 /* GetBuiltinConst - returns the gcc tree of a builtin constant,

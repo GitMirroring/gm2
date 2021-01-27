@@ -363,20 +363,20 @@ VAR
 BEGIN
    IF WholeProgram
    THEN
-      scope := GetScope(sym) ;
+      scope := GetScope (sym) ;
       WHILE scope#NulSym DO
-         IF IsDefImp(scope)
+         IF IsDefImp (scope)
          THEN
-            RETURN( IsExported(scope, sym) )
-         ELSIF IsModule(scope)
+            RETURN IsExported (scope, sym)
+         ELSIF IsModule (scope)
          THEN
-            RETURN( FALSE )
+            RETURN FALSE
          END ;
          scope := GetScope(scope)
       END ;
-      Assert(FALSE)
+      Assert (FALSE)
    ELSE
-      RETURN( IsExported(GetMainModule(), sym) )
+      RETURN IsExported (GetMainModule (), sym)
    END
 END IsExportedGcc ;
 

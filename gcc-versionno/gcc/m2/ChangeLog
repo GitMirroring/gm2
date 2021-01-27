@@ -1,3 +1,73 @@
+2021-01-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-compiler/M2BasicBlock.def:  (KillBasicBlock) use
+	optional return.
+	* m2/gm2-compiler/M2BasicBlock.mod:  (KillBasicBlock) parameter
+	is VAR and the parameter is assigned to NIL.  (FreeBasicBlocks)
+	New procedure.  (BasicBlock) declared without unnecessary
+	forward type.  (InitBasicBlocks) formatting.
+	* m2/gm2-compiler/M2Code.mod:  (Percent) formatting.
+	(SecondDeclareAndOptimize) remove unnecessary variable bb.
+	Use FreeBasicBlocks on functional basic block evaluations.
+	* m2/gm2-compiler/M2GenGCC.mod:  (IsExported) Reformatted.
+	* m2/gm2-compiler/M2LexBuf.mod:  (GetToken) call GetToken
+	without using the return result to advance token position.
+	* m2/gm2-compiler/m2flex.def:  (GetToken) declared with optional
+	return result.
+	* m2/gm2-gcc/gcc-consolidation.h:  corrected dates.
+	* m2/gm2-gcc/init.c:  corrected dates.
+	* m2/gm2-gcc/init.def:  corrected dates.
+	* m2/gm2-gcc/init.h:  corrected dates.
+	* m2/gm2-gcc/m2assert.c:  corrected dates.
+	* m2/gm2-gcc/m2assert.h:  corrected dates.
+	* m2/gm2-gcc/m2block.c:  corrected dates.
+	* m2/gm2-gcc/m2block.def:  corrected dates.
+	* m2/gm2-gcc/m2block.h:  corrected dates.
+	* m2/gm2-gcc/m2builtins.c:  corrected dates.
+	* m2/gm2-gcc/m2builtins.def:  corrected dates.
+	* m2/gm2-gcc/m2builtins.h:  corrected dates.
+	* m2/gm2-gcc/m2color.c:  corrected dates.
+	* m2/gm2-gcc/m2color.def:  corrected dates.
+	* m2/gm2-gcc/m2color.h:  corrected dates.
+	* m2/gm2-gcc/m2convert.c:  corrected dates.
+	* m2/gm2-gcc/m2convert.def:  corrected dates.
+	* m2/gm2-gcc/m2convert.h:  corrected dates.
+	* m2/gm2-gcc/m2decl.c:  corrected dates.
+	* m2/gm2-gcc/m2decl.def:  corrected dates.
+	* m2/gm2-gcc/m2decl.h:  corrected dates.
+	* m2/gm2-gcc/m2except.c:  corrected dates.
+	* m2/gm2-gcc/m2except.def:  corrected dates.
+	* m2/gm2-gcc/m2except.h:  corrected dates.
+	* m2/gm2-gcc/m2expr.c:  corrected dates.
+	* m2/gm2-gcc/m2expr.def:  corrected dates.
+	* m2/gm2-gcc/m2expr.h:  corrected dates.
+	* m2/gm2-gcc/m2linemap.c:  corrected dates.
+	* m2/gm2-gcc/m2linemap.def:  corrected dates.
+	* m2/gm2-gcc/m2linemap.h:  corrected dates.
+	* m2/gm2-gcc/m2misc.c:  corrected dates.
+	* m2/gm2-gcc/m2misc.def:  corrected dates.
+	* m2/gm2-gcc/m2misc.h:  corrected dates.
+	* m2/gm2-gcc/m2options.h:  corrected dates.
+	* m2/gm2-gcc/m2range.h:  corrected dates.
+	* m2/gm2-gcc/m2search.h:  corrected dates.
+	* m2/gm2-gcc/m2statement.c:  corrected dates.
+	* m2/gm2-gcc/m2statement.def:  corrected dates.
+	* m2/gm2-gcc/m2statement.h:  corrected dates.
+	* m2/gm2-gcc/m2top.c:  corrected dates.
+	* m2/gm2-gcc/m2top.def:  corrected dates.
+	* m2/gm2-gcc/m2top.h:  corrected dates.
+	* m2/gm2-gcc/m2tree.c:  corrected dates.
+	* m2/gm2-gcc/m2tree.def:  corrected dates.
+	* m2/gm2-gcc/m2tree.h:  corrected dates.
+	* m2/gm2-gcc/m2treelib.c:  corrected dates.
+	* m2/gm2-gcc/m2treelib.def:  corrected dates.
+	* m2/gm2-gcc/m2treelib.h:  corrected dates.
+	* m2/gm2-gcc/m2type.c:  corrected dates.
+	* m2/gm2-gcc/m2type.def:  corrected dates.
+	* m2/gm2-gcc/m2type.h:  corrected dates.
+	* m2/gm2-gcc/rtegraph.c:  corrected dates.
+	* m2/gm2-gcc/rtegraph.h:  corrected dates.
+
 2021-01-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
         * gcc/m2/Make-lang.in:  supply subdirectory parameter to makeversion.

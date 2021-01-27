@@ -485,7 +485,6 @@ END UpdateFromBucket ;
 
 PROCEDURE GetToken ;
 VAR
-   a: ADDRESS ;
    t: CARDINAL ;
    b: TokenBucket ;
 BEGIN
@@ -497,7 +496,7 @@ BEGIN
    ELSE
       IF ListOfTokens.tail=NIL
       THEN
-         a := m2flex.GetToken() ;
+         m2flex.GetToken () ;
          IF ListOfTokens.tail=NIL
          THEN
             HALT
@@ -512,7 +511,7 @@ BEGIN
                              CurrentTokNo-ListOfTokens.LastBucketOffset)
          ELSE
             (* call the lexical phase to place a new token into the last bucket *)
-            a := m2flex.GetToken() ;
+            m2flex.GetToken () ;
             GetToken ; (* and call ourselves again to collect the token from bucket *)
             RETURN
          END
@@ -526,7 +525,7 @@ BEGIN
    THEN
       DisplayToken (currenttoken)
    END ;
-   INC(CurrentTokNo)
+   INC (CurrentTokNo)
 END GetToken ;
 
 

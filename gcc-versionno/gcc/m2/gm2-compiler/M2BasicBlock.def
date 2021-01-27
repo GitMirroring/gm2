@@ -33,7 +33,8 @@ DEFINITION MODULE M2BasicBlock ;
 
 FROM M2Scope IMPORT ScopeBlock ;
 EXPORT QUALIFIED BasicBlock, BasicBlockProc,
-                 InitBasicBlocks, InitBasicBlocksFromRange, KillBasicBlocks,
+                 InitBasicBlocks, InitBasicBlocksFromRange,
+		 KillBasicBlocks, FreeBasicBlocks,
                  ForeachBasicBlockDo ;
 
 
@@ -63,10 +64,17 @@ PROCEDURE InitBasicBlocksFromRange (start, end: CARDINAL) : BasicBlock ;
 
 
 (*
-   KillBasicBlocks - destroys the list of Basic Blocks.
+   KillBasicBlocks - destroys the list of Basic Blocks and assigns bb to NIL.
 *)
 
-PROCEDURE KillBasicBlocks (bb: BasicBlock) : BasicBlock ;
+PROCEDURE KillBasicBlocks (VAR bb: BasicBlock) ;
+
+
+(*
+   FreeBasicBlocks - destroys the list of Basic Blocks.
+*)
+
+PROCEDURE FreeBasicBlocks (bb: BasicBlock) ;
 
 
 (*

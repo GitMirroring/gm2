@@ -42,14 +42,13 @@ FROM M2GenGCC IMPORT ConvertQuadsToTree ;
 
 
 TYPE
-   BasicBlock = POINTER TO basicBlock ;
-   basicBlock      = RECORD
-                        StartQuad  : CARDINAL ;  (* First Quad in Basic Block *)
-                        EndQuad    : CARDINAL ;  (* End Quad in Basic Block   *)
-                        Right      : BasicBlock ;
-                                                 (* Last Basic Block in list  *)
-                        Left       : BasicBlock ;
-                     END ;
+   BasicBlock = POINTER TO RECORD
+                   StartQuad  : CARDINAL ;  (* First Quad in Basic Block *)
+                   EndQuad    : CARDINAL ;  (* End Quad in Basic Block   *)
+                   Right      : BasicBlock ;
+                                            (* Last Basic Block in list  *)
+                   Left       : BasicBlock ;
+                END ;
 
 VAR
    FreeList        : BasicBlock ;   (* Free list of Basic Blocks         *)
@@ -66,8 +65,8 @@ VAR
 PROCEDURE InitBasicBlocks (sb: ScopeBlock) : BasicBlock ;
 BEGIN
    HeadOfBasicBlock := NIL ;
-   ForeachScopeBlockDo(sb, ConvertQuads2BasicBlock) ;
-   RETURN( HeadOfBasicBlock )
+   ForeachScopeBlockDo (sb, ConvertQuads2BasicBlock) ;
+   RETURN HeadOfBasicBlock
 END InitBasicBlocks ;
 
 
@@ -90,7 +89,18 @@ END InitBasicBlocksFromRange ;
    KillBasicBlocks - destroys the list of Basic Blocks.
 *)
 
-PROCEDURE KillBasicBlocks (bb: BasicBlock) : BasicBlock ;
+PROCEDURE KillBasicBlocks (VAR bb: BasicBlock) ;
+BEGIN
+   FreeBasicBlocks (bb) ;
+   bb := NIL
+END KillBasicBlocks ;
+
+
+(*
+   FreeBasicBlocks - destroys the list of Basic Blocks.
+*)
+
+PROCEDURE FreeBasicBlocks (bb: BasicBlock) ;
 VAR
    b, c: BasicBlock ;
 BEGIN
@@ -103,9 +113,8 @@ BEGIN
          FreeList := bb ;
          bb := c
       UNTIL bb=b
-   END ;
-   RETURN( NIL )
-END KillBasicBlocks ;
+   END
+END FreeBasicBlocks ;
 
 
 (*

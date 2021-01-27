@@ -55,10 +55,11 @@ PROCEDURE OpenSource (s: ADDRESS) : BOOLEAN ;
 
 
 (*
-   GetToken - returns the ADDRESS of the next token.
+   GetToken - returns the ADDRESS of the next token and advances to
+              the next token.
 *)
 
-PROCEDURE GetToken () : ADDRESS ;
+PROCEDURE GetToken () : [ ADDRESS ] ;
 
 
 (*

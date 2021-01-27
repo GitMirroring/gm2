@@ -48,7 +48,8 @@ FROM M2Quads IMPORT CountQuads, GetFirstQuad, DisplayQuadList, DisplayQuadRange,
 FROM M2Pass IMPORT SetPassToNoPass, SetPassToCodeGeneration ;
 
 FROM M2BasicBlock IMPORT BasicBlock,
-                         InitBasicBlocks, InitBasicBlocksFromRange, KillBasicBlocks,
+                         InitBasicBlocks, InitBasicBlocksFromRange,
+			 KillBasicBlocks, FreeBasicBlocks,
                          ForeachBasicBlockDo ;
 
 FROM M2Optimize IMPORT FoldBranches, RemoveProcedures ;
@@ -94,15 +95,15 @@ PROCEDURE Percent (numerator, divisor: CARDINAL) ;
 VAR
    value: CARDINAL ;
 BEGIN
-   printf0('  (') ;
+   printf0 ('  (') ;
    IF divisor=0
    THEN
-      printf0('overflow error')
+      printf0 ('overflow error')
    ELSE
       value := numerator*100 DIV divisor ;
-      printf1('%3d', value)
+      printf1 ('%3d', value)
    END ;
-   printf0('\%)')
+   printf0 ('\%)')
 END Percent ;
 
 
@@ -118,24 +119,24 @@ BEGIN
    THEN
       Count := CountQuads() ;
 
-      printf1('M2 initial number of quadruples: %6d', Total) ;
-      Percent(Total, Total) ; printf0('\n');
-      printf1('M2 constant folding achieved   : %6d', Const) ;
-      Percent(Const, Total) ; printf0('\n');
-      printf1('M2 branch folding achieved     : %6d', Jump) ;
-      Percent(Jump, Total) ; printf0('\n');
+      printf1 ('M2 initial number of quadruples: %6d', Total) ;
+      Percent (Total, Total) ; printf0 ('\n');
+      printf1 ('M2 constant folding achieved   : %6d', Const) ;
+      Percent (Const, Total) ; printf0 ('\n');
+      printf1 ('M2 branch folding achieved     : %6d', Jump) ;
+      Percent (Jump, Total) ; printf0 ('\n');
       value := Const+Jump+Proc ;
-      printf1('Front end optimization removed : %6d', value) ;
-      Percent(value, Total) ; printf0('\n') ;
-      printf1('Front end final                : %6d', Count) ;
-      Percent(Count, Total) ; printf0('\n') ;
-      Count := GetTotalLines() ;
-      printf1('Total source lines compiled    : %6d\n', Count) ;
-      FlushBuffer(StdOut)
+      printf1 ('Front end optimization removed : %6d', value) ;
+      Percent (value, Total) ; printf0 ('\n') ;
+      printf1 ('Front end final                : %6d', Count) ;
+      Percent (Count, Total) ; printf0 ('\n') ;
+      Count := GetTotalLines () ;
+      printf1 ('Total source lines compiled    : %6d\n', Count) ;
+      FlushBuffer (StdOut)
    END ;
    IF DisplayQuadruples
    THEN
-      printf0('after all front end optimization\n') ;
+      printf0 ('after all front end optimization\n') ;
       DisplayQuadList
    END
 END OptimizationAnalysis ;
@@ -165,9 +166,9 @@ PROCEDURE DoModuleDeclare ;
 BEGIN
    IF WholeProgram
    THEN
-      ForeachSourceModuleDo(StartDeclareScope)
+      ForeachSourceModuleDo (StartDeclareScope)
    ELSE
-      StartDeclareScope(GetMainModule())
+      StartDeclareScope (GetMainModule ())
    END
 END DoModuleDeclare ;
 
@@ -180,8 +181,8 @@ PROCEDURE PrintModule (sym: CARDINAL) ;
 VAR
    n: Name ;
 BEGIN
-   n := GetSymName(sym) ;
-   printf1('module %a\n', n)
+   n := GetSymName (sym) ;
+   printf1 ('module %a\n', n)
 END PrintModule ;
 
 
@@ -194,9 +195,9 @@ BEGIN
    IF WholeProgram
    THEN
       (* ForeachSourceModuleDo(PrintModule) ; *)
-      CodeBlock(GetMainModule())
+      CodeBlock (GetMainModule ())
    ELSE
-      CodeBlock(GetMainModule())
+      CodeBlock (GetMainModule ())
    END
 END DoCodeBlock ;
 
@@ -265,11 +266,9 @@ END Code ;
 *)
 
 PROCEDURE InitialDeclareAndOptimize (start, end: CARDINAL) ;
-VAR
-   bb: BasicBlock ;
 BEGIN
    Count := CountQuads() ;
-   bb := KillBasicBlocks(InitBasicBlocksFromRange(start, end)) ;
+   FreeBasicBlocks(InitBasicBlocksFromRange(start, end)) ;
    BasicB := Count - CountQuads() ;
    Count := CountQuads() ;
 
@@ -284,39 +283,37 @@ END InitialDeclareAndOptimize ;
 *)
 
 PROCEDURE SecondDeclareAndOptimize (start, end: CARDINAL) ;
-VAR
-   bb: BasicBlock ;
 BEGIN
    REPEAT
       FoldConstants(start, end) ;
-      DeltaConst := Count - CountQuads() ;
-      Count := CountQuads() ;
+      DeltaConst := Count - CountQuads () ;
+      Count := CountQuads () ;
 
-      bb := KillBasicBlocks(InitBasicBlocksFromRange(start, end)) ;
+      FreeBasicBlocks(InitBasicBlocksFromRange (start, end)) ;
 
-      DeltaBasicB := Count - CountQuads() ;
-      Count := CountQuads() ;
+      DeltaBasicB := Count - CountQuads () ;
+      Count := CountQuads () ;
 
-      bb := KillBasicBlocks(InitBasicBlocksFromRange(start, end)) ;
+      FreeBasicBlocks (InitBasicBlocksFromRange (start, end)) ;
       FoldBranches(start, end) ;
-      DeltaJump := Count - CountQuads() ;
-      Count := CountQuads() ;
+      DeltaJump := Count - CountQuads () ;
+      Count := CountQuads () ;
 
-      bb := KillBasicBlocks(InitBasicBlocksFromRange(start, end)) ;
-      INC(DeltaBasicB, Count - CountQuads()) ;
-      Count := CountQuads() ;
+      FreeBasicBlocks(InitBasicBlocksFromRange (start, end)) ;
+      INC (DeltaBasicB, Count - CountQuads ()) ;
+      Count := CountQuads () ;
 
       (* now total the optimization components *)
-      INC(Proc, DeltaProc) ;
-      INC(Const, DeltaConst) ;
-      INC(Jump, DeltaJump) ;
-      INC(BasicB, DeltaBasicB)
+      INC (Proc, DeltaProc) ;
+      INC (Const, DeltaConst) ;
+      INC (Jump, DeltaJump) ;
+      INC (BasicB, DeltaBasicB)
    UNTIL (OptimTimes>=MaxOptimTimes) OR
          ((DeltaProc=0) AND (DeltaConst=0) AND (DeltaJump=0) AND (DeltaBasicB=0)) ;
 
    IF (DeltaProc#0) OR (DeltaConst#0) OR (DeltaJump#0) OR (DeltaBasicB#0)
    THEN
-      printf0('optimization finished although more reduction may be possible (increase MaxOptimTimes)\n')
+      printf0 ('optimization finished although more reduction may be possible (increase MaxOptimTimes)\n')
    END
 END SecondDeclareAndOptimize ;
 
@@ -327,7 +324,7 @@ END SecondDeclareAndOptimize ;
 
 PROCEDURE InitOptimizeVariables ;
 BEGIN
-   Count       := CountQuads() ;
+   Count       := CountQuads () ;
    OptimTimes  := 0 ;
    DeltaProc   := 0 ;
    DeltaConst  := 0 ;
@@ -358,8 +355,8 @@ VAR
    bb: BasicBlock ;
 BEGIN
    bb := InitBasicBlocksFromRange(start, end) ;
-   ForeachBasicBlockDo(bb, VariableAnalysis) ;
-   bb := KillBasicBlocks(bb)
+   ForeachBasicBlockDo (bb, VariableAnalysis) ;
+   KillBasicBlocks (bb)
 END BasicBlockVariableAnalysis ;
 
 
@@ -369,9 +366,9 @@ END BasicBlockVariableAnalysis ;
 
 PROCEDURE DisplayQuadsInScope (sb: ScopeBlock) ;
 BEGIN
-   printf0('Quads in scope\n') ;
-   ForeachScopeBlockDo(sb, DisplayQuadRange) ;
-   printf0('===============\n')
+   printf0 ('Quads in scope\n') ;
+   ForeachScopeBlockDo (sb, DisplayQuadRange) ;
+   printf0 ('===============\n')
 END DisplayQuadsInScope ;
 
 
@@ -387,16 +384,16 @@ VAR
 BEGIN
    InitOptimizeVariables ;
    OptimTimes := 1 ;
-   Current := CountQuads() ;
-   ForeachScopeBlockDo(sb, InitialDeclareAndOptimize) ;
-   ForeachScopeBlockDo(sb, BasicBlockVariableAnalysis) ;
+   Current := CountQuads () ;
+   ForeachScopeBlockDo (sb, InitialDeclareAndOptimize) ;
+   ForeachScopeBlockDo (sb, BasicBlockVariableAnalysis) ;
    REPEAT
-      ForeachScopeBlockDo(sb, SecondDeclareAndOptimize) ;
+      ForeachScopeBlockDo (sb, SecondDeclareAndOptimize) ;
       Previous := Current ;
-      Current := CountQuads() ;
-      INC(OptimTimes)
+      Current := CountQuads () ;
+      INC (OptimTimes)
    UNTIL (OptimTimes=MaxOptimTimes) OR (Current=Previous) ;
-   ForeachScopeBlockDo(sb, LoopAnalysis)
+   ForeachScopeBlockDo (sb, LoopAnalysis)
 END OptimizeScopeBlock ;
 
 
@@ -408,7 +405,7 @@ PROCEDURE DisplayQuadNumbers (start, end: CARDINAL) ;
 BEGIN
    IF DisplayQuadruples
    THEN
-      printf2('Coding [%d..%d]\n', start, end)
+      printf2 ('Coding [%d..%d]\n', start, end)
    END
 END DisplayQuadNumbers ;
 
@@ -419,7 +416,7 @@ END DisplayQuadNumbers ;
 
 PROCEDURE CodeProceduresWithinBlock (scope: CARDINAL) ;
 BEGIN
-   ForeachProcedureDo(scope, CodeBlock)
+   ForeachProcedureDo (scope, CodeBlock)
 END CodeProceduresWithinBlock ;
 
 
@@ -429,9 +426,9 @@ END CodeProceduresWithinBlock ;
 
 PROCEDURE CodeProcedures (scope: CARDINAL) ;
 BEGIN
-   IF IsDefImp(scope) OR IsModule(scope)
+   IF IsDefImp (scope) OR IsModule (scope)
    THEN
-      ForeachProcedureDo(scope, CodeBlock)
+      ForeachProcedureDo (scope, CodeBlock)
    END
 END CodeProcedures ;
 
@@ -449,12 +446,12 @@ VAR
 BEGIN
    IF DisplayQuadruples
    THEN
-      n := GetSymName(scope) ;
-      printf1('before coding block %a\n', n)
+      n := GetSymName (scope) ;
+      printf1 ('before coding block %a\n', n)
    END ;
-   sb := InitScopeBlock(scope) ;
-   OptimizeScopeBlock(sb) ;
-   IF IsProcedure(scope)
+   sb := InitScopeBlock (scope) ;
+   OptimizeScopeBlock (sb) ;
+   IF IsProcedure (scope)
    THEN
       IF DisplayQuadruples
       THEN
