@@ -2680,7 +2680,7 @@ BEGIN
       t := NoOfElementsInSet(ToDoList) ;
    UNTIL s=t ;
    PopBinding(scope) ;
-   sb := KillScopeBlock(sb)
+   KillScopeBlock(sb)
 END DeclareTypesConstantsProcedures ;
 
 

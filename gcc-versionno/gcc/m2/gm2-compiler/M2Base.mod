@@ -42,7 +42,7 @@ FROM M2Pass IMPORT IsPassCodeGeneration ;
 FROM FormatStrings IMPORT Sprintf2 ;
 FROM StrLib IMPORT StrLen ;
 
-FROM M2MetaError IMPORT MetaError1, MetaError2, MetaErrors3,
+FROM M2MetaError IMPORT MetaError0, MetaError1, MetaError2, MetaErrors3,
                         MetaErrorT1, MetaErrorT2,
                         MetaErrorStringT2, MetaErrorStringT1 ;
 
@@ -188,7 +188,11 @@ BEGIN
    IF DebugBuiltins
    THEN
       (* we will need to parse this module as functions alloca/memcpy will be used *)
-      builtins := MakeDefinitionSource(BuiltinTokenNo, MakeKey('Builtins'))
+      builtins := MakeDefinitionSource(BuiltinTokenNo, MakeKey('Builtins')) ;
+      IF builtins = NulSym
+      THEN
+         MetaError0 ('unable to find core module Builtins')
+      END
    END
 END InitBuiltins ;
 
@@ -520,8 +524,6 @@ END FindMinMaxEnum ;
 *)
 
 PROCEDURE GetBaseTypeMinMax (type: CARDINAL; VAR min, max: CARDINAL) ;
-VAR
-   n: Name ;
 BEGIN
    IF type=Integer
    THEN
@@ -574,7 +576,7 @@ BEGIN
       min := MinEnum ;
       max := MaxEnum
    ELSE
-      MetaError1('unable to find MIN or MAX for the base type {%1as}', type)
+      MetaError1 ('unable to find MIN or MAX for the base type {%1as}', type)
    END
 END GetBaseTypeMinMax ;
 
@@ -706,7 +708,11 @@ BEGIN
    THEN
       ExceptionNo := ImportFrom(m2rts, 'NoException') ;
       (* ensure that this module is included *)
-      rtexceptions := MakeDefinitionSource(BuiltinTokenNo, MakeKey('RTExceptions'))
+      rtexceptions := MakeDefinitionSource(BuiltinTokenNo, MakeKey('RTExceptions')) ;
+      IF rtexceptions = NulSym
+      THEN
+         MetaError0 ('unable to find required runtime module RTExceptions')
+      END
    END
 END InitBaseProcedures ;
 

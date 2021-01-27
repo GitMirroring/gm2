@@ -308,10 +308,10 @@ END InitScopeBlock ;
 
 
 (*
-   KillScopeBlock -
+   KillScopeBlock - destroys the ScopeBlock sb and assign sb to NIL.
 *)
 
-PROCEDURE KillScopeBlock (sb: ScopeBlock) : ScopeBlock ;
+PROCEDURE KillScopeBlock (VAR sb: ScopeBlock) ;
 VAR
    t: ScopeBlock ;
 BEGIN
@@ -321,7 +321,7 @@ BEGIN
       t := t^.next ;
       Dispose(sb) ;
    END ;
-   RETURN( NIL )
+   sb := NIL
 END KillScopeBlock ;
 
 

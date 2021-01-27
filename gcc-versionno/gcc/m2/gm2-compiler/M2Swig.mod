@@ -607,8 +607,8 @@ BEGIN
    GetReadQuads(param, RightValue, rs, re) ;
    GetWriteQuads(param, RightValue, ws, we) ;
    ForeachBasicBlockDo(bb, DoBasicBlock) ;
-   bb := KillBasicBlocks(bb) ;
-   sb := KillScopeBlock(sb)
+   KillBasicBlocks(bb) ;
+   KillScopeBlock(sb)
 END DetermineParameter ;
 
 

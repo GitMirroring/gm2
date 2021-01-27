@@ -68,6 +68,21 @@
 	* m2/gm2-gcc/rtegraph.c:  corrected dates.
 	* m2/gm2-gcc/rtegraph.h:  corrected dates.
 	* m2/patches/gcc/trunk:  rebuilt all patches.
+	* m2/gm2-compiler/M2Base.mod:  (InitBuiltins) check builtins to
+	ensure source file was found.  (GetBaseTypeMinMax) remove unused
+	local variable.  (GetBaseTypeMinMax) reformatted.
+	(InitBaseProcedures):  check rtexceptions to determine whether
+	source file was found.
+	* m2/gm2-compiler/M2Code.mod:  (CodeBlock) KillScopeBlock no
+	longer returns a value.
+	* m2/gm2-compiler/M2GCCDeclare.mod:
+	(DeclareTypesConstantsProcedures) KillScopeBlock no longer returns
+	a value.
+	* m2/gm2-compiler/M2Scope.def:  (KillScopeBlock) remove
+	return result and pass sb by reference.
+	* m2/gm2-compiler/M2Scope.mod:  assign parameter to NIL.
+	* m2/gm2-compiler/M2Swig.mod: (DetermineParameter) KillBasicBlock
+	no longer returns a value.
 
 2021-01-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

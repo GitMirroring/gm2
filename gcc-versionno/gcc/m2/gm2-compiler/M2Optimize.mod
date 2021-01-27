@@ -339,7 +339,7 @@ BEGIN
       ForeachProcedureDo(scope, CheckExportedReachable)
    END ;
    ForeachInnerModuleDo(scope, RemoveProcedures) ;
-   sb := KillScopeBlock(sb) ;
+   KillScopeBlock(sb) ;
    (* DeleteUnReachableProcedures *)
 END RemoveProcedures ;
 

@@ -489,7 +489,7 @@ BEGIN
       END ;
       ForeachInnerModuleDo(scope, CodeProceduresWithinBlock)
    END ;
-   sb := KillScopeBlock(sb)
+   KillScopeBlock(sb)
 END CodeBlock ;
 
 
