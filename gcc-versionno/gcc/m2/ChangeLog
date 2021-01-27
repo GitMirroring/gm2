@@ -85,6 +85,8 @@
 	no longer returns a value.
 	* m2/gm2-gcc/m2type.c:  (build_set_type) commented out.
 	(convert_type_to_range) commented out.
+	* m2/gm2-libs/SArgs.mod:  convert pointer to non void * pointer before
+	performing arithmetic.
 
 2021-01-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
