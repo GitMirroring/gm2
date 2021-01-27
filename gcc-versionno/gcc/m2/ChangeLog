@@ -87,6 +87,10 @@
 	(convert_type_to_range) commented out.
 	* m2/gm2-libs/SArgs.mod:  convert pointer to non void * pointer before
 	performing arithmetic.
+	* gcc/m2/gm2-compiler/M2Optimize.mod:  (DisplayReachable)
+	exported.
+	* gcc/m2/gm2-compiler/M2Optimize.def:  (DisplayReachable)
+	exported.
 
 2021-01-25       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
@@ -94,7 +98,8 @@
         Invoke makeversion without changing into a subdirectory.
         * gcc/m2/tools-src/makeversion:  added subdirectory argument.
         All output files are placed into the supplied subdirectory.
-	* gcc/m2/patches/gcc/trunk/15-patches:  (New file) git front end patch.
+	* gcc/m2/patches/gcc/trunk/15-patches:  (New file) git front end
+	patch.
 
 2021-01-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

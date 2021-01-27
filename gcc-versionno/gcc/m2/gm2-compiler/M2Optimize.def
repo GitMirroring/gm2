@@ -31,7 +31,7 @@ DEFINITION MODULE M2Optimize ;
 *)
 
 
-EXPORT QUALIFIED FoldBranches, RemoveProcedures ;
+EXPORT QUALIFIED FoldBranches, RemoveProcedures, DisplayReachable ;
 
 
 (*
@@ -47,6 +47,13 @@ PROCEDURE FoldBranches (start, end: CARDINAL) ;
 *)
 
 PROCEDURE RemoveProcedures (scope: CARDINAL) ;
+
+
+(*
+   DisplayReachable - displays the data structures surrounding Reachablity.
+*)
+
+PROCEDURE DisplayReachable ;
 
 
 END M2Optimize.
