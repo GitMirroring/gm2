@@ -322,21 +322,6 @@ convert_and_check (location_t loc, tree type, tree expr)
 }
 
 
-/* ToSubrange convert an expression to a subrange type.  */
-
-tree
-m2convert_ToSubrange (location_t location, tree type, tree expr)
-{
-  return build1 (CONVERT_EXPR, m2tree_skip_type_decl (type), expr);
-  //  return fold_convert_loc (location, m2tree_skip_type_decl (type), expr);
-#if 0
-  return m2type_BuildSubrangeType (location, NULL, type,
-				   m2type_GetMinFrom (location, type),
-				   m2type_GetMaxFrom (location, type));
-#endif
-}
-
-
 static tree
 doOrdinal (tree value)
 {

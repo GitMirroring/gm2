@@ -1,3 +1,9 @@
+2021-01-29       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+        * m2/gm2-compiler/M2GenGCC.mod:  (ToSubrange) removed unused export.
+        * m2/gm2-gcc/m2convert.c:  (ToSubrange) removed.
+        * m2/gm2-gcc/m2convert.h:  (ToSubrange) removed.
+
 2021-01-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-compiler/M2BasicBlock.def:  (KillBasicBlock) use

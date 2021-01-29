@@ -62,13 +62,6 @@ PROCEDURE ConvertToPtr (p: Tree) : Tree ;
 
 
 (*
-   ToSubrange - convert an expression to a subrange type.
-*)
-
-PROCEDURE ToSubrange (location: location_t; type, expr: Tree) : Tree ;
-
-
-(*
     BuildConvert - build and return tree VAL(type, value)
                    checkOverflow determines whether we
                    should suppress overflow checking.

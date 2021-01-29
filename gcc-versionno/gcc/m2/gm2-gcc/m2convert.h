@@ -37,7 +37,6 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 
 EXTERN tree m2convert_BuildConvert (location_t location, tree type, tree value,
                                     int checkOverflow);
-EXTERN tree m2convert_ToSubrange (location_t location, tree type, tree expr);
 EXTERN tree m2convert_ConvertToPtr (location_t location_t, tree p);
 EXTERN tree m2convert_ConvertString (tree type, tree expr);
 EXTERN tree m2convert_ConvertConstantAndCheck (location_t location, tree type,
