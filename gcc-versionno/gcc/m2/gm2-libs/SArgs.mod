@@ -63,7 +63,8 @@ VAR
 BEGIN
    IF i < ArgC
    THEN
-      ppc := ADDRESS (VAL (PtrToPtrToChar, ArgV) + (i * CARDINAL (TSIZE(PtrToChar)))) ;
+      (* ppc := ADDRESS (VAL (PtrToPtrToChar, ArgV) + (i * CARDINAL (TSIZE(PtrToChar)))) ; *)
+      ppc := ADDRESS (ArgV + (i*TSIZE(PtrToChar))) ;
       s   := InitStringCharStar (ppc^) ;
 
       RETURN TRUE
