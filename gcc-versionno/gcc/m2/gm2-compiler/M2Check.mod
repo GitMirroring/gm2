@@ -111,12 +111,12 @@ END isKnown ;
 
 (*
    isTrue - returns BOOLEAN:TRUE if result is status:true
-*)
 
 PROCEDURE isTrue (result: status) : BOOLEAN ;
 BEGIN
    RETURN result = true
 END isTrue ;
+*)
 
 
 (*
@@ -130,17 +130,19 @@ END isFalse ;
 
 
 (*
-   checkTypeEquivalence -
+   checkTypeEquivalence - returns TRUE if left and right can be skipped and found to be equal.
 *)
 
-PROCEDURE checkTypeEquivalence (result: status; tinfo: tInfo; left, right: CARDINAL) : status ;
+PROCEDURE checkTypeEquivalence (result: status; left, right: CARDINAL) : status ;
 VAR
    leftT, rightT: CARDINAL ;
 BEGIN
+   (* firstly check to see if we already have resolved this as false.  *)
    IF isFalse (result)
    THEN
       RETURN result
    ELSE
+      (* check to see if we dont care about left or right.  *)
       IF (left = NulSym) OR (right = NulSym)
       THEN
          RETURN true
@@ -162,32 +164,37 @@ END checkTypeEquivalence ;
 
 
 (*
-   checkSubrange -
+   checkSubrange - check to see if subrange types left and right have the same limits.
 *)
 
-PROCEDURE checkSubrange (result: status; tinfo: tInfo;
-                         left, right: CARDINAL) : status ;
+PROCEDURE checkSubrange (result: status; tinfo: tInfo; left, right: CARDINAL) : status ;
 VAR
    lLow,  rLow,
    lHigh, rHigh: CARDINAL ;
 BEGIN
-   Assert (IsSubrange (left)) ;
-   Assert (IsSubrange (right)) ;
-   lLow := GetTypeMin (left) ;
-   lHigh := GetTypeMax (left) ;
-   rLow := GetTypeMin (right) ;
-   rHigh := GetTypeMax (right) ;
-   PushIntegerTree (Mod2Gcc (lLow)) ;
-   PushIntegerTree (Mod2Gcc (rLow)) ;
-   IF NOT Equ (tinfo^.token)
+   (* firstly check to see if we already have resolved this as false.  *)
+   IF isFalse (result)
    THEN
-      RETURN false
-   END ;
-   PushIntegerTree (Mod2Gcc (lHigh)) ;
-   PushIntegerTree (Mod2Gcc (rHigh)) ;
-   IF NOT Equ (tinfo^.token)
-   THEN
-      RETURN false
+      RETURN result
+   ELSE
+      Assert (IsSubrange (left)) ;
+      Assert (IsSubrange (right)) ;
+      lLow := GetTypeMin (left) ;
+      lHigh := GetTypeMax (left) ;
+      rLow := GetTypeMin (right) ;
+      rHigh := GetTypeMax (right) ;
+      PushIntegerTree (Mod2Gcc (lLow)) ;
+      PushIntegerTree (Mod2Gcc (rLow)) ;
+      IF NOT Equ (tinfo^.token)
+      THEN
+         RETURN false
+      END ;
+      PushIntegerTree (Mod2Gcc (lHigh)) ;
+      PushIntegerTree (Mod2Gcc (rHigh)) ;
+      IF NOT Equ (tinfo^.token)
+      THEN
+         RETURN false
+      END
    END ;
    RETURN true
 END checkSubrange ;
@@ -228,11 +235,10 @@ END checkArrayTypeEquivalence ;
 
 
 (*
-   checkGenericTypeEquivalence -
+   checkGenericTypeEquivalence - check left and right for generic equivalence.
 *)
 
-PROCEDURE checkGenericTypeEquivalence (result: status; tinfo: tInfo;
-                                       left, right: CARDINAL) : status ;
+PROCEDURE checkGenericTypeEquivalence (result: status; left, right: CARDINAL) : status ;
 BEGIN
    IF isFalse (result)
    THEN
@@ -601,11 +607,10 @@ END isSameSize ;
 
 
 (*
-   checkSystemEquivalence -
+   checkSystemEquivalence - check whether left and right are system types and whether they have the same size.
 *)
 
-PROCEDURE checkSystemEquivalence (result: status; tinfo: tInfo;
-                                  left, right: CARDINAL) : status ;
+PROCEDURE checkSystemEquivalence (result: status; left, right: CARDINAL) : status ;
 BEGIN
    IF isFalse (result) OR (result = visited)
    THEN
@@ -638,7 +643,7 @@ BEGIN
       result := checkVarEquivalence (unknown, tinfo, left, right) ;
       IF NOT isKnown (result)
       THEN
-         result := checkSystemEquivalence (unknown, tinfo, left, right) ;
+         result := checkSystemEquivalence (unknown, left, right) ;
          IF NOT isKnown (result)
          THEN
             result := checkSubrangeTypeEquivalence (unknown, tinfo, left, right) ;
@@ -647,13 +652,13 @@ BEGIN
                result := checkBaseTypeEquivalence (unknown, tinfo, left, right) ;
                IF NOT isKnown (result)
                THEN
-                  result := checkTypeEquivalence (unknown, tinfo, left, right) ;
+                  result := checkTypeEquivalence (unknown, left, right) ;
                   IF NOT isKnown (result)
                   THEN
                      result := checkArrayTypeEquivalence (result, tinfo, left, right) ;
                      IF NOT isKnown (result)
                      THEN
-                        result := checkGenericTypeEquivalence (result, tinfo, left, right) ;
+                        result := checkGenericTypeEquivalence (result, left, right) ;
                         IF NOT isKnown (result)
                         THEN
                            result := checkTypeKindEquivalence (result, tinfo, left, right)
@@ -848,7 +853,7 @@ END checkProcedure ;
    checkEnumerationEquivalence -
 *)
 
-PROCEDURE checkEnumerationEquivalence (result: status; tinfo: tInfo;
+PROCEDURE checkEnumerationEquivalence (result: status;
                                        left, right: CARDINAL) : status ;
 BEGIN
    IF isFalse (result)
@@ -864,11 +869,10 @@ END checkEnumerationEquivalence ;
 
 
 (*
-   checkPointerType -
+   checkPointerType - check whether left and right are equal or are of type ADDRESS.
 *)
 
-PROCEDURE checkPointerType (result: status; tinfo: tInfo;
-                            left, right: CARDINAL) : status ;
+PROCEDURE checkPointerType (result: status; left, right: CARDINAL) : status ;
 BEGIN
    IF isFalse (result)
    THEN
@@ -905,10 +909,10 @@ BEGIN
          RETURN checkArrayTypeEquivalence (result, tinfo, left, right)
       ELSIF IsRecord (left) AND IsRecord (right)
       THEN
-         RETURN checkRecordEquivalence (result, tinfo, left, right)
+         RETURN checkRecordEquivalence (result, left, right)
       ELSIF IsEnumeration (left) AND IsEnumeration (right)
       THEN
-         RETURN checkEnumerationEquivalence (result, tinfo, left, right)
+         RETURN checkEnumerationEquivalence (result, left, right)
       ELSIF IsProcedure (left) AND IsProcType (right)
       THEN
          RETURN checkProcedure (result, tinfo, right, left)
@@ -920,7 +924,7 @@ BEGIN
          RETURN checkProcType (result, tinfo, left, right)
       ELSIF IsReallyPointer (left) AND IsReallyPointer (right)
       THEN
-         RETURN checkPointerType (result, tinfo, left, right)
+         RETURN checkPointerType (result, left, right)
       ELSE
          RETURN result
       END
@@ -939,11 +943,10 @@ END isSkipEquivalence ;
 
 
 (*
-   checkValueEquivalence -
+   checkValueEquivalence - check to see if left and right values are the same.
 *)
 
-PROCEDURE checkValueEquivalence (result: status; tinfo: tInfo;
-                                 left, right: CARDINAL) : status ;
+PROCEDURE checkValueEquivalence (result: status; left, right: CARDINAL) : status ;
 BEGIN
    IF isKnown (result)
    THEN
@@ -986,9 +989,9 @@ PROCEDURE checkTypeRangeEquivalence (result: status; tinfo: tInfo;
 VAR
    result2, result3: status ;
 BEGIN
-   result := checkSkipEquivalence (result, tinfo, left, right) ;
-   result2 := checkValueEquivalence (result, tinfo, GetTypeMin (left), GetTypeMin (right)) ;
-   result3 := checkValueEquivalence (result, tinfo, GetTypeMax (left), GetTypeMax (right)) ;
+   result := checkSkipEquivalence (result, left, right) ;
+   result2 := checkValueEquivalence (result, GetTypeMin (left), GetTypeMin (right)) ;
+   result3 := checkValueEquivalence (result, GetTypeMax (left), GetTypeMax (right)) ;
    RETURN return (and (result2, result3), tinfo, left, right)
 END checkTypeRangeEquivalence ;
 
@@ -1081,31 +1084,10 @@ END return ;
 
 
 (*
-   visit - check that we have not already visited left/right.  If we have seen this
-           pair then it will return visited.
-*)
-
-PROCEDURE visit (result: status; tinfo: tInfo; left, right: CARDINAL) : status ;
-BEGIN
-   IF isKnown (result)
-   THEN
-      RETURN result
-   ELSIF in (tinfo^.visited, left, right)
-   THEN
-      RETURN visited
-   ELSE
-      include (tinfo^.visited, left, right, result) ;
-      RETURN result
-   END
-END visit ;
-
-
-(*
    checkSkipEquivalence - return true if left right are equivalent.
 *)
 
-PROCEDURE checkSkipEquivalence (result: status; tinfo: tInfo;
-                                left, right: CARDINAL) : status ;
+PROCEDURE checkSkipEquivalence (result: status; left, right: CARDINAL) : status ;
 BEGIN
    IF isKnown (result)
    THEN
@@ -1126,7 +1108,7 @@ END checkSkipEquivalence ;
 PROCEDURE checkSetEquivalent (result: status; tinfo: tInfo;
                               left, right: CARDINAL) : status ;
 BEGIN
-   result := checkSkipEquivalence (result, tinfo, left, right) ;
+   result := checkSkipEquivalence (result, left, right) ;
    result := checkTypeKindEquivalence (result, tinfo, GetDType (left), GetDType (right)) ;
    result := checkTypeRangeEquivalence (result, tinfo, GetDType (left), GetDType (right)) ;
    RETURN return (result, tinfo, left, right)
@@ -1137,8 +1119,7 @@ END checkSetEquivalent ;
    checkRecordEquivalence - compares record types, left and right.
 *)
 
-PROCEDURE checkRecordEquivalence (result: status; tinfo: tInfo;
-                                  left, right: CARDINAL) : status ;
+PROCEDURE checkRecordEquivalence (result: status; left, right: CARDINAL) : status ;
 BEGIN
    IF isFalse (result)
    THEN
@@ -1177,21 +1158,6 @@ BEGIN
    result := checkPair (result, tinfo, left, right) ;
    RETURN return (result, tinfo, left, right)
 END determineCompatible ;
-
-
-(*
-   getCompatible -
-*)
-
-PROCEDURE getCompatible (result: status; tinfo: tInfo; left, right: CARDINAL) : status ;
-BEGIN
-   IF in (tinfo^.resolved, left, right)
-   THEN
-      RETURN getStatus (tinfo^.resolved, left, right)
-   ELSE
-      RETURN tinfo^.checkFunc (result, tinfo, left, right)
-   END
-END getCompatible ;
 
 
 (*

@@ -1,3 +1,25 @@
+2021-02-10       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/mc-boot/Gmcp5.c:  (SubDesignator) check to see if expression
+	is NIL.
+	* m2/bnf/mc-5.bnf:  (SubDesignator) check to see if expression
+	is NIL.
+	* m2/gm2-gcc/rtegraph.c:  (DEBUGGING) includes complete functions
+	rather than just the body of a function.
+	* m2/gm2-compiler/M2Check.mod:  (isTrue) commented out.
+	(checkTypeEquivalence) completed comment.  (checkTypeEquivalence)
+	removed unused parameter tInfo and added comments.
+	(checkSubrange) completed comment and check for result known
+	at beginning.  (checkGenericTypeEquivalence) completed comment.
+	(checkSystemEquivalence) completed comment and removed unused
+	tInfo parameter.  (checkEnumerationEquivalence) removed unused
+	tInfo parameter.  (checkPointerType) completed comment and removed
+	unused tInfo parameter.  (checkValueEquivalence) completed comment and
+	removed unused tInfo parameter.  (visit) removed.
+	(checkSkipEquivalence) removed unused parameter tInfo.
+	(checkRecordEquivalence) removed unused parameter tInfo.
+	(getCompatible) removed.
+
 2021-01-29       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
         * m2/gm2-compiler/M2GenGCC.mod:  (ToSubrange) removed unused export.

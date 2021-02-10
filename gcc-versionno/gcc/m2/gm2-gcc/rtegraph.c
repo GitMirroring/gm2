@@ -32,6 +32,7 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #include "opts.h"
 #include <mpfr.h>
 
+#undef DEBUGGING
 
 struct GTY (()) rtenode
 {
@@ -59,8 +60,6 @@ struct GTY (()) rtenode
   const char *create_message (const char *with_name, const char *without_name);
 };
 
-#define DEBUGGING
-#undef DEBUGGING
 
 typedef vec<rtenode *, va_gc> rtevec;
 
@@ -122,7 +121,9 @@ void rtegraph_include_function_call (rtenode *func)
 void rtegraph_discover (void)
 {
   determine_reachable ();
+#if defined (DEBUGGING)
   rtegraph_dump ();
+#endif
   issue_messages ();
 }
 
@@ -207,12 +208,12 @@ void issue_messages (void)
 }
 
 
+#if defined (DEBUGGING)
 /* rtegraph_dump_vec display the contents of a vector array.  */
 
 void
 rtegraph_dump_vec (const char *title, vec<rtenode *, va_gc> *list)
 {
-#if defined (DEBUGGING)
   unsigned int len = vec_safe_length (list);
   printf ("%s (length = %d)\n", title, len);
   for (unsigned int i = 0; i < len; i++)
@@ -221,20 +222,18 @@ rtegraph_dump_vec (const char *title, vec<rtenode *, va_gc> *list)
       (*list)[i]->dump ();
     }
   printf ("end\n");
-#endif
 }
 
 /* rtegraph_dump display the contents of each vector array.  */
 
 void rtegraph_dump (void)
 {
-#if defined (DEBUGGING)
   rtegraph_dump_vec ("allnodes", allnodes);
   rtegraph_dump_vec ("candidates", candidates);
   rtegraph_dump_vec ("externs", externs);
   rtegraph_dump_vec ("constructors", constructors);
-#endif
 }
+#endif
 
 /* rtegraph_init_rtenode create and return a new rtenode.  */
 
@@ -275,7 +274,9 @@ rtegraph_lookup (gimple *g, tree fndecl, bool is_call)
       return (*allnodes)[i];
   rtenode *n = rtegraph_init_rtenode (g, fndecl, is_call);
   vec_safe_push (allnodes, n);
+#if defined (DEBUGGING)  
   rtegraph_dump ();
+#endif
   return n;
 }
 
@@ -420,16 +421,15 @@ void rtenode::note_message (void)
 }
 
 /* dump_vec display contents of vector array list.  */
-
+#if defined (DEBUGGING)
 void
 rtenode::dump_vec (const char *title, vec<rtenode *, va_gc> *list)
 {
-#if defined (DEBUGGING)
   printf ("  %s (length = %d)\n", title, vec_safe_length (list));
   for (unsigned int i = 0; i < vec_safe_length (list); i++)
     printf ("   [%d]: rtenode %p\n", i, (*list)[i]);
-#endif
 }
+#endif
 
 /* dump display all vector arrays associated with rtenode.  */
 

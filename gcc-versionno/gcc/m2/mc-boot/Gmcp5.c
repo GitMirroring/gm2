@@ -5462,6 +5462,12 @@ static void SubDesignator (SetOfStop0 stopset0, SetOfStop1 stopset1, SetOfStop2 
   decl_node type;
 
   n = peep ();
+  if (n == NULL)
+    {
+      ErrorArray ((char *) "expecting expression", 23);
+      mcError_flushErrors ();
+      return;
+    }
   type = decl_skipType (decl_getType (n));
   if (mcLexBuf_currenttoken == mcReserved_periodtok)
     {
