@@ -1,3 +1,9 @@
+2021-02-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* libgm2/libm2iso/RTco.c:  (threadSem) new declaration
+        and implmentation of thread semaphores used internally by
+        the m2 runtime system.
+
 2021-01-13      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* libgm2/Makefile.am:  updated dates.

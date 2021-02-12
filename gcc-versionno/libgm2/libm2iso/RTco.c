@@ -39,6 +39,7 @@ int RTco_init (void);
 #define SEM_POOL 10000
 #define THREAD_POOL 10000
 
+#define _GTHREAD_USE_COND_INIT_FUNC
 #include "gthr.h"
 
 /* Ensure that ANSI conform stdio is used.  This needs to be set
@@ -74,31 +75,57 @@ typedef struct threadCB_s
   unsigned int interruptLevel;
 } threadCB;
 
+
+typedef struct threadSem_s
+{
+  __gthread_mutex_t mutex;
+  __gthread_cond_t counter;
+  int waiting;
+  int sem_value;
+} threadSem;
+
 static unsigned int nThreads = 0;
 static threadCB *threadArray = NULL;
 static unsigned int nSemaphores = 0;
-static __gthread_mutex_t **semArray = NULL;
+static threadSem **semArray = NULL;
 
 /* used to lock the above module data structures.  */
-static __gthread_mutex_t lock;
+static threadSem lock;
 static int initialized = FALSE;
 
 static void
-initSem (__gthread_mutex_t *lock)
+initSem (threadSem *sem, int value)
 {
-  __GTHREAD_MUTEX_INIT_FUNCTION (lock);
+  __GTHREAD_COND_INIT_FUNCTION (&sem->counter);
+  __GTHREAD_MUTEX_INIT_FUNCTION (&sem->mutex);
+  sem->waiting = FALSE;
+  sem->sem_value = value;
 }
 
 static void
-waitSem (__gthread_mutex_t *lock)
+waitSem (threadSem *sem)
 {
-  __gthread_mutex_lock (lock);
+  __gthread_mutex_lock (&sem->mutex);
+  if (sem->sem_value == 0)
+    {
+      sem->waiting = TRUE;
+      __gthread_cond_wait (&sem->counter, &sem->mutex);
+      sem->waiting = FALSE;
+    }
+  else
+    sem->sem_value--;
+  __gthread_mutex_unlock (&sem->mutex);
 }
 
 static void
-signalSem (__gthread_mutex_t *lock)
+signalSem (threadSem *sem)
 {
-  __gthread_mutex_unlock (lock);
+  __gthread_mutex_unlock (&sem->mutex);
+  if (sem->waiting)
+    __gthread_cond_signal (&sem->counter);
+  else
+    sem->sem_value++;
+  __gthread_mutex_unlock (&sem->mutex);  
 }
 
 void stop (void) {}
@@ -108,8 +135,6 @@ RTco_wait (int sid)
 {
   RTco_init ();
   tprintf ("wait %d\n", sid);
-  if (sid == 3)
-    stop ();
   waitSem (semArray[sid]);
 }
 
@@ -126,28 +151,28 @@ newSem (void)
 {
 #if defined(POOL)
   semArray[nSemaphores]
-      = (__gthread_mutex_t *)malloc (sizeof (__gthread_mutex_t));
+      = (threadSem *)malloc (sizeof (threadSem));
   nSemaphores += 1;
   if (nSemaphores == SEM_POOL)
     M2RTS_Halt (__FILE__, __LINE__, __FUNCTION__,
                 "too many semaphores created");
 #else
-  __gthread_mutex_t *sem
-      = (__gthread_mutex_t *)malloc (sizeof (__gthread_mutex_t));
+  threadSem *sem
+      = (threadSem *)malloc (sizeof (threadSem));
 
   /* we need to be careful when using realloc as the lock (semaphore)
      operators use the semaphore address.  So we keep an array of pointer
      to semaphores.  */
   if (nSemaphores == 0)
     {
-      semArray = (__gthread_mutex_t **)malloc (sizeof (sem));
+      semArray = (threadSem **)malloc (sizeof (sem));
       nSemaphores = 1;
     }
   else
     {
       nSemaphores += 1;
-      semArray = (__gthread_mutex_t **)realloc (semArray,
-                                                sizeof (sem) * nSemaphores);
+      semArray = (threadSem **)realloc (semArray,
+					sizeof (sem) * nSemaphores);
     }
   semArray[nSemaphores - 1] = sem;
 #endif
@@ -159,12 +184,7 @@ initSemaphore (int value)
 {
   int sid = newSem ();
 
-  initSem (semArray[sid]); /* convert lock into a binary semaphore.  */
-  if (value == 0)
-    waitSem (semArray[sid]);
-  else if (value != 1)
-    M2RTS_Halt (__FILE__, __LINE__, __FUNCTION__,
-                "semaphore must be initialized to 0 or 1");
+  initSem (semArray[sid], value);
   tprintf ("%d = initSemaphore (%d)\n", sid, value);
   return sid;
 }
@@ -401,13 +421,11 @@ RTco_init (void)
       int tid;
 
       tprintf ("RTco initialized\n");
-      initSem (&lock);
+      initSem (&lock, 0);
       /* create initial thread container.  */
-      waitSem (&lock);
 #if defined(POOL)
       threadArray = (threadCB *)malloc (sizeof (threadCB) * THREAD_POOL);
-      semArray = (__gthread_mutex_t **)malloc (sizeof (__gthread_mutex_t *)
-                                               * SEM_POOL);
+      semArray = (threadSem **)malloc (sizeof (threadSem *) * SEM_POOL);
 #endif
       tid = newThread (); /* for the current initial thread.  */
       threadArray[tid].tid = tid;
