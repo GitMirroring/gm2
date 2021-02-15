@@ -106,7 +106,7 @@ BEGIN
    NEW(c) ;
    IF c=NIL
    THEN
-      InternalError('out of memory error', __FILE__, __LINE__)
+      InternalError ('out of memory error')
    ELSE
       WITH c^ DO
          elseClause := FALSE ;
@@ -134,7 +134,7 @@ PROCEDURE PopCase ;
 BEGIN
    IF caseStack=NIL
    THEN
-      InternalError('case stack is empty', __FILE__, __LINE__)
+      InternalError ('case stack is empty')
    END ;
    caseStack := caseStack^.next
 END PopCase ;
@@ -164,7 +164,7 @@ BEGIN
    NEW(l) ;
    IF l=NIL
    THEN
-      InternalError('out of memory error', __FILE__, __LINE__)
+      InternalError ('out of memory error')
    END ;
    WITH l^ DO
       maxRangeId   := 0 ;
@@ -201,7 +201,7 @@ BEGIN
    NEW(r) ;
    IF r=NIL
    THEN
-      InternalError('out of memory error', __FILE__, __LINE__)
+      InternalError ('out of memory error')
    ELSE
       WITH r^ DO
          low := r1 ;

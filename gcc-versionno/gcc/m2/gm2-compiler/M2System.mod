@@ -145,7 +145,7 @@ BEGIN
    PopSize(type) ;
    IF IsItemInList(SystemTypes, type)
    THEN
-      InternalError('not expecting system type to already be declared', __FILE__, __LINE__)
+      InternalError ('not expecting system type to already be declared')
    END ;
    PutItemIntoList(SystemTypes, type) ;
 
@@ -418,7 +418,7 @@ BEGIN
       min := GetSymKey(MinValues, GetSymName(type)) ;
       max := GetSymKey(MaxValues, GetSymName(type))
    ELSE
-      InternalError('system does not know about this type', __FILE__, __LINE__)
+      InternalError ('system does not know about this type')
    END
 END GetSystemTypeMinMax ;
 
@@ -531,7 +531,7 @@ BEGIN
    64:  RETURN( GetSafeSystem(MakeKey('INTEGER64')) )
 
    ELSE
-      InternalError('system does not know about this type', __FILE__, __LINE__)
+      InternalError ('system does not know about this type')
    END
 END IntegerN ;
 
@@ -551,7 +551,7 @@ BEGIN
    64:  RETURN( GetSafeSystem(MakeKey('CARDINAL64')) )
 
    ELSE
-      InternalError('system does not know about this type', __FILE__, __LINE__)
+      InternalError ('system does not know about this type')
    END
 END CardinalN ;
 
@@ -570,7 +570,7 @@ BEGIN
    64:  RETURN( GetSafeSystem(MakeKey('WORD64')) )
 
    ELSE
-      InternalError('system does not know about this type', __FILE__, __LINE__)
+      InternalError ('system does not know about this type')
    END
 END WordN ;
 
@@ -589,7 +589,7 @@ BEGIN
    32:  RETURN( GetSafeSystem(MakeKey('BITSET32')) )
 
    ELSE
-      InternalError('system does not know about this type', __FILE__, __LINE__)
+      InternalError ('system does not know about this type')
    END
 END SetN ;
 
@@ -609,7 +609,7 @@ BEGIN
    128:  RETURN( GetSafeSystem(MakeKey('REAL128')) )
 
    ELSE
-      InternalError('system does not know about this type', __FILE__, __LINE__)
+      InternalError ('system does not know about this type')
    END
 END RealN ;
 
@@ -629,7 +629,7 @@ BEGIN
    128:  RETURN( GetSafeSystem(MakeKey('COMPLEX128')) )
 
    ELSE
-      InternalError('system does not know about this type', __FILE__, __LINE__)
+      InternalError ('system does not know about this type')
    END
 END ComplexN ;
 

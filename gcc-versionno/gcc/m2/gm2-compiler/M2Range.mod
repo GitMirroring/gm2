@@ -56,7 +56,7 @@ FROM M2Debug IMPORT Assert ;
 FROM Indexing IMPORT Index, InitIndex, InBounds, PutIndice, GetIndice ;
 FROM Storage IMPORT ALLOCATE ;
 FROM M2ALU IMPORT PushIntegerTree, PushInt, ConvertToInt, Equ, Gre, Less, GreEqu ;
-FROM M2Error IMPORT Error, InternalError, ErrorFormat0, ErrorFormat1, ErrorFormat2, ErrorString, FlushErrors ;
+FROM M2Error IMPORT Error, InternalError , ErrorFormat0, ErrorFormat1, ErrorFormat2)
 FROM M2Options IMPORT VariantValueChecking ;
 
 FROM M2MetaError IMPORT MetaError1, MetaError2, MetaError3,
@@ -234,16 +234,16 @@ BEGIN
 
    assignment           : RETURN( ExceptionAssign ) |
    returnassignment     : RETURN( ExceptionReturn ) |
-   subrangeassignment   : InternalError('not expecting this case value', __FILE__, __LINE__) |
+   subrangeassignment   : InternalError ('not expecting this case value')
    inc                  : RETURN( ExceptionInc ) |
    dec                  : RETURN( ExceptionDec ) |
    incl                 : RETURN( ExceptionIncl ) |
    excl                 : RETURN( ExceptionExcl ) |
    shift                : RETURN( ExceptionShift ) |
    rotate               : RETURN( ExceptionRotate ) |
-   typeassign           : InternalError('not expecting this case value', __FILE__, __LINE__) |
-   typeparam            : InternalError('not expecting this case value', __FILE__, __LINE__) |
-   typeexpr             : InternalError('not expecting this case value', __FILE__, __LINE__) |
+   typeassign           : InternalError ('not expecting this case value')
+   typeparam            : InternalError ('not expecting this case value')
+   typeexpr             : InternalError ('not expecting this case value')
    paramassign          : RETURN( ExceptionParameterBounds ) |
    staticarraysubscript : RETURN( ExceptionStaticArray ) |
    dynamicarraysubscript: RETURN( ExceptionDynamicArray ) |
@@ -253,7 +253,7 @@ BEGIN
    pointernil           : RETURN( ExceptionPointerNil ) |
    noreturn             : RETURN( ExceptionNoReturn ) |
    noelse               : RETURN( ExceptionCase ) |
-   casebounds           : InternalError('not expecting this case value', __FILE__, __LINE__) |
+   casebounds           : InternalError ('not expecting this case value')
    wholenonposdiv       : RETURN( ExceptionNonPosDiv ) |
    wholenonposmod       : RETURN( ExceptionNonPosMod ) |
    wholezerodiv         : RETURN( ExceptionZeroDiv ) |
@@ -261,7 +261,7 @@ BEGIN
    none                 : RETURN( ExceptionNo )
 
    ELSE
-      InternalError('enumeration value unknown', __FILE__, __LINE__)
+      InternalError ('enumeration value unknown')
    END
 END lookupExceptionHandler ;
 
@@ -280,7 +280,7 @@ BEGIN
    NEW(p) ;
    IF p=NIL
    THEN
-      InternalError('out of memory error', __FILE__, __LINE__)
+      InternalError ('out of memory error')
    ELSE
       WITH p^ DO
          type           := none ;
@@ -1086,7 +1086,7 @@ BEGIN
 
       assignment           : RETURN( ExceptionAssign#NulSym ) |
       returnassignment     : RETURN( ExceptionReturn#NulSym ) |
-      subrangeassignment   : InternalError('not expecting this case value', __FILE__, __LINE__) |
+      subrangeassignment   : InternalError ('not expecting this case value')
       inc                  : RETURN( ExceptionInc#NulSym ) |
       dec                  : RETURN( ExceptionDec#NulSym ) |
       incl                 : RETURN( ExceptionIncl#NulSym ) |
@@ -1113,7 +1113,7 @@ BEGIN
       none                 : RETURN( FALSE )
 
       ELSE
-         InternalError('enumeration value unknown', __FILE__, __LINE__)
+         InternalError ('enumeration value unknown')
       END
    END
 END HandlerExists ;
@@ -1764,7 +1764,7 @@ BEGIN
          typeexpr:    FoldTypeExpr(q, tokenNo, des, expr, r)
 
          ELSE
-            InternalError('not expecting to reach this point', __FILE__, __LINE__)
+            InternalError ('not expecting to reach this point')
          END
       END
    END
@@ -1797,10 +1797,10 @@ BEGIN
          typeexpr:    CodeTypeExpr(tokenNo, des, expr, r)
 
          ELSE
-            InternalError('not expecting to reach this point', __FILE__, __LINE__)
+            InternalError ('not expecting to reach this point')
          END
       ELSE
-         InternalError('expecting des and expr to be resolved', __FILE__, __LINE__)
+         InternalError ('expecting des and expr to be resolved')
       END
    END
 END CodeTypeCheck ;
@@ -2170,7 +2170,7 @@ BEGIN
       none                 :  SubQuad(q)
 
       ELSE
-         InternalError('unexpected case', __FILE__, __LINE__)
+         InternalError ('unexpected case')
       END
    END
 END FoldRangeCheck ;
@@ -2278,7 +2278,7 @@ BEGIN
 
       assignment           : s := InitString('if the assignment is ever executed then the designator {%1Wa} will exceed the type range {%1ts:of {%1ts}}') |
       returnassignment     : s := InitString('if the value {%2Wa} is returned from procedure function {%1Wa} then it will exceed the type range {%1ts:of {%1ts}}') |
-      subrangeassignment   : InternalError('not expecting this case value', __FILE__, __LINE__) |
+      subrangeassignment   : InternalError ('not expecting this case value')
       inc                  : s := InitString('if the INC is ever executed the expression {%2Wa} will cause an overflow error for the designator {%1a} as it exceeds the type range {%1ts:of {%1ts}}') |
       dec                  : s := InitString('if the DEC is ever executed the expression {%2Wa} will cause an underflow error for the designator {%1a} as it exceeds the type range {%1ts:of {%1ts}}') |
       incl                 : s := InitString('the expression {%2Wa} given in the INCL exceeds the type range {%1ts} of the designator {%1a}') |
@@ -2302,10 +2302,10 @@ BEGIN
       wholenonposmod       : s := InitString('this modulus expression {%2Wa} will cause an exception as this divisor is less than or equal to zero') |
       wholezerodiv         : s := InitString('this division expression {%2Wa} will cause an exception as the divisor is zero') |
       wholezerorem         : s := InitString('this remainder expression {%2Wa} will cause an exception as the divisor is zero') |
-      none                 : InternalError('unexpected value', __FILE__, __LINE__)
+      none                 : InternalError ('unexpected value')
 
       ELSE
-         InternalError('enumeration value unknown', __FILE__, __LINE__)
+         InternalError ('enumeration value unknown')
       END ;
       s := ConCat (s, Mark (InitString (' in ('))) ;
       s := ConCat (s, function) ;
@@ -2507,7 +2507,7 @@ BEGIN
             RangeCheckOrdinal (p, r, function, message)
          END
       ELSE
-         InternalError('should have resolved these types', __FILE__, __LINE__)
+         InternalError ('should have resolved these types')
       END
    END
 END DoCodeAssignmentExprType ;
@@ -2542,7 +2542,7 @@ BEGIN
             AddStatement(location, BuildIfCallHandler(condition, r, function, message, TRUE))
          END
       ELSE
-         InternalError('should have resolved this type', __FILE__, __LINE__)
+         InternalError ('should have resolved this type')
       END
    END
 END DoCodeAssignmentWithoutExprType ;
@@ -2663,7 +2663,7 @@ BEGIN
                AddStatement (location, BuildIfThenDoEnd (condition, CodeErrorCheck (r, function, message)))
             END
          ELSE
-            InternalError('should have resolved these types', __FILE__, __LINE__)
+            InternalError ('should have resolved these types')
          END
       END
    END
@@ -2705,7 +2705,7 @@ BEGIN
                AddStatement (location, BuildIfThenDoEnd (condition, CodeErrorCheck (r, function, message)))
             END
          ELSE
-            InternalError('should have resolved these types', __FILE__, __LINE__)
+            InternalError ('should have resolved these types')
          END
       END
    END
@@ -2748,7 +2748,7 @@ BEGIN
 *)
             END
          ELSE
-            InternalError('should have resolved these types', __FILE__, __LINE__)
+            InternalError ('should have resolved these types')
          END
       END
    END
@@ -2794,7 +2794,7 @@ BEGIN
                IfOutsideLimitsDo(tokenNo, shiftMin, e, shiftMax, r, function, message)
             END
          ELSE
-            InternalError('should have resolved these types', __FILE__, __LINE__)
+            InternalError ('should have resolved these types')
          END
       END
    END
@@ -2824,10 +2824,10 @@ BEGIN
                                BuildConvert (location, GetTreeType (desMin), DeReferenceLValue (tokenno, expr), FALSE),
                                desMax, r, function, message)
          ELSE
-            InternalError ('should have resolved the bounds of the static array', __FILE__, __LINE__)
+            InternalError  ('should have resolved the bounds of the static array')
          END
       ELSE
-         InternalError ('should have resolved these types', __FILE__, __LINE__)
+         InternalError  ('should have resolved these types')
       END
    END
 END CodeStaticArraySubscript ;
@@ -2858,7 +2858,7 @@ BEGIN
          e := BuildConvert(location, GetIntegerType(), DeReferenceLValue(tokenno, expr), FALSE) ;
          IfOutsideLimitsDo(tokenNo, GetIntegerZero(location), e, high, r, function, message)
       ELSE
-         InternalError('should have resolved these types', __FILE__, __LINE__)
+         InternalError ('should have resolved these types')
       END
    END
 END CodeDynamicArraySubscript ;
@@ -3150,7 +3150,7 @@ BEGIN
          condition := BuildLessThanOrEqual(location, e, Mod2Gcc(zero)) ;
          AddStatement(location, BuildIfThenDoEnd(condition, CodeErrorCheck(r, function, message)))
       ELSE
-         InternalError('should have resolved expr', __FILE__, __LINE__)
+         InternalError ('should have resolved expr')
       END
    END
 END CodeWholeNonPos ;
@@ -3181,7 +3181,7 @@ BEGIN
                                    e, BuildConvert(location, GetTreeType(e), Mod2Gcc(zero), FALSE)) ;
          AddStatement(location, BuildIfThenDoEnd(condition, CodeErrorCheck(r, function, message)))
       ELSE
-         InternalError('should have resolved expr', __FILE__, __LINE__)
+         InternalError ('should have resolved expr')
       END
    END
 END CodeWholeZero ;
@@ -3217,7 +3217,7 @@ BEGIN
 
       assignment           :  s := MetaString3 (s, des, expr, dimension) |
       returnassignment     :  s := MetaString3 (s, des, expr, dimension) |
-      subrangeassignment   :  InternalError('unexpected case', __FILE__, __LINE__) |
+      subrangeassignment   :  InternalError ('unexpected case')
       inc                  :  s := MetaString3 (s, des, expr, dimension) |
       dec                  :  s := MetaString3 (s, des, expr, dimension) |
       incl                 :  s := MetaString3 (s, des, expr, dimension) |
@@ -3244,7 +3244,7 @@ BEGIN
       none                 :  |
 
       ELSE
-         InternalError('unexpected case', __FILE__, __LINE__)
+         InternalError ('unexpected case')
       END
    END ;
    RETURN s
@@ -3272,7 +3272,7 @@ BEGIN
 
       assignment           :  s := InitString ('assignment will cause a range error, as the runtime instance value of {%1tad} does not overlap with the type {%2tad}') |
       returnassignment     :  s := InitString ('attempting to return {%2Wa} from a procedure function {%1a} which will exceed exceed the range of type {%1tad}') |
-      subrangeassignment   :  InternalError('unexpected case', __FILE__, __LINE__) |
+      subrangeassignment   :  InternalError ('unexpected case')
       inc                  :  s := InitString ('if the INC is ever executed the expression {%2Wa} will cause an overflow error for the designator {%1a} as it exceeds the type range {%1ts:of {%1ts}}') |
       dec                  :  s := InitString ('if the DEC is ever executed the expression {%2Wa} will cause an underflow error for the designator {%1a} as it exceeds the type range {%1ts:of {%1ts}}') |
       incl                 :  s := InitString ('the expression {%2Wa} given in the INCL exceeds the type range {%1ts} of the designator {%1a}') |
@@ -3299,7 +3299,7 @@ BEGIN
       none                 :  s := NIL
 
       ELSE
-         InternalError('unexpected case', __FILE__, __LINE__)
+         InternalError ('unexpected case')
       END
    END ;
    RETURN s
@@ -3323,7 +3323,7 @@ BEGIN
 
       assignment           :  CodeAssignment (tokenNo, r, function, message) |
       returnassignment     :  CodeReturn (tokenNo, r, function, message) |
-      subrangeassignment   :  InternalError ('unexpected case', __FILE__, __LINE__) |
+      subrangeassignment   :  InternalError  ('unexpected case')
       inc                  :  CodeInc (tokenNo, r, function, message) |
       dec                  :  CodeDec (tokenNo, r, function, message) |
       incl,
@@ -3350,7 +3350,7 @@ BEGIN
       none                 :
 
       ELSE
-         InternalError ('unexpected case', __FILE__, __LINE__)
+         InternalError  ('unexpected case')
       END
    END
 END CodeRangeCheck ;
@@ -3466,7 +3466,7 @@ BEGIN
       none                 :  WriteString('none(') |
 
       ELSE
-         InternalError('unknown case', __FILE__, __LINE__)
+         InternalError ('unknown case')
       END ;
       Write(')')
    END

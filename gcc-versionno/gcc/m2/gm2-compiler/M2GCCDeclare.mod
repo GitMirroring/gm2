@@ -412,7 +412,7 @@ BEGIN
       niltypedarrays    :  doInclude(NilTypedArrays, "symbol %d -> NilTypedArrays\n", sym)
 
       ELSE
-         InternalError('unknown list', __FILE__, __LINE__)
+         InternalError ('unknown list')
       END
    ELSE
       CASE lt OF
@@ -426,7 +426,7 @@ BEGIN
       niltypedarrays    :  IncludeElementIntoSet(NilTypedArrays, sym)
 
       ELSE
-         InternalError('unknown list', __FILE__, __LINE__)
+         InternalError ('unknown list')
       END
    END
 END WatchIncludeList ;
@@ -472,7 +472,7 @@ BEGIN
       niltypedarrays    :  doExclude(NilTypedArrays, "symbol %d off NilTypedArrays\n", sym)
 
       ELSE
-         InternalError('unknown list', __FILE__, __LINE__)
+         InternalError ('unknown list')
       END
    ELSE
       CASE lt OF
@@ -486,7 +486,7 @@ BEGIN
       niltypedarrays    :  ExcludeElementFromSet(NilTypedArrays, sym)
 
       ELSE
-         InternalError('unknown list', __FILE__, __LINE__)
+         InternalError ('unknown list')
       END
    END
 END WatchRemoveList ;
@@ -1240,7 +1240,7 @@ BEGIN
       circularniltyped  :  printf0('circularniltyped')
 
       ELSE
-         InternalError('unknown rule', __FILE__, __LINE__)
+         InternalError ('unknown rule')
       END
    END
 END WriteRule ;
@@ -1282,7 +1282,7 @@ PROCEDURE ForeachTryDeclare (start, end: CARDINAL;
 BEGIN
    IF recursionCaught
    THEN
-      InternalError('caught recursive cycle in ForeachTryDeclare', __FILE__, __LINE__)
+      InternalError ('caught recursive cycle in ForeachTryDeclare')
    END ;
    bodyt := t ;
    bodyq := q ;
@@ -1515,7 +1515,7 @@ BEGIN
    IF GetSType(sym)=NulSym
    THEN
       MetaError1('base type {%1Ua} not understood', sym) ;
-      InternalError('base type should have been declared', __FILE__, __LINE__)
+      InternalError ('base type should have been declared')
    ELSE
       IF GetSymName(sym)=NulName
       THEN
@@ -1661,7 +1661,7 @@ PROCEDURE DeclareConstructor (tokenno: CARDINAL; quad: CARDINAL; sym: CARDINAL) 
 BEGIN
    IF sym=NulSym
    THEN
-      InternalError('trying to declare the NulSym', __FILE__, __LINE__)
+      InternalError ('trying to declare the NulSym')
    END ;
    IF IsConstructor(sym) AND (NOT GccKnowsAbout(sym))
    THEN
@@ -1684,7 +1684,7 @@ PROCEDURE TryDeclareConstructor (tokenno: CARDINAL; quad: CARDINAL; sym: CARDINA
 BEGIN
    IF sym=NulSym
    THEN
-      InternalError('trying to declare the NulSym', __FILE__, __LINE__)
+      InternalError ('trying to declare the NulSym')
    END ;
    IF IsConstructor(sym) AND (NOT GccKnowsAbout(sym))
    THEN
@@ -2138,7 +2138,7 @@ BEGIN
       TraverseDependantsInner(sym) ;
       VisitedList := KillSet(VisitedList)
    ELSE
-      InternalError('recursive call to TraverseDependants caught', __FILE__, __LINE__)
+      InternalError ('recursive call to TraverseDependants caught')
    END
 END TraverseDependants ;
 
@@ -2151,7 +2151,7 @@ PROCEDURE WalkTypeInfo (sym: WORD) ;
 BEGIN
    IF IsVarient(sym)
    THEN
-      InternalError('why have we reached here?', __FILE__, __LINE__)
+      InternalError ('why have we reached here?')
    ELSIF IsVar(sym)
    THEN
       WalkTypeInfo(GetSType(sym)) ;
@@ -2566,7 +2566,7 @@ BEGIN
    THEN
       ForeachProcedureDo(sym, DeclareProcedure)
    ELSE
-      InternalError('expecting procedure, module or defimp symbol',
+      InternalError ('expecting procedure)
                     __FILE__, __LINE__)
    END
 END DeclareProcedure ;
@@ -2975,7 +2975,7 @@ BEGIN
          IF NOT GccKnowsAbout(GetSType(sym))
          THEN
             (* only true for internal types of course *)
-            InternalError('subrange type within the set type must be declared before the set type', __FILE__, __LINE__)
+            InternalError ('subrange type within the set type must be declared before the set type')
          END ;
          GetSubrange(GetSType(sym), high, low) ;
          DeclareConstant(GetDeclaredMod(sym), high) ;
@@ -2985,7 +2985,7 @@ BEGIN
          IF NOT GccKnowsAbout(GetSType(sym))
          THEN
             (* only true for internal types of course *)
-            InternalError('enumeration type within the set type must be declared before the set type', __FILE__, __LINE__)
+            InternalError ('enumeration type within the set type must be declared before the set type')
          END
       END
    END
@@ -5603,9 +5603,9 @@ BEGIN
       	    END
       	 ELSIF IsFieldVarient(field)
       	 THEN
-            InternalError('should not see a field varient', __FILE__, __LINE__)
+            InternalError ('should not see a field varient')
          ELSE
-            InternalError('unknown symbol in record', __FILE__, __LINE__)
+            InternalError ('unknown symbol in record')
       	 END
       END ;
       INC(i)
@@ -5712,9 +5712,9 @@ BEGIN
          WalkVarientDependants(Field, p)
       ELSIF IsFieldVarient(Field)
       THEN
-         InternalError('should not see a field varient', __FILE__, __LINE__)
+         InternalError ('should not see a field varient')
       ELSE
-         InternalError('unknown symbol in record', __FILE__, __LINE__)
+         InternalError ('unknown symbol in record')
       END ;
       INC(i)
    END

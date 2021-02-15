@@ -201,7 +201,7 @@ BEGIN
       NEW(v) ;
       IF v=NIL
       THEN
-         InternalError('out of memory error', __FILE__, __LINE__)
+         InternalError ('out of memory error')
       END
    ELSE
       v := RangeFreeList ;
@@ -309,7 +309,7 @@ BEGIN
       NEW(v) ;
       IF v=NIL
       THEN
-         InternalError('out of memory error', __FILE__, __LINE__)
+         InternalError ('out of memory error')
       END
    ELSE
       v := FieldFreeList ;
@@ -329,7 +329,7 @@ BEGIN
       NEW(e) ;
       IF e=NIL
       THEN
-         InternalError('out of memory error', __FILE__, __LINE__)
+         InternalError ('out of memory error')
       END
    ELSE
       e := ElementFreeList ;
@@ -378,7 +378,7 @@ BEGIN
       WHILE l#NIL DO
          IF l=v
          THEN
-            InternalError('value is already on the free list', __FILE__, __LINE__)
+            InternalError ('value is already on the free list')
          END ;
          l := l^.next
       END
@@ -401,7 +401,7 @@ BEGIN
       WHILE l#NIL DO
          IF l=v
          THEN
-            InternalError('value is already on the stack', __FILE__, __LINE__)
+            InternalError ('value is already on the stack')
          END ;
          l := l^.next
       END
@@ -477,7 +477,7 @@ BEGIN
    v := New() ;
    IF v=NIL
    THEN
-      InternalError('out of memory error', __FILE__, __LINE__)
+      InternalError ('out of memory error')
    ELSE
       WITH v^ DO
          location        := UnknownLocation () ;
@@ -686,7 +686,7 @@ BEGIN
       THEN
          RETURN( constructorType )
       ELSE
-         InternalError('expecting set type', __FILE__, __LINE__)
+         InternalError ('expecting set type')
       END
    END
 END GetSetValueType ;
@@ -726,7 +726,7 @@ BEGIN
       THEN
          t := numberValue
       ELSE
-         InternalError('expecting type of constant to be a whole number', __FILE__, __LINE__)
+         InternalError ('expecting type of constant to be a whole number')
       END
    END ;
    Dispose(v) ;
@@ -768,7 +768,7 @@ BEGIN
       THEN
          t := numberValue
       ELSE
-         InternalError('expecting type of constant to be a real number', __FILE__, __LINE__)
+         InternalError ('expecting type of constant to be a real number')
       END
    END ;
    Dispose(v) ;
@@ -810,7 +810,7 @@ BEGIN
       THEN
          t := numberValue
       ELSE
-         InternalError('expecting type of constant to be a complex number', __FILE__, __LINE__)
+         InternalError ('expecting type of constant to be a complex number')
       END
    END ;
    Dispose(v) ;
@@ -882,15 +882,15 @@ BEGIN
          Eval(tokenno, v) ;
          IF NOT v^.solved
          THEN
-            InternalError('the set has not been resolved', __FILE__, __LINE__)
+            InternalError ('the set has not been resolved')
          END ;
          IF NOT v^.areAllConstants
          THEN
-            InternalError('the set must only contain constants', __FILE__, __LINE__)
+            InternalError ('the set must only contain constants')
          END ;
          t := ConstructSetConstant(tokenno, v)
       ELSE
-         InternalError('expecting type of constant to be a set', __FILE__, __LINE__)
+         InternalError ('expecting type of constant to be a set')
       END
    END ;
    Dispose(v) ;
@@ -912,7 +912,7 @@ BEGIN
       Eval(tokenno, v) ;
       IF NOT v^.solved
       THEN
-         InternalError('the constructor has not been resolved', __FILE__, __LINE__)
+         InternalError ('the constructor has not been resolved')
       END ;
       CASE type OF
 
@@ -923,7 +923,7 @@ BEGIN
       set        :  t := ConstructSetConstant(tokenno, v)
 
       ELSE
-         InternalError('expecting type to be a constructor', __FILE__, __LINE__)
+         InternalError ('expecting type to be a constructor')
       END
    END ;
    Dispose(v) ;
@@ -941,7 +941,7 @@ VAR
 BEGIN
    IF TopOfStack=NIL
    THEN
-      InternalError('stack underflow error', __FILE__, __LINE__)
+      InternalError ('stack underflow error')
    ELSE
       v          := TopOfStack ;
       TopOfStack := TopOfStack^.next
@@ -1088,7 +1088,7 @@ BEGIN
    complex    :  v^.numberValue := RememberConstant(FoldAndStrip(t^.numberValue))
 
    ELSE
-      InternalError('not expecting this value', __FILE__, __LINE__)
+      InternalError ('not expecting this value')
    END ;
    Dispose(t)
 END PopInto ;
@@ -1204,7 +1204,7 @@ BEGIN
          END
       END
    ELSE
-      InternalError('expecting constant literal', __FILE__, __LINE__)
+      InternalError ('expecting constant literal')
    END ;
    a := DynamicStrings.KillString(a) ;
    b := DynamicStrings.KillString(b)
@@ -1250,7 +1250,7 @@ BEGIN
          areAllConstants := TRUE ;
          solved          := TRUE
       ELSE
-         InternalError('expecting a REAL number', __FILE__, __LINE__)
+         InternalError ('expecting a REAL number')
       END
    END ;
    Push(v)
@@ -1274,7 +1274,7 @@ BEGIN
          areAllConstants := TRUE ;
          solved          := TRUE
       ELSE
-         InternalError('expecting a REAL number', __FILE__, __LINE__)
+         InternalError ('expecting a REAL number')
       END
    END ;
    Push(v)
@@ -1298,7 +1298,7 @@ BEGIN
          areAllConstants := TRUE ;
          solved          := TRUE
       ELSE
-         InternalError('expecting an INTEGER number', __FILE__, __LINE__)
+         InternalError ('expecting an INTEGER number')
       END
    END ;
    Push(v)
@@ -1323,7 +1323,7 @@ BEGIN
          solved          := TRUE ;
          areAllConstants := TRUE
       ELSE
-         InternalError('expecting an INTEGER number', __FILE__, __LINE__)
+         InternalError ('expecting an INTEGER number')
       END
    END ;
    Push(v)
@@ -1348,7 +1348,7 @@ BEGIN
             solved          := TRUE ;
             areAllConstants := TRUE
          ELSE
-            InternalError('expecting an INTEGER number', __FILE__, __LINE__)
+            InternalError ('expecting an INTEGER number')
          END
       END
    END ;
@@ -1366,7 +1366,7 @@ PROCEDURE IsSolved (v: PtrToValue) : BOOLEAN ;
 BEGIN
    IF v=NIL
    THEN
-      InternalError('uninitialized value', __FILE__, __LINE__)
+      InternalError ('uninitialized value')
    ELSE
       RETURN( v^.solved )
    END
@@ -1383,7 +1383,7 @@ PROCEDURE IsValueConst (v: PtrToValue) : BOOLEAN ;
 BEGIN
    IF v=NIL
    THEN
-      InternalError('uninitialized value', __FILE__, __LINE__)
+      InternalError ('uninitialized value')
    ELSE
       RETURN( v^.areAllConstants )
    END
@@ -1503,7 +1503,7 @@ BEGIN
       END ;
       Push(Temp)
    ELSE
-      InternalError('expecting both operands to be of type COMPLEX', __FILE__, __LINE__)
+      InternalError ('expecting both operands to be of type COMPLEX')
    END
 END ComplexAdd ;
 
@@ -1601,7 +1601,7 @@ BEGIN
       END ;
       Push(Temp)
    ELSE
-      InternalError('expecting both operands to be of type COMPLEX', __FILE__, __LINE__)
+      InternalError ('expecting both operands to be of type COMPLEX')
    END
 END ComplexSub ;
 
@@ -1699,7 +1699,7 @@ BEGIN
       END ;
       Push(Temp)
    ELSE
-      InternalError('expecting both operands to be of type COMPLEX', __FILE__, __LINE__)
+      InternalError ('expecting both operands to be of type COMPLEX')
    END
 END ComplexMult ;
 
@@ -1840,7 +1840,7 @@ BEGIN
       END ;
       Push(Temp)
    ELSE
-      InternalError('expecting both operands to be of type COMPLEX', __FILE__, __LINE__)
+      InternalError ('expecting both operands to be of type COMPLEX')
    END
 END ComplexDiv ;
 
@@ -1947,7 +1947,7 @@ BEGIN
    Eval(tokenno, op2) ;
    IF NOT (op1^.solved AND op2^.solved)
    THEN
-      InternalError('can only compare set values when they are known', __FILE__, __LINE__)
+      InternalError ('can only compare set values when they are known')
    END ;
    LOOP
       IF GetRange(op1, i, low1, high1)
@@ -2459,7 +2459,7 @@ BEGIN
          solved := solved AND IsSolvedGCC(el) AND IsSolvedGCC(n)
       END
    ELSE
-      InternalError('expecting array type', __FILE__, __LINE__)
+      InternalError ('expecting array type')
    END ;
    Push(v)
 END AddElements ;
@@ -2477,7 +2477,7 @@ BEGIN
    NEW(el) ;
    IF el=NIL
    THEN
-      InternalError('out of memory', __FILE__, __LINE__)
+      InternalError ('out of memory')
    END ;
    (* held in reverse order here *)
    WITH el^ DO
@@ -2508,7 +2508,7 @@ BEGIN
    record     : RETURN( InitString('record') )
 
    ELSE
-      InternalError('unexpected value of s', __FILE__, __LINE__)
+      InternalError ('unexpected value of s')
    END ;
    RETURN( NIL )
 END cellTypeString ;
@@ -2876,7 +2876,7 @@ BEGIN
                 AddFieldToEnd(v, f)
 
    ELSE
-      InternalError('not expecting this constant type', __FILE__, __LINE__)
+      InternalError ('not expecting this constant type')
    END ;
    Push(v)
 END AddField ;
@@ -3254,7 +3254,7 @@ BEGIN
          array      :  result := IsArrayValueDependants(arrayValues, q)
 
          ELSE
-            InternalError('not expecting this type', __FILE__, __LINE__)
+            InternalError ('not expecting this type')
          END ;
          result := result AND typeResult
       END
@@ -3290,7 +3290,7 @@ BEGIN
          array      :  WalkArrayValueDependants(arrayValues, p)
 
          ELSE
-            InternalError('not expecting this type', __FILE__, __LINE__)
+            InternalError ('not expecting this type')
          END
       END
    END
@@ -3382,7 +3382,7 @@ BEGIN
       array      :  areAllConstants := arrayConstant(arrayValues)
 
       ELSE
-         InternalError('unexpected type', __FILE__, __LINE__)
+         InternalError ('unexpected type')
       END ;
       RETURN( areAllConstants )
    END
@@ -3473,7 +3473,7 @@ BEGIN
       ForeachFieldEnumerationDo(type, FindValueEnum) ;
       IF EnumerationField=NulSym
       THEN
-         InternalError('enumeration value exceeds range', __FILE__, __LINE__)
+         InternalError ('enumeration value exceeds range')
       END ;
       RETURN( EnumerationField )
    ELSE
@@ -3560,7 +3560,7 @@ BEGIN
       END ;
       IF i=NIL
       THEN
-         InternalError('expecting v to be on the list', __FILE__, __LINE__)
+         InternalError ('expecting v to be on the list')
       ELSE
          i := v^.next
       END
@@ -3669,15 +3669,15 @@ BEGIN
                PerformSubBit(tokenno, setValue, op1) ;
                solved := FALSE
             ELSE
-               InternalError('can only subtract a bit from a set when the bit value is known', __FILE__, __LINE__)
+               InternalError ('can only subtract a bit from a set when the bit value is known')
             END
          ELSE
-            InternalError('can only subtract a bit from a set when the set value is known', __FILE__, __LINE__)
+            InternalError ('can only subtract a bit from a set when the set value is known')
          END
       END ;
       Eval(tokenno, v)
    ELSE
-      InternalError('expecting set type constant', __FILE__, __LINE__)
+      InternalError ('expecting set type constant')
    END ;
    Push(v)
 END SubBit ;
@@ -3739,14 +3739,14 @@ BEGIN
    Set := Pop() ;
    IF Set^.type#set
    THEN
-      InternalError('expecting ALU operand to be a set', __FILE__, __LINE__)
+      InternalError ('expecting ALU operand to be a set')
    END ;
    Eval(tokenno, Set) ;
    IF IsSolvedGCC(Op1) AND Set^.solved
    THEN
       result := PerformSetIn(tokenno, Op1, Set^.setValue)
    ELSE
-      InternalError('one or more operands have not been resolved', __FILE__, __LINE__)
+      InternalError ('one or more operands have not been resolved')
    END ;
    Dispose(Set) ;
    RETURN( result )
@@ -3768,15 +3768,15 @@ BEGIN
    Eval(tokenno, Set2) ;
    IF NOT (Set1^.solved AND Set2^.solved)
    THEN
-      InternalError('one or more operands have not been resolved', __FILE__, __LINE__)
+      InternalError ('one or more operands have not been resolved')
    END ;
    IF Set1^.type#set
    THEN
-      InternalError('expecting type of constant to be a set', __FILE__, __LINE__)
+      InternalError ('expecting type of constant to be a set')
    END ;
    IF Set2^.type#set
    THEN
-      InternalError('expecting type of constant to be a set', __FILE__, __LINE__)
+      InternalError ('expecting type of constant to be a set')
    END ;
    Result := New() ;
    WITH Result^ DO
@@ -3923,7 +3923,7 @@ PROCEDURE IsRangeLess (tokenno: CARDINAL; r1, r2: listOfRange) : BOOLEAN ;
 BEGIN
    IF (r1=NIL) OR (r2=NIL)
    THEN
-      InternalError('not expecting NIL ranges', __FILE__, __LINE__)
+      InternalError ('not expecting NIL ranges')
    END ;
    PushValue(r1^.high) ;
    ConvertToInt ;
@@ -4094,7 +4094,7 @@ BEGIN
    Eval(tokenno, Set2) ;
    IF NOT (Set1^.solved AND Set2^.solved)
    THEN
-      InternalError('one or more operands have not been resolved', __FILE__, __LINE__)
+      InternalError ('one or more operands have not been resolved')
    END ;
    IF Set1^.setValue=NIL
    THEN
@@ -4134,7 +4134,7 @@ BEGIN
    Eval(tokenno, Set2) ;
    IF NOT (Set1^.solved AND Set2^.solved)
    THEN
-      InternalError('one or more operands have not been resolved', __FILE__, __LINE__)
+      InternalError ('one or more operands have not been resolved')
    END ;
    IF Set1^.setValue=NIL
    THEN
@@ -4190,18 +4190,18 @@ VAR
 BEGIN
    IF NOT IsValueTypeInteger()
    THEN
-      InternalError('expecting integer type', __FILE__, __LINE__)
+      InternalError ('expecting integer type')
    END ;
    Shift := Pop() ;
    IF NOT IsValueTypeSet()
    THEN
-      InternalError('expecting set type', __FILE__, __LINE__)
+      InternalError ('expecting set type')
    END ;
    Set := Pop() ;
    Eval(tokenno, Set) ;
    IF NOT Set^.solved
    THEN
-      InternalError('set has not been resolved', __FILE__, __LINE__)
+      InternalError ('set has not been resolved')
    END ;
    IF Set^.setValue=NIL
    THEN
@@ -4264,18 +4264,18 @@ VAR
 BEGIN
    IF NOT IsValueTypeInteger()
    THEN
-      InternalError('expecting integer type', __FILE__, __LINE__)
+      InternalError ('expecting integer type')
    END ;
    Rotate := Pop() ;
    IF NOT IsValueTypeSet()
    THEN
-      InternalError('expecting set type', __FILE__, __LINE__)
+      InternalError ('expecting set type')
    END ;
    Set := Pop() ;
    Eval(tokenno, Set) ;
    IF NOT Set^.solved
    THEN
-      InternalError('set has not been resolved', __FILE__, __LINE__)
+      InternalError ('set has not been resolved')
    END ;
    IF Set^.setValue=NIL
    THEN
@@ -4334,7 +4334,7 @@ BEGIN
    WITH v^ DO
       IF type#set
       THEN
-         InternalError('expecting set constant', __FILE__, __LINE__)
+         InternalError ('expecting set constant')
       END ;
       l := setValue ;
       WHILE n>1 DO
@@ -4463,7 +4463,7 @@ BEGIN
    WITH v^ DO
       IF constructorType=NulSym
       THEN
-         InternalError('set type must be known in order to generate a constant', __FILE__, __LINE__)
+         InternalError ('set type must be known in order to generate a constant')
       ELSE
          baseType := SkipType(GetType(constructorType)) ;
          IF Debugging
@@ -4527,7 +4527,7 @@ BEGIN
    WITH v^ DO
       IF constructorType=NulSym
       THEN
-         InternalError('record type must be known in order to generate a constant', __FILE__, __LINE__)
+         InternalError ('record type must be known in order to generate a constant')
       ELSE
          baseType := SkipType(constructorType) ;
          IF Debugging
@@ -4893,7 +4893,7 @@ BEGIN
             RETURN ConvertConstantAndCheck (location, GetM2CharType (), PopIntegerTree ())
          END
       ELSE
-         InternalError ('const char should be resolved', __FILE__, __LINE__)
+         InternalError  ('const char should be resolved')
       END ;
       INC (elementIndex)
    UNTIL element = NulSym ;
@@ -4959,7 +4959,7 @@ BEGIN
    WITH v^ DO
       IF constructorType=NulSym
       THEN
-         InternalError('array type must be known in order to generate a constant', __FILE__, __LINE__)
+         InternalError ('array type must be known in order to generate a constant')
       ELSE
          baseType := SkipType(constructorType) ;
          IF Debugging

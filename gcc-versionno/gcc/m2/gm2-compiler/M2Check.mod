@@ -35,7 +35,7 @@ IMPLEMENTATION MODULE M2Check ;
 FROM M2System IMPORT IsSystemType, IsGenericSystemType, IsSameSize, IsComplexN ;
 FROM M2Base IMPORT IsParameterCompatible, IsAssignmentCompatible, IsExpressionCompatible, IsBaseType, IsMathType, ZType, CType, RType, IsComplexType ;
 FROM Indexing IMPORT Index, InitIndex, GetIndice, PutIndice, KillIndex, HighIndice, LowIndice, IncludeIndiceIntoIndex ;
-FROM M2Error IMPORT Error, InternalError, NewError, ChainError, ErrorString ;
+FROM M2Error IMPORT Error, InternalError , NewError)
 FROM M2MetaError IMPORT MetaErrorStringT2, MetaErrorStringT3, MetaErrorStringT4, MetaString2, MetaString3, MetaString4 ;
 FROM StrLib IMPORT StrEqual ;
 FROM M2Debug IMPORT Assert ;
@@ -394,7 +394,7 @@ BEGIN
                                       tinfo, left, right)
 
       ELSE
-         InternalError ('unexpected kind value', __FILE__, __LINE__)
+         InternalError  ('unexpected kind value')
       END
    END
    (* should never reach here.  *)

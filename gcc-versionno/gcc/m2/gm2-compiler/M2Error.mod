@@ -136,14 +136,14 @@ END TranslateNameToCharStar ;
                    to give up.
 *)
 
-PROCEDURE InternalError (message: ARRAY OF CHAR; file: ARRAY OF CHAR; line: CARDINAL) <* noreturn *> ;
+PROCEDURE InternalError (message: ARRAY OF CHAR) <* noreturn *> ;
 BEGIN
    IF NOT InInternal
    THEN
       InInternal := TRUE ;
       FlushErrors
    END ;
-   M2Emit.InternalError (file, line, message) ;
+   M2Emit.InternalError (message)
    HALT
 END InternalError ;
 

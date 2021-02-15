@@ -108,7 +108,7 @@ BEGIN
                printf2("new allocated bitset size %d bytes, holds %d bits\n", bytes, bits) ;
                IF i>bits
                THEN
-                  InternalError('buffer is too small', __FILE__, __LINE__)
+                  InternalError ('buffer is too small')
                END
             END ;
             (* a := memset(b, 0, bytes) ; *)
@@ -141,7 +141,7 @@ VAR
 BEGIN
    IF (((i DIV (MaxBitset+1)) * (MaxBitset+1)) DIV BitsPerByte) MOD BitsetSize#0
    THEN
-      InternalError('must be a multiple of bitset size', __FILE__, __LINE__)
+      InternalError ('must be a multiple of bitset size')
    END ;
    v := PtrToByte(pb) ;
    INC(v, ((i DIV (MaxBitset+1)) * (MaxBitset+1)) DIV BitsPerByte) ;

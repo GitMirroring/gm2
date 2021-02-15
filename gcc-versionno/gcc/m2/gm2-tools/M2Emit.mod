@@ -135,10 +135,9 @@ END OutString ;
    InternalError -
 *)
 
-PROCEDURE InternalError (file: ARRAY OF CHAR; line: CARDINAL; message: ARRAY OF CHAR) ;
+PROCEDURE InternalError (message: ARRAY OF CHAR) ;
 BEGIN
-   OutString (Mark (InitString (file)), line, 0,
-              ConCat (Mark (InitString ('*** internal error *** ')),
+   OutString (ConCat (Mark (InitString ('*** internal error *** ')),
                       Mark(InitString (message))))
 END InternalError ;
 

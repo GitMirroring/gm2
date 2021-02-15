@@ -58,7 +58,7 @@ PROCEDURE x (a, b: String) : String ;
 BEGIN
    IF a#b
    THEN
-      InternalError('different string returned', __FILE__, __LINE__)
+      InternalError ('different string returned')
    END ;
    RETURN( a )
 END x ;
@@ -279,7 +279,7 @@ BEGIN
             RETURN doName(p, o)
 
       ELSE
-         InternalError("incorrect format specifier expecting one of 's', 'd' or 'a'", __FILE__, __LINE__)
+         InternalError ("incorrect format specifier expecting one of 's', 'd' or 'a'")
       END
    END ;
    RETURN p
@@ -303,10 +303,10 @@ BEGIN
       '3':  RETURN doOperand(o, s, i, e, OperandTok(n))
 
       ELSE
-         InternalError('unrecognised format specifier - expecting 1, 2 or 3 after the %', __FILE__, __LINE__)
+         InternalError ('unrecognised format specifier - expecting 1, 2 or 3 after the %')
       END
    END ;
-   InternalError('end of field found before format specifier - expecting 1, 2 or 3 after the %', __FILE__, __LINE__)
+   InternalError ('end of field found before format specifier - expecting 1, 2 or 3 after the %')
 END doPercent ;
 
 
@@ -392,7 +392,7 @@ BEGIN
             doNameLength(l, o)
 
       ELSE
-         InternalError("incorrect format specifier expecting one of 's', 'd' or 'a'", __FILE__, __LINE__)
+         InternalError ("incorrect format specifier expecting one of 's', 'd' or 'a'")
       END
    END
 END doOperandLength ;
@@ -415,7 +415,7 @@ BEGIN
       '3':  doOperandLength(s, i, e, l, OperandTok(n)) |
 
       ELSE
-         InternalError('unrecognised format specifier - expecting 1, 2 or 3 after the %', __FILE__, __LINE__)
+         InternalError ('unrecognised format specifier - expecting 1, 2 or 3 after the %')
       END
    END
 END doPercentLength ;

@@ -27,7 +27,7 @@ FROM NameKey IMPORT Name, WriteKey, MakeKey, NulName ;
 FROM StrIO IMPORT WriteString, WriteLn ;
 FROM NumberIO IMPORT WriteCard ;
 FROM M2Debug IMPORT Assert, WriteDebug ;
-FROM M2Error IMPORT WriteFormat0, WriteFormat1, WriteFormat2, FlushErrors, InternalError, NewError, ErrorFormat0 ;
+FROM M2Error IMPORT WriteFormat0, WriteFormat1, WriteFormat2, FlushErrors, InternalError )
 FROM M2MetaError IMPORT MetaError1 ;
 FROM M2LexBuf IMPORT GetTokenNo ;
 FROM M2Reserved IMPORT NulTok, ImportTok ;
@@ -1129,7 +1129,7 @@ BEGIN
       END ;
       RETURN( t )
    ELSE
-      InternalError('expecting a procedure', __FILE__, __LINE__)
+      InternalError ('expecting a procedure')
    END ;
    RETURN( NulSym )
 END fixupProcedureType ;
@@ -1732,7 +1732,7 @@ BEGIN
                       'the operands to a binary constant expression have different types')
       END
    ELSE
-      InternalError('unexpected operator', __FILE__, __LINE__)
+      InternalError ('unexpected operator')
    END
 END deduceTypes ;
 
@@ -1846,7 +1846,7 @@ BEGIN
       function:  RETURN( WalkFunction(e) )
 
       ELSE
-         InternalError('unexpected tag value', __FILE__, __LINE__)
+         InternalError ('unexpected tag value')
       END
    END ;
    RETURN( FALSE )
@@ -2007,7 +2007,7 @@ BEGIN
                       END
 
          ELSE
-            InternalError('unexpected tag value', __FILE__,__LINE__)
+            InternalError ('unexpected tag value')
          END
       END
    END
@@ -2129,7 +2129,7 @@ BEGIN
    binary    :  RETURN( sym )
 
    ELSE
-      InternalError('not expecting this tag value', __FILE__, __LINE__)
+      InternalError ('not expecting this tag value')
    END
 END findAlias ;
 

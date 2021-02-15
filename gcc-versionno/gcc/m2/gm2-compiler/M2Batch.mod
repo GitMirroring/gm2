@@ -274,7 +274,7 @@ BEGIN
          END
       END
    END ;
-   InternalError('failed to find module sym', __FILE__, __LINE__)
+   InternalError ('failed to find module sym')
 END AssociateDefinition ;
 
 
@@ -329,7 +329,7 @@ BEGIN
          END
       END
    END ;
-   InternalError('failed to find module sym', __FILE__, __LINE__)
+   InternalError ('failed to find module sym')
 END AssociateModule ;
 
 

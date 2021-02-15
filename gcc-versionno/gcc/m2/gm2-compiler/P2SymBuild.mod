@@ -27,7 +27,7 @@ FROM NameKey IMPORT Name, MakeKey, makekey, KeyToCharStar, NulName, LengthKey, W
 FROM StrLib IMPORT StrEqual ;
 FROM M2Debug IMPORT Assert, WriteDebug ;
 FROM M2LexBuf IMPORT UnknownTokenNo, GetTokenNo ;
-FROM M2Error IMPORT InternalError, WriteFormat1, WriteFormat2, WriteFormat0, ErrorStringAt2, WarnStringAt, ErrorStringAt ;
+FROM M2Error IMPORT InternalError , WriteFormat1, WriteFormat2, WriteFormat0, ErrorStringAt2)
 FROM M2MetaError IMPORT MetaError1, MetaError2, MetaErrorsT2, MetaErrors1, MetaErrors2, MetaErrorString1 ;
 FROM DynamicStrings IMPORT String, InitString, InitStringCharStar, Mark, Slice, ConCat, KillString, string ;
 FROM FormatStrings IMPORT Sprintf0, Sprintf1, Sprintf2, Sprintf4 ;
@@ -1390,7 +1390,7 @@ BEGIN
          END
       END
    ELSE
-      InternalError('should never reach this point', __FILE__, __LINE__)
+      InternalError ('should never reach this point')
    END ;
    Assert(IsProcedure(OperandT(2)))
 END BuildFPSection ;
@@ -1580,13 +1580,13 @@ BEGIN
          (* VAR parameter *)
          IF NOT PutVarParam(tok, ProcSym, ParamTotal+i, ParamName, TypeSym, Array=ArrayTok)
          THEN
-            InternalError('problems adding a VarParameter - wrong param #?', __FILE__, __LINE__)
+            InternalError ('problems adding a VarParameter - wrong param #?')
          END
       ELSE
          (* Non VAR parameter *)
          IF NOT PutParam(tok, ProcSym, ParamTotal+i, ParamName, TypeSym, Array=ArrayTok)
          THEN
-            InternalError('problems adding a Parameter - wrong param #?', __FILE__, __LINE__)
+            InternalError ('problems adding a Parameter - wrong param #?')
          END
       END ;
 (*
@@ -2317,7 +2317,7 @@ BEGIN
    THEN
       Parent := Record ;
       Varient := NulSym ;
-      InternalError('not expecting a record symbol', __FILE__, __LINE__)   (* is this really true.. *)
+      InternalError ('not expecting a record symbol')
    ELSIF IsVarient(Record)
    THEN
       Varient := Record ;
@@ -2784,7 +2784,7 @@ BEGIN
    procedure  : RETURN( InitString('PROCEDURE') )
 
    ELSE
-      InternalError('unexpected value of type', __FILE__, __LINE__)
+      InternalError ('unexpected value of type')
    END ;
    RETURN( NIL )
 END GetSeenString ;

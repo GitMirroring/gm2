@@ -339,8 +339,3 @@ END DuplicateList ;
 
 
 END Lists.
-(*
- * Local variables:
- *  compile-command: "m2f -quiet -g -verbose -M \". ../gm2-libs ../gm2-compiler\" -o Lists.o Lists.mod"
- * End:
- *)

@@ -504,7 +504,7 @@ BEGIN
    IfNotInOp  : Op := IfInOp
 
    ELSE
-      InternalError('unexpected operator', __FILE__, __LINE__)
+      InternalError ('unexpected operator')
    END ;
    RETURN Op
 END Opposite ;
@@ -567,7 +567,7 @@ BEGIN
       END ;
       i := GetNextQuad(i)
    END ;
-   InternalError('fix this for the sake of efficiency..', __FILE__, __LINE__)
+   InternalError ('fix this for the sake of efficiency..')
 END IsBackReference ;
 
 
@@ -668,7 +668,7 @@ BEGIN
       END ;
       i := GetNextQuad(i)
    END ;
-   InternalError('fix this for the sake of efficiency..', __FILE__, __LINE__)
+   InternalError ('fix this for the sake of efficiency..')
 END IsBackReferenceConditional ;
 
 
@@ -1676,7 +1676,7 @@ BEGIN
             NEW(f) ;
             IF f=NIL
             THEN
-               InternalError('out of memory error when trying to allocate a quadruple', __FILE__, __LINE__)
+               InternalError ('out of memory error when trying to allocate a quadruple')
             END ;
             PutIndice(QuadArray, i, f) ;
             f^.NoOfTimesReferenced := 0
@@ -1754,7 +1754,7 @@ BEGIN
       NEW(f) ;
       IF f=NIL
       THEN
-         InternalError('out of memory error trying to allocate a quadruple', __FILE__, __LINE__)
+         InternalError ('out of memory error trying to allocate a quadruple')
       ELSE
          INC(NoOfQuads) ;
          PutIndice(QuadArray, QuadNo, f) ;
@@ -2455,7 +2455,7 @@ BEGIN
       GetSubrange (sym, high, low) ;
       RETURN low
    ELSE
-      InternalError ('expecting Subrange symbol', __FILE__, __LINE__)
+      InternalError  ('expecting Subrange symbol')
    END
 END CollectLow ;
 
@@ -2473,7 +2473,7 @@ BEGIN
       GetSubrange (sym, high, low) ;
       RETURN high
    ELSE
-      InternalError ('expecting Subrange symbol', __FILE__, __LINE__)
+      InternalError  ('expecting Subrange symbol')
    END
 END CollectHigh ;
 
@@ -2722,7 +2722,7 @@ BEGIN
    2:  PutVar(Sym, Real)
 
    ELSE
-      InternalError('unrecognised value', __FILE__, __LINE__)
+      InternalError ('unrecognised value')
    END ;
 *)
    GenQuad (BuiltinConstOp, Sym, NulSym, Id) ;
@@ -2766,7 +2766,7 @@ BEGIN
    3:  PutVar(Sym, RType)
 
    ELSE
-      InternalError('unrecognised value', __FILE__, __LINE__)
+      InternalError ('unrecognised value')
    END ;
    GenQuad (BuiltinTypeInfoOp, Sym, Type, Ident) ;
    PushTtok (Sym, BuiltinTokenNo)
@@ -5444,7 +5444,7 @@ BEGIN
    ProcSym := OperandT(NoOfParameters+1+1) ;
    IF IsVar(ProcSym)
    THEN
-      InternalError('expecting a pseudo procedure or a type', __FILE__, __LINE__) ;
+      InternalError ('expecting a pseudo procedure or a type')
    ELSE
       Proc := ProcSym
    END ;
@@ -6073,7 +6073,7 @@ BEGIN
    THEN
       BuildThrowProcedure
    ELSE
-      InternalError ('pseudo procedure not implemented yet', __FILE__, __LINE__)
+      InternalError  ('pseudo procedure not implemented yet')
    END
 END BuildPseudoProcedureCall ;
 
@@ -7161,7 +7161,7 @@ BEGIN
    THEN
       BuildCmplxFunction
    ELSE
-      InternalError ('pseudo function not implemented yet', __FILE__, __LINE__)
+      InternalError  ('pseudo function not implemented yet')
    END
 END BuildPseudoFunctionCall ;
 
@@ -8971,7 +8971,7 @@ BEGIN
             PushTFtok (MakeConstLit (functok, MakeKey('0'), Type), Type, functok)
          END
       ELSE
-         InternalError ('CONVERT procedure not found for TRUNC substitution', __FILE__, __LINE__)
+         InternalError  ('CONVERT procedure not found for TRUNC substitution')
       END
    ELSE
       (* we dont know the type therefore cannot fake a return.  *)
@@ -9049,7 +9049,7 @@ BEGIN
             PushTFtok (MakeConstLit (functok, MakeKey('0.0'), Type), Type, functok)
          END
       ELSE
-         InternalError ('CONVERT procedure not found for FLOAT substitution', __FILE__, __LINE__)
+         InternalError  ('CONVERT procedure not found for FLOAT substitution')
       END
    ELSE
       MetaErrorT1 (functok,
@@ -10246,7 +10246,7 @@ BEGIN
       GetQuad(Start, Op, Op1, Op2, Op3) ;
       IF Start=0
       THEN
-         InternalError('incorrect start quad', __FILE__, __LINE__)
+         InternalError ('incorrect start quad')
       END ;
       WHILE (Start#End) AND (Op#ReturnValueOp) AND (Op#InlineOp) DO
          Start := GetNextQuad(Start) ;
@@ -10417,7 +10417,7 @@ BEGIN
    FieldType := SkipType(OperandF(n)) ;
    IF n>1
    THEN
-      InternalError('not expecting to see n>1', __FILE__, __LINE__)
+      InternalError ('not expecting to see n>1')
    END ;
    IF IsUnused(Field)
    THEN
@@ -10467,7 +10467,7 @@ BEGIN
       t := GetDType(OperandT(2)) ;
       IF t=NulSym
       THEN
-         InternalError('constructor type should have been resolved', __FILE__, __LINE__)
+         InternalError ('constructor type should have been resolved')
       ELSIF IsArray(t)
       THEN
          PopT(e) ;
@@ -12738,7 +12738,7 @@ BEGIN
                           WriteOperand(Operand3)
 
       ELSE
-         InternalError('quadruple not recognised', __FILE__, __LINE__)
+         InternalError ('quadruple not recognised')
       END
    END
 END WriteQuad ;
@@ -12839,7 +12839,7 @@ BEGIN
    RestoreExceptionOp       : printf0('RestoreException  ')
 
    ELSE
-      InternalError('operator not expected', __FILE__, __LINE__)
+      InternalError ('operator not expected')
    END
 END WriteOperator ;
 
@@ -12877,7 +12877,7 @@ BEGIN
    LeftValue     : printf0('l')
 
    ELSE
-      InternalError('unrecognised mode', __FILE__, __LINE__)
+      InternalError ('unrecognised mode')
    END
 END WriteMode ;
 
@@ -13294,7 +13294,7 @@ BEGIN
    l := PopAddress(LineStack) ;
    IF l=NIL
    THEN
-      InternalError('no line note available', __FILE__, __LINE__)
+      InternalError ('no line note available')
    END ;
    RETURN( l  )
 END PopLineNo ;

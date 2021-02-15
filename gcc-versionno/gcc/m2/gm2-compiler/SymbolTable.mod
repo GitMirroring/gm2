@@ -965,7 +965,7 @@ BEGIN
       pSym := GetIndice(Symbols, sym) ;
       RETURN( pSym )
    ELSE
-      InternalError('symbol out of bounds', __FILE__, __LINE__)
+      InternalError ('symbol out of bounds')
    END
 END GetPsym ;
 
@@ -983,7 +983,7 @@ BEGIN
       pCall := GetIndice(ScopeCallFrame, call) ;
       RETURN( pCall )
    ELSE
-      InternalError('symbol out of bounds', __FILE__, __LINE__)
+      InternalError ('symbol out of bounds')
    END
 END GetPcall ;
 
@@ -1079,7 +1079,7 @@ BEGIN
                             PartialUnbounded.NDim := ndim
 
       ELSE
-         InternalError('not expecting this type', __FILE__, __LINE__)
+         InternalError ('not expecting this type')
       END
    END
 END PutPartialUnbounded ;
@@ -1379,7 +1379,7 @@ BEGIN
       ProcedureSym: PutSymKey(Procedure.Unresolved, name, Sym)
 
       ELSE
-         InternalError('expecting DefImp, Module or Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting DefImp, Module or Procedure symbol')
       END
    END
 END AddSymToUnknown ;
@@ -1505,7 +1505,7 @@ BEGIN
       ProcedureSym: Sym := GetSymKey(Procedure.Unresolved, name)
 
       ELSE
-         InternalError('expecting DefImp, Module or Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting DefImp, Module or Procedure symbol')
       END
    END ;
    RETURN( Sym )
@@ -1554,7 +1554,7 @@ BEGIN
                     END
 
          ELSE
-            InternalError('expecting DefImp, Module symbol', __FILE__, __LINE__)
+            InternalError ('expecting DefImp, Module symbol')
          END
       END ;
       AddSymToUnknown(InnerScope, name, sym) ;
@@ -1595,7 +1595,7 @@ BEGIN
                     END
 
       ELSE
-         InternalError('expecting DefImp, Module or Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting DefImp, Module or Procedure symbol')
       END
    END ;
    RETURN( FALSE )
@@ -1671,7 +1671,7 @@ BEGIN
                     END
 
       ELSE
-         InternalError('expecting Module or DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting Module or DefImp symbol')
       END
    END
 END AddSymToModuleScope ;
@@ -1812,7 +1812,7 @@ BEGIN
                     END
 
       ELSE
-         InternalError('should never get here', __FILE__, __LINE__)
+         InternalError ('should never get here')
       END
    END
 END AddSymToScope ;
@@ -1900,7 +1900,7 @@ BEGIN
       ProcedureSym: PlaceEnumerationListOntoScope(Procedure.EnumerationScopeList)
 
       ELSE
-         InternalError('expecting - DefImp, Module or Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting - DefImp, Module or Procedure symbol')
       END
    END
 END PlaceMajorScopesEnumerationListOntoStack ;
@@ -1987,7 +1987,7 @@ BEGIN
          Search := Sym
       END
    ELSE
-      InternalError('expecting EnumerationSym', __FILE__, __LINE__)
+      InternalError ('expecting EnumerationSym')
    END
 END PseudoScope ;
 
@@ -2056,7 +2056,7 @@ BEGIN
       GnuAsmSym: GnuAsm.String := string
 
       ELSE
-         InternalError('expecting PutGnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting PutGnuAsm symbol')
       END
    END
 END PutGnuAsm ;
@@ -2078,7 +2078,7 @@ BEGIN
       GnuAsmSym: RETURN( GnuAsm.String )
 
       ELSE
-         InternalError('expecting GnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting GnuAsm symbol')
       END
    END
 END GetGnuAsm ;
@@ -2099,7 +2099,7 @@ BEGIN
       GnuAsmSym: GnuAsm.Outputs := out
 
       ELSE
-         InternalError('expecting PutGnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting PutGnuAsm symbol')
       END
    END
 END PutGnuAsmOutput ;
@@ -2120,7 +2120,7 @@ BEGIN
       GnuAsmSym: GnuAsm.Inputs := in
 
       ELSE
-         InternalError('expecting PutGnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting PutGnuAsm symbol')
       END
    END
 END PutGnuAsmInput ;
@@ -2141,7 +2141,7 @@ BEGIN
       GnuAsmSym: GnuAsm.Trashed := trash
 
       ELSE
-         InternalError('expecting PutGnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting PutGnuAsm symbol')
       END
    END
 END PutGnuAsmTrash ;
@@ -2162,7 +2162,7 @@ BEGIN
       GnuAsmSym: RETURN( GnuAsm.Inputs )
 
       ELSE
-         InternalError('expecting PutGnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting PutGnuAsm symbol')
       END
    END
 END GetGnuAsmInput ;
@@ -2183,7 +2183,7 @@ BEGIN
       GnuAsmSym: RETURN( GnuAsm.Outputs )
 
       ELSE
-         InternalError('expecting PutGnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting PutGnuAsm symbol')
       END
    END
 END GetGnuAsmOutput ;
@@ -2204,7 +2204,7 @@ BEGIN
       GnuAsmSym: RETURN( GnuAsm.Trashed )
 
       ELSE
-         InternalError('expecting PutGnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting PutGnuAsm symbol')
       END
    END
 END GetGnuAsmTrash ;
@@ -2225,7 +2225,7 @@ BEGIN
       GnuAsmSym: GnuAsm.Volatile := TRUE
 
       ELSE
-         InternalError('expecting GnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting GnuAsm symbol')
       END
    END
 END PutGnuAsmVolatile ;
@@ -2246,7 +2246,7 @@ BEGIN
       GnuAsmSym: GnuAsm.Simple := TRUE
 
       ELSE
-         InternalError('expecting GnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting GnuAsm symbol')
       END
    END
 END PutGnuAsmSimple ;
@@ -2298,7 +2298,7 @@ BEGIN
                        NEW(p) ;
                        Indexing.PutIndice(Interface.Parameters, i, p)
                     ELSE
-                       InternalError('expecting to add parameters sequentially', __FILE__, __LINE__)
+                       InternalError ('expecting to add parameters sequentially')
                     END ;
                     WITH p^ DO
                        name := n ;
@@ -2307,7 +2307,7 @@ BEGIN
                     END
 
       ELSE
-         InternalError('expecting Interface symbol', __FILE__, __LINE__)
+         InternalError ('expecting Interface symbol')
       END
    END
 END PutRegInterface ;
@@ -2342,7 +2342,7 @@ BEGIN
                     END
 
       ELSE
-         InternalError('expecting Interface symbol', __FILE__, __LINE__)
+         InternalError ('expecting Interface symbol')
       END
    END
 END GetRegInterface ;
@@ -2365,7 +2365,7 @@ BEGIN
                    LowSym := Subrange.Low
 
       ELSE
-         InternalError('expecting Subrange symbol', __FILE__, __LINE__)
+         InternalError ('expecting Subrange symbol')
       END
    END
 END GetSubrange ;
@@ -2390,7 +2390,7 @@ BEGIN
                     Subrange.Type := TypeSymbol ; (* Index to type symbol for    *)
                                                   (* the type of subrange.       *)
       ELSE
-         InternalError('expecting Subrange symbol', __FILE__, __LINE__)
+         InternalError ('expecting Subrange symbol')
       END
    END
 END PutSubrange ;
@@ -2825,7 +2825,7 @@ BEGIN
       ProcedureSym:  PutItemIntoList(Procedure.ListOfModules, Sym)
 
       ELSE
-         InternalError('expecting DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting DefImp or Module symbol')
       END
    END
 END AddModuleToParent ;
@@ -3142,7 +3142,7 @@ BEGIN
       ProcedureSym: PutItemIntoList(Procedure.ListOfProcs, Proc)
 
       ELSE
-         InternalError('expecting ModuleSym, DefImpSym or ProcedureSym symbol', __FILE__, __LINE__)
+         InternalError ('expecting ModuleSym, DefImpSym or ProcedureSym symbol')
       END
    END
 END AddProcedureToList ;
@@ -3165,7 +3165,7 @@ BEGIN
       DefImpSym   : PutItemIntoList(DefImp.ListOfVars, sym)
 
       ELSE
-         InternalError('expecting Procedure or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting Procedure or Module symbol')
       END
    END
 END AddVarToScopeList ;
@@ -3252,7 +3252,7 @@ BEGIN
       DefImpSym   : DefImp.ExceptionBlock := TRUE
 
       ELSE
-         InternalError('expecting Procedure, DefImp or Module symbol',
+         InternalError ('expecting Procedure)
                        __FILE__, __LINE__)
       END
    END
@@ -3278,7 +3278,7 @@ BEGIN
       DefImpSym   : RETURN( DefImp.ExceptionBlock )
 
       ELSE
-         InternalError('expecting Procedure, DefImp or Module symbol',
+         InternalError ('expecting Procedure)
                        __FILE__, __LINE__)
       END
    END
@@ -3475,7 +3475,7 @@ BEGIN
       VarientFieldSym: RETURN GetRecord(VarientField.Parent)
 
       ELSE
-         InternalError ('expecting Record or Varient symbol', __FILE__, __LINE__)
+         InternalError  ('expecting Record or Varient symbol')
       END
    END
 END GetRecord ;
@@ -3503,7 +3503,7 @@ BEGIN
                         Varient.DeclResolved := TRUE
 
       ELSE
-         InternalError('expecting a record or field record symbol', __FILE__, __LINE__)
+         InternalError ('expecting a record or field record symbol')
       END
    END
 END PutDeclaredPacked ;
@@ -3528,7 +3528,7 @@ BEGIN
       VarientSym     :  RETURN Varient.DeclPacked
 
       ELSE
-         InternalError('expecting a record or a record field symbol', __FILE__, __LINE__)
+         InternalError ('expecting a record or a record field symbol')
       END
    END
 END IsDeclaredPacked ;
@@ -3553,7 +3553,7 @@ BEGIN
       VarientSym     :  RETURN Varient.DeclResolved
 
       ELSE
-         InternalError ('expecting a record or a record field symbol', __FILE__, __LINE__)
+         InternalError  ('expecting a record or a record field symbol')
       END
    END
 END IsDeclaredPackedResolved ;
@@ -3721,7 +3721,7 @@ BEGIN
 	 PointerSym :  RETURN GetSymKey (Pointer.ConstLitTree, constName)
 
          ELSE
-            InternalError('expecting Type symbol', __FILE__, __LINE__)
+            InternalError ('expecting Type symbol')
          END
       END
    END
@@ -3751,7 +3751,7 @@ BEGIN
          PointerSym :  PutSymKey (Pointer.ConstLitTree, constName, constSym)
 
          ELSE
-            InternalError('expecting Type symbol', __FILE__, __LINE__)
+            InternalError ('expecting Type symbol')
          END
       END
    END
@@ -3791,7 +3791,7 @@ BEGIN
                     InitWhereFirstUsedTok (tok, ConstLit.At)
 
       ELSE
-         InternalError('expecting ConstLit symbol', __FILE__, __LINE__)
+         InternalError ('expecting ConstLit symbol')
       END
    END ;
    RETURN Sym
@@ -3867,7 +3867,7 @@ BEGIN
                                           sym, NulSym, NulSym, NulSym)
 
          ELSE
-            InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
+            InternalError  ('expecting ConstString symbol')
          END
       END
    END ;
@@ -3895,7 +3895,7 @@ BEGIN
                           ConstString.NulCVariant := cnulsym
 
          ELSE
-            InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+            InternalError  ('expecting ConstStringSym')
          END
       END
    END
@@ -3934,7 +3934,7 @@ BEGIN
                        InitWhereDeclaredTok (tok, ConstString.At)
 
       ELSE
-         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+         InternalError  ('expecting ConstStringSym')
       END
    END
 END InitConstString ;
@@ -3956,7 +3956,7 @@ BEGIN
       ConstStringSym:  RETURN ConstString.M2Variant
 
       ELSE
-         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+         InternalError  ('expecting ConstStringSym')
       END
    END
 END GetConstStringM2 ;
@@ -3978,7 +3978,7 @@ BEGIN
       ConstStringSym:  RETURN ConstString.CVariant
 
       ELSE
-         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+         InternalError  ('expecting ConstStringSym')
       END
    END
 END GetConstStringC ;
@@ -4000,7 +4000,7 @@ BEGIN
       ConstStringSym:  RETURN ConstString.NulM2Variant
 
       ELSE
-         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+         InternalError  ('expecting ConstStringSym')
       END
    END
 END GetConstStringM2nul ;
@@ -4022,7 +4022,7 @@ BEGIN
       ConstStringSym:  RETURN ConstString.NulCVariant
 
       ELSE
-         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+         InternalError  ('expecting ConstStringSym')
       END
    END
 END GetConstStringCnul ;
@@ -4045,7 +4045,7 @@ BEGIN
                                (ConstString.StringVariant = cnulstr))
 
       ELSE
-         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+         InternalError  ('expecting ConstStringSym')
       END
    END
 END IsConstStringNulTerminated ;
@@ -4079,7 +4079,7 @@ BEGIN
                        RETURN ConstString.NulCVariant
 
       ELSE
-         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+         InternalError  ('expecting ConstStringSym')
       END
    END
 END MakeConstStringCnul ;
@@ -4111,7 +4111,7 @@ BEGIN
                        RETURN ConstString.NulM2Variant
 
       ELSE
-         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+         InternalError  ('expecting ConstStringSym')
       END
    END
 END MakeConstStringM2nul ;
@@ -4151,7 +4151,7 @@ BEGIN
                        RETURN ConstString.CVariant
 
       ELSE
-         InternalError ('expecting ConstStringSym', __FILE__, __LINE__)
+         InternalError  ('expecting ConstStringSym')
       END
    END
 END MakeConstStringC ;
@@ -4179,7 +4179,7 @@ BEGIN
                                          m2str, sym, NulSym, NulSym, NulSym)
 
       ELSE
-         InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
+         InternalError  ('expecting ConstString symbol')
       END
    END ;
    RETURN sym
@@ -4326,7 +4326,7 @@ BEGIN
       ConstStringSym: RETURN ConstString.Contents
 
       ELSE
-         InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
+         InternalError  ('expecting ConstString symbol')
       END
    END
 END GetString ;
@@ -4347,7 +4347,7 @@ BEGIN
       ConstStringSym: RETURN ConstString.Length
 
       ELSE
-         InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
+         InternalError  ('expecting ConstString symbol')
       END
    END
 END GetStringLength ;
@@ -4371,7 +4371,7 @@ BEGIN
                Var.Address := address
 
       ELSE
-         InternalError('expecting a variable symbol', __FILE__, __LINE__)
+         InternalError ('expecting a variable symbol')
       END
    END
 END PutVariableAtAddress ;
@@ -4393,7 +4393,7 @@ BEGIN
       VarSym:  RETURN( Var.Address )
 
       ELSE
-         InternalError('expecting a variable symbol', __FILE__, __LINE__)
+         InternalError ('expecting a variable symbol')
       END
    END
 END GetVariableAtAddress ;
@@ -4416,7 +4416,7 @@ BEGIN
       VarSym:  RETURN( Var.AtAddress )
 
       ELSE
-         InternalError('expecting a variable symbol', __FILE__, __LINE__)
+         InternalError ('expecting a variable symbol')
       END
    END
 END IsVariableAtAddress ;
@@ -4439,7 +4439,7 @@ BEGIN
       ModuleSym:  Module.Priority := priority
 
       ELSE
-         InternalError('expecting DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting DefImp or Module symbol')
       END
    END
 END PutPriority ;
@@ -4463,7 +4463,7 @@ BEGIN
       ModuleSym:  RETURN( Module.Priority )
 
       ELSE
-         InternalError('expecting DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting DefImp or Module symbol')
       END
    END
 END GetPriority ;
@@ -4485,7 +4485,7 @@ BEGIN
       ProcedureSym: Procedure.SavePriority := TRUE
 
       ELSE
-         InternalError('expecting procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting procedure symbol')
       END
    END
 END PutNeedSavePriority ;
@@ -4507,7 +4507,7 @@ BEGIN
       ProcedureSym: RETURN( Procedure.SavePriority )
 
       ELSE
-         InternalError('expecting procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting procedure symbol')
       END
    END
 END GetNeedSavePriority ;
@@ -4528,7 +4528,7 @@ BEGIN
       ProcedureSym: RETURN( Procedure.BuiltinName )
 
       ELSE
-         InternalError('expecting procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting procedure symbol')
       END
    END
 END GetProcedureBuiltin ;
@@ -4552,7 +4552,7 @@ BEGIN
                        PutHiddenTypeDeclared
 
       ELSE
-         InternalError('expecting procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting procedure symbol')
       END
    END
 END PutProcedureBuiltin ;
@@ -4573,7 +4573,7 @@ BEGIN
       ProcedureSym   : RETURN( Procedure.IsBuiltin )
 
       ELSE
-         InternalError('expecting procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting procedure symbol')
       END
    END
 END IsProcedureBuiltin ;
@@ -4594,7 +4594,7 @@ BEGIN
       ProcedureSym   : Procedure.IsInline := TRUE ;
 
       ELSE
-         InternalError('expecting procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting procedure symbol')
       END
    END
 END PutProcedureInline ;
@@ -4615,7 +4615,7 @@ BEGIN
       ProcedureSym   : RETURN( Procedure.IsInline )
 
       ELSE
-         InternalError('expecting procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting procedure symbol')
       END
    END
 END IsProcedureInline ;
@@ -4638,7 +4638,7 @@ BEGIN
       ConstLitSym:  ConstLit.IsSet := TRUE
 
       ELSE
-         InternalError('expecting ConstVar symbol', __FILE__, __LINE__)
+         InternalError ('expecting ConstVar symbol')
       END
    END
 END PutConstSet ;
@@ -4733,7 +4733,7 @@ BEGIN
                     ConstLit.UnresFromType := TRUE
 
       ELSE
-         InternalError('expecting ConstVar or ConstLit symbol', __FILE__, __LINE__)
+         InternalError ('expecting ConstVar or ConstLit symbol')
       END
    END ;
    IncludeItemIntoList(UnresolvedConstructorType, Sym)
@@ -4798,7 +4798,7 @@ BEGIN
       SetSym        :  RETURN( doEquivalent(Set.packedInfo, sym) )
 
       ELSE
-         InternalError('expecting type, subrange or enumerated type symbol', __FILE__, __LINE__)
+         InternalError ('expecting type, subrange or enumerated type symbol')
       END
    END
 END MakeEquivalent ;
@@ -4842,7 +4842,7 @@ BEGIN
       SetSym        :  RETURN( GetEquivalent(Set.packedInfo, sym) )
 
       ELSE
-         InternalError('expecting type, subrange or enumerated type symbol', __FILE__, __LINE__)
+         InternalError ('expecting type, subrange or enumerated type symbol')
       END
    END
 END GetPackedEquivalent ;
@@ -4863,7 +4863,7 @@ BEGIN
       EquivSym:  RETURN( Equiv.nonPacked )
 
       ELSE
-         InternalError('expecting equivalent symbol', __FILE__, __LINE__)
+         InternalError ('expecting equivalent symbol')
       END
    END
 END GetNonPackedEquivalent ;
@@ -5053,7 +5053,7 @@ BEGIN
       DummySym            : type := NulSym
 
       ELSE
-         InternalError('not implemented yet', __FILE__, __LINE__)
+         InternalError ('not implemented yet')
       END
    END ;
    pSym := GetPsym(Sym) ;
@@ -5114,7 +5114,7 @@ BEGIN
       ObjectSym           : type := NulSym
 
       ELSE
-         InternalError('not implemented yet', __FILE__, __LINE__)
+         InternalError ('not implemented yet')
       END
    END ;
    IF (type=NulSym) AND IsType(sym) AND (NOT skipBase)
@@ -5205,7 +5205,7 @@ BEGIN
                END
 
       ELSE
-         InternalError('expecting a var symbol', __FILE__, __LINE__)
+         InternalError ('expecting a var symbol')
       END
    END
 END GetTypeOfVar ;
@@ -5257,7 +5257,7 @@ BEGIN
       ObjectSym           : type := NulSym
 
       ELSE
-         InternalError('not implemented yet', __FILE__, __LINE__)
+         InternalError ('not implemented yet')
       END
    END ;
    RETURN( type )
@@ -5402,7 +5402,7 @@ BEGIN
       DefImpSym      : LocalSym := GetSymKey(DefImp.LocalSymbols, name)
 
       ELSE
-         InternalError('symbol does not have a LocalSymbols field', __FILE__, __LINE__)
+         InternalError ('symbol does not have a LocalSymbols field')
       END
    END ;
    RETURN( LocalSym )
@@ -5430,11 +5430,11 @@ BEGIN
                      RETURN( NulSym )
                   END
                ELSE
-                  InternalError('cannot GetNth from this symbol', __FILE__, __LINE__)
+                  InternalError ('cannot GetNth from this symbol')
                END
 
       ELSE
-         InternalError('cannot GetNth from this symbol', __FILE__, __LINE__)
+         InternalError ('cannot GetNth from this symbol')
       END
    END
 END GetNthFromComponent ;
@@ -5464,7 +5464,7 @@ BEGIN
       VarSym          : i := GetNthFromComponent(Sym, n)
 
       ELSE
-         InternalError('cannot GetNth from this symbol', __FILE__, __LINE__)
+         InternalError ('cannot GetNth from this symbol')
       END
    END ;
    RETURN( i )
@@ -5493,7 +5493,7 @@ BEGIN
          ProcTypeSym : i := GetItemFromList(ProcType.ListOfParam, ParamNo)
 
          ELSE
-            InternalError('expecting ProcedureSym or ProcTypeSym', __FILE__, __LINE__)
+            InternalError ('expecting ProcedureSym or ProcTypeSym')
          END
       END
    END ;
@@ -5522,7 +5522,7 @@ BEGIN
       ConstVarSym: ConstVar.Type := VarType
 
       ELSE
-         InternalError('expecting VarSym or ConstVarSym', __FILE__, __LINE__)
+         InternalError ('expecting VarSym or ConstVarSym')
       END
    END
 END PutVar ;
@@ -5548,7 +5548,7 @@ BEGIN
                PopInto(Var.Size)
 
       ELSE
-         InternalError('expecting VarSym', __FILE__, __LINE__)
+         InternalError ('expecting VarSym')
       END
    END
 END PutLeftValueFrontBackType ;
@@ -5650,7 +5650,7 @@ BEGIN
       VarSym: RETURN( Var.IsWritten )
 
       ELSE
-         InternalError('expecting VarSym', __FILE__, __LINE__)
+         InternalError ('expecting VarSym')
       END
    END
 END GetVarWritten ;
@@ -5671,7 +5671,7 @@ BEGIN
       ConstVarSym: ConstVar.Type := ConstType
 
       ELSE
-         InternalError('expecting ConstVarSym', __FILE__, __LINE__)
+         InternalError ('expecting ConstVarSym')
       END
    END
 END PutConst ;
@@ -5736,7 +5736,7 @@ BEGIN
                         END
 
       ELSE
-         InternalError('expecting Record symbol', __FILE__, __LINE__)
+         InternalError ('expecting Record symbol')
       END
    END ;
    (* Fill in SonSym *)
@@ -5823,7 +5823,7 @@ BEGIN
       VarientSym : IncludeItemIntoList(Varient.ListOfSons, Field)
 
       ELSE
-         InternalError('expecting Varient symbol', __FILE__, __LINE__)
+         InternalError ('expecting Varient symbol')
       END
    END ;
    pSym := GetPsym(Field) ;
@@ -5833,7 +5833,7 @@ BEGIN
       VarientFieldSym : VarientField.Varient := Sym
 
       ELSE
-         InternalError('expecting VarientField symbol', __FILE__, __LINE__)
+         InternalError ('expecting VarientField symbol')
       END
    END ;
    (* PutItemIntoList(UsedFVarientList, Field) *)
@@ -5928,7 +5928,7 @@ BEGIN
                   END
 
       ELSE
-         InternalError('expecting record symbol', __FILE__, __LINE__)
+         InternalError ('expecting record symbol')
       END
    END
 END DumpSons ;
@@ -5954,7 +5954,7 @@ BEGIN
                   END
 
       ELSE
-         InternalError('expecting record symbol', __FILE__, __LINE__)
+         InternalError ('expecting record symbol')
       END
    END
 END CheckListOfSons ;
@@ -5979,7 +5979,7 @@ BEGIN
                   END |
 
       ELSE
-         InternalError('record symbol expected', __FILE__, __LINE__)
+         InternalError ('record symbol expected')
       END
    END
 END CheckRecordConsistency ;
@@ -6002,7 +6002,7 @@ BEGIN
       VarientFieldSym:  RETURN( NoOfItemsInList(VarientField.ListOfSons)=0 )
 
       ELSE
-         InternalError('varient field symbol expected', __FILE__, __LINE__)
+         InternalError ('varient field symbol expected')
       END
    END
 END IsEmptyFieldVarient ;
@@ -6022,7 +6022,7 @@ BEGIN
       pSym := GetPsym(sym) ;
       RETURN( pSym^.RecordField.Tag )
    ELSE
-      InternalError('record field symbol expected', __FILE__, __LINE__)
+      InternalError ('record field symbol expected')
    END
 END IsRecordFieldAVarientTag ;
 
@@ -6043,7 +6043,7 @@ BEGIN
       VarientSym:  Varient.tag := Tag
 
       ELSE
-         InternalError('varient symbol expected', __FILE__, __LINE__)
+         InternalError ('varient symbol expected')
       END
    END ;
    (* now ensure that if Tag is a RecordField then it must be
@@ -6067,7 +6067,7 @@ BEGIN
                           CheckRecordConsistency(parent)
 
          ELSE
-            InternalError('not expecting this symbol type', __FILE__, __LINE__)
+            InternalError ('not expecting this symbol type')
          END
       END
    END
@@ -6089,7 +6089,7 @@ BEGIN
       VarientSym:  RETURN( Varient.tag )
 
       ELSE
-         InternalError('varient symbol expected', __FILE__, __LINE__)
+         InternalError ('varient symbol expected')
       END
    END
 END GetVarientTag ;
@@ -6174,7 +6174,7 @@ BEGIN
       RecordFieldSym:  RETURN( NOT RecordField.Used )
 
       ELSE
-         InternalError('expecting a record field symbol', __FILE__, __LINE__)
+         InternalError ('expecting a record field symbol')
       END
    END
 END IsUnused ;
@@ -6233,7 +6233,7 @@ BEGIN
                          END
 
          ELSE
-            InternalError('expecting Sym=Enumeration', __FILE__, __LINE__)
+            InternalError ('expecting Sym=Enumeration')
          END
       END
    END
@@ -6261,7 +6261,7 @@ BEGIN
       TypeSym : Type.Type := TypeSymbol
 
       ELSE
-         InternalError('expecting a Type symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Type symbol')
       END
    END
 END PutType ;
@@ -6360,7 +6360,7 @@ BEGIN
          InterfaceSym        : n := NulName
 
          ELSE
-            InternalError('unexpected symbol type', __FILE__, __LINE__)
+            InternalError ('unexpected symbol type')
          END
       END
    END ;
@@ -6383,7 +6383,7 @@ BEGIN
       ConstVarSym:  ConstVar.IsTemp := TRUE
 
       ELSE
-         InternalError('expecting a Var symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Var symbol')
       END
    END
 END PutConstVarTemporary ;
@@ -6425,7 +6425,7 @@ BEGIN
                   InitWhereFirstUsedTok(tok, Var.At) ;   (* Where symbol first used.  *)
 
          ELSE
-            InternalError('expecting a Var symbol', __FILE__, __LINE__)
+            InternalError ('expecting a Var symbol')
          END
       END
    END ;
@@ -6449,17 +6449,17 @@ BEGIN
 
       VarSym:  IF NOT Var.IsTemp
                THEN
-                  InternalError('variable must be a temporary', __FILE__, __LINE__)
+                  InternalError ('variable must be a temporary')
                ELSIF Var.IsComponentRef
                THEN
                   high := Indexing.HighIndice(Var.list) ;
                   PutIntoIndex(Var.list, high+1, field)
                ELSE
-                  InternalError('temporary is not a component reference', __FILE__, __LINE__)
+                  InternalError ('temporary is not a component reference')
                END
 
       ELSE
-         InternalError('expecting a variable symbol', __FILE__, __LINE__)
+         InternalError ('expecting a variable symbol')
       END
    END ;
    RETURN( sym )
@@ -6558,7 +6558,7 @@ BEGIN
                                              (* Declared here               *)
 
          ELSE
-            InternalError('expecting a Var symbol', __FILE__, __LINE__)
+            InternalError ('expecting a Var symbol')
          END
       END ;
       t := MixTypes(GetType(e1), GetType(e2), tok) ;
@@ -6606,7 +6606,7 @@ BEGIN
       VarSym  : Var.AddrMode := SymMode
 
       ELSE
-         InternalError('Expecting VarSym', __FILE__, __LINE__)
+         InternalError ('Expecting VarSym')
       END
    END
 END PutMode ;
@@ -6645,7 +6645,7 @@ BEGIN
       UndefinedSym       : RETURN( NoValue )
 
       ELSE
-         InternalError('not expecting this type', __FILE__, __LINE__)
+         InternalError ('not expecting this type')
       END
    END
 END GetMode ;
@@ -6678,12 +6678,12 @@ BEGIN
          PointerSym          : Pointer.name   := SymName
 
          ELSE
-            InternalError('not implemented yet', __FILE__, __LINE__)
+            InternalError ('not implemented yet')
          END
       END ;
       AddSymToScope(Sym, SymName)
    ELSE
-      InternalError('old name of symbol must be nul', __FILE__, __LINE__)
+      InternalError ('old name of symbol must be nul')
    END
 END RenameSym ;
 
@@ -6710,7 +6710,7 @@ PROCEDURE CheckLegal (Sym: CARDINAL) ;
 BEGIN
    IF (Sym<1) OR (Sym>FinalSymbol())
    THEN
-      InternalError('illegal symbol', __FILE__, __LINE__)
+      InternalError ('illegal symbol')
    END
 END CheckLegal ;
 
@@ -6745,7 +6745,7 @@ BEGIN
          DefImpSym: Sym := GetSymKey(DefImp.NeedToBeImplemented, TypeName)
 
          ELSE
-            InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+            InternalError ('expecting a DefImp symbol')
          END
       END
    END ;
@@ -6993,7 +6993,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a Module or DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Module or DefImp symbol')
       END
    END
 END PutImported ;
@@ -7036,7 +7036,7 @@ BEGIN
       DefImpSym: IncludeItemIntoList(DefImp.IncludeList, Sym)
 
       ELSE
-         InternalError('expecting a Module or DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Module or DefImp symbol')
       END
    END
 END PutIncluded ;
@@ -7071,7 +7071,7 @@ BEGIN
 *)
 
       ELSE
-         InternalError('expecting a Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Module symbol')
       END
    END
 END PutExported ;
@@ -7127,7 +7127,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END PutExportQualified ;
@@ -7178,7 +7178,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END PutExportUnQualified ;
@@ -7204,7 +7204,7 @@ BEGIN
       ModuleSym: Sym := RequestFromModule(ModSym, SymName)
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END ;
    RETURN( Sym )
@@ -7241,7 +7241,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END ;
    RETURN( Sym )
@@ -7297,7 +7297,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END ;
    RETURN( Sym )
@@ -7324,7 +7324,7 @@ BEGIN
       DefImpSym: IncludeItemIntoList(DefImp.DefIncludeList, Sym)
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END PutIncludedByDefinition ;
@@ -7348,7 +7348,7 @@ BEGIN
       DefImpSym: RETURN( IsItemInList(DefImp.DefIncludeList, Sym) )
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END IsIncludedByDefinition ;
@@ -7371,7 +7371,7 @@ BEGIN
       ModuleSym:  RETURN( GetSymKey(Module.WhereImported, Sym) )
 
       ELSE
-         InternalError('expecting DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting DefImp or Module symbol')
       END
    END
 END GetWhereImported ;
@@ -7462,7 +7462,7 @@ BEGIN
                     END
 
       ELSE
-         InternalError('expecting DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting DefImp symbol')
       END
    END
 END DisplayTrees ;
@@ -7491,7 +7491,7 @@ BEGIN
                        END
                     END
       ELSE
-         InternalError('expecting a Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Module symbol')
       END
    END ;
    RETURN( Sym )
@@ -7521,7 +7521,7 @@ BEGIN
                        END
                     END
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END ;
    RETURN( Sym )
@@ -7566,7 +7566,7 @@ BEGIN
                        END
 
       ELSE
-         InternalError('expecting a DefImp or Module or Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module or Procedure symbol')
       END
    END ;
    RETURN( Sym )
@@ -7655,7 +7655,7 @@ BEGIN
                        )
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END IsExportUnQualified ;
@@ -7685,7 +7685,7 @@ BEGIN
       DefImpSym: RETURN( GetSymKey(DefImp.ExportQualifiedTree, GetSymName(Sym))=Sym )
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END IsExportQualified ;
@@ -7714,7 +7714,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END ForeachImportedDo ;
@@ -7742,7 +7742,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END ForeachExportedDo ;
@@ -7778,7 +7778,7 @@ BEGIN
                       END
 
       ELSE
-         InternalError('expecting a DefImp, Module or Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp, Module or Procedure symbol')
       END
    END
 END ForeachLocalSymDo ;
@@ -7817,7 +7817,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END CheckForUnknownInModule ;
@@ -7927,7 +7927,7 @@ BEGIN
          DefImpSym: PutSymKey(DefImp.ExportUndeclared, GetSymName(Sym), Sym)
 
          ELSE
-            InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+            InternalError ('expecting a DefImp or Module symbol')
          END
       END
    END
@@ -7951,7 +7951,7 @@ BEGIN
       DefImpSym: RETURN( GetSymKey(DefImp.ExportUndeclared, name) )
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END GetExportUndeclared ;
@@ -7980,7 +7980,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END RemoveExportUndeclared ;
@@ -8037,7 +8037,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END CheckForUndeclaredExports ;
@@ -8082,7 +8082,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END PutExportUnImplemented ;
@@ -8107,7 +8107,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END RemoveExportUnImplemented ;
@@ -8135,7 +8135,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END RemoveFromExportRequest ;
@@ -8214,7 +8214,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END CheckForUnImplementedExports ;
@@ -8238,7 +8238,7 @@ BEGIN
       n := GetSymName(Sym) ;
       ErrorFormat1(CurrentError, 'procedure is undeclared (%a)', n)
    ELSE
-      InternalError('expecting Type or Procedure symbols', __FILE__, __LINE__)
+      InternalError ('expecting Type or Procedure symbols')
    END
 END UnImplementedSymbolError ;
 
@@ -8262,7 +8262,7 @@ BEGIN
       DefImpSym: DefImp.ContainsHiddenType := TRUE
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END PutHiddenTypeDeclared ;
@@ -8284,7 +8284,7 @@ BEGIN
       DefImpSym: RETURN( DefImp.ContainsHiddenType )
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END IsHiddenTypeDeclared ;
@@ -8309,7 +8309,7 @@ BEGIN
       DefImpSym: DefImp.ContainsBuiltin := TRUE
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END PutModuleContainsBuiltin ;
@@ -8330,7 +8330,7 @@ BEGIN
       DefImpSym: RETURN( DefImp.ContainsBuiltin )
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END IsBuiltinInModule ;
@@ -8354,7 +8354,7 @@ BEGIN
       DefImpSym: DefImp.ForC := TRUE
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END PutDefinitionForC ;
@@ -8376,7 +8376,7 @@ BEGIN
       DefImpSym: RETURN( DefImp.ForC )
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END IsDefinitionForC ;
@@ -8399,7 +8399,7 @@ BEGIN
       DefImpSym: DefImp.NeedExportList := TRUE
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END PutDoesNeedExportList ;
@@ -8422,7 +8422,7 @@ BEGIN
       DefImpSym: DefImp.NeedExportList := FALSE
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END PutDoesNotNeedExportList ;
@@ -8444,7 +8444,7 @@ BEGIN
       DefImpSym: RETURN( NOT DefImp.NeedExportList )
 
       ELSE
-         InternalError('expecting a DefImp symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp symbol')
       END
    END
 END DoesNotNeedExportList ;
@@ -8477,7 +8477,7 @@ BEGIN
          ModuleSym: CheckEnumerationInList(Module.EnumerationScopeList, Sym)
 
          ELSE
-            InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+            InternalError ('expecting a DefImp or Module symbol')
          END
       END
    END
@@ -8566,7 +8566,7 @@ BEGIN
       ModuleSym: IncludeItemIntoList(Module.EnumerationScopeList, Sym)
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END CheckForEnumerationInOuterModule ;
@@ -8600,7 +8600,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END IsExported ;
@@ -8635,7 +8635,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END IsImported ;
@@ -8695,7 +8695,7 @@ BEGIN
       ProcTypeSym : ProcType.ReturnOptional := isopt
 
       ELSE
-         InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure or ProcType symbol')
       END
    END
 END SetReturnOptional ;
@@ -8752,7 +8752,7 @@ BEGIN
       ProcTypeSym : CheckOptFunction(Sym, FALSE) ; ProcType.ReturnType := TypeSym
 
       ELSE
-         InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure or ProcType symbol')
       END
    END
 END PutFunction ;
@@ -8775,7 +8775,7 @@ BEGIN
       ProcTypeSym : CheckOptFunction(Sym, TRUE) ; ProcType.ReturnType := TypeSym
 
       ELSE
-         InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure or ProcType symbol')
       END
    END
 END PutOptFunction ;
@@ -8802,7 +8802,7 @@ BEGIN
       VarSym  : Var.IsParam := TRUE     (* Variable is really a parameter *)
 
       ELSE
-         InternalError('expecting a Var symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Var symbol')
       END
    END ;
    (* Note that the parameter is now treated as a local variable *)
@@ -8841,7 +8841,7 @@ VAR
 BEGIN
    IF ParamNo<=NoOfParam(Sym)
    THEN
-      InternalError('why are we trying to put parameters again', __FILE__, __LINE__)
+      InternalError ('why are we trying to put parameters again')
    ELSE
       (* Add a new parameter *)
       NewSym(ParSym) ;
@@ -8945,7 +8945,7 @@ BEGIN
       ProcTypeSym : ParSym := GetItemFromList(ProcType.ListOfParam, no)
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__) ;
+         InternalError ('expecting a Procedure symbol')
       END
    END ;
    pSym := GetPsym(ParSym) ;
@@ -8970,7 +8970,7 @@ BEGIN
                    END
 
       ELSE
-         InternalError('expecting a VarParam or Param symbol', __FILE__, __LINE__)
+         InternalError ('expecting a VarParam or Param symbol')
       END
    END
 END PutParamName ;
@@ -8993,7 +8993,7 @@ BEGIN
       ProcTypeSym : PutItemIntoList(ProcType.ListOfParam, ParSym)
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END AddParameter ;
@@ -9019,7 +9019,7 @@ BEGIN
       ProcTypeSym : IsVar := IsNthParamVar(ProcType.ListOfParam, ParamNo)
 
       ELSE
-         InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure or ProcType symbol')
       END
    END ;
    RETURN( IsVar )
@@ -9039,7 +9039,7 @@ BEGIN
    p := GetItemFromList(Head, n) ;
    IF p=NulSym
    THEN
-      InternalError('parameter does not exist', __FILE__, __LINE__)
+      InternalError ('parameter does not exist')
    ELSE
       pSym := GetPsym(p) ;
       WITH pSym^ DO
@@ -9050,7 +9050,7 @@ BEGIN
          ParamSym   : RETURN( FALSE )
 
          ELSE
-            InternalError('expecting Param or VarParam symbol', __FILE__, __LINE__)
+            InternalError ('expecting Param or VarParam symbol')
          END
       END
    END
@@ -9076,7 +9076,7 @@ BEGIN
       ProcTypeSym : n := NoOfItemsInList(ProcType.ListOfParam)
 
       ELSE
-         InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure or ProcType symbol')
       END
    END ;
    RETURN( n )
@@ -9126,7 +9126,7 @@ BEGIN
       ProcTypeSym : ProcType.HasVarArgs := TRUE
 
       ELSE
-         InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure or ProcType symbol')
       END
    END
 END PutUseVarArgs ;
@@ -9152,7 +9152,7 @@ BEGIN
       ProcTypeSym : RETURN( ProcType.HasVarArgs )
 
       ELSE
-         InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure or ProcType symbol')
       END
    END
 END UsesVarArgs ;
@@ -9177,7 +9177,7 @@ BEGIN
       ProcTypeSym : ProcType.HasOptArg := TRUE
 
       ELSE
-         InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure or ProcType symbol')
       END
    END
 END PutUseOptArg ;
@@ -9201,7 +9201,7 @@ BEGIN
       ProcTypeSym : RETURN( ProcType.HasOptArg )
 
       ELSE
-         InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure or ProcType symbol')
       END
    END
 END UsesOptArg ;
@@ -9230,7 +9230,7 @@ BEGIN
             ProcTypeSym : ProcType.OptArgInit := Sym
 
             ELSE
-               InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+               InternalError ('expecting a Procedure or ProcType symbol')
             END
          END
       END
@@ -9260,7 +9260,7 @@ BEGIN
             ProcTypeSym : RETURN( ProcType.OptArgInit )
 
             ELSE
-               InternalError('expecting a Procedure or ProcType symbol', __FILE__, __LINE__)
+               InternalError ('expecting a Procedure or ProcType symbol')
             END
          END
       END
@@ -9290,7 +9290,7 @@ BEGIN
          ModuleSym:  RETURN NoOfItemsInList (Module.ListOfVars)
 
          ELSE
-            InternalError ('expecting module symbol', __FILE__, __LINE__)
+            InternalError  ('expecting module symbol')
          END
       END
    ELSIF IsDefImp (scope)
@@ -9302,11 +9302,11 @@ BEGIN
          DefImpSym:  RETURN NoOfItemsInList (DefImp.ListOfVars)
 
          ELSE
-            InternalError ('expecting defimp symbol', __FILE__, __LINE__)
+            InternalError  ('expecting defimp symbol')
          END
       END
    ELSE
-      InternalError ('expecting procedure, module or defimp symbol', __FILE__, __LINE__)
+      InternalError  ('expecting procedure, module or defimp symbol')
    END
 END NoOfVariables ;
 
@@ -9330,7 +9330,7 @@ BEGIN
       ProcedureSym: n := NoOfItemsInList(Procedure.ListOfVars)
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END ;
    (*
@@ -9484,7 +9484,7 @@ BEGIN
                     Procedure.ParamDefined := TRUE
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END ProcedureParametersDefined ;
@@ -9508,7 +9508,7 @@ BEGIN
       ProcedureSym: RETURN( Procedure.ParamDefined )
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END AreProcedureParametersDefined ;
@@ -9534,7 +9534,7 @@ BEGIN
                     Procedure.DefinedInDef := TRUE
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END ParametersDefinedInDefinition ;
@@ -9559,7 +9559,7 @@ BEGIN
       ProcedureSym: RETURN( Procedure.DefinedInDef )
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END AreParametersDefinedInDefinition ;
@@ -9585,7 +9585,7 @@ BEGIN
                     Procedure.DefinedInImp := TRUE
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END ParametersDefinedInImplementation ;
@@ -9610,7 +9610,7 @@ BEGIN
       ProcedureSym: RETURN( Procedure.DefinedInImp )
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END AreParametersDefinedInImplementation ;
@@ -9662,7 +9662,7 @@ BEGIN
                      Pointer.Align := NulSym ;         (* Alignment of this type *)
 
          ELSE
-            InternalError('expecting a Pointer symbol', __FILE__, __LINE__)
+            InternalError ('expecting a Pointer symbol')
          END
       END
    END
@@ -9700,7 +9700,7 @@ BEGIN
       PointerSym: Pointer.Type := PointerType
 
       ELSE
-         InternalError('expecting a Pointer symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Pointer symbol')
       END
    END
 END PutPointer ;
@@ -9793,7 +9793,7 @@ BEGIN
       VarSym  : RETURN( Var.Scope )
 
       ELSE
-         InternalError('expecting a Var symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Var symbol')
       END
    END
 END GetVarScope ;
@@ -9823,7 +9823,7 @@ BEGIN
       InterfaceSym  : n := HighIndice(Interface.Parameters)
 
       ELSE
-         InternalError('expecting an Array or UnBounded symbol', __FILE__, __LINE__)
+         InternalError ('expecting an Array or UnBounded symbol')
       END
    END ;
    RETURN( n )
@@ -9847,7 +9847,7 @@ BEGIN
       ArraySym: Array.Subscript := SubscriptSymbol
 
       ELSE
-         InternalError('expecting an Array symbol', __FILE__, __LINE__)
+         InternalError ('expecting an Array symbol')
       END
    END
 END PutArraySubscript ;
@@ -9869,7 +9869,7 @@ BEGIN
       ArraySym: RETURN( Array.Subscript )
 
       ELSE
-         InternalError('expecting an Array symbol', __FILE__, __LINE__)
+         InternalError ('expecting an Array symbol')
       END
    END
 END GetArraySubscript ;
@@ -9924,7 +9924,7 @@ BEGIN
       SubscriptSym: Subscript.Type := SimpleType ;
 
       ELSE
-         InternalError('expecting a SubScript symbol', __FILE__, __LINE__)
+         InternalError ('expecting a SubScript symbol')
       END
    END
 END PutSubscript ;
@@ -9982,7 +9982,7 @@ BEGIN
                  ispacked := packed
               END
       ELSE
-         InternalError('expecting a Set symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Set symbol')
       END
    END
 END PutSet ;
@@ -10163,7 +10163,7 @@ BEGIN
       UndefinedSym  :  Undefined.oafamily := oaf
 
       ELSE
-         InternalError('not expecting this SimpleType', __FILE__, __LINE__)
+         InternalError ('not expecting this SimpleType')
       END
    END
 END PutOAFamily ;
@@ -10198,7 +10198,7 @@ BEGIN
                        END
 
          ELSE
-            InternalError('expecting OAFamily symbol', __FILE__, __LINE__)
+            InternalError ('expecting OAFamily symbol')
          END
       END
    END
@@ -10320,7 +10320,7 @@ BEGIN
                     END
 
       ELSE
-         InternalError('expecting OAFamily symbol', __FILE__, __LINE__)
+         InternalError ('expecting OAFamily symbol')
       END
    END
 END GetUnbounded ;
@@ -10355,7 +10355,7 @@ BEGIN
                     END
 
       ELSE
-         InternalError('expecting OAFamily symbol', __FILE__, __LINE__)
+         InternalError ('expecting OAFamily symbol')
       END
    END
 END PutUnbounded ;
@@ -10377,7 +10377,7 @@ BEGIN
       UnboundedSym: RETURN( Unbounded.RecordType )
 
       ELSE
-         InternalError('expecting an UnBounded symbol', __FILE__, __LINE__)
+         InternalError ('expecting an UnBounded symbol')
       END
    END
 END GetUnboundedRecordType ;
@@ -10397,7 +10397,7 @@ BEGIN
    rec := GetUnboundedRecordType(sym) ;
    IF rec=NulSym
    THEN
-      InternalError('expecting record type to be declared', __FILE__, __LINE__)
+      InternalError ('expecting record type to be declared')
    ELSE
       field := GetLocalSym(rec, MakeKey(UnboundedAddressName)) ;
       IF field=NulSym
@@ -10424,7 +10424,7 @@ BEGIN
    rec := GetUnboundedRecordType(sym) ;
    IF rec=NulSym
    THEN
-      InternalError('expecting record type to be declared', __FILE__, __LINE__)
+      InternalError ('expecting record type to be declared')
    ELSE
       RETURN GetLocalSym(rec,
                          makekey(string(Mark(Sprintf1(Mark(InitString(UnboundedHighName)),
@@ -10470,20 +10470,20 @@ BEGIN
                             THEN
                                RETURN( GetDimension(GetType(sym)) )
                             ELSE
-                               InternalError('expecting unbounded paramater', __FILE__, __LINE__)
+                               InternalError ('expecting unbounded paramater')
                             END |
       VarParamSym        :  IF VarParam.IsUnbounded
                             THEN
                                RETURN( GetDimension(GetType(sym)) )
                             ELSE
-                               InternalError('expecting unbounded paramater', __FILE__, __LINE__)
+                               InternalError ('expecting unbounded paramater')
                             END |
       ArraySym           :  RETURN( GetArrayDimension(sym) ) |
       TypeSym            :  RETURN( GetDimension(GetType(sym)) ) |
       VarSym             :  RETURN( GetDimension(GetType(sym)) )
 
       ELSE
-         InternalError('expecting PartialUnbounded, Unbounded or OAFamily symbol',
+         InternalError ('expecting PartialUnbounded)
                        __FILE__, __LINE__)
       END
    END
@@ -10507,7 +10507,7 @@ BEGIN
                    Type := TypeSymbol (* The Array Type. ARRAY OF Type.      *)
                 END
       ELSE
-         InternalError('expecting an Array symbol', __FILE__, __LINE__)
+         InternalError ('expecting an Array symbol')
       END
    END
 END PutArray ;
@@ -10799,7 +10799,7 @@ BEGIN
       DefImpSym   :  AddNameTo(DefImp.NamedObjects, MakeObject(n))
 
       ELSE
-         InternalError('expecting - DefImp, Module or Procedure symbol',
+         InternalError ('expecting - DefImp)
                        __FILE__, __LINE__)
       END
    END
@@ -10948,7 +10948,7 @@ BEGIN
                                    ResolveImport)
 
          ELSE
-            InternalError('expecting - Module symbol', __FILE__, __LINE__)
+            InternalError ('expecting - Module symbol')
          END
       END
    END ;
@@ -11006,10 +11006,10 @@ BEGIN
       RecordSym          : RETURN( Record.Scope ) |
       SetSym             : RETURN( Set.Scope ) |
       UnboundedSym       : RETURN( Unbounded.Scope ) |
-      PartialUnboundedSym: InternalError('should not be requesting the scope of a PartialUnbounded symbol', __FILE__, __LINE__)
+      PartialUnboundedSym: InternalError ('should not be requesting the scope of a PartialUnbounded symbol')
 
       ELSE
-         InternalError('not implemented yet', __FILE__, __LINE__)
+         InternalError ('not implemented yet')
       END
    END
 END GetScope ;
@@ -11085,7 +11085,7 @@ BEGIN
       EnumerationFieldSym: RETURN( EnumerationField.Type )
 
       ELSE
-         InternalError('not implemented yet', __FILE__, __LINE__)
+         InternalError ('not implemented yet')
       END
    END
 END GetParent ;
@@ -11136,7 +11136,7 @@ BEGIN
                       InitWhereDeclaredTok(tok, ProcType.At)     (* Declared here *)
 
          ELSE
-            InternalError('expecting ProcType symbol', __FILE__, __LINE__)
+            InternalError ('expecting ProcType symbol')
          END
       END
    END ;
@@ -11216,7 +11216,7 @@ BEGIN
       ProcedureSym: Procedure.Reachable := TRUE
 
       ELSE
-         InternalError('expecting Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting Procedure symbol')
       END
    END
 END PutProcedureReachable ;
@@ -11423,7 +11423,7 @@ BEGIN
       ProcedureSym: Procedure.ScopeQuad := QuadNumber
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END PutProcedureScopeQuad ;
@@ -11446,7 +11446,7 @@ BEGIN
       ProcedureSym: Procedure.StartQuad := QuadNumber
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END PutProcedureStartQuad ;
@@ -11469,7 +11469,7 @@ BEGIN
       ProcedureSym: Procedure.EndQuad := QuadNumber
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END PutProcedureEndQuad ;
@@ -11494,7 +11494,7 @@ BEGIN
                     END
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END GetProcedureQuads ;
@@ -11540,7 +11540,7 @@ BEGIN
       ProcedureSym: Procedure.Begin := begin
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END PutProcedureBegin ;
@@ -11562,7 +11562,7 @@ BEGIN
       ProcedureSym: Procedure.End := end
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END PutProcedureEnd ;
@@ -11584,7 +11584,7 @@ BEGIN
                     end := Procedure.End
 
       ELSE
-         InternalError('expecting a Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Procedure symbol')
       END
    END
 END GetProcedureBeginEnd ;
@@ -11668,7 +11668,7 @@ BEGIN
       VarSym: IncludeItemIntoList(Var.ReadUsageList[m], Quad)
 
       ELSE
-         InternalError('expecting a Var symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Var symbol')
       END
    END
 END PutReadQuad ;
@@ -11689,7 +11689,7 @@ BEGIN
       VarSym: RemoveItemFromList(Var.ReadUsageList[m], Quad)
 
       ELSE
-         InternalError('expecting a Var symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Var symbol')
       END
    END
 END RemoveReadQuad ;
@@ -11710,7 +11710,7 @@ BEGIN
       VarSym: IncludeItemIntoList(Var.WriteUsageList[m], Quad)
 
       ELSE
-         InternalError('expecting a Var symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Var symbol')
       END
    END
 END PutWriteQuad ;
@@ -11731,7 +11731,7 @@ BEGIN
       VarSym: RemoveItemFromList(Var.WriteUsageList[m], Quad)
 
       ELSE
-         InternalError('expecting a Var symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Var symbol')
       END
    END
 END RemoveWriteQuad ;
@@ -11790,7 +11790,7 @@ BEGIN
                            Var.ReadUsageList[m])
 
       ELSE
-         InternalError('expecting a Var symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Var symbol')
       END
    END
 END GetReadLimitQuads ;
@@ -11816,7 +11816,7 @@ BEGIN
                                 Var.WriteUsageList[m])
 
       ELSE
-         InternalError('expecting a Var symbol', __FILE__, __LINE__)
+         InternalError ('expecting a Var symbol')
       END
    END
 END GetWriteLimitQuads ;
@@ -11838,7 +11838,7 @@ BEGIN
       ModuleSym: RETURN( GetItemFromList(Module.ListOfProcs, n) )
 
       ELSE
-         InternalError('expecting a DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting a DefImp or Module symbol')
       END
    END
 END GetNthProcedure ;
@@ -11886,7 +11886,7 @@ BEGIN
       PartialUnboundedSym: RETURN( GetDeclaredDefinition(PartialUnbounded.Type) )
 
       ELSE
-         InternalError('not expecting this type of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this type of symbol')
       END
    END
 END GetDeclaredDefinition ;
@@ -11934,7 +11934,7 @@ BEGIN
       PartialUnboundedSym: RETURN( GetDeclaredModule(PartialUnbounded.Type) )
 
       ELSE
-         InternalError('not expecting this type of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this type of symbol')
       END
    END
 END GetDeclaredModule ;
@@ -11983,7 +11983,7 @@ BEGIN
       PartialUnboundedSym: PutDeclaredDefinition(tok, PartialUnbounded.Type)
 
       ELSE
-         InternalError('not expecting this type of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this type of symbol')
       END
    END
 END PutDeclaredDefinition ;
@@ -12031,7 +12031,7 @@ BEGIN
       PartialUnboundedSym: PutDeclaredModule(tok, PartialUnbounded.Type)
 
       ELSE
-         InternalError('not expecting this type of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this type of symbol')
       END
    END
 END PutDeclaredModule ;
@@ -12134,7 +12134,7 @@ BEGIN
       ModuleSym          : RETURN( Module.At.FirstUsed )
 
       ELSE
-         InternalError('not expecting this type of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this type of symbol')
       END
    END
 END GetFirstUsed ;
@@ -12157,7 +12157,7 @@ BEGIN
       ProcedureSym: ForeachItemInListDo( Procedure.ListOfProcs, P)
 
       ELSE
-         InternalError('expecting DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting DefImp or Module symbol')
       END
    END
 END ForeachProcedureDo ;
@@ -12181,7 +12181,7 @@ BEGIN
       ProcedureSym: ForeachItemInListDo( Procedure.ListOfModules, P)
 
       ELSE
-         InternalError('expecting DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting DefImp or Module symbol')
       END
    END
 END ForeachInnerModuleDo ;
@@ -12213,7 +12213,7 @@ BEGIN
       EnumerationSym: ForeachNodeDo( Enumeration.LocalSymbols, P)
 
       ELSE
-         InternalError('expecting Enumeration symbol', __FILE__, __LINE__)
+         InternalError ('expecting Enumeration symbol')
       END
    END
 END ForeachFieldEnumerationDo ;
@@ -12235,7 +12235,7 @@ BEGIN
       ProcedureSym: RETURN( Procedure.Reachable )
 
       ELSE
-         InternalError('expecting Procedure symbol', __FILE__, __LINE__)
+         InternalError ('expecting Procedure symbol')
       END
    END
 END IsProcedureReachable ;
@@ -12471,7 +12471,7 @@ BEGIN
       GnuAsmSym: RETURN( GnuAsm.Volatile )
 
       ELSE
-         InternalError('expecting GnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting GnuAsm symbol')
       END
    END
 END IsGnuAsmVolatile ;
@@ -12492,7 +12492,7 @@ BEGIN
       GnuAsmSym: RETURN( GnuAsm.Simple )
 
       ELSE
-         InternalError('expecting GnuAsm symbol', __FILE__, __LINE__)
+         InternalError ('expecting GnuAsm symbol')
       END
    END
 END IsGnuAsmSimple ;
@@ -12628,7 +12628,7 @@ BEGIN
       UnboundedSym    : RETURN( IsSolved(Unbounded.Size) )
 
       ELSE
-         InternalError('not expecting this kind of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this kind of symbol')
       END
    END
 END IsSizeSolved ;
@@ -12652,7 +12652,7 @@ BEGIN
       VarientFieldSym : RETURN( IsSolved(VarientField.Offset) )
 
       ELSE
-         InternalError('not expecting this kind of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this kind of symbol')
       END
    END
 END IsOffsetSolved ;
@@ -12677,7 +12677,7 @@ BEGIN
       ConstStringSym      : RETURN( TRUE )
 
       ELSE
-         InternalError('not expecting this kind of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this kind of symbol')
       END
    END
 END IsValueSolved ;
@@ -12702,11 +12702,11 @@ BEGIN
          ConstLitSym:  RETURN( IsValueConst(ConstLit.Value) )
 
          ELSE
-            InternalError('expecting Constructor', __FILE__, __LINE__)
+            InternalError ('expecting Constructor')
          END
       END
    ELSE
-      InternalError('expecting Constructor', __FILE__, __LINE__)
+      InternalError ('expecting Constructor')
    END
 END IsConstructorConstant ;
 
@@ -12745,7 +12745,7 @@ BEGIN
       ProcTypeSym : RETURN( IsSolved(ProcType.TotalParamSize) )
 
       ELSE
-         InternalError('expecting Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting Procedure or ProcType symbol')
       END
    END
 END IsSumOfParamSizeSolved ;
@@ -12781,7 +12781,7 @@ BEGIN
       UnboundedSym    : PushFrom(Unbounded.Size)
 
       ELSE
-         InternalError('not expecting this kind of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this kind of symbol')
       END
    END
 END PushSize ;
@@ -12805,7 +12805,7 @@ BEGIN
       VarientFieldSym : PushFrom(VarientField.Offset)
 
       ELSE
-         InternalError('not expecting this kind of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this kind of symbol')
       END
    END
 END PushOffset ;
@@ -12830,7 +12830,7 @@ BEGIN
       ConstStringSym      : PushConstString(Sym)
 
       ELSE
-         InternalError('not expecting this kind of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this kind of symbol')
       END
    END
 END PushValue ;
@@ -12863,7 +12863,7 @@ BEGIN
                       END
 
       ELSE
-         InternalError ('expecting ConstString symbol', __FILE__, __LINE__)
+         InternalError  ('expecting ConstString symbol')
       END
    END
 END PushConstString ;
@@ -12928,7 +12928,7 @@ BEGIN
       ModuleSym   : PushSize(Sym)
 
       ELSE
-         InternalError('expecting Procedure, DefImp or Module symbol', __FILE__, __LINE__)
+         InternalError ('expecting Procedure, DefImp or Module symbol')
       END
    END
 END PushSumOfLocalVarSize ;
@@ -12952,7 +12952,7 @@ BEGIN
       ProcTypeSym : PushFrom(ProcType.TotalParamSize)
 
       ELSE
-         InternalError('expecting Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting Procedure or ProcType symbol')
       END
    END
 END PushSumOfParamSize ;
@@ -12995,10 +12995,10 @@ BEGIN
 
       ConstLitSym         : PopInto(ConstLit.Value) |
       ConstVarSym         : PopInto(ConstVar.Value) |
-      EnumerationFieldSym : InternalError('cannot pop into an enumeration field', __FILE__, __LINE__)
+      EnumerationFieldSym : InternalError ('cannot pop into an enumeration field')
 
       ELSE
-         InternalError('symbol type not expected', __FILE__, __LINE__)
+         InternalError ('symbol type not expected')
       END
    END
 END PopValue ;
@@ -13034,7 +13034,7 @@ BEGIN
       SetSym          : PopInto(Set.Size)
 
       ELSE
-         InternalError('not expecting this kind of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this kind of symbol')
       END
    END
 END PopSize ;
@@ -13058,7 +13058,7 @@ BEGIN
       VarientFieldSym : PopInto(VarientField.Offset)
 
       ELSE
-         InternalError('not expecting this kind of symbol', __FILE__, __LINE__)
+         InternalError ('not expecting this kind of symbol')
       END
    END
 END PopOffset ;
@@ -13082,7 +13082,7 @@ BEGIN
       ProcTypeSym : PopInto(ProcType.TotalParamSize)
 
       ELSE
-         InternalError('expecting Procedure or ProcType symbol', __FILE__, __LINE__)
+         InternalError ('expecting Procedure or ProcType symbol')
       END
    END
 END PopSumOfParamSize ;
@@ -13108,7 +13108,7 @@ BEGIN
       PointerSym    :  Pointer.Align := align
 
       ELSE
-         InternalError('expecting record, field, pointer, type or an array symbol', __FILE__, __LINE__)
+         InternalError ('expecting record, field, pointer, type or an array symbol')
       END
    END
 END PutAlignment ;
@@ -13136,7 +13136,7 @@ BEGIN
       VarientSym     :  RETURN( GetAlignment(Varient.Parent) )
 
       ELSE
-         InternalError('expecting record, field, pointer, type or an array symbol', __FILE__, __LINE__)
+         InternalError ('expecting record, field, pointer, type or an array symbol')
       END
    END
 END GetAlignment ;
@@ -13158,7 +13158,7 @@ BEGIN
       RecordSym:  Record.DefaultAlign := align
 
       ELSE
-         InternalError('expecting record symbol', __FILE__, __LINE__)
+         InternalError ('expecting record symbol')
       END
    END
 END PutDefaultRecordFieldAlignment ;
@@ -13182,7 +13182,7 @@ BEGIN
       VarientSym     :  RETURN( GetDefaultRecordFieldAlignment(GetParent(sym)) )
 
       ELSE
-         InternalError('expecting record symbol', __FILE__, __LINE__)
+         InternalError ('expecting record symbol')
       END
    END
 END GetDefaultRecordFieldAlignment ;

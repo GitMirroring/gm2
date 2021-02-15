@@ -1427,7 +1427,7 @@ BEGIN
       parameter : RETURN( Ass  [mt1, mt2] )
 
       ELSE
-         InternalError('unexpected Compatibility', __FILE__, __LINE__)
+         InternalError ('unexpected Compatibility')
       END
    END
 END IsBaseCompatible ;
@@ -1604,7 +1604,7 @@ BEGIN
             END
       	 ELSIF IsFieldVarient(fa) OR IsFieldVarient(fb)
       	 THEN
-            InternalError('should not see a field varient', __FILE__, __LINE__)
+            InternalError ('should not see a field varient')
          ELSE
             RETURN( FALSE )
       	 END
@@ -1944,7 +1944,7 @@ BEGIN
    second    :  RETURN( t2 )
 
    ELSE
-      InternalError('not expecting this metatype value', __FILE__, __LINE__)
+      InternalError ('not expecting this metatype value')
    END
 END MixMetaTypes ;
 
@@ -2252,7 +2252,7 @@ PROCEDURE PushSizeOf (t: MetaType) ;
 BEGIN
    CASE t OF
 
-   const    :   InternalError('do not know the size of a constant', __FILE__, __LINE__) |
+   const    :   InternalError ('do not know the size of a constant')
    word     :   IF Iso
                 THEN
                    PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetISOWordType()))
@@ -2278,8 +2278,8 @@ BEGIN
    real     :   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2RealType())) |
    shortreal:   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2ShortRealType())) |
    longreal :   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2LongRealType())) |
-   set      :   InternalError('do not know the size of a set', __FILE__, __LINE__) |
-   opaque   :   InternalError('do not know the size of an opaque', __FILE__, __LINE__) |
+   set      :   InternalError ('do not know the size of a set')
+   opaque   :   InternalError ('do not know the size of an opaque')
    loc      :   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetISOLocType())) |
    rtype    :   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2RType())) |
    ztype    :   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2ZType())) |
@@ -2310,10 +2310,10 @@ BEGIN
    complex128:  PushIntegerTree(BuildIntegerConstant(16*2)) |
    ctype     :  PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2CType())) |
 
-   unknown  :   InternalError('should not get here', __FILE__, __LINE__)
+   unknown  :   InternalError ('should not get here')
 
    ELSE
-      InternalError('should not get here', __FILE__, __LINE__)
+      InternalError ('should not get here')
    END
 END PushSizeOf ;
 
@@ -2427,7 +2427,7 @@ BEGIN
 
 
       ELSE
-         InternalError('unexpected specifier', __FILE__, __LINE__)
+         InternalError ('unexpected specifier')
       END ;
       INC(i)
    END

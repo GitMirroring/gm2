@@ -26,7 +26,7 @@ FROM M2Base IMPORT ZType, RType ;
 FROM NameKey IMPORT Name, KeyToCharStar, NulName ;
 FROM StrLib IMPORT StrLen ;
 FROM M2LexBuf IMPORT GetTokenNo ;
-FROM M2Error IMPORT Error, NewError, NewWarning, NewNote, ErrorString, InternalError, ChainError, FlushErrors, SetColor ;
+FROM M2Error IMPORT Error, NewError, NewWarning, NewNote, ErrorString, InternalError , ChainError)
 FROM FIO IMPORT StdOut, WriteLine ;
 FROM SFIO IMPORT WriteS ;
 FROM StringConvert IMPORT ctos ;
@@ -190,7 +190,7 @@ BEGIN
       END ;
       popColor (eb)
    ELSE
-      InternalError ('expecting index to be on the K for keyword', __FILE__, __LINE__)
+      InternalError  ('expecting index to be on the K for keyword')
    END
 END keyword ;
 
@@ -221,7 +221,7 @@ BEGIN
       END ;
       popColor (eb)
    ELSE
-      InternalError ('expecting index to be on the F for filename', __FILE__, __LINE__)
+      InternalError  ('expecting index to be on the F for filename')
    END
 END filename ;
 
@@ -489,7 +489,7 @@ END killErrorBlock ;
 PROCEDURE InternalFormat (eb: errorBlock; m: ARRAY OF CHAR; line: CARDINAL) ;
 BEGIN
    dump (eb) ;
-   InternalError (m, __FILE__, line)
+   InternalError  (m)
 END InternalFormat ;
 
 
@@ -501,7 +501,7 @@ PROCEDURE x (a, b: String) : String ;
 BEGIN
    IF a # b
    THEN
-      InternalError ('different string returned', __FILE__, __LINE__)
+      InternalError  ('different string returned')
    END ;
    RETURN a
 END x ;
@@ -872,7 +872,7 @@ PROCEDURE doChain (VAR eb: errorBlock; tok: CARDINAL) ;
 BEGIN
    IF lastRoot=NIL
    THEN
-      InternalError('should not be chaining an error onto an empty error note', __FILE__, __LINE__)
+      InternalError ('should not be chaining an error onto an empty error note')
    ELSE
       eb.e := ChainError (tok, lastRoot)
    END
@@ -942,7 +942,7 @@ BEGIN
                 END
 
       ELSE
-         InternalError('unexpected enumeration value', __FILE__, __LINE__)
+         InternalError ('unexpected enumeration value')
       END
    END ;
    IF eb.root
@@ -1130,7 +1130,7 @@ VAR
 BEGIN
    IF n>HIGH(to)
    THEN
-      InternalError('not enough room in the destination array', __FILE__, __LINE__)
+      InternalError ('not enough room in the destination array')
    ELSE
       i := 0 ;
       WHILE i<=n DO

@@ -36,7 +36,7 @@ PROCEDURE Assert (q: BOOLEAN) ;
 BEGIN
    IF NOT q
    THEN
-      InternalError('assert failed', __FILE__, __LINE__)
+      InternalError ('assert failed')
    END
 END Assert ;
 

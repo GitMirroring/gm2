@@ -176,7 +176,7 @@ BEGIN
       WriteModulePrefix(Sym, Scope) ;
       WriteKey(GetSymName(Sym))
    ELSE
-      InternalError('Expecting Var or Procedure symbol', __FILE__, __LINE__)
+      InternalError ('Expecting Var or Procedure symbol')
    END
 END WriteName ;
 

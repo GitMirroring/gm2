@@ -50,7 +50,7 @@ BEGIN
    THEN
       CurrentPass := Pass0
    ELSE
-      InternalError('attempting to set CurrentPass to Pass1', __FILE__, __LINE__)
+      InternalError ('attempting to set CurrentPass to Pass1')
    END
 END SetPassToPass0 ;
 
@@ -65,7 +65,7 @@ BEGIN
    THEN
       CurrentPass := Pass1
    ELSE
-      InternalError('attempting to set CurrentPass to Pass1', __FILE__, __LINE__)
+      InternalError ('attempting to set CurrentPass to Pass1')
    END
 END SetPassToPass1 ;
 
@@ -81,7 +81,7 @@ BEGIN
    THEN
       CurrentPass := Pass2
    ELSE
-      InternalError('attempting to set CurrentPass to Pass2', __FILE__, __LINE__)
+      InternalError ('attempting to set CurrentPass to Pass2')
    END
 END SetPassToPass2 ;
 
@@ -96,7 +96,7 @@ BEGIN
    THEN
       CurrentPass := PassC
    ELSE
-      InternalError('attempting to set CurrentPass to PassC', __FILE__, __LINE__)
+      InternalError ('attempting to set CurrentPass to PassC')
    END
 END SetPassToPassC ;
 
@@ -111,7 +111,7 @@ BEGIN
    THEN
       CurrentPass := Pass3
    ELSE
-      InternalError('attempting to set CurrentPass to Pass3', __FILE__, __LINE__)
+      InternalError ('attempting to set CurrentPass to Pass3')
    END
 END SetPassToPass3 ;
 
@@ -146,7 +146,7 @@ BEGIN
    THEN
       CurrentPass := CodeGeneration
    ELSE
-      InternalError('attempting to set CurrentPass to CodeGeneration', __FILE__, __LINE__)
+      InternalError ('attempting to set CurrentPass to CodeGeneration')
    END
 END SetPassToCodeGeneration ;
 

@@ -54,7 +54,7 @@ TYPE
                    to give up.
 *)
 
-PROCEDURE InternalError (message: ARRAY OF CHAR; file: ARRAY OF CHAR; line: CARDINAL) <* noreturn *> ;
+PROCEDURE InternalError (message: ARRAY OF CHAR) <* noreturn *> ;
 
 
 

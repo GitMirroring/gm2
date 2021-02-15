@@ -1,3 +1,68 @@
+2021-02-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-compiler/Lists.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2ALU.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2AsmUtil.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/M2Base.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2Batch.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2CaseList.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/M2Check.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2Const.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2Debug.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2DebugStack.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/M2Emit.def:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2Emit.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2Error.def:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2Error.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2GCCDeclare.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/M2GenGCC.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/M2MetaError.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/M2Optimize.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/M2Pass.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2Quads.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2Range.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2StackAddress.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/M2StackWord.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/M2Swig.mod:  all calls to InternalError changed
+	to use single parameter.
+	* m2/gm2-compiler/M2System.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/P2SymBuild.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/PCSymBuild.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-compiler/Sets.mod:  all calls to InternalError changed to
+	use single parameter.
+	* m2/gm2-compiler/SymbolConversion.mod:  all calls to
+	InternalErrorchanged to use single parameter.
+	* m2/gm2-compiler/SymbolTable.mod:  all calls to InternalError
+	changed to use single parameter.
+	* m2/gm2-tools/M2Emit.mod:  all calls to InternalError changed to
+	use single parameter.
+
 2021-02-10       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/mc-boot/Gmcp5.c:  (SubDesignator) check to see if expression

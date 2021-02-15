@@ -66,7 +66,7 @@ BEGIN
          t := PtrToCardinal(GetIndice(mod2gcc, sym)) ;
          IF (t#NIL) AND (t^=GGCPOISON)
          THEN
-            InternalError('gcc symbol has been poisoned', __FILE__, __LINE__)
+            InternalError ('gcc symbol has been poisoned')
          END
       END
    END ;
@@ -78,7 +78,7 @@ BEGIN
          n := GetSymName(sym) ;
          (* not poisoned by the garbage collector, but by the gm2 front end *)
          printf1('the gm2 front end poisoned this symbol (%a)\n', n) ;
-         InternalError('attempting to use a gcc symbol which is no longer in scope', __FILE__, __LINE__)
+         InternalError ('attempting to use a gcc symbol which is no longer in scope')
       END ;
       RETURN( tr )
    ELSE
@@ -98,7 +98,7 @@ VAR
 BEGIN
    IF gcc=GetErrorNode()
    THEN
-      InternalError('error node generated during symbol conversion', __FILE__, __LINE__)
+      InternalError ('error node generated during symbol conversion')
    END ;
 
    IF USEPOISON
@@ -106,7 +106,7 @@ BEGIN
       t := PtrToCardinal(gcc) ;
       IF (gcc#Tree(NIL)) AND (t^=GGCPOISON)
       THEN
-         InternalError('gcc symbol has been poisoned', __FILE__, __LINE__)
+         InternalError ('gcc symbol has been poisoned')
       END
    END ;
 
@@ -117,7 +117,7 @@ BEGIN
       PutIndice(mod2gcc, sym, gcc) ;
       IF GetIndice(mod2gcc, sym)#gcc
       THEN
-         InternalError('failed to add gcc <-> mod2 symbol', __FILE__, __LINE__)
+         InternalError ('failed to add gcc <-> mod2 symbol')
       END ;
       gcc := RememberConstant(gcc)
    ELSIF old=gcc
@@ -125,9 +125,9 @@ BEGIN
       (* do nothing, as it is already stored *)
    ELSIF old=GetErrorNode()
    THEN
-      InternalError('replacing a temporary symbol (currently unexpected)', __FILE__, __LINE__)
+      InternalError ('replacing a temporary symbol (currently unexpected)')
    ELSE
-      InternalError('should not be replacing a symbol', __FILE__, __LINE__)
+      InternalError ('should not be replacing a symbol')
    END ;
 
    IF IsConst(sym) AND (NOT IsValueSolved(sym))
@@ -179,7 +179,7 @@ BEGIN
    THEN
       PutIndice(mod2gcc, sym, NIL)
    ELSE
-      InternalError('attempting to remove a symbol which is not present in the tree', __FILE__, __LINE__)
+      InternalError ('attempting to remove a symbol which is not present in the tree')
    END
 END RemoveTemporaryKnown ;
 

@@ -35,7 +35,7 @@ FROM NameKey IMPORT Name, WriteKey, MakeKey, GetKey ;
 FROM StrIO IMPORT WriteString, WriteLn ;
 FROM NumberIO IMPORT WriteCard ;
 
-FROM M2Error IMPORT InternalError, NewError, ErrorFormat0 ;
+FROM M2Error IMPORT InternalError ;
 FROM M2Batch IMPORT GetModuleNo ;
 FROM M2Quiet IMPORT qprintf1 ;
 FROM M2Scope IMPORT ScopeBlock, InitScopeBlock, KillScopeBlock, ForeachScopeBlockDo ;
@@ -215,7 +215,7 @@ BEGIN
       ELSE
          IF From>To
          THEN
-            InternalError('assert failed From should never be larger than To', __FILE__, __LINE__)
+            InternalError ('assert failed From should never be larger than To')
          END ;
          From := GetNextQuad(From)
       END

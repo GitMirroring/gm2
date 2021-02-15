@@ -56,7 +56,7 @@ BEGIN
    WHILE h#NIL DO
       IF h^.constsym=sym
       THEN
-         InternalError('should never see the same symbol id declared twice', __FILE__, __LINE__)
+         InternalError ('should never see the same symbol id declared twice')
       END ;
       h := h^.next
    END ;
@@ -97,7 +97,7 @@ BEGIN
          THEN
             IF constmeta=str
             THEN
-               InternalError('cannot fix up a constant to have a type if it is already known as a string', __FILE__, __LINE__)
+               InternalError ('cannot fix up a constant to have a type if it is already known as a string')
             END ;
             type := consttype ;
             PutConst(sym, consttype) ;
@@ -140,7 +140,7 @@ BEGIN
       END ;
       RETURN( t )
    ELSE
-      InternalError('expecting a procedure', __FILE__, __LINE__)
+      InternalError ('expecting a procedure')
    END ;
    RETURN( NulSym )
 END FixupProcedureType ;

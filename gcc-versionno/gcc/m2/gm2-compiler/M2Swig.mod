@@ -118,7 +118,7 @@ PROCEDURE MoveToToDo (sym: CARDINAL) : BOOLEAN ;
 BEGIN
    IF IsItemInList(Done, sym)
    THEN
-      InternalError('not expecting to get here', __FILE__, __LINE__)
+      InternalError ('not expecting to get here')
    ELSIF IsItemInList(ToDo, sym)
    THEN
       RETURN( FALSE )
@@ -641,7 +641,7 @@ BEGIN
    sym := GetParameterShadowVar(param) ;
    IF sym=NulSym
    THEN
-      InternalError('why did we get here', __FILE__, __LINE__)
+      InternalError ('why did we get here')
    ELSE
       DetermineParameter(procedure, sym, annotate) ;
       IF annotate

@@ -111,7 +111,7 @@ PROCEDURE PushAddress (s: StackOfAddress; w: ADDRESS) ;
 BEGIN
    IF s=NIL
    THEN
-      InternalError('stack has not been initialized', __FILE__, __LINE__)
+      InternalError ('stack has not been initialized')
    ELSE
       WITH s^ DO
          IF (tail=NIL) OR (tail^.items=MaxBucket)
@@ -140,18 +140,18 @@ VAR
 BEGIN
    IF s=NIL
    THEN
-      InternalError('stack has not been initialized', __FILE__, __LINE__)
+      InternalError ('stack has not been initialized')
    ELSE
       IF s^.tail=NIL
       THEN
-         InternalError('stack underflow', __FILE__, __LINE__)
+         InternalError ('stack underflow')
       ELSE
          IF s^.tail^.items=0
          THEN
             b := s^.tail ;
             IF b=NIL
             THEN
-               InternalError('stack underflow', __FILE__, __LINE__)
+               InternalError ('stack underflow')
             ELSE
                s^.tail := b^.prev
             END ;
@@ -187,14 +187,14 @@ VAR
 BEGIN
    IF s^.tail=NIL
    THEN
-      InternalError('stack underflow', __FILE__, __LINE__)
+      InternalError ('stack underflow')
    ELSE
       IF s^.tail^.items=0
       THEN
          b := s^.tail ;
          IF b=NIL
          THEN
-            InternalError('stack underflow', __FILE__, __LINE__)
+            InternalError ('stack underflow')
          ELSE
             s^.tail := b^.prev
          END ;
@@ -204,7 +204,7 @@ BEGIN
       WHILE n>=1 DO
          IF b=NIL
          THEN
-            InternalError('stack underflow', __FILE__, __LINE__)
+            InternalError ('stack underflow')
          ELSIF b^.items>=n
          THEN
             RETURN( b^.bucket[b^.items-n] )
@@ -214,7 +214,7 @@ BEGIN
             b := b^.prev
          END
       END ;
-      InternalError('stack underflow', __FILE__, __LINE__)
+      InternalError ('stack underflow')
    END
 END PeepAddress ;
 
@@ -229,14 +229,14 @@ VAR
 BEGIN
    IF s^.tail=NIL
    THEN
-      InternalError('stack underflow', __FILE__, __LINE__)
+      InternalError ('stack underflow')
    ELSE
       IF s^.tail^.items=0
       THEN
          b := s^.tail ;
          IF b=NIL
          THEN
-            InternalError('stack underflow', __FILE__, __LINE__)
+            InternalError ('stack underflow')
          ELSE
             s^.tail := b^.prev
          END ;
@@ -245,7 +245,7 @@ BEGIN
       LOOP
          IF s^.tail=NIL
          THEN
-            InternalError('stack underflow', __FILE__, __LINE__)
+            InternalError ('stack underflow')
          ELSIF s^.tail^.items>=n
          THEN
             DEC( s^.tail^.items, n) ;

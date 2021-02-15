@@ -84,7 +84,7 @@ FROM M2Batch IMPORT MakeDefinitionSource ;
 FROM M2LexBuf IMPORT FindFileNameFromToken, TokenToLineNo, TokenToLocation, GetTokenNo, MakeVirtualTok ;
 FROM M2Code IMPORT CodeBlock ;
 FROM M2Debug IMPORT Assert ;
-FROM M2Error IMPORT InternalError, WriteFormat0, WriteFormat1, WriteFormat2, ErrorStringAt, WarnStringAt ;
+FROM M2Error IMPORT InternalError , WriteFormat0, WriteFormat1, WriteFormat2)
 FROM M2MetaError IMPORT MetaErrorT0, MetaErrorT1, MetaErrorT2, MetaErrorT3, MetaError1, MetaError2 ;
 
 FROM M2Options IMPORT DisplayQuadruples, UnboundedByReference, PedanticCast,
@@ -525,7 +525,7 @@ BEGIN
 
    ELSE
       WriteFormat1('quadruple %d not yet implemented', q) ;
-      InternalError('quadruple not implemented yet', __FILE__, __LINE__)
+      InternalError ('quadruple not implemented yet')
    END ;
    LastOperator := op
 END CodeStatement ;
@@ -649,7 +649,7 @@ BEGIN
          PushIntegerTree(BuildSize(location, Mod2Gcc(GetType(sym)), FALSE)) ;
          RETURN PopIntegerTree()
       ELSE
-         InternalError('expecting gcc to already know about this symbol', __FILE__, __LINE__)
+         InternalError ('expecting gcc to already know about this symbol')
       END
    END
 END FindSize ;
@@ -742,7 +742,7 @@ BEGIN
 (*
          IF obj#NulSym
          THEN
-            InternalError('not expecting the object to be non null in the trash list', __FILE__, __LINE__)
+            InternalError ('not expecting the object to be non null in the trash list')
          END ;
 *)
          INC(i)
@@ -887,7 +887,7 @@ VAR
 BEGIN
    IF IsEmptyWord(ScopeStack)
    THEN
-      InternalError('not expecting scope stack to be empty', __FILE__, __LINE__)
+      InternalError ('not expecting scope stack to be empty')
    ELSE
       sym := PeepWord(ScopeStack, 1) ;
       n := Mark(InitStringCharStar(KeyToCharStar(GetSymName(sym)))) ;
@@ -911,7 +911,7 @@ BEGIN
             RETURN( Sprintf1(Mark(InitString('procedure %s')), n) )
          END
       ELSE
-         InternalError('unexpected scope symbol', __FILE__, __LINE__)
+         InternalError ('unexpected scope symbol')
       END
    END
 END GetCurrentScopeDescription ;
@@ -1417,7 +1417,7 @@ BEGIN
    sym := GetLocalSym(proc, GetSymName(param)) ;
    IF sym=NulSym
    THEN
-      InternalError('should find symbol in table', __FILE__, __LINE__)
+      InternalError ('should find symbol in table')
    ELSE
       IF UnboundedByReference
       THEN
@@ -1643,7 +1643,7 @@ BEGIN
       (* unbounded arrays will appear as vars *)
       RETURN GetVarWritten(sym)
    END ;
-   InternalError('expecting IsVar to return TRUE', __FILE__, __LINE__)
+   InternalError ('expecting IsVar to return TRUE')
 END IsParameterWritten ;
 
 
@@ -1928,7 +1928,7 @@ BEGIN
       tree := CodeIndirectCall(tokenno, procedure) ;
       procedure := SkipType(GetType(procedure))
    ELSE
-      InternalError('expecting Procedure or ProcType', __FILE__, __LINE__)
+      InternalError ('expecting Procedure or ProcType')
    END ;
    IF GetType(procedure)=NulSym
    THEN
@@ -3203,7 +3203,7 @@ BEGIN
    t := Mod2Gcc (sym) ;
    IF t = NIL
    THEN
-      InternalError ('expecting symbol to be resolved', __FILE__, __LINE__)
+      InternalError  ('expecting symbol to be resolved')
    END ;
    IF GetMode (sym) = LeftValue
    THEN
@@ -3227,7 +3227,7 @@ BEGIN
    location := TokenToLocation (GetDeclaredMod (sym)) ;
    IF n = NIL
    THEN
-      InternalError ('expecting symbol to be resolved', __FILE__, __LINE__)
+      InternalError  ('expecting symbol to be resolved')
    END ;
    IF GetMode (sym) = LeftValue
    THEN
@@ -4238,7 +4238,7 @@ BEGIN
          SubQuad(quad)
       END
    ELSE
-      InternalError('only expecting LENGTH, CAP, ABS, IM, RE, CMPLX or TBITSIZE as a standard function',
+      InternalError ('only expecting LENGTH, CAP, ABS, IM, RE)
                     __FILE__, __LINE__)
    END
 END FoldStandardFunction ;
@@ -4331,7 +4331,7 @@ BEGIN
          t := BuildAssignmentTree(location, Mod2Gcc(op1), BuildTBitSize(location, Mod2Gcc(op3)))
       END
    ELSE
-      InternalError('expecting LENGTH, CAP, ABS, IM, RE CMPLX or TBITSIZE as a standard function',
+      InternalError ('expecting LENGTH, CAP, ABS, IM)
                     __FILE__, __LINE__)
    END
 END CodeStandardFunction ;
@@ -4933,9 +4933,9 @@ BEGIN
    THEN
       IF IsConst(op3)
       THEN
-         InternalError('this quadruple should have been removed by FoldIncl', __FILE__, __LINE__)
+         InternalError ('this quadruple should have been removed by FoldIncl')
       ELSE
-         InternalError('should not get to here (why are we generating <incl const, var> ?)', __FILE__, __LINE__)
+         InternalError ('should not get to here (why are we generating <incl const, var> ?)')
       END
    ELSE
       IF IsConst(op3)
@@ -5008,7 +5008,7 @@ BEGIN
 
    IF IsConst(op1)
    THEN
-      InternalError('should not get to here (if we do we should consider calling FoldInclOp)', __FILE__, __LINE__)
+      InternalError ('should not get to here (if we do we should consider calling FoldInclOp)')
    ELSE
       IF IsConst(op3)
       THEN
@@ -5449,10 +5449,10 @@ BEGIN
             t := BuildAssignmentTree(location, Mod2Gcc(op1), t)
          END
       ELSE
-         InternalError('symbol type should have been declared by now..', __FILE__, __LINE__)
+         InternalError ('symbol type should have been declared by now..')
       END
    ELSE
-      InternalError('not expecting this type of symbol', __FILE__, __LINE__)
+      InternalError ('not expecting this type of symbol')
    END
 END CodeOffset ;
 
@@ -5541,10 +5541,10 @@ BEGIN
          END ;
          AddModGcc(op1, t)
       ELSE
-         InternalError('symbol type should have been declared by now..', __FILE__, __LINE__)
+         InternalError ('symbol type should have been declared by now..')
       END
    ELSE
-      InternalError('not expecting this type of symbol', __FILE__, __LINE__)
+      InternalError ('not expecting this type of symbol')
    END
 END CodeRecordField ;
 
@@ -5810,7 +5810,7 @@ BEGIN
       subscript := GetArraySubscript(array) ;
       IF subscript=NulSym
       THEN
-         InternalError('not expecting a NulSym as a subscript', __FILE__, __LINE__)
+         InternalError ('not expecting a NulSym as a subscript')
       ELSE
          type := SkipType(GetType(subscript)) ;
          low  := GetTypeMin(type) ;
@@ -5881,7 +5881,7 @@ BEGIN
                                                       FALSE),
                                             FALSE))
    ELSE
-      InternalError('subranges not yet resolved', __FILE__, __LINE__)
+      InternalError ('subranges not yet resolved')
    END
 END CodeArray ;
 
@@ -5942,7 +5942,7 @@ BEGIN
    THEN
       IF GccKnowsAbout(op1)
       THEN
-         InternalError('cannot assign a value twice to a constant', __FILE__, __LINE__)
+         InternalError ('cannot assign a value twice to a constant')
       ELSE
          Assert(IsUnbounded(ArrayType)) ;
          Type := GetType(ArrayType) ;
@@ -5981,7 +5981,7 @@ BEGIN
    THEN
       FoldElementSizeForArray(tokenno, quad, p, op1, op2, op3)
    ELSE
-      InternalError('expecting UnboundedSym or ArraySym', __FILE__, __LINE__)
+      InternalError ('expecting UnboundedSym or ArraySym')
    END
 END FoldElementSize ;
 
@@ -5992,7 +5992,7 @@ END FoldElementSize ;
 
 PROCEDURE CodeElementSize (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
-   InternalError('strange - expected ElementSizeOp to be folded via constant evaluation', __FILE__, __LINE__)
+   InternalError ('strange - expected ElementSizeOp to be folded via constant evaluation')
 END CodeElementSize ;
 
 
@@ -6362,7 +6362,7 @@ BEGIN
    THEN
       t := BuildAssignmentTree(location, Mod2Gcc(op2), BuildTrunc(Mod2Gcc(op3)))
    ELSE
-      InternalError('unknown math operator', __FILE__, __LINE__)
+      InternalError ('unknown math operator')
    END ;
 END CodeMath ;
 
@@ -6884,7 +6884,7 @@ BEGIN
 
    IF IsConst(op1) AND IsConst(op2)
    THEN
-      InternalError('this should have been folded in the calling procedure', __FILE__, __LINE__)
+      InternalError ('this should have been folded in the calling procedure')
    ELSIF IsConst(op1)
    THEN
       settype := SkipType(GetType(op2))
@@ -7122,7 +7122,7 @@ BEGIN
    DeclareConstructor(CurrentQuadToken, quad, op2) ;
    IF IsConst(op1) AND IsConst(op2)
    THEN
-      InternalError('should not get to here (if we do we should consider calling FoldIfIn)', __FILE__, __LINE__)
+      InternalError ('should not get to here (if we do we should consider calling FoldIfIn)')
    ELSE
       IF IsConst(op1)
       THEN
@@ -7188,7 +7188,7 @@ BEGIN
    DeclareConstructor(CurrentQuadToken, quad, op2) ;
    IF IsConst(op1) AND IsConst(op2)
    THEN
-      InternalError('should not get to here (if we do we should consider calling FoldIfIn)', __FILE__, __LINE__)
+      InternalError ('should not get to here (if we do we should consider calling FoldIfIn)')
    ELSE
       IF IsConst(op1)
       THEN
@@ -7255,7 +7255,7 @@ BEGIN
    DeclareConstructor(CurrentQuadToken, quad, op3) ;
    IF IsConstString(op3)
    THEN
-      InternalError('not expecting to index through a constant string', __FILE__, __LINE__)
+      InternalError ('not expecting to index through a constant string')
    ELSE
       (*
          Mem[op1] := Mem[Mem[op3]]

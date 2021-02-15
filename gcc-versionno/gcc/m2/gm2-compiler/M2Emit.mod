@@ -51,7 +51,7 @@ END EmitError ;
    InternalError - issue an internal error, message.
 *)
 
-PROCEDURE InternalError (file: ARRAY OF CHAR; line: CARDINAL; message: ARRAY OF CHAR) ;
+PROCEDURE InternalError (message: ARRAY OF CHAR) ;
 BEGIN
    internal_error (ADR (message))
 END InternalError ;
