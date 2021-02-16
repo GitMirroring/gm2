@@ -56,7 +56,7 @@ FROM M2Debug IMPORT Assert ;
 FROM Indexing IMPORT Index, InitIndex, InBounds, PutIndice, GetIndice ;
 FROM Storage IMPORT ALLOCATE ;
 FROM M2ALU IMPORT PushIntegerTree, PushInt, ConvertToInt, Equ, Gre, Less, GreEqu ;
-FROM M2Error IMPORT Error, InternalError , ErrorFormat0, ErrorFormat1, ErrorFormat2)
+FROM M2Error IMPORT Error, InternalError, ErrorFormat0, ErrorFormat1, ErrorFormat2, FlushErrors ;
 FROM M2Options IMPORT VariantValueChecking ;
 
 FROM M2MetaError IMPORT MetaError1, MetaError2, MetaError3,
@@ -234,16 +234,16 @@ BEGIN
 
    assignment           : RETURN( ExceptionAssign ) |
    returnassignment     : RETURN( ExceptionReturn ) |
-   subrangeassignment   : InternalError ('not expecting this case value')
+   subrangeassignment   : InternalError ('not expecting this case value') |
    inc                  : RETURN( ExceptionInc ) |
    dec                  : RETURN( ExceptionDec ) |
    incl                 : RETURN( ExceptionIncl ) |
    excl                 : RETURN( ExceptionExcl ) |
    shift                : RETURN( ExceptionShift ) |
    rotate               : RETURN( ExceptionRotate ) |
-   typeassign           : InternalError ('not expecting this case value')
-   typeparam            : InternalError ('not expecting this case value')
-   typeexpr             : InternalError ('not expecting this case value')
+   typeassign           : InternalError ('not expecting this case value') |
+   typeparam            : InternalError ('not expecting this case value') |
+   typeexpr             : InternalError ('not expecting this case value') |
    paramassign          : RETURN( ExceptionParameterBounds ) |
    staticarraysubscript : RETURN( ExceptionStaticArray ) |
    dynamicarraysubscript: RETURN( ExceptionDynamicArray ) |
@@ -253,7 +253,7 @@ BEGIN
    pointernil           : RETURN( ExceptionPointerNil ) |
    noreturn             : RETURN( ExceptionNoReturn ) |
    noelse               : RETURN( ExceptionCase ) |
-   casebounds           : InternalError ('not expecting this case value')
+   casebounds           : InternalError ('not expecting this case value') |
    wholenonposdiv       : RETURN( ExceptionNonPosDiv ) |
    wholenonposmod       : RETURN( ExceptionNonPosMod ) |
    wholezerodiv         : RETURN( ExceptionZeroDiv ) |
@@ -1086,7 +1086,7 @@ BEGIN
 
       assignment           : RETURN( ExceptionAssign#NulSym ) |
       returnassignment     : RETURN( ExceptionReturn#NulSym ) |
-      subrangeassignment   : InternalError ('not expecting this case value')
+      subrangeassignment   : InternalError ('not expecting this case value') |
       inc                  : RETURN( ExceptionInc#NulSym ) |
       dec                  : RETURN( ExceptionDec#NulSym ) |
       incl                 : RETURN( ExceptionIncl#NulSym ) |
@@ -2278,7 +2278,7 @@ BEGIN
 
       assignment           : s := InitString('if the assignment is ever executed then the designator {%1Wa} will exceed the type range {%1ts:of {%1ts}}') |
       returnassignment     : s := InitString('if the value {%2Wa} is returned from procedure function {%1Wa} then it will exceed the type range {%1ts:of {%1ts}}') |
-      subrangeassignment   : InternalError ('not expecting this case value')
+      subrangeassignment   : InternalError ('not expecting this case value') |
       inc                  : s := InitString('if the INC is ever executed the expression {%2Wa} will cause an overflow error for the designator {%1a} as it exceeds the type range {%1ts:of {%1ts}}') |
       dec                  : s := InitString('if the DEC is ever executed the expression {%2Wa} will cause an underflow error for the designator {%1a} as it exceeds the type range {%1ts:of {%1ts}}') |
       incl                 : s := InitString('the expression {%2Wa} given in the INCL exceeds the type range {%1ts} of the designator {%1a}') |
@@ -3217,7 +3217,7 @@ BEGIN
 
       assignment           :  s := MetaString3 (s, des, expr, dimension) |
       returnassignment     :  s := MetaString3 (s, des, expr, dimension) |
-      subrangeassignment   :  InternalError ('unexpected case')
+      subrangeassignment   :  InternalError ('unexpected case') |
       inc                  :  s := MetaString3 (s, des, expr, dimension) |
       dec                  :  s := MetaString3 (s, des, expr, dimension) |
       incl                 :  s := MetaString3 (s, des, expr, dimension) |
@@ -3272,7 +3272,7 @@ BEGIN
 
       assignment           :  s := InitString ('assignment will cause a range error, as the runtime instance value of {%1tad} does not overlap with the type {%2tad}') |
       returnassignment     :  s := InitString ('attempting to return {%2Wa} from a procedure function {%1a} which will exceed exceed the range of type {%1tad}') |
-      subrangeassignment   :  InternalError ('unexpected case')
+      subrangeassignment   :  InternalError ('unexpected case') |
       inc                  :  s := InitString ('if the INC is ever executed the expression {%2Wa} will cause an overflow error for the designator {%1a} as it exceeds the type range {%1ts:of {%1ts}}') |
       dec                  :  s := InitString ('if the DEC is ever executed the expression {%2Wa} will cause an underflow error for the designator {%1a} as it exceeds the type range {%1ts:of {%1ts}}') |
       incl                 :  s := InitString ('the expression {%2Wa} given in the INCL exceeds the type range {%1ts} of the designator {%1a}') |
@@ -3323,7 +3323,7 @@ BEGIN
 
       assignment           :  CodeAssignment (tokenNo, r, function, message) |
       returnassignment     :  CodeReturn (tokenNo, r, function, message) |
-      subrangeassignment   :  InternalError  ('unexpected case')
+      subrangeassignment   :  InternalError  ('unexpected case') |
       inc                  :  CodeInc (tokenNo, r, function, message) |
       dec                  :  CodeDec (tokenNo, r, function, message) |
       incl,
@@ -3350,7 +3350,7 @@ BEGIN
       none                 :
 
       ELSE
-         InternalError  ('unexpected case')
+         InternalError ('unexpected case')
       END
    END
 END CodeRangeCheck ;

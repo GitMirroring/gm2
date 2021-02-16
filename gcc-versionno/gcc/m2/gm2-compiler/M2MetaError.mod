@@ -26,7 +26,7 @@ FROM M2Base IMPORT ZType, RType ;
 FROM NameKey IMPORT Name, KeyToCharStar, NulName ;
 FROM StrLib IMPORT StrLen ;
 FROM M2LexBuf IMPORT GetTokenNo ;
-FROM M2Error IMPORT Error, NewError, NewWarning, NewNote, ErrorString, InternalError , ChainError)
+FROM M2Error IMPORT Error, NewError, NewWarning, NewNote, ErrorString, InternalError, ChainError, SetColor, FlushErrors ;
 FROM FIO IMPORT StdOut, WriteLine ;
 FROM SFIO IMPORT WriteS ;
 FROM StringConvert IMPORT ctos ;
@@ -190,7 +190,7 @@ BEGIN
       END ;
       popColor (eb)
    ELSE
-      InternalError  ('expecting index to be on the K for keyword')
+      InternalError ('expecting index to be on the K for keyword')
    END
 END keyword ;
 
@@ -221,7 +221,7 @@ BEGIN
       END ;
       popColor (eb)
    ELSE
-      InternalError  ('expecting index to be on the F for filename')
+      InternalError ('expecting index to be on the F for filename')
    END
 END filename ;
 
@@ -489,7 +489,7 @@ END killErrorBlock ;
 PROCEDURE InternalFormat (eb: errorBlock; m: ARRAY OF CHAR; line: CARDINAL) ;
 BEGIN
    dump (eb) ;
-   InternalError  (m)
+   InternalError (m)
 END InternalFormat ;
 
 
@@ -501,7 +501,7 @@ PROCEDURE x (a, b: String) : String ;
 BEGIN
    IF a # b
    THEN
-      InternalError  ('different string returned')
+      InternalError ('different string returned')
    END ;
    RETURN a
 END x ;

@@ -84,7 +84,7 @@ FROM M2Batch IMPORT MakeDefinitionSource ;
 FROM M2LexBuf IMPORT FindFileNameFromToken, TokenToLineNo, TokenToLocation, GetTokenNo, MakeVirtualTok ;
 FROM M2Code IMPORT CodeBlock ;
 FROM M2Debug IMPORT Assert ;
-FROM M2Error IMPORT InternalError , WriteFormat0, WriteFormat1, WriteFormat2)
+FROM M2Error IMPORT InternalError, WriteFormat0, WriteFormat1, WriteFormat2, WarnStringAt ;
 FROM M2MetaError IMPORT MetaErrorT0, MetaErrorT1, MetaErrorT2, MetaErrorT3, MetaError1, MetaError2 ;
 
 FROM M2Options IMPORT DisplayQuadruples, UnboundedByReference, PedanticCast,
@@ -3203,7 +3203,7 @@ BEGIN
    t := Mod2Gcc (sym) ;
    IF t = NIL
    THEN
-      InternalError  ('expecting symbol to be resolved')
+      InternalError ('expecting symbol to be resolved')
    END ;
    IF GetMode (sym) = LeftValue
    THEN
@@ -3227,7 +3227,7 @@ BEGIN
    location := TokenToLocation (GetDeclaredMod (sym)) ;
    IF n = NIL
    THEN
-      InternalError  ('expecting symbol to be resolved')
+      InternalError ('expecting symbol to be resolved')
    END ;
    IF GetMode (sym) = LeftValue
    THEN
@@ -4238,8 +4238,7 @@ BEGIN
          SubQuad(quad)
       END
    ELSE
-      InternalError ('only expecting LENGTH, CAP, ABS, IM, RE)
-                    __FILE__, __LINE__)
+      InternalError ('only expecting LENGTH, CAP, ABS, IM, RE')
    END
 END FoldStandardFunction ;
 
@@ -4262,15 +4261,13 @@ BEGIN
    THEN
       IF IsConst(op1)
       THEN
-         InternalError('LENGTH function should already have been folded',
-                       __FILE__, __LINE__)
+         InternalError ('LENGTH function should already have been folded')
       END
    ELSIF (op2#NulSym) AND (GetSymName(op2)=MakeKey('CAP'))
    THEN
       IF IsConst(op1)
       THEN
-         InternalError('CAP function should already have been folded',
-                       __FILE__, __LINE__)
+         InternalError ('CAP function should already have been folded')
       ELSE
          t := BuildAssignmentTree(location, Mod2Gcc(op1), BuildCap(location, Mod2Gcc(op3)))
       END
@@ -4278,8 +4275,7 @@ BEGIN
    THEN
       IF IsConst(op1)
       THEN
-         InternalError('ABS function should already have been folded',
-                       __FILE__, __LINE__)
+         InternalError ('ABS function should already have been folded')
       ELSE
          t := BuildAssignmentTree(location, Mod2Gcc(op1), BuildAbs(location, Mod2Gcc(op3)))
       END
@@ -4287,8 +4283,7 @@ BEGIN
    THEN
       IF IsConst(op1)
       THEN
-         InternalError('IM function should already have been folded',
-                       __FILE__, __LINE__)
+         InternalError ('IM function should already have been folded')
       ELSE
          t := BuildAssignmentTree(location, Mod2Gcc(op1), BuildIm(Mod2Gcc(op3)))
       END
@@ -4296,8 +4291,7 @@ BEGIN
    THEN
       IF IsConst(op1)
       THEN
-         InternalError('RE function should already have been folded',
-                       __FILE__, __LINE__)
+         InternalError ('RE function should already have been folded')
       ELSE
          t := BuildAssignmentTree(location, Mod2Gcc(op1), BuildRe(Mod2Gcc(op3)))
       END
@@ -4305,8 +4299,7 @@ BEGIN
    THEN
       IF IsConst(op1)
       THEN
-         InternalError('CMPLX function should already have been folded',
-                       __FILE__, __LINE__)
+         InternalError ('CMPLX function should already have been folded')
       ELSE
          type := GetCmplxReturnType(GetType(GetNth(op3, 1)), GetType(GetNth(op3, 2))) ;
          IF type=NulSym
@@ -4325,14 +4318,12 @@ BEGIN
    THEN
       IF IsConst(op1)
       THEN
-         InternalError('TBITSIZE function should already have been folded',
-                       __FILE__, __LINE__)
+         InternalError ('TBITSIZE function should already have been folded')
       ELSE
          t := BuildAssignmentTree(location, Mod2Gcc(op1), BuildTBitSize(location, Mod2Gcc(op3)))
       END
    ELSE
-      InternalError ('expecting LENGTH, CAP, ABS, IM)
-                    __FILE__, __LINE__)
+      InternalError ('expecting LENGTH, CAP, ABS, IM')
    END
 END CodeStandardFunction ;
 
@@ -5449,7 +5440,7 @@ BEGIN
             t := BuildAssignmentTree(location, Mod2Gcc(op1), t)
          END
       ELSE
-         InternalError ('symbol type should have been declared by now..')
+         InternalError ('symbol type should have been declared by now')
       END
    ELSE
       InternalError ('not expecting this type of symbol')
@@ -5541,7 +5532,7 @@ BEGIN
          END ;
          AddModGcc(op1, t)
       ELSE
-         InternalError ('symbol type should have been declared by now..')
+         InternalError ('symbol type should have been declared by now')
       END
    ELSE
       InternalError ('not expecting this type of symbol')
@@ -5992,7 +5983,7 @@ END FoldElementSize ;
 
 PROCEDURE CodeElementSize (quad: CARDINAL; op1, op2, op3: CARDINAL) ;
 BEGIN
-   InternalError ('strange - expected ElementSizeOp to be folded via constant evaluation')
+   InternalError ('ElementSizeOp is expected to have been folded via constant evaluation')
 END CodeElementSize ;
 
 
@@ -6440,8 +6431,7 @@ BEGIN
 
    IF IsConst(op1) AND IsConst(op2)
    THEN
-      InternalError('this should have been folded in the calling procedure',
-                    __FILE__, __LINE__)
+      InternalError ('this should have been folded in the calling procedure')
    ELSIF IsConst(op1)
    THEN
       settype := SkipType(GetType(op2))
@@ -6536,8 +6526,7 @@ BEGIN
 
    IF IsConst(op1) AND IsConst(op2)
    THEN
-      InternalError('this should have been folded in the calling procedure',
-                    __FILE__, __LINE__)
+      InternalError ('this should have been folded in the calling procedure')
    ELSIF IsConst(op1)
    THEN
       settype := SkipType(GetType(op2))
@@ -6633,8 +6622,7 @@ BEGIN
 
    IF IsConst(op1) AND IsConst(op2)
    THEN
-      InternalError('this should have been folded in the calling procedure',
-                    __FILE__, __LINE__)
+      InternalError ('this should have been folded in the calling procedure')
    ELSIF IsConst(op1)
    THEN
       settype := SkipType(GetType(op2))
@@ -6730,8 +6718,7 @@ BEGIN
 
    IF IsConst(op1) AND IsConst(op2)
    THEN
-      InternalError('this should have been folded in the calling procedure',
-                    __FILE__, __LINE__)
+      InternalError ('this should have been folded in the calling procedure')
    ELSIF IsConst(op1)
    THEN
       settype := SkipType(GetType(op2))
@@ -6829,8 +6816,7 @@ BEGIN
 
    IF IsConst(op1) AND IsConst(op2)
    THEN
-      InternalError('this should have been folded in the calling procedure',
-                    __FILE__, __LINE__)
+      InternalError ('this should have been folded in the calling procedure')
    ELSIF IsConst(op1)
    THEN
       settype := SkipType(GetType(op2))

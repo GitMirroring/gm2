@@ -27,7 +27,7 @@ FROM NameKey IMPORT Name, WriteKey, MakeKey, NulName ;
 FROM StrIO IMPORT WriteString, WriteLn ;
 FROM NumberIO IMPORT WriteCard ;
 FROM M2Debug IMPORT Assert, WriteDebug ;
-FROM M2Error IMPORT WriteFormat0, WriteFormat1, WriteFormat2, FlushErrors, InternalError )
+FROM M2Error IMPORT WriteFormat0, WriteFormat1, WriteFormat2, FlushErrors, InternalError, NewError, ErrorFormat0 ;
 FROM M2MetaError IMPORT MetaError1 ;
 FROM M2LexBuf IMPORT GetTokenNo ;
 FROM M2Reserved IMPORT NulTok, ImportTok ;
@@ -762,8 +762,7 @@ BEGIN
    THEN
       PutVariableAtAddress(Sym, Exp)
    ELSE
-      InternalError('expecting lvalue for this variable which is declared at an explicit address',
-                    __FILE__, __LINE__)
+      InternalError ('expecting lvalue for this variable which is declared at an explicit address')
    END
 END BuildVarAtAddress ;
 

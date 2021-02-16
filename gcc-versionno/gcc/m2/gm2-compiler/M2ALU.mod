@@ -916,8 +916,7 @@ BEGIN
       END ;
       CASE type OF
 
-      constructor:  InternalError('expecting constructor to be resolved into specific type',
-                                  __FILE__, __LINE__) |
+      constructor:  InternalError('expecting constructor to be resolved into specific type') |
       array      :  t := ConstructArrayConstant(tokenno, v) |
       record     :  t := ConstructRecordConstant(tokenno, v) |
       set        :  t := ConstructSetConstant(tokenno, v)
@@ -2611,8 +2610,7 @@ BEGIN
       END ;
       Push(v)
    ELSE
-      InternalError('cannot change constant to a constructor type',
-                    __FILE__, __LINE__)
+      InternalError('cannot change constant to a constructor type')
    END
 END ChangeToConstructor ;
 
@@ -4569,13 +4567,11 @@ BEGIN
    WITH v^ DO
       IF type#record
       THEN
-         InternalError('constructor type must be a record in order to push a field',
-                       __FILE__, __LINE__)
+         InternalError ('constructor type must be a record in order to push a field')
       ELSE
          IF constructorType=NulSym
          THEN
-            InternalError('constructor type must be a record in order to push a field',
-                          __FILE__, __LINE__)
+            InternalError ('constructor type must be a record in order to push a field')
          ELSE
             j := 1 ;
             f := fieldValues ;
@@ -4608,13 +4604,11 @@ BEGIN
    WITH v^ DO
       IF type#array
       THEN
-         InternalError('constructor type must be an array',
-                       __FILE__, __LINE__)
+         InternalError ('constructor type must be an array')
       ELSE
          IF constructorType=NulSym
          THEN
-            InternalError('constructor type must be an array',
-                          __FILE__, __LINE__)
+            InternalError ('constructor type must be an array')
          ELSE
             PushCard(i) ;
             j := PopIntegerTree() ;
@@ -4893,7 +4887,7 @@ BEGIN
             RETURN ConvertConstantAndCheck (location, GetM2CharType (), PopIntegerTree ())
          END
       ELSE
-         InternalError  ('const char should be resolved')
+         InternalError ('const char should be resolved')
       END ;
       INC (elementIndex)
    UNTIL element = NulSym ;

@@ -74,12 +74,10 @@ BEGIN
    WITH s^ DO
       IF i<init
       THEN
-         InternalError('set element is too low and out of bounds',
-                       __FILE__, __LINE__)
+         InternalError ('set element is too low and out of bounds')
       ELSIF i>FinalSymbol()
       THEN
-         InternalError('set element is too high and out of bounds',
-                       __FILE__, __LINE__)
+         InternalError ('set element is too high and out of bounds')
       ELSE
          j := bytes * BitsPerByte ;
          IF i>=j

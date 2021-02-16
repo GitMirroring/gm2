@@ -34,8 +34,9 @@ FROM FormatStrings IMPORT Sprintf0, Sprintf1, Sprintf2, Sprintf3 ;
 FROM FIO IMPORT StdOut, WriteNBytes, Close, FlushBuffer ;
 FROM M2Printf IMPORT printf0, printf1, printf2 ;
 FROM M2Options IMPORT Xcode ;
+FROM StrLib IMPORT StrLen ;
 
-IMPORT StdIO ;
+IMPORT StdIO, StrIO ;
 
 CONST
    Debugging  =  TRUE ;
@@ -136,9 +137,18 @@ END OutString ;
 *)
 
 PROCEDURE InternalError (message: ARRAY OF CHAR) ;
+VAR
+   i, h: CARDINAL ;
 BEGIN
-   OutString (ConCat (Mark (InitString ('*** internal error *** ')),
-                      Mark(InitString (message))))
+   StrIO.WriteString ('internal error: ') ;
+   h := StrLen (message) ;
+   i := 0 ;
+   WHILE i<h DO
+      StdIO.Write (message[i]) ;
+      INC (i)
+   END ;
+   StdIO.Write(nl) ;
+   FlushBuffer(StdOut)
 END InternalError ;
 
 

@@ -2252,7 +2252,7 @@ PROCEDURE PushSizeOf (t: MetaType) ;
 BEGIN
    CASE t OF
 
-   const    :   InternalError ('do not know the size of a constant')
+   const    :   InternalError ('do not know the size of a constant') |
    word     :   IF Iso
                 THEN
                    PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetISOWordType()))
@@ -2278,8 +2278,8 @@ BEGIN
    real     :   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2RealType())) |
    shortreal:   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2ShortRealType())) |
    longreal :   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2LongRealType())) |
-   set      :   InternalError ('do not know the size of a set')
-   opaque   :   InternalError ('do not know the size of an opaque')
+   set      :   InternalError ('do not know the size of a set') |
+   opaque   :   InternalError ('do not know the size of an opaque') |
    loc      :   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetISOLocType())) |
    rtype    :   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2RType())) |
    ztype    :   PushIntegerTree(GetSizeOf(BuiltinsLocation(), GetM2ZType())) |
@@ -2346,16 +2346,14 @@ BEGIN
    WHILE i<h DO
       IF (c[x, y]#uninitialized) AND (x#unknown) AND (y#unknown)
       THEN
-         InternalError('expecting array element to be uninitialized',
-                       __FILE__, __LINE__)
+         InternalError('expecting array element to be uninitialized')
       END ;
       CASE a[i] OF
 
       ' ':  |
       '.':  CASE c[y, x] OF
 
-            uninitialized:  InternalError('cannot reflect value as it is unknown',
-                                          __FILE__, __LINE__) |
+            uninitialized:  InternalError('cannot reflect value as it is unknown') |
             first        :  c[x, y] := second |
             second       :  c[x, y] := first |
             warnfirst    :  c[x, y] := warnsecond |

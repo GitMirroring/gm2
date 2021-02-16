@@ -543,8 +543,7 @@ PROCEDURE Chained (sym: CARDINAL) : CARDINAL ;
 BEGIN
    IF IsElementInSet(ChainedList, sym)
    THEN
-      InternalError('symbol has already been chained onto a previous list',
-                    __FILE__, __LINE__)
+      InternalError ('symbol has already been chained onto a previous list')
    END ;
    IncludeElementIntoSet(ChainedList, sym) ;
    RETURN( sym )
@@ -738,8 +737,7 @@ BEGIN
                                              Mod2Gcc(GetSType(sym))))
          END
       ELSE
-         InternalError('do not know how to create a partial type from this symbol',
-                       __FILE__, __LINE__)
+         InternalError ('do not know how to create a partial type from this symbol')
       END ;
       WatchIncludeList(sym, partiallydeclared) ;
       TraverseDependants(sym)
@@ -898,8 +896,7 @@ BEGIN
       RETURN( IsUnboundedDependants(sym, q) )
    ELSIF IsPartialUnbounded(sym)
    THEN
-      InternalError('should not be declaring a partial unbounded symbol',
-                    __FILE__, __LINE__)
+      InternalError ('should not be declaring a partial unbounded symbol')
    ELSIF IsSet(sym)
    THEN
       RETURN( IsSetDependants(sym, q) )
@@ -1140,8 +1137,7 @@ BEGIN
    t := CompleteDeclarationOf(sym) ;
    IF t=NIL
    THEN
-      InternalError('expecting to be able to create a gcc type',
-                    __FILE__, __LINE__)
+      InternalError ('expecting to be able to create a gcc type')
    ELSE
       AddModGcc(sym, t) ;
       WatchIncludeList(sym, fullydeclared) ;
@@ -2566,8 +2562,7 @@ BEGIN
    THEN
       ForeachProcedureDo(sym, DeclareProcedure)
    ELSE
-      InternalError ('expecting procedure)
-                    __FILE__, __LINE__)
+      InternalError ('expecting procedure')
    END
 END DeclareProcedure ;
 

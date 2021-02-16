@@ -3252,8 +3252,7 @@ BEGIN
       DefImpSym   : DefImp.ExceptionBlock := TRUE
 
       ELSE
-         InternalError ('expecting Procedure)
-                       __FILE__, __LINE__)
+         InternalError ('expecting Procedure')
       END
    END
 END PutExceptionBlock ;
@@ -3278,8 +3277,7 @@ BEGIN
       DefImpSym   : RETURN( DefImp.ExceptionBlock )
 
       ELSE
-         InternalError ('expecting Procedure)
-                       __FILE__, __LINE__)
+         InternalError ('expecting Procedure')
       END
    END
 END HasExceptionBlock ;
@@ -3304,8 +3302,7 @@ BEGIN
       DefImpSym   : DefImp.ExceptionFinally := TRUE
 
       ELSE
-         InternalError('expecting DefImp or Module symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting DefImp or Module symbol')
       END
    END
 END PutExceptionFinally ;
@@ -3330,8 +3327,7 @@ BEGIN
       DefImpSym   : RETURN( DefImp.ExceptionFinally )
 
       ELSE
-         InternalError('expecting DefImp or Module symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting DefImp or Module symbol')
       END
    END
 END HasExceptionFinally ;
@@ -3448,8 +3444,7 @@ BEGIN
       VarientFieldSym: PutItemIntoList(VarientField.ListOfSons, Sym)
 
       ELSE
-         InternalError('expecting Record or VarientField symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting Record or VarientField symbol')
       END
    END ;
    RETURN Sym
@@ -3475,7 +3470,7 @@ BEGIN
       VarientFieldSym: RETURN GetRecord(VarientField.Parent)
 
       ELSE
-         InternalError  ('expecting Record or Varient symbol')
+         InternalError ('expecting Record or Varient symbol')
       END
    END
 END GetRecord ;
@@ -3553,7 +3548,7 @@ BEGIN
       VarientSym     :  RETURN Varient.DeclResolved
 
       ELSE
-         InternalError  ('expecting a record or a record field symbol')
+         InternalError ('expecting a record or a record field symbol')
       END
    END
 END IsDeclaredPackedResolved ;
@@ -3867,7 +3862,7 @@ BEGIN
                                           sym, NulSym, NulSym, NulSym)
 
          ELSE
-            InternalError  ('expecting ConstString symbol')
+            InternalError ('expecting ConstString symbol')
          END
       END
    END ;
@@ -3895,7 +3890,7 @@ BEGIN
                           ConstString.NulCVariant := cnulsym
 
          ELSE
-            InternalError  ('expecting ConstStringSym')
+            InternalError ('expecting ConstStringSym')
          END
       END
    END
@@ -3934,7 +3929,7 @@ BEGIN
                        InitWhereDeclaredTok (tok, ConstString.At)
 
       ELSE
-         InternalError  ('expecting ConstStringSym')
+         InternalError ('expecting ConstStringSym')
       END
    END
 END InitConstString ;
@@ -3956,7 +3951,7 @@ BEGIN
       ConstStringSym:  RETURN ConstString.M2Variant
 
       ELSE
-         InternalError  ('expecting ConstStringSym')
+         InternalError ('expecting ConstStringSym')
       END
    END
 END GetConstStringM2 ;
@@ -3978,7 +3973,7 @@ BEGIN
       ConstStringSym:  RETURN ConstString.CVariant
 
       ELSE
-         InternalError  ('expecting ConstStringSym')
+         InternalError ('expecting ConstStringSym')
       END
    END
 END GetConstStringC ;
@@ -4000,7 +3995,7 @@ BEGIN
       ConstStringSym:  RETURN ConstString.NulM2Variant
 
       ELSE
-         InternalError  ('expecting ConstStringSym')
+         InternalError ('expecting ConstStringSym')
       END
    END
 END GetConstStringM2nul ;
@@ -4022,7 +4017,7 @@ BEGIN
       ConstStringSym:  RETURN ConstString.NulCVariant
 
       ELSE
-         InternalError  ('expecting ConstStringSym')
+         InternalError ('expecting ConstStringSym')
       END
    END
 END GetConstStringCnul ;
@@ -4045,7 +4040,7 @@ BEGIN
                                (ConstString.StringVariant = cnulstr))
 
       ELSE
-         InternalError  ('expecting ConstStringSym')
+         InternalError ('expecting ConstStringSym')
       END
    END
 END IsConstStringNulTerminated ;
@@ -4079,7 +4074,7 @@ BEGIN
                        RETURN ConstString.NulCVariant
 
       ELSE
-         InternalError  ('expecting ConstStringSym')
+         InternalError ('expecting ConstStringSym')
       END
    END
 END MakeConstStringCnul ;
@@ -4111,7 +4106,7 @@ BEGIN
                        RETURN ConstString.NulM2Variant
 
       ELSE
-         InternalError  ('expecting ConstStringSym')
+         InternalError ('expecting ConstStringSym')
       END
    END
 END MakeConstStringM2nul ;
@@ -4151,7 +4146,7 @@ BEGIN
                        RETURN ConstString.CVariant
 
       ELSE
-         InternalError  ('expecting ConstStringSym')
+         InternalError ('expecting ConstStringSym')
       END
    END
 END MakeConstStringC ;
@@ -4179,7 +4174,7 @@ BEGIN
                                          m2str, sym, NulSym, NulSym, NulSym)
 
       ELSE
-         InternalError  ('expecting ConstString symbol')
+         InternalError ('expecting ConstString symbol')
       END
    END ;
    RETURN sym
@@ -4211,8 +4206,7 @@ BEGIN
                                        sym, NulSym, NulSym, NulSym)
 
       ELSE
-         InternalError ('expecting ConstString or ConstVar symbol',
-                        __FILE__, __LINE__)
+         InternalError ('expecting ConstString or ConstVar symbol')
       END
    END
 END PutConstString ;
@@ -4233,8 +4227,7 @@ BEGIN
       ConstStringSym: RETURN ConstString.StringVariant = m2str
 
       ELSE
-         InternalError ('expecting ConstString symbol',
-                        __FILE__, __LINE__)
+         InternalError ('expecting ConstString symbol')
       END
    END
 END IsConstStringM2 ;
@@ -4256,8 +4249,7 @@ BEGIN
       ConstStringSym: RETURN ConstString.StringVariant = cstr
 
       ELSE
-         InternalError ('expecting ConstString symbol',
-                        __FILE__, __LINE__)
+         InternalError ('expecting ConstString symbol')
       END
    END
 END IsConstStringC ;
@@ -4279,8 +4271,7 @@ BEGIN
       ConstStringSym: RETURN ConstString.StringVariant = m2nulstr
 
       ELSE
-         InternalError ('expecting ConstString symbol',
-                        __FILE__, __LINE__)
+         InternalError ('expecting ConstString symbol')
       END
    END
 END IsConstStringM2nul ;
@@ -4303,8 +4294,7 @@ BEGIN
       ConstStringSym: RETURN ConstString.StringVariant = cnulstr
 
       ELSE
-         InternalError ('expecting ConstString symbol',
-                        __FILE__, __LINE__)
+         InternalError ('expecting ConstString symbol')
       END
    END
 END IsConstStringCnul ;
@@ -4326,7 +4316,7 @@ BEGIN
       ConstStringSym: RETURN ConstString.Contents
 
       ELSE
-         InternalError  ('expecting ConstString symbol')
+         InternalError ('expecting ConstString symbol')
       END
    END
 END GetString ;
@@ -4347,7 +4337,7 @@ BEGIN
       ConstStringSym: RETURN ConstString.Length
 
       ELSE
-         InternalError  ('expecting ConstString symbol')
+         InternalError ('expecting ConstString symbol')
       END
    END
 END GetStringLength ;
@@ -4684,8 +4674,7 @@ BEGIN
       ConstLitSym:  ConstLit.IsConstructor := TRUE
 
       ELSE
-         InternalError('expecting ConstVar or ConstLit symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting ConstVar or ConstLit symbol')
       END
    END
 END PutConstructor ;
@@ -6250,8 +6239,7 @@ VAR
 BEGIN
    IF TypeSymbol=Sym
    THEN
-      InternalError('not expecting a type to be declared as itself',
-                    __FILE__, __LINE__)
+      InternalError ('not expecting a type to be declared as itself')
    END ;
    pSym := GetPsym(Sym) ;
    WITH pSym^ DO
@@ -8671,8 +8659,7 @@ BEGIN
       ProcTypeSym : RETURN( ProcType.ReturnOptional )
 
       ELSE
-         InternalError('expecting a Procedure or ProcType symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting a Procedure or ProcType symbol')
       END
    END
 END IsReturnOptional ;
@@ -8892,8 +8879,7 @@ VAR
 BEGIN
    IF ParamNo<=NoOfParam(Sym)
    THEN
-      InternalError('why are we trying to put parameters again',
-                    __FILE__, __LINE__)
+      InternalError ('why are we trying to put parameters again')
    ELSE
       (* Add a new parameter *)
       NewSym(ParSym) ;
@@ -8957,16 +8943,14 @@ BEGIN
                       Param.name := name ;
                       Param.ShadowVar := MakeVariableForParam(tok, name, ProcSym, no)
                    ELSE
-                      InternalError('name of parameter has already been assigned',
-                                    __FILE__, __LINE__)
+                      InternalError ('name of parameter has already been assigned')
                    END |
       VarParamSym: IF VarParam.name=NulName
                    THEN
                       VarParam.name := name ;
                       VarParam.ShadowVar := MakeVariableForParam(tok, name, ProcSym, no)
                    ELSE
-                      InternalError('name of parameter has already been assigned',
-                                    __FILE__, __LINE__)
+                      InternalError ('name of parameter has already been assigned')
                    END
 
       ELSE
@@ -9290,7 +9274,7 @@ BEGIN
          ModuleSym:  RETURN NoOfItemsInList (Module.ListOfVars)
 
          ELSE
-            InternalError  ('expecting module symbol')
+            InternalError ('expecting module symbol')
          END
       END
    ELSIF IsDefImp (scope)
@@ -9302,11 +9286,11 @@ BEGIN
          DefImpSym:  RETURN NoOfItemsInList (DefImp.ListOfVars)
 
          ELSE
-            InternalError  ('expecting defimp symbol')
+            InternalError ('expecting defimp symbol')
          END
       END
    ELSE
-      InternalError  ('expecting procedure, module or defimp symbol')
+      InternalError ('expecting procedure, module or defimp symbol')
    END
 END NoOfVariables ;
 
@@ -9359,8 +9343,7 @@ BEGIN
       VarParamSym:  RETURN( TRUE )
 
       ELSE
-         InternalError('expecting Param or VarParam symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting Param or VarParam symbol')
       END
    END
 END IsParameterVar ;
@@ -9383,8 +9366,7 @@ BEGIN
       VarParamSym:  RETURN( VarParam.IsUnbounded )
 
       ELSE
-         InternalError('expecting Param or VarParam symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting Param or VarParam symbol')
       END
    END
 END IsParameterUnbounded ;
@@ -9444,8 +9426,7 @@ BEGIN
       VarParamSym:  RETURN( VarParam.ShadowVar )
 
       ELSE
-         InternalError('expecting a ParamSym or VarParamSym',
-                       __FILE__, __LINE__)
+         InternalError ('expecting a ParamSym or VarParamSym')
       END
    END
 END GetParameterShadowVar ;
@@ -10402,8 +10383,7 @@ BEGIN
       field := GetLocalSym(rec, MakeKey(UnboundedAddressName)) ;
       IF field=NulSym
       THEN
-         InternalError('expecting address field to be present inside unbounded record',
-                       __FILE__, __LINE__)
+         InternalError ('expecting address field to be present inside unbounded record')
       ELSE
          RETURN( field )
       END
@@ -10483,8 +10463,7 @@ BEGIN
       VarSym             :  RETURN( GetDimension(GetType(sym)) )
 
       ELSE
-         InternalError ('expecting PartialUnbounded)
-                       __FILE__, __LINE__)
+         InternalError ('expecting PartialUnbounded')
       END
    END
 END GetDimension ;
@@ -10568,8 +10547,7 @@ BEGIN
       ConstLitSym:  RETURN( NOT ConstLit.UnresFromType )
 
       ELSE
-         InternalError('expecting ConstVar or ConstLit symbol',
-                      __FILE__, __LINE__)
+         InternalError ('expecting ConstVar or ConstLit symbol')
       END
    END
 END IsConstructorResolved ;
@@ -10598,8 +10576,7 @@ BEGIN
                        END |
 
          ELSE
-            InternalError('expecting ConstVar or ConstLit symbol',
-                          __FILE__, __LINE__)
+            InternalError ('expecting ConstVar or ConstLit symbol')
          END
       END
    END ;
@@ -10799,8 +10776,7 @@ BEGIN
       DefImpSym   :  AddNameTo(DefImp.NamedObjects, MakeObject(n))
 
       ELSE
-         InternalError ('expecting - DefImp)
-                       __FILE__, __LINE__)
+         InternalError ('expecting - DefImp')
       END
    END
 END AddNameToScope ;
@@ -10825,8 +10801,7 @@ BEGIN
       DefImpSym:  AddNameTo(DefImp.NamedImports, MakeObject(n))
 
       ELSE
-         InternalError('expecting - DefImp or Module symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting - DefImp or Module symbol')
       END
    END
 END AddNameToImportList ;
@@ -10890,8 +10865,7 @@ BEGIN
                            END
 
             ELSE
-               InternalError('expecting - Procedure symbol',
-                             __FILE__, __LINE__)
+               InternalError ('expecting - Procedure symbol')
             END
          END ;
          s := CollectUnknown(GetScope(sym), n)
@@ -11240,8 +11214,7 @@ BEGIN
       DefImpSym: DefImp.StartQuad := QuadNumber
 
       ELSE
-         InternalError('expecting a Module or DefImp symbol',
-                        __FILE__, __LINE__)
+         InternalError ('expecting a Module or DefImp symbol')
       END
    END
 END PutModuleStartQuad ;
@@ -11265,8 +11238,7 @@ BEGIN
       DefImpSym: DefImp.EndQuad := QuadNumber
 
       ELSE
-         InternalError('expecting a Module or DefImp symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting a Module or DefImp symbol')
       END
    END
 END PutModuleEndQuad ;
@@ -11290,8 +11262,7 @@ BEGIN
       DefImpSym: DefImp.StartFinishQuad := QuadNumber
 
       ELSE
-         InternalError('expecting a Module or DefImp symbol',
-                        __FILE__, __LINE__)
+         InternalError ('expecting a Module or DefImp symbol')
       END
    END
 END PutModuleFinallyStartQuad ;
@@ -11315,8 +11286,7 @@ BEGIN
       DefImpSym: DefImp.EndFinishQuad := QuadNumber
 
       ELSE
-         InternalError('expecting a Module or DefImp symbol',
-                       __FILE__, __LINE__)
+         InternalError ('expecting a Module or DefImp symbol')
       END
    END
 END PutModuleFinallyEndQuad ;
@@ -11353,8 +11323,7 @@ BEGIN
                  END
 
       ELSE
-         InternalError('expecting a Module or DefImp symbol',
-                        __FILE__, __LINE__)
+         InternalError ('expecting a Module or DefImp symbol')
       END
    END
 END GetModuleQuads ;
@@ -11376,8 +11345,7 @@ BEGIN
       DefImpSym: DefImp.FinallyFunction := finally
 
       ELSE
-         InternalError('expecting a Module or DefImp symbol',
-                        __FILE__, __LINE__)
+         InternalError ('expecting a Module or DefImp symbol')
       END
    END
 END PutModuleFinallyFunction ;
@@ -11399,8 +11367,7 @@ BEGIN
       DefImpSym: RETURN( DefImp.FinallyFunction)
 
       ELSE
-         InternalError('expecting a Module or DefImp symbol',
-                        __FILE__, __LINE__)
+         InternalError ('expecting a Module or DefImp symbol')
       END
    END
 END GetModuleFinallyFunction ;

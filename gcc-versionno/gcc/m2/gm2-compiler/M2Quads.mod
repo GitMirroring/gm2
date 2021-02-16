@@ -1786,8 +1786,7 @@ BEGIN
       THEN
          GenQuad(InitAddressOp, sym, NulSym, GetVariableAtAddress(sym))
       ELSE
-         InternalError('expecting lvalue for this variable which is declared at an explicit address',
-                       __FILE__, __LINE__)
+         InternalError('expecting lvalue for this variable which is declared at an explicit address')
       END
    END
 END CheckVariableAt ;
@@ -12330,8 +12329,7 @@ BEGIN
    THEN
       RETURN( LogicalDiffOp )
    ELSE
-      InternalError('binary operation not implemented yet',
-                    __FILE__, __LINE__)
+      InternalError('binary operation not implemented yet')
    END
 END MakeOp ;
 

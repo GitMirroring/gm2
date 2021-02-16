@@ -203,8 +203,7 @@ BEGIN
          n := GetSymName(sym) ;
          (* not poisoned by the garbage collector, but by the gm2 front end.  *)
          printf1 ('the gm2 front end poisoned this symbol (%a)\n', n) ;
-         InternalError ('attempting to use a gcc symbol which is no longer in scope',
-                        __FILE__, __LINE__)
+         InternalError ('attempting to use a gcc symbol which is no longer in scope')
       END ;
       RETURN tr
    ELSE

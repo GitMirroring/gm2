@@ -645,8 +645,7 @@ BEGIN
    THEN
       PutVariableAtAddress(Sym, Exp)
    ELSE
-      InternalError('expecting lvalue for this variable which is declared at an explicit address',
-                    __FILE__, __LINE__)
+      InternalError ('expecting lvalue for this variable which is declared at an explicit address')
    END
 END BuildVarAtAddress ;
 

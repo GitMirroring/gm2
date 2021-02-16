@@ -143,7 +143,7 @@ BEGIN
       InInternal := TRUE ;
       FlushErrors
    END ;
-   M2Emit.InternalError (message)
+   M2Emit.InternalError (message) ;
    HALT
 END InternalError ;
 
