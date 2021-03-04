@@ -35,6 +35,7 @@ FROM FIO IMPORT StdOut, WriteNBytes, Close, FlushBuffer ;
 FROM M2Printf IMPORT printf0, printf1, printf2 ;
 FROM M2Options IMPORT Xcode ;
 FROM StrLib IMPORT StrLen ;
+FROM libc IMPORT abort ;
 
 IMPORT StdIO, StrIO ;
 
@@ -148,7 +149,8 @@ BEGIN
       INC (i)
    END ;
    StdIO.Write(nl) ;
-   FlushBuffer(StdOut)
+   FlushBuffer(StdOut) ;
+   abort
 END InternalError ;
 
 
