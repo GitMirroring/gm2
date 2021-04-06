@@ -1,3 +1,7 @@
+2021-04-06       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/patches/gcc/10.2.0/15-patches:  (removed).
+
 2020-09-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/mc:  copied from master branch.
