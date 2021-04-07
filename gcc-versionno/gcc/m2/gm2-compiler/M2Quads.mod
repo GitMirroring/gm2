@@ -4370,28 +4370,28 @@ END BuildSizeCheckEnd ;
                         |----------------|
 *)
 
-PROCEDURE BuildProcedureCall ;
+PROCEDURE BuildProcedureCall (tokno: CARDINAL) ;
 VAR
    NoOfParam,
    ProcSym  : CARDINAL ;
 BEGIN
    PopT(NoOfParam) ;
-   ProcSym := OperandT(NoOfParam+1) ;
-   PushT(NoOfParam) ;  (* Compile time stack restored to entry state *)
-   IF IsPseudoBaseProcedure(ProcSym) OR IsPseudoSystemProcedure(ProcSym)
+   ProcSym := OperandT (NoOfParam+1) ;
+   PushT (NoOfParam) ;  (* Compile time stack restored to entry state *)
+   IF IsPseudoBaseProcedure (ProcSym) OR IsPseudoSystemProcedure (ProcSym)
    THEN
       DisplayStack ;
       ManipulatePseudoCallParameters ;
       DisplayStack ;
-      BuildPseudoProcedureCall ;
+      BuildPseudoProcedureCall (tokno) ;
       DisplayStack
-   ELSIF IsUnknown(ProcSym)
+   ELSIF IsUnknown (ProcSym)
    THEN
-      MetaError1('{%1Ua} is not recognised as a procedure, check declaration or import', ProcSym) ;
-      PopN(NoOfParam + 2)
+      MetaError1 ('{%1Ua} is not recognised as a procedure, check declaration or import', ProcSym) ;
+      PopN (NoOfParam + 2)
    ELSE
       DisplayStack ;
-      BuildRealProcedureCall ;
+      BuildRealProcedureCall (tokno) ;
       DisplayStack ;
    END
 END BuildProcedureCall ;
@@ -4422,7 +4422,7 @@ END BuildProcedureCall ;
                             |----------------|
 *)
 
-PROCEDURE BuildRealProcedureCall ;
+PROCEDURE BuildRealProcedureCall (tokno: CARDINAL) ;
 VAR
    NoOfParam: CARDINAL ;
    ProcSym  : CARDINAL ;
@@ -4431,6 +4431,7 @@ BEGIN
    PushT (NoOfParam) ;
    ProcSym := OperandT (NoOfParam+2) ;
    ProcSym := SkipConst (ProcSym) ;
+   (* tokno := OperandTtok (NoOfParam+2) ; *)   (* --checkme-- *)
    IF IsVar (ProcSym)
    THEN
       (* Procedure Variable ? *)
@@ -4438,9 +4439,9 @@ BEGIN
    END ;
    IF IsDefImp (GetScope (ProcSym)) AND IsDefinitionForC (GetScope (ProcSym))
    THEN
-      BuildRealFuncProcCall (FALSE, TRUE)
+      BuildRealFuncProcCall (tokno, FALSE, TRUE)
    ELSE
-      BuildRealFuncProcCall (FALSE, FALSE)
+      BuildRealFuncProcCall (tokno, FALSE, FALSE)
    END
 END BuildRealProcedureCall ;
 
@@ -4470,7 +4471,7 @@ END BuildRealProcedureCall ;
                             |----------------|
 *)
 
-PROCEDURE BuildRealFuncProcCall (IsFunc, IsForC: BOOLEAN) ;
+PROCEDURE BuildRealFuncProcCall (tokno: CARDINAL; IsFunc, IsForC: BOOLEAN) ;
 VAR
    ForcedFunc,
    ParamConstant : BOOLEAN ;
@@ -4487,7 +4488,7 @@ BEGIN
    PopT (NoOfParameters) ;
    PushT (NoOfParameters) ;  (* Restore stack to original state.  *)
    ProcSym := OperandT (NoOfParameters+2) ;
-   proctok := OperandTtok (NoOfParameters+2) ;
+   proctok := tokno ;  (* OperandTtok (NoOfParameters+2) ;  *)
    IF proctok = UnknownTokenNo
    THEN
       proctok := GetTokenNo ()
@@ -6041,7 +6042,7 @@ END UnboundedVarLinkToArray ;
                               |----------------|
 *)
 
-PROCEDURE BuildPseudoProcedureCall ;
+PROCEDURE BuildPseudoProcedureCall (tokno: CARDINAL) ;
 VAR
    NoOfParam,
    ProcSym  : CARDINAL ;
@@ -6052,10 +6053,10 @@ BEGIN
    (* Compile time stack restored to entry state *)
    IF ProcSym = New
    THEN
-      BuildNewProcedure
+      BuildNewProcedure (tokno)
    ELSIF ProcSym = Dispose
    THEN
-      BuildDisposeProcedure
+      BuildDisposeProcedure (tokno)
    ELSIF ProcSym = Inc
    THEN
       BuildIncProcedure
@@ -6190,12 +6191,14 @@ END BuildReThrow ;
                        |----------------|
 *)
 
-PROCEDURE BuildNewProcedure ;
+PROCEDURE BuildNewProcedure (functok: CARDINAL) ;
 VAR
    NoOfParam,
    SizeSym,
    PtrSym,
-   ProcSym  : CARDINAL ;
+   ProcSym    : CARDINAL ;
+   paramtok,
+   combinedtok: CARDINAL ;
 BEGIN
    PopT(NoOfParam) ;
    IF NoOfParam>=1
@@ -6203,35 +6206,36 @@ BEGIN
       ProcSym := RequestSym(MakeKey('ALLOCATE')) ;
       IF (ProcSym#NulSym) AND IsProcedure(ProcSym)
       THEN
-         PtrSym := OperandT(NoOfParam) ;
+         PtrSym := OperandT (NoOfParam) ;
+         paramtok := OperandTtok (1) ;
          IF IsReallyPointer(PtrSym)
          THEN
+            combinedtok := MakeVirtualTok (functok, functok, paramtok) ;
             (*
                Build macro: ALLOCATE( PtrSym, SIZE(PtrSym^) )
             *)
-            PushTF(TSize, Cardinal) ;(* Procedure      *)
-                                     (* x^             *)
-            PushT(GetItemPointedTo(PtrSym)) ;
-            PushT(1) ;               (* One parameter  *)
+            PushTFtok (TSize, Cardinal, paramtok) ;(* Procedure      *)
+                                      (* x^             *)
+            PushTtok (GetItemPointedTo (PtrSym), paramtok) ;
+            PushT (1) ;               (* One parameter  *)
             BuildFunctionCall ;
-            PopT(SizeSym) ;
+            PopT (SizeSym) ;
 
-            PushT(ProcSym) ;         (* ALLOCATE       *)
-            PushT(PtrSym) ;          (* x              *)
-            PushT(SizeSym) ;         (* TSIZE(x^)      *)
-            PushT(2) ;               (* Two parameters *)
-            BuildProcedureCall
-
+            PushTtok (ProcSym, combinedtok) ;  (* ALLOCATE       *)
+            PushTtok (PtrSym, paramtok) ;      (* x              *)
+            PushTtok (SizeSym, paramtok) ;     (* TSIZE(x^)      *)
+            PushT (2) ;                        (* Two parameters *)
+            BuildProcedureCall (combinedtok)
          ELSE
-            MetaError0 ('parameter to {%EkNEW} must be a pointer')
+            MetaErrorT0 (paramtok, 'parameter to {%EkNEW} must be a pointer')
          END
       ELSE
-         MetaError0 ('{%E}ALLOCATE procedure not found for NEW substitution')
+         MetaErrorT0 (functok, '{%E}ALLOCATE procedure not found for NEW substitution')
       END
    ELSE
-      MetaError0 ('the pseudo procedure {%EkNEW} has one or more parameters')
+      MetaErrorT0 (functok, 'the pseudo procedure {%EkNEW} has one or more parameters')
    END ;
-   PopN(NoOfParam+1)
+   PopN (NoOfParam+1)
 END BuildNewProcedure ;
 
 
@@ -6276,48 +6280,51 @@ END BuildNewProcedure ;
                            |----------------|
 *)
 
-PROCEDURE BuildDisposeProcedure ;
+PROCEDURE BuildDisposeProcedure (functok: CARDINAL) ;
 VAR
    NoOfParam,
    SizeSym,
    PtrSym,
-   ProcSym  : CARDINAL ;
+   ProcSym    : CARDINAL ;
+   combinedtok,
+   paramtok   : CARDINAL ;
 BEGIN
-   PopT(NoOfParam) ;
+   PopT (NoOfParam) ;
    IF NoOfParam>=1
    THEN
-      ProcSym := RequestSym(MakeKey('DEALLOCATE')) ;
-      IF (ProcSym#NulSym) AND IsProcedure(ProcSym)
+      ProcSym := RequestSym (MakeKey ('DEALLOCATE')) ;
+      IF (ProcSym # NulSym) AND IsProcedure (ProcSym)
       THEN
-         PtrSym := OperandT(NoOfParam) ;
-         IF IsReallyPointer(PtrSym)
+         PtrSym := OperandT (NoOfParam) ;
+         paramtok := OperandTtok (1) ;         
+         IF IsReallyPointer (PtrSym)
          THEN
+            combinedtok := MakeVirtualTok (functok, functok, paramtok) ;
             (*
                Build macro: DEALLOCATE( PtrSym, TSIZE(PtrSym^) )
             *)
-            PushTF(TSize, Cardinal) ;(* Procedure      *)
-                                     (* x^             *)
-            PushT(GetItemPointedTo(PtrSym)) ;
-            PushT(1) ;               (* One parameter  *)
+            PushTFtok (TSize, Cardinal, paramtok) ;(* Procedure      *)
+                                      (* x^             *)
+            PushTtok (GetItemPointedTo(PtrSym), paramtok) ;
+            PushT (1) ;               (* One parameter  *)
             BuildFunctionCall ;
-            PopT(SizeSym) ;
+            PopT (SizeSym) ;
 
-            PushT(ProcSym) ;         (* DEALLOCATE     *)
-            PushT(PtrSym) ;          (* x              *)
-            PushT(SizeSym) ;         (* TSIZE(x^)      *)
-            PushT(2) ;               (* Two parameters *)
-            BuildProcedureCall
-
+            PushTtok (ProcSym, combinedtok) ;         (* DEALLOCATE     *)
+            PushTtok (PtrSym, paramtok) ;             (* x              *)
+            PushTtok (SizeSym, paramtok) ;            (* TSIZE(x^)      *)
+            PushT (2) ;                               (* Two parameters *)
+            BuildProcedureCall (combinedtok)
          ELSE
-            MetaError0 ('argument to {%EkDISPOSE} must be a pointer')
+            MetaErrorT0 (paramtok, 'argument to {%EkDISPOSE} must be a pointer')
          END
       ELSE
-         MetaError0 ('{%E}DEALLOCATE procedure not found for DISPOSE substitution')
+         MetaErrorT0 (functok, '{%E}DEALLOCATE procedure not found for DISPOSE substitution')
       END
    ELSE
-      MetaError0 ('the pseudo procedure {%EkDISPOSE} has one or more parameters')
+      MetaErrorT0 (functok, 'the pseudo procedure {%EkDISPOSE} has one or more parameters')
    END ;
-   PopN(NoOfParam+1)
+   PopN (NoOfParam+1)
 END BuildDisposeProcedure ;
 
 
@@ -6812,7 +6819,7 @@ BEGIN
       ManipulatePseudoCallParameters ;
       BuildPseudoFunctionCall
    ELSE
-      BuildRealFunctionCall
+      BuildRealFunctionCall (functok)
    END
 END BuildFunctionCall ;
 
@@ -7016,7 +7023,7 @@ END BuildTypeCoercion ;
                            |----------------|         |------------|
 *)
 
-PROCEDURE BuildRealFunctionCall ;
+PROCEDURE BuildRealFunctionCall (tokno: CARDINAL) ;
 VAR
    NoOfParam,
    ProcSym  : CARDINAL ;
@@ -7032,9 +7039,9 @@ BEGIN
    END ;
    IF IsDefImp (GetScope (ProcSym)) AND IsDefinitionForC (GetScope(ProcSym))
    THEN
-      BuildRealFuncProcCall (TRUE, TRUE)
+      BuildRealFuncProcCall (tokno, TRUE, TRUE)
    ELSE
-      BuildRealFuncProcCall (TRUE, FALSE)
+      BuildRealFuncProcCall (tokno, TRUE, FALSE)
    END
 END BuildRealFunctionCall ;
 
@@ -7688,7 +7695,7 @@ BEGIN
 	       PushTtok (ProcSym, functok) ;
                PushTFtok (Param, Type, paramtok) ;
 	       PushT (NoOfParam) ;
-	       BuildRealFunctionCall
+	       BuildRealFunctionCall (functok)
             END
          ELSE
             PopT (NoOfParam) ;

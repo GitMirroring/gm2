@@ -1,3 +1,16 @@
+2021-04-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/bnf/m2-3.bnf:  (AssignmentOrProcedureCall) pass
+	function token number to BuildProcedureCall.
+	* m2/gm2-compiler/M2Quads.mod:  (BuildProcedureCall)
+	use functok and generate combinedtok.
+	(BuildNewProcedure) use functok and combinedtok for
+	accurate token position for generated results.
+	(BuildDisposeProcedure) use functok and combinedtok for
+	accurate token position for generated results.
+	(BuildRealFunctionCall) pass tokno to BuildRealFunctionCall.
+	(BuildPseudoProcedureCall) pass tokno to lower level procedures.
+
 2021-04-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/patches/gcc/trunk/16-patches:  added analyzer patch.

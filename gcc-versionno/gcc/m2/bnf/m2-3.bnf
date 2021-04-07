@@ -1134,7 +1134,7 @@ AssignmentOrProcedureCall :=                                               % VAR
                                                                                 BuildFunctionCall ;
                                                                                 BuildAssignment (tokno)
                                                                              ELSE
-                                                                                BuildProcedureCall
+                                                                                BuildProcedureCall (tokno - 1)
                                                                              END %
                              )                                             % DisplayStack %
                            =:

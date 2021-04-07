@@ -1431,7 +1431,7 @@ PROCEDURE BuildNulParam ;
                         |----------------|
 *)
 
-PROCEDURE BuildProcedureCall ;
+PROCEDURE BuildProcedureCall (tokno: CARDINAL) ;
 
 
 (*
