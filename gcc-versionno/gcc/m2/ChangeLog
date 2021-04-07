@@ -1,3 +1,7 @@
+2021-04-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/patches/gcc/trunk/16-patches:  added analyzer patch.
+
 2021-03-05       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/Make-lang.in:  invoke all shell scripts using sh.

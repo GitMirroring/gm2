@@ -1,0 +1,62 @@
+diff --git a/gcc/analyzer/sm-malloc.cc b/gcc/analyzer/sm-malloc.cc
+index d7c76e343ff..2ae546f1567 100644
+--- a/gcc/analyzer/sm-malloc.cc
++++ b/gcc/analyzer/sm-malloc.cc
+@@ -386,6 +386,7 @@ public:
+   standard_deallocator_set m_free;
+   standard_deallocator_set m_scalar_delete;
+   standard_deallocator_set m_vector_delete;
++  standard_deallocator_set m_storage_deallocate;
+ 
+   /* States that are independent of api.  */
+ 
+@@ -1361,7 +1362,8 @@ malloc_state_machine::malloc_state_machine (logger *logger)
+ : state_machine ("malloc", logger),
+   m_free (this, "free", WORDING_FREED),
+   m_scalar_delete (this, "delete", WORDING_DELETED),
+-  m_vector_delete (this, "delete[]", WORDING_DELETED)
++  m_vector_delete (this, "delete[]", WORDING_DELETED),
++  m_storage_deallocate (this, "DISPOSE", WORDING_DEALLOCATED)
+ {
+   gcc_assert (m_start->get_id () == 0);
+   m_null = add_state ("null", RS_FREED, NULL, NULL);
+@@ -1406,7 +1408,7 @@ get_or_create_custom_deallocator_set (tree allocator_fndecl)
+     return NULL;
+ 
+   /* Otherwise, call maybe_create_custom_deallocator_set,
+-     memoizing the result.  */
++     memorizing the result.  */
+   if (custom_deallocator_set **slot
+       = m_custom_deallocator_set_cache.get (allocator_fndecl))
+     return *slot;
+@@ -1517,6 +1519,14 @@ malloc_state_machine::on_stmt (sm_context *sm_ctxt,
+ 	    return true;
+ 	  }
+ 
++	/* m2 allocation.  */
++	if (is_named_call_p (callee_fndecl, "Storage_ALLOCATE", call, 2)
++	    || is_named_call_p (callee_fndecl, "SysStorage_ALLOCATE", call, 2))
++	  {
++	    on_allocator_call (sm_ctxt, call, &m_storage_deallocate);
++	    return true;
++	  }
++	
+ 	if (is_named_call_p (callee_fndecl, "operator new", call, 1))
+ 	  on_allocator_call (sm_ctxt, call, &m_scalar_delete);
+ 	else if (is_named_call_p (callee_fndecl, "operator new []", call, 1))
+@@ -1553,6 +1563,15 @@ malloc_state_machine::on_stmt (sm_context *sm_ctxt,
+ 	    return true;
+ 	  }
+ 
++	/* m2 deallocation.  */	    
++	if (is_named_call_p (callee_fndecl, "Storage_DEALLOCATE", call, 2)
++	    || is_named_call_p (callee_fndecl, "SysStorage_DEALLOCATE", call, 2))
++	  {
++	    on_deallocator_call (sm_ctxt, node, call,
++				 &m_storage_deallocate.m_deallocator, 0);
++	    return true;
++	  }
++	    
+ 	/* Cast away const-ness for cache-like operations.  */
+ 	malloc_state_machine *mutable_this
+ 	  = const_cast <malloc_state_machine *> (this);
