@@ -1,26 +1,88 @@
-diff --git a/gcc/analyzer/sm-malloc.cc b/gcc/analyzer/sm-malloc.cc
-index d7c76e343ff..2ae546f1567 100644
---- a/gcc/analyzer/sm-malloc.cc
-+++ b/gcc/analyzer/sm-malloc.cc
-@@ -386,6 +386,7 @@ public:
+--- gcc-git/gcc/analyzer/sm-malloc.cc	2021-04-07 16:54:50.699533752 +0100
++++ gm2-floppsie/gcc/analyzer/sm-malloc.cc	2021-04-08 15:08:42.287300090 +0100
+@@ -22,6 +22,8 @@
+ #include "system.h"
+ #include "coretypes.h"
+ #include "tree.h"
++#include "langhooks-def.h"
++#include "langhooks.h"
+ #include "function.h"
+ #include "basic-block.h"
+ #include "gimple.h"
+@@ -44,6 +46,7 @@
+ #include "analyzer/region-model.h"
+ #include "stringpool.h"
+ #include "attribs.h"
++#include "print-tree.h"
+ 
+ #if ENABLE_ANALYZER
+ 
+@@ -142,8 +145,7 @@
+ {
+   WORDING_FREED,
+   WORDING_DELETED,
+-  WORDING_DEALLOCATED,
+-  WORDING_REALLOCATED
++  WORDING_DEALLOCATED
+ };
+ 
+ /* Base class representing a deallocation function,
+@@ -387,8 +389,7 @@
    standard_deallocator_set m_free;
    standard_deallocator_set m_scalar_delete;
    standard_deallocator_set m_vector_delete;
+-
+-  standard_deallocator m_realloc;
 +  standard_deallocator_set m_storage_deallocate;
  
    /* States that are independent of api.  */
  
-@@ -1361,7 +1362,8 @@ malloc_state_machine::malloc_state_machine (logger *logger)
- : state_machine ("malloc", logger),
+@@ -419,13 +420,15 @@
+ 			    const supernode *node,
+ 			    const gcall *call,
+ 			    const deallocator *d,
+-			    unsigned argno) const;
+-  void on_realloc_call (sm_context *sm_ctxt,
+-			const supernode *node,
+-			const gcall *call) const;
++			    unsigned argno,
++			    bool pass_by_reference = false) const;
+   void on_zero_assignment (sm_context *sm_ctxt,
+ 			   const gimple *stmt,
+ 			   tree lhs) const;
++  void on_allocator_call_pass_by_ref (sm_context *sm_ctxt,
++				      const gcall *call,
++				      const deallocator_set *deallocators,
++				      bool returns_nonnull = false) const;
+ 
+   /* A map for consolidating deallocators so that they are
+      unique per deallocator FUNCTION_DECL.  */
+@@ -1157,7 +1160,6 @@
+ 	switch (m_deallocator->m_wording)
+ 	  {
+ 	  default:
+-	  case WORDING_REALLOCATED:
+ 	    gcc_unreachable ();
+ 	  case WORDING_FREED:
+ 	    return label_text::borrow ("freed here");
+@@ -1177,7 +1179,6 @@
+       switch (m_deallocator->m_wording)
+ 	{
+ 	default:
+-	case WORDING_REALLOCATED:
+ 	  gcc_unreachable ();
+ 	case WORDING_FREED:
+ 	  return ev.formatted_print ("use after %<%s%> of %qE; freed at %@",
+@@ -1370,7 +1371,7 @@
    m_free (this, "free", WORDING_FREED),
    m_scalar_delete (this, "delete", WORDING_DELETED),
--  m_vector_delete (this, "delete[]", WORDING_DELETED)
-+  m_vector_delete (this, "delete[]", WORDING_DELETED),
+   m_vector_delete (this, "delete[]", WORDING_DELETED),
+-  m_realloc (this, "realloc", WORDING_REALLOCATED)
 +  m_storage_deallocate (this, "DISPOSE", WORDING_DEALLOCATED)
  {
    gcc_assert (m_start->get_id () == 0);
    m_null = add_state ("null", RS_FREED, NULL, NULL);
-@@ -1406,7 +1408,7 @@ get_or_create_custom_deallocator_set (tree allocator_fndecl)
+@@ -1415,7 +1416,7 @@
      return NULL;
  
    /* Otherwise, call maybe_create_custom_deallocator_set,
@@ -29,34 +91,230 @@ index d7c76e343ff..2ae546f1567 100644
    if (custom_deallocator_set **slot
        = m_custom_deallocator_set_cache.get (allocator_fndecl))
      return *slot;
-@@ -1517,6 +1519,14 @@ malloc_state_machine::on_stmt (sm_context *sm_ctxt,
+@@ -1526,6 +1527,15 @@
  	    return true;
  	  }
  
-+	/* m2 allocation.  */
-+	if (is_named_call_p (callee_fndecl, "Storage_ALLOCATE", call, 2)
-+	    || is_named_call_p (callee_fndecl, "SysStorage_ALLOCATE", call, 2))
-+	  {
-+	    on_allocator_call (sm_ctxt, call, &m_storage_deallocate);
-+	    return true;
-+	  }
++	if (lhd_new_dispose_storage_substitution)
++	  /* m2 allocation.  */
++	  if (is_named_call_p (callee_fndecl, "Storage_ALLOCATE", call, 2)
++	      || is_named_call_p (callee_fndecl, "SysStorage_ALLOCATE", call, 2))
++	    {
++	      on_allocator_call_pass_by_ref (sm_ctxt, call, &m_storage_deallocate, true);
++	      return true;
++	    }
 +	
  	if (is_named_call_p (callee_fndecl, "operator new", call, 1))
  	  on_allocator_call (sm_ctxt, call, &m_scalar_delete);
  	else if (is_named_call_p (callee_fndecl, "operator new []", call, 1))
-@@ -1553,6 +1563,15 @@ malloc_state_machine::on_stmt (sm_context *sm_ctxt,
+@@ -1562,10 +1572,13 @@
  	    return true;
  	  }
  
-+	/* m2 deallocation.  */	    
-+	if (is_named_call_p (callee_fndecl, "Storage_DEALLOCATE", call, 2)
-+	    || is_named_call_p (callee_fndecl, "SysStorage_DEALLOCATE", call, 2))
-+	  {
-+	    on_deallocator_call (sm_ctxt, node, call,
-+				 &m_storage_deallocate.m_deallocator, 0);
-+	    return true;
-+	  }
-+	    
- 	/* Cast away const-ness for cache-like operations.  */
- 	malloc_state_machine *mutable_this
- 	  = const_cast <malloc_state_machine *> (this);
+-	if (is_named_call_p (callee_fndecl, "realloc", call, 2)
+-	    || is_named_call_p (callee_fndecl, "__builtin_realloc", call, 2))
++	if (lhd_new_dispose_storage_substitution)
++	  /* m2 deallocation.  */	    
++	  if (is_named_call_p (callee_fndecl, "Storage_DEALLOCATE", call, 2)
++	      || is_named_call_p (callee_fndecl, "SysStorage_DEALLOCATE", call, 2))
+ 	  {
+-	    on_realloc_call (sm_ctxt, node, call);
++	      on_deallocator_call (sm_ctxt, node, call,
++				   &m_storage_deallocate.m_deallocator, 0, true);
+ 	    return true;
+ 	  }
+ 
+@@ -1600,11 +1613,11 @@
+ 		  if (bitmap_empty_p (nonnull_args)
+ 		      || bitmap_bit_p (nonnull_args, i))
+ 		    {
++		      tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
+ 		      state_t state = sm_ctxt->get_state (stmt, arg);
+ 		      /* Can't use a switch as the states are non-const.  */
+ 		      if (unchecked_p (state))
+ 			{
+-			  tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
+ 			  sm_ctxt->warn (node, stmt, arg,
+ 					 new possible_null_arg (*this, diag_arg,
+ 								callee_fndecl,
+@@ -1616,7 +1629,6 @@
+ 			}
+ 		      else if (state == m_null)
+ 			{
+-			  tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
+ 			  sm_ctxt->warn (node, stmt, arg,
+ 					 new null_arg (*this, diag_arg,
+ 						       callee_fndecl, i));
+@@ -1675,11 +1687,11 @@
+       if (TREE_CODE (op) == MEM_REF)
+ 	{
+ 	  tree arg = TREE_OPERAND (op, 0);
++	  tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
+ 
+ 	  state_t state = sm_ctxt->get_state (stmt, arg);
+ 	  if (unchecked_p (state))
+ 	    {
+-	      tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
+ 	      sm_ctxt->warn (node, stmt, arg,
+ 			     new possible_null_deref (*this, diag_arg));
+ 	      const allocation_state *astate = as_a_allocation_state (state);
+@@ -1687,14 +1699,12 @@
+ 	    }
+ 	  else if (state == m_null)
+ 	    {
+-	      tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
+ 	      sm_ctxt->warn (node, stmt, arg,
+ 			     new null_deref (*this, diag_arg));
+ 	      sm_ctxt->set_next_state (stmt, arg, m_stop);
+ 	    }
+ 	  else if (freed_p (state))
+ 	    {
+-	      tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
+ 	      const allocation_state *astate = as_a_allocation_state (state);
+ 	      sm_ctxt->warn (node, stmt, arg,
+ 			     new use_after_free (*this, diag_arg,
+@@ -1731,16 +1741,62 @@
+     }
+ }
+ 
++tree
++skip_reference (tree arg)
++{
++#if 0
++  fprintf (stderr, "skip_reference: "); debug_tree (arg);
++#endif    
++  if (TREE_CODE (arg) == ADDR_EXPR)
++    {
++#if 0      
++      fprintf (stderr, "yes skipping: "); debug_tree (TREE_OPERAND (arg, 0));
++#endif
++      return TREE_OPERAND (arg, 0);
++    }
++  return arg;
++}
++
++void
++malloc_state_machine::on_allocator_call_pass_by_ref (sm_context *sm_ctxt,
++						     const gcall *call,
++						     const deallocator_set *deallocators,
++						     bool returns_nonnull) const
++{
++  if (gimple_call_num_args (call) == 0)
++    return;
++  tree arg = gimple_call_arg (call, 0);
++  if (arg)
++    {
++      /* in Modula-2 the heap allocator API is:  ALLOCATE (VAR ADDRESS; CARDINAL).
++         so we need to skip the reference or pointer in the first parameter.  */
++      tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
++      arg = skip_reference (diag_arg);
++      if (sm_ctxt->get_state (call, arg) == m_start)
++	sm_ctxt->set_next_state (call, arg,
++				 (returns_nonnull
++				  ? deallocators->m_nonnull
++				  : deallocators->m_unchecked));
++    }
++}
++
++
+ void
+ malloc_state_machine::on_deallocator_call (sm_context *sm_ctxt,
+ 					   const supernode *node,
+ 					   const gcall *call,
+ 					   const deallocator *d,
+-					   unsigned argno) const
++					   unsigned argno,
++					   bool pass_by_reference) const
+ {
+   if (argno >= gimple_call_num_args (call))
+     return;
+   tree arg = gimple_call_arg (call, argno);
++  tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
++  if (pass_by_reference)
++    /* in Modula-2 the API is DEALLOCATE (VAR ADDRESS; CARDINAL).  So we need to
++       skip the pointer or reference in the first parameter.  */
++    arg = skip_reference (diag_arg);
+ 
+   state_t state = sm_ctxt->get_state (call, arg);
+ 
+@@ -1754,7 +1810,6 @@
+       if (!astate->m_deallocators->contains_p (d))
+ 	{
+ 	  /* Wrong allocator.  */
+-	  tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
+ 	  pending_diagnostic *pd
+ 	    = new mismatching_deallocation (*this, diag_arg,
+ 					    astate->m_deallocators,
+@@ -1769,7 +1824,6 @@
+   else if (state == d->m_freed)
+     {
+       /* freed -> stop, with warning.  */
+-      tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
+       sm_ctxt->warn (node, call, arg,
+ 		     new double_free (*this, diag_arg, d->m_name));
+       sm_ctxt->set_next_state (call, arg, m_stop);
+@@ -1777,7 +1831,6 @@
+   else if (state == m_non_heap)
+     {
+       /* non-heap -> stop, with warning.  */
+-      tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
+       sm_ctxt->warn (node, call, arg,
+ 		     new free_of_non_heap (*this, diag_arg,
+ 					   d->m_name));
+@@ -1785,56 +1838,6 @@
+     }
+ }
+ 
+-/* Implementation of realloc(3):
+-
+-     void *realloc(void *ptr, size_t size);
+-
+-   realloc(3) is awkward.
+-
+-   We currently don't have a way to express multiple possible outcomes
+-   from a function call, "bifurcating" the state such as:
+-   - success: non-NULL is returned
+-   - failure: NULL is returned, existing buffer is not freed.
+-   or even an N-way state split e.g.:
+-   - buffer grew successfully in-place
+-   - buffer was successfully moved to a larger allocation
+-   - buffer was successfully contracted
+-   - realloc failed, returning NULL, without freeing existing buffer.
+-   (PR analyzer/99260 tracks this)
+-
+-   Given that we can currently only express one outcome, eliminate
+-   false positives by dropping state from the buffer.  */
+-
+-void
+-malloc_state_machine::on_realloc_call (sm_context *sm_ctxt,
+-				       const supernode *node ATTRIBUTE_UNUSED,
+-				       const gcall *call) const
+-{
+-  tree ptr = gimple_call_arg (call, 0);
+-
+-  state_t state = sm_ctxt->get_state (call, ptr);
+-
+-  /* Detect mismatches.  */
+-  if (unchecked_p (state) || nonnull_p (state))
+-    {
+-      const allocation_state *astate = as_a_allocation_state (state);
+-      gcc_assert (astate->m_deallocators);
+-      if (astate->m_deallocators != &m_free)
+-	{
+-	  /* Wrong allocator.  */
+-	  tree diag_ptr = sm_ctxt->get_diagnostic_tree (ptr);
+-	  pending_diagnostic *pd
+-	    = new mismatching_deallocation (*this, diag_ptr,
+-					    astate->m_deallocators,
+-					    &m_realloc);
+-	  sm_ctxt->warn (node, call, ptr, pd);
+-	}
+-    }
+-
+-  /* Transition ptr to "stop" state.  */
+-  sm_ctxt->set_next_state (call, ptr, m_stop);
+-}
+-
+ /* Implementation of state_machine::on_phi vfunc for malloc_state_machine.  */
+ 
+ void

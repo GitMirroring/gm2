@@ -676,7 +676,6 @@ gm2_genericize (tree fndecl)
 #if 0
   pf (fndecl);
 #endif
-#if 1
   /* Fix up the types of parms passed by invisible reference.  */
   for (t = DECL_ARGUMENTS (fndecl); t; t = DECL_CHAIN (t))
     if (TREE_ADDRESSABLE (TREE_TYPE (t)))
@@ -692,7 +691,6 @@ gm2_genericize (tree fndecl)
         TREE_ADDRESSABLE (t) = 0;
         relayout_decl (t);
       }
-#endif
 
   /* Dump all nested functions now.  */
   cgn = cgraph_node::get_create (fndecl);
@@ -908,6 +906,7 @@ gm2_type_for_size (unsigned int bits, int unsignedp)
 #undef LANG_HOOKS_GETDECLS
 #undef LANG_HOOKS_GIMPLIFY_EXPR
 #undef LANG_HOOKS_EH_PERSONALITY
+#undef LANG_HOOKS_NEW_DISPOSE_STORAGE_SUBSTITUTION
 
 #define LANG_HOOKS_NAME "GNU Modula-2"
 #define LANG_HOOKS_INIT gm2_langhook_init
@@ -925,6 +924,7 @@ gm2_type_for_size (unsigned int bits, int unsignedp)
 #define LANG_HOOKS_GETDECLS gm2_langhook_getdecls
 #define LANG_HOOKS_GIMPLIFY_EXPR gm2_langhook_gimplify_expr
 #define LANG_HOOKS_EH_PERSONALITY gm2_langhook_eh_personality
+#define LANG_HOOKS_NEW_DISPOSE_STORAGE_SUBSTITUTION true
 
 struct lang_hooks lang_hooks = LANG_HOOKS_INITIALIZER;
 

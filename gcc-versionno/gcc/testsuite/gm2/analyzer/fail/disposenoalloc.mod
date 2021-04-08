@@ -1,6 +1,7 @@
 MODULE disposenoalloc ;
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
+FROM SYSTEM IMPORT ADR ;
 
 TYPE
    list = POINTER TO RECORD
@@ -11,5 +12,6 @@ VAR
    head: list ;
 
 BEGIN
+   head := ADR (head) ;
    DISPOSE (head)
 END disposenoalloc.

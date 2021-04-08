@@ -10,6 +10,8 @@
 	accurate token position for generated results.
 	(BuildRealFunctionCall) pass tokno to BuildRealFunctionCall.
 	(BuildPseudoProcedureCall) pass tokno to lower level procedures.
+	* gcc/m2/gm2-lang.c:  remove #if 1 debugging aids.
+	* gcc/m2/patches/gcc/trunk/{17,18}:  (New files).
 
 2021-04-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
