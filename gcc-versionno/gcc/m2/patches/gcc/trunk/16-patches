@@ -1,5 +1,5 @@
---- gcc-git/gcc/analyzer/sm-malloc.cc	2021-04-08 16:45:40.238195233 +0100
-+++ gm2-floppsie-/gcc/analyzer/sm-malloc.cc	2021-04-08 17:49:11.407021730 +0100
+--- gcc-git/gcc/analyzer/sm-malloc.cc	2021-04-09 15:49:01.183069064 +0100
++++ gm2-floppsie/gcc/analyzer/sm-malloc.cc	2021-04-09 15:53:32.109891473 +0100
 @@ -22,6 +22,8 @@
  #include "system.h"
  #include "coretypes.h"
@@ -71,7 +71,7 @@
 +          if (is_named_call_p (callee_fndecl, "Storage_ALLOCATE", call, 2)
 +              || is_named_call_p (callee_fndecl, "SysStorage_ALLOCATE", call, 2))
 +            {
-+              on_allocator_call_pass_by_ref (sm_ctxt, call, &m_storage_deallocate, true);
++              on_allocator_call_pass_by_ref (sm_ctxt, call, &m_storage_deallocate, false);
 +              return true;
 +            }
 +
@@ -95,7 +95,7 @@
  	if (is_named_call_p (callee_fndecl, "realloc", call, 2)
  	    || is_named_call_p (callee_fndecl, "__builtin_realloc", call, 2))
  	  {
-@@ -1731,16 +1760,59 @@
+@@ -1731,16 +1760,64 @@
      }
  }
  
@@ -108,6 +108,7 @@
 +      return TREE_OPERAND (arg, 0);
 +  return arg;
 +}
++
 +
 +/* Handle allocators which return the value through a pass by reference parameter.  */
 +
@@ -124,13 +125,16 @@
 +    {
 +      /* in Modula-2 the heap allocator API is:  ALLOCATE (VAR ADDRESS; CARDINAL).
 +         so we need to skip the reference or pointer in the first parameter.  */
-+      tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
-+      arg = skip_reference (diag_arg);
-+      if (sm_ctxt->get_state (call, arg) == m_start)
-+        sm_ctxt->set_next_state (call, arg,
-+                                 (returns_nonnull
-+                                  ? deallocators->m_nonnull
-+                                  : deallocators->m_unchecked));
++
++      tree diag_arg_lvalue = sm_ctxt->get_diagnostic_tree (arg);
++      tree diag_arg_rvalue = skip_reference (diag_arg_lvalue);
++      if (sm_ctxt->get_state (call, diag_arg_rvalue) == m_start)
++	{
++	  sm_ctxt->set_next_state (call, diag_arg_rvalue,
++				   (returns_nonnull
++				    ? deallocators->m_nonnull
++				    : deallocators->m_unchecked));
++	}
 +    }
 +}
 +
@@ -149,10 +153,21 @@
 +  if (pass_by_reference)
 +    {
 +      tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
-+      /* in Modula-2 the API is DEALLOCATE (VAR ADDRESS; CARDINAL).  So we need to
-+         skip the pointer or reference in the first parameter.  */
++      /* in Modula-2 the API is DEALLOCATE (VAR ADDRESS; CARDINAL).
++         So we need to skip the pointer or reference in the first
++         parameter.  We also know the pointer is assigned to NULL.  */
 +      arg = skip_reference (diag_arg);
 +    }
  
    state_t state = sm_ctxt->get_state (call, arg);
  
+@@ -1783,6 +1860,9 @@
+ 					   d->m_name));
+       sm_ctxt->set_next_state (call, arg, m_stop);
+     }
++  /* in Modula-2 the DEALLOCATE assigns the pointer to NULL.  */
++  if (pass_by_reference)
++    sm_ctxt->set_next_state (call, arg, m_null);
+ }
+ 
+ /* Implementation of realloc(3):

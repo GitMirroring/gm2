@@ -1,3 +1,7 @@
+2021-04-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gcc/m2/patches/gcc/trunk/16-patch:  (remade patch).
+
 2021-04-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/bnf/m2-3.bnf:  (AssignmentOrProcedureCall) pass
@@ -11,8 +15,8 @@
 	(BuildRealFunctionCall) pass tokno to BuildRealFunctionCall.
 	(BuildPseudoProcedureCall) pass tokno to lower level procedures.
 	* gcc/m2/gm2-lang.c:  remove #if 1 debugging aids.
-	* gcc/m2/patches/gcc/trunk/{17,18}:  (New files).
-	* gcc/m2/patches/gcc/trunk/{16, 17,18}:  (remade patches).
+	* gcc/m2/patches/gcc/trunk/{17,18}-patch:  (New files).
+	* gcc/m2/patches/gcc/trunk/{16,17,18-patch}:  (remade patches).
 
 2021-04-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
