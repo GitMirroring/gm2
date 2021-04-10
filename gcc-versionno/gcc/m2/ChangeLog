@@ -1,3 +1,8 @@
+2021-04-10       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-libs/RTint.mod:  guard against NEW (v) failing.
+	* gcc/m2/patches/gcc/trunk/16-patch:  (remade patch).
+
 2021-04-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc/m2/patches/gcc/trunk/16-patch:  (remade patch).

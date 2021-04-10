@@ -1,5 +1,5 @@
 --- gcc-git/gcc/analyzer/sm-malloc.cc	2021-04-09 15:49:01.183069064 +0100
-+++ gm2-floppsie/gcc/analyzer/sm-malloc.cc	2021-04-09 15:53:32.109891473 +0100
++++ gm2-floppsie/gcc/analyzer/sm-malloc.cc	2021-04-10 23:12:43.318705345 +0100
 @@ -22,6 +22,8 @@
  #include "system.h"
  #include "coretypes.h"
@@ -95,7 +95,7 @@
  	if (is_named_call_p (callee_fndecl, "realloc", call, 2)
  	    || is_named_call_p (callee_fndecl, "__builtin_realloc", call, 2))
  	  {
-@@ -1731,16 +1760,64 @@
+@@ -1731,16 +1760,71 @@
      }
  }
  
@@ -123,9 +123,9 @@
 +  tree arg = gimple_call_arg (call, 0);
 +  if (arg)
 +    {
-+      /* in Modula-2 the heap allocator API is:  ALLOCATE (VAR ADDRESS; CARDINAL).
-+         so we need to skip the reference or pointer in the first parameter.  */
-+
++      /* in Modula-2 the heap allocator API is: ALLOCATE (VAR ADDRESS;
++         CARDINAL).  So we need to skip the reference or pointer in
++         the first parameter.  */
 +      tree diag_arg_lvalue = sm_ctxt->get_diagnostic_tree (arg);
 +      tree diag_arg_rvalue = skip_reference (diag_arg_lvalue);
 +      if (sm_ctxt->get_state (call, diag_arg_rvalue) == m_start)
@@ -153,21 +153,28 @@
 +  if (pass_by_reference)
 +    {
 +      tree diag_arg = sm_ctxt->get_diagnostic_tree (arg);
-+      /* in Modula-2 the API is DEALLOCATE (VAR ADDRESS; CARDINAL).
-+         So we need to skip the pointer or reference in the first
-+         parameter.  We also know the pointer is assigned to NULL.  */
++      /* in Modula-2 the API is: DEALLOCATE (VAR a: ADDRESS; size:
++         CARDINAL).  So we need to skip the pointer or reference in
++         the first parameter.  We also know the pointer is assigned to
++         NULL.  In C this could be described as:
++
++         DEALLOCATE (void **address, unsigned int size)
++         {
++            free (*address);
++            *address = NULL;
++         }.  */
 +      arg = skip_reference (diag_arg);
 +    }
  
    state_t state = sm_ctxt->get_state (call, arg);
  
-@@ -1783,6 +1860,9 @@
+@@ -1783,6 +1867,9 @@
  					   d->m_name));
        sm_ctxt->set_next_state (call, arg, m_stop);
      }
-+  /* in Modula-2 the DEALLOCATE assigns the pointer to NULL.  */
-+  if (pass_by_reference)
-+    sm_ctxt->set_next_state (call, arg, m_null);
++  /* in Modula-2 the DEALLOCATE assigns the pointer to NULL.  However
++     we don't do this in the analyzer as it ignores NULL pointers
++     during deallocation.  */
  }
  
  /* Implementation of realloc(3):

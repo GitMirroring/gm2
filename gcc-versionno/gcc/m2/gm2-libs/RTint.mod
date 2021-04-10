@@ -169,19 +169,24 @@ BEGIN
    IF v=NIL
    THEN
       NEW (v) ;
-      INC (VecNo) ;
-      WITH v^ DO
-         type     := output ;
-         priority := pri ;
-         arg      := NIL ;
-         pending  := NIL ;
-         exists   := Exists ;
-         no       := VecNo ;
-         File     := fd
-      END ;
-      Exists := v ;
-      signal (lock) ;
-      RETURN VecNo
+      IF v = NIL
+      THEN
+         HALT
+      ELSE
+         INC (VecNo) ;
+         WITH v^ DO
+            type     := output ;
+            priority := pri ;
+            arg      := NIL ;
+            pending  := NIL ;
+            exists   := Exists ;
+            no       := VecNo ;
+            File     := fd
+         END ;
+         Exists := v ;
+         signal (lock) ;
+         RETURN VecNo
+      END
    ELSE
       signal (lock) ;
       RETURN v^.no
@@ -200,20 +205,25 @@ VAR
 BEGIN
    wait (lock) ;
    NEW (v) ;
-   INC (VecNo) ;
-   Assert (micro<Microseconds) ;
-   WITH v^ DO
-      type     := time ;
-      priority := pri ;
-      arg      := NIL ;
-      pending  := NIL ;
-      exists   := Exists ;
-      no       := VecNo ;
-      rel      := InitTime(secs+DebugTime, micro) ;
-      abs      := InitTime(0, 0) ;
-      queued   := FALSE
+   IF v = NIL
+   THEN
+      HALT
+   ELSE
+      INC (VecNo) ;
+      Assert (micro<Microseconds) ;
+      WITH v^ DO
+         type     := time ;
+         priority := pri ;
+         arg      := NIL ;
+         pending  := NIL ;
+         exists   := Exists ;
+         no       := VecNo ;
+         rel      := InitTime(secs+DebugTime, micro) ;
+         abs      := InitTime(0, 0) ;
+         queued   := FALSE
+      END ;
+      Exists := v
    END ;
-   Exists := v ;
    signal (lock) ;
    RETURN VecNo
 END InitTimeVector ;
