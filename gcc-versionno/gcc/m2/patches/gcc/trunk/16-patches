@@ -1,5 +1,5 @@
 --- gcc-git/gcc/analyzer/sm-malloc.cc	2021-04-09 15:49:01.183069064 +0100
-+++ gm2-floppsie/gcc/analyzer/sm-malloc.cc	2021-04-10 23:12:43.318705345 +0100
++++ gm2-floppsie/gcc/analyzer/sm-malloc.cc	2021-04-10 23:58:45.039737263 +0100
 @@ -22,6 +22,8 @@
  #include "system.h"
  #include "coretypes.h"
@@ -95,12 +95,13 @@
  	if (is_named_call_p (callee_fndecl, "realloc", call, 2)
  	    || is_named_call_p (callee_fndecl, "__builtin_realloc", call, 2))
  	  {
-@@ -1731,16 +1760,71 @@
+@@ -1731,16 +1760,72 @@
      }
  }
  
 +/* Skips an ADDR_EXPR if seen.  */
 +
++static
 +tree
 +skip_reference (tree arg)
 +{
@@ -168,7 +169,7 @@
  
    state_t state = sm_ctxt->get_state (call, arg);
  
-@@ -1783,6 +1867,9 @@
+@@ -1783,6 +1868,9 @@
  					   d->m_name));
        sm_ctxt->set_next_state (call, arg, m_stop);
      }
