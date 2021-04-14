@@ -1,10 +1,10 @@
 2021-04-14       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/bnf/m2-3.bnf:  cosmetic formatting changes.
-	* m2/gm2-compiler/M2Quads.mod:  (BuildAssignmentWithoutBounds)
-	introduce a tok position and use it.  (MoveWithMode) use
-	token position.  (doBuildAssignment) use token position
-	and use GenQuadO with the token position parameter.
+	* m2/bnf/m2-3.bnf: cosmetic formatting changes.
+	* m2/gm2-compiler/M2Quads.mod: (BuildAssignmentWithoutBounds)
+	introduce a tok position and use it.  (MoveWithMode) use token
+	position.  (doBuildAssignment) use token position and use GenQuadO
+	with the token position parameter.
 	(AssignHighField) pass token position to
 	BuildAssignmentWithoutBounds.  Changed all calls to
 	BuildAssignmentWithoutBounds passing in the becomes token
@@ -15,64 +15,67 @@
 	introduce token position and use it instead of GetTokenNo ().
 	(BuildBooleanVariable) use token number on the stack associated
 	with the operand.  (PushTFADrwtok) replaces PushTFADrw.
-	(PushTFDtok) replaces PushTFD.  (PushTFDrwtok) replaces
-	PushTFDrw.  Changed all calls to replacement procedures.
-	* gcc/m2/patches/gcc/trunk/16-patch:  (remade patch).
-	* gcc/m2/patches/gcc/trunk/17-patch:  (remade patch).
-	* gcc/m2/patches/gcc/trunk/18-patch:  (remade patch).
-	* gcc/m2/patches/gcc/trunk/19-patch:  (New patch).
+	(PushTFDtok) replaces PushTFD.  (PushTFDrwtok) replaces PushTFDrw.
+	Changed all calls to replacement procedures.
+	* m2/patches/gcc/trunk/16-patch: (remade patch).
+	* m2/patches/gcc/trunk/17-patch: (remade patch).
+	* m2/patches/gcc/trunk/18-patch: (remade patch).
+	* m2/patches/gcc/trunk/19-patch: (New patch).
+	* m2/gm2-lang.c: (gm2_langhook_new_dispose_storage_substitution)
+	New function.  (LANG_HOOKS_NEW_DISPOSE_STORAGE_SUBSTITUTION)
+	defined to gm2_langhook_new_dispose_storage_substitution.
 
 2021-04-10       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/gm2-libs/RTint.mod:  guard against NEW (v) failing.
-	* gcc/m2/patches/gcc/trunk/16-patch:  (remade patch).
+	* m2/gm2-libs/RTint.mod: guard against NEW (v) failing.
+	* m2/patches/gcc/trunk/16-patch: (remade patch).
 
 2021-04-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* gcc/m2/patches/gcc/trunk/16-patch:  (remade patch).
+	* m2/patches/gcc/trunk/16-patch: (remade patch).
 
 2021-04-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/bnf/m2-3.bnf:  (AssignmentOrProcedureCall) pass
-	function token number to BuildProcedureCall.
-	* m2/gm2-compiler/M2Quads.mod:  (BuildProcedureCall)
-	use functok and generate combinedtok.
+	* m2/bnf/m2-3.bnf: (AssignmentOrProcedureCall) pass function token
+	number to BuildProcedureCall.
+	* m2/gm2-compiler/M2Quads.mod: (BuildProcedureCall) use functok
+	and generate combinedtok.
 	(BuildNewProcedure) use functok and combinedtok for
 	accurate token position for generated results.
 	(BuildDisposeProcedure) use functok and combinedtok for
 	accurate token position for generated results.
 	(BuildRealFunctionCall) pass tokno to BuildRealFunctionCall.
 	(BuildPseudoProcedureCall) pass tokno to lower level procedures.
-	* gcc/m2/gm2-lang.c:  remove #if 1 debugging aids.
-	* gcc/m2/patches/gcc/trunk/{17,18}-patch:  (New files).
-	* gcc/m2/patches/gcc/trunk/{16,17,18-patch}:  (remade patches).
+	* m2/gm2-lang.c: remove #if 1 debugging aids.
+	* m2/patches/gcc/trunk/{17,18}-patch: (New files).
+	* m2/patches/gcc/trunk/{16,17,18-patch}: (remade patches).
 
 2021-04-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/patches/gcc/trunk/16-patches:  added analyzer patch.
+	* m2/patches/gcc/trunk/16-patches: added analyzer patch.
 
 2021-03-05       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/Make-lang.in:  invoke all shell scripts using sh.
+	* m2/Make-lang.in: invoke all shell scripts using sh.
 
 2021-03-04       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-tools/M2Emit.mod:  (InternalError) call abort.
-	* m2/Make-lang.in:  invoke all shell scripts with the appropriate
+	* m2/Make-lang.in: invoke all shell scripts with the appropriate
 	interpreter.
 
 2021-02-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/gm2-compiler/M2ALU.mod:  changed calls to InternalError to
+	* m2/gm2-compiler/M2ALU.mod: changed calls to InternalError to use
+	a single parameter.
+	* m2/gm2-compiler/M2Base.mod: changed calls to InternalError to
 	use a single parameter.
-	* m2/gm2-compiler/M2Base.mod:  changed calls to InternalError to
+	* m2/gm2-compiler/M2Check.mod: changed calls to InternalError to
 	use a single parameter.
-	* m2/gm2-compiler/M2Check.mod:  changed calls to InternalError to
+	* m2/gm2-compiler/M2Error.mod: changed calls to InternalError to
 	use a single parameter.
-	* m2/gm2-compiler/M2Error.mod:  changed calls to InternalError to
-	use a single parameter.
-	* m2/gm2-compiler/M2GCCDeclare.mod:  changed calls to
-	InternalError to use a single parameter.
+	* m2/gm2-compiler/M2GCCDeclare.mod: changed calls to InternalError
+	to use a single parameter.
 	* m2/gm2-compiler/M2GenGCC.mod:  changed calls to InternalError to
 	use a single parameter.
 	* m2/gm2-compiler/M2MetaError.mod:  changed calls to InternalError

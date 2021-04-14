@@ -890,6 +890,14 @@ gm2_type_for_size (unsigned int bits, int unsignedp)
   return type;
 }
 
+/* Allow the analyzer to understand Storage ALLOCATE/DEALLOCATE.  */
+
+bool
+gm2_langhook_new_dispose_storage_substitution (void)
+{
+  return true;
+}
+
 #undef LANG_HOOKS_NAME
 #undef LANG_HOOKS_INIT
 #undef LANG_HOOKS_INIT_OPTIONS
@@ -924,7 +932,8 @@ gm2_type_for_size (unsigned int bits, int unsignedp)
 #define LANG_HOOKS_GETDECLS gm2_langhook_getdecls
 #define LANG_HOOKS_GIMPLIFY_EXPR gm2_langhook_gimplify_expr
 #define LANG_HOOKS_EH_PERSONALITY gm2_langhook_eh_personality
-#define LANG_HOOKS_NEW_DISPOSE_STORAGE_SUBSTITUTION true
+#define LANG_HOOKS_NEW_DISPOSE_STORAGE_SUBSTITUTION \
+  gm2_langhook_new_dispose_storage_substitution
 
 struct lang_hooks lang_hooks = LANG_HOOKS_INITIALIZER;
 
