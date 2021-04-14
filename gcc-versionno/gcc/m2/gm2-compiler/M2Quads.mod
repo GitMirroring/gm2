@@ -2555,13 +2555,13 @@ END CheckCompatibleWithBecomes ;
                                   check bounds.
 *)
 
-PROCEDURE BuildAssignmentWithoutBounds (checkTypes, checkOverflow: BOOLEAN) ;
+PROCEDURE BuildAssignmentWithoutBounds (tok: CARDINAL; checkTypes, checkOverflow: BOOLEAN) ;
 VAR
    old: BOOLEAN ;
 BEGIN
    old := MustNotCheckBounds ;
    MustNotCheckBounds := TRUE ;
-   doBuildAssignment (checkTypes, checkOverflow, GetTokenNo ()) ;
+   doBuildAssignment (tok, checkTypes, checkOverflow) ;
    MustNotCheckBounds := old
 END BuildAssignmentWithoutBounds ;
 
@@ -2646,7 +2646,8 @@ END doVal ;
 
 PROCEDURE MoveWithMode (tokno: CARDINAL;
                         Des, Exp, Array: CARDINAL;
-                        destok, exptok: CARDINAL) ;
+                        destok, exptok: CARDINAL;
+                        checkOverflow: BOOLEAN) ;
 VAR
    t: CARDINAL ;
 BEGIN
@@ -2668,18 +2669,20 @@ BEGIN
          END
       ELSIF GetMode(Des)=LeftValue
       THEN
-         MarkArrayWritten(Array) ;
-         IF GetMode(Exp)=LeftValue
+         MarkArrayWritten (Array) ;
+         IF GetMode(Exp) = LeftValue
          THEN
             t := MakeTemporary (tokno, RightValue) ;
             PutVar(t, GetSType(Exp)) ;
             CheckPointerThroughNil (tokno, Exp) ;
-            doIndrX(tokno, t, Exp) ;
+            doIndrX (tokno, t, Exp) ;
             CheckPointerThroughNil (tokno, Des) ;  (*    *Des = Exp    *)
-            GenQuad (XIndrOp, Des, GetSType (Des), doVal (GetSType (Des), t))
+            GenQuadO (tokno, XIndrOp, Des, GetSType (Des), doVal (GetSType (Des), t),
+                      checkOverflow)
          ELSE
             CheckPointerThroughNil (tokno, Des) ;  (*    *Des = Exp    *)
-            GenQuad (XIndrOp, Des, GetSType (Des), doVal (GetSType (Des), Exp))
+            GenQuadO (tokno, XIndrOp, Des, GetSType (Des), doVal (GetSType (Des), Exp),
+                      checkOverflow)
          END
       ELSE
          GenQuadOtok (tokno, BecomesOp, Des, NulSym, Exp, TRUE,
@@ -2868,7 +2871,7 @@ END CheckBecomesMeta ;
 
 PROCEDURE BuildAssignment (becomesTokNo: CARDINAL) ;
 BEGIN
-   doBuildAssignment (TRUE, TRUE, becomesTokNo)
+   doBuildAssignment (becomesTokNo, TRUE, TRUE)
 END BuildAssignment ;
 
 
@@ -2878,7 +2881,7 @@ END BuildAssignment ;
                        checks the types are compatible.
 *)
 
-PROCEDURE doBuildAssignment (checkTypes, checkOverflow: BOOLEAN; becomesTokNo: CARDINAL) ;
+PROCEDURE doBuildAssignment (becomesTokNo: CARDINAL; checkTypes, checkOverflow: BOOLEAN) ;
 VAR
    r, w,
    t, f,
@@ -2891,24 +2894,24 @@ BEGIN
    IF IsBoolean (1)
    THEN
       PopBool (t, f) ;
-      PopT (Des) ;
+      PopTtok (Des, destok) ;
       (* Conditional Boolean Assignment.  *)
       BackPatch (t, NextQuad) ;
       IF GetMode (Des) = RightValue
       THEN
          GenQuadO (becomesTokNo, BecomesOp, Des, NulSym, True, checkOverflow)
       ELSE
-         CheckPointerThroughNil (becomesTokNo, Des) ;
-         GenQuad (XIndrOp, Des, Boolean, True)
+         CheckPointerThroughNil (destok, Des) ;
+         GenQuadO (destok, XIndrOp, Des, Boolean, True, checkOverflow)
       END ;
-      GenQuad (GotoOp, NulSym, NulSym, NextQuad+2) ;
+      GenQuadO (destok, GotoOp, NulSym, NulSym, NextQuad+2, checkOverflow) ;
       BackPatch (f, NextQuad) ;
       IF GetMode (Des) = RightValue
       THEN
          GenQuadO (becomesTokNo, BecomesOp, Des, NulSym, False, checkOverflow)
       ELSE
-         CheckPointerThroughNil (becomesTokNo, Des) ;
-         GenQuad (XIndrOp, Des, Boolean, False)
+         CheckPointerThroughNil (destok, Des) ;
+         GenQuadO (destok, XIndrOp, Des, Boolean, False, checkOverflow)
       END
    ELSE
       PopTrwtok (Exp, r, exptok) ;
@@ -2934,7 +2937,7 @@ BEGIN
          CheckBecomesMeta (Des, Exp)
       END ;
       (* Traditional Assignment *)
-      MoveWithMode (becomesTokNo, Des, Exp, Array, destok, exptok) ;
+      MoveWithMode (becomesTokNo, Des, Exp, Array, destok, exptok, checkOverflow) ;
       IF checkTypes
       THEN
          IF (CannotCheckTypeInPass3 (Des) OR CannotCheckTypeInPass3 (Exp))
@@ -3078,17 +3081,17 @@ VAR
    expr,
    align: CARDINAL ;
 BEGIN
-   PopT(expr) ;
-   PopT(name) ;
-   IF name#MakeKey('bytealignment')
+   PopT (expr) ;
+   PopT (name) ;
+   IF name # MakeKey ('bytealignment')
    THEN
       MetaError1 ('expecting bytealignment identifier, rather than {%1Ea}',
                   MakeError (tokno, name))
    END ;
-   GetConstFromFifoQueue(align) ;
-   PushT(align) ;
-   PushT(expr) ;
-   BuildAssignment(tokno)
+   GetConstFromFifoQueue (align) ;
+   PushT (align) ;
+   PushT (expr) ;
+   BuildAssignment (tokno)
 END BuildAlignment ;
 
 
@@ -3112,11 +3115,11 @@ VAR
    expr,
    length: CARDINAL ;
 BEGIN
-   PopT(expr) ;
-   GetConstFromFifoQueue(length) ;
-   PushT(length) ;
-   PushT(expr) ;
-   BuildAssignment(tokno)
+   PopT (expr) ;
+   GetConstFromFifoQueue (length) ;
+   PushT (length) ;
+   PushT (expr) ;
+   BuildAssignment (tokno)
 END BuildBitLength ;
 
 
@@ -3141,15 +3144,15 @@ VAR
    align: CARDINAL ;
    name : Name ;
 BEGIN
-   PopT(expr) ;
-   PopT(name) ;
+   PopT (expr) ;
+   PopT (name) ;
    IF name # MakeKey ('bytealignment')
    THEN
       MetaError0 ('{%E}only allowed to use the attribute {%kbytealignment} in the default record field alignment pragma')
    END ;
-   GetConstFromFifoQueue(align) ;
-   PushT(align) ;
-   PushT(expr) ;
+   GetConstFromFifoQueue (align) ;
+   PushT (align) ;
+   PushT (expr) ;
    BuildAssignment (GetTokenNo ())
 END BuildDefaultFieldAlignment ;
 
@@ -3175,17 +3178,17 @@ VAR
    const: CARDINAL ;
    name : Name ;
 BEGIN
-   PopT(expr) ;
-   PopT(name) ;
-   IF (name#MakeKey('unused')) AND (name#MakeKey('bytealignment'))
+   PopT (expr) ;
+   PopT (name) ;
+   IF (name # MakeKey ('unused')) AND (name # MakeKey ('bytealignment'))
    THEN
       MetaError0 ('only allowed to use the attribute {%Ekbytealignment} in the default record field alignment pragma')
    END ;
-   IF expr#NulSym
+   IF expr # NulSym
    THEN
-      GetConstFromFifoQueue(const) ;
-      PushT(const) ;
-      PushT(expr) ;
+      GetConstFromFifoQueue (const) ;
+      PushT (const) ;
+      PushT (expr) ;
       BuildAssignment (GetTokenNo ())
    END
 END BuildPragmaField ;
@@ -3786,7 +3789,7 @@ BEGIN
    BuildRange (InitForLoopBeginRangeCheck (IdSym, e1)) ;
    PushTtok (IdSym, idtok) ;
    PushTtok (e1, e1tok) ;
-   BuildAssignmentWithoutBounds(TRUE, TRUE) ;
+   BuildAssignmentWithoutBounds (idtok, TRUE, TRUE) ;
 
    UseLineNote (l2) ;
    FinalValue := MakeTemporary (e2tok,
@@ -3812,7 +3815,7 @@ BEGIN
    PushTFtok (e1, GetSType(e1), e1tok) ;
    doBuildBinaryOp (FALSE, FALSE) ;
    BuildForLoopToRangeCheck ;
-   BuildAssignmentWithoutBounds (FALSE, FALSE) ;
+   BuildAssignmentWithoutBounds (e1tok, FALSE, FALSE) ;
 
    (* q+1 if >=      by        0  q+..2 *)
    (* q+2 GotoOp                  q+3   *)
@@ -5756,7 +5759,7 @@ BEGIN
             (* Copy Unbounded Symbol ie. UnboundedSym := Sym *)
             PushT (UnboundedSym) ;
             PushT (Sym) ;
-            BuildAssignmentWithoutBounds (FALSE, TRUE)
+            BuildAssignmentWithoutBounds (tok, FALSE, TRUE)
          ELSIF IsSameUnbounded (Type, GetSType (UnboundedSym)) OR
                IsGenericSystemType (ParamType)
          THEN
@@ -5918,7 +5921,7 @@ BEGIN
       END ;
       PushTFtok (ReturnVar, GetSType(ReturnVar), tok)
    END ;
-   BuildAssignmentWithoutBounds (FALSE, TRUE)
+   BuildAssignmentWithoutBounds (tok, FALSE, TRUE)
 END AssignHighField ;
 
 
@@ -6006,7 +6009,7 @@ BEGIN
    END ;
    PushT (1) ;               (* 1 parameter for ADR()        *)
    BuildFunctionCall ;
-   BuildAssignmentWithoutBounds (FALSE, TRUE) ;
+   BuildAssignmentWithoutBounds (tok, FALSE, TRUE) ;
 
    AssignHighFields (tok, Sym, ArraySym, UnboundedSym, ParamType, dim)
 END UnboundedVarLinkToArray ;
@@ -6296,7 +6299,7 @@ BEGIN
       IF (ProcSym # NulSym) AND IsProcedure (ProcSym)
       THEN
          PtrSym := OperandT (NoOfParam) ;
-         paramtok := OperandTtok (1) ;         
+         paramtok := OperandTtok (1) ;
          IF IsReallyPointer (PtrSym)
          THEN
             combinedtok := MakeVirtualTok (functok, functok, paramtok) ;
@@ -6446,7 +6449,7 @@ BEGIN
          PushT (VarSym) ;
          TempSym := DereferenceLValue (OperandTok (NoOfParam), VarSym) ;
          CheckRangeIncDec (proctok, TempSym, OperandSym, PlusTok) ;  (* TempSym + OperandSym *)
-         BuildAssignmentWithoutBounds (FALSE, TRUE)   (* VarSym := TempSym + OperandSym *)
+         BuildAssignmentWithoutBounds (proctok, FALSE, TRUE)   (* VarSym := TempSym + OperandSym *)
       ELSE
          MetaErrorT1 (proctok,
                       'base procedure {%EkINC} expects a variable as a parameter but was given {%1Ed}',
@@ -6518,7 +6521,7 @@ BEGIN
          PushT (VarSym) ;
          TempSym := DereferenceLValue (OperandTok (NoOfParam), VarSym) ;
          CheckRangeIncDec (proctok, TempSym, OperandSym, MinusTok) ;  (* TempSym - OperandSym *)
-         BuildAssignmentWithoutBounds (FALSE, TRUE)   (* VarSym := TempSym - OperandSym *)
+         BuildAssignmentWithoutBounds (proctok, FALSE, TRUE)   (* VarSym := TempSym - OperandSym *)
       ELSE
          MetaErrorT1 (proctok,
                       'base procedure {%EkDEC} expects a variable as a parameter but was given {%1Ed}',
@@ -6547,9 +6550,9 @@ BEGIN
       sym := MakeTemporary (tok, AreConstant(IsConst(operand))) ;
       PutVar(sym, GetSType (operand)) ;
 
-      PushT (sym) ;
-      PushT (operand) ;
-      BuildAssignmentWithoutBounds (FALSE, TRUE) ;
+      PushTtok (sym, tok) ;
+      PushTtok (operand, tok) ;
+      BuildAssignmentWithoutBounds (tok, FALSE, TRUE) ;
       RETURN sym
    ELSE
       RETURN operand
@@ -9325,7 +9328,7 @@ BEGIN
    procSym := OperandT (noOfParameters + 1) ;
    procTok := OperandTok (noOfParameters + 1) ;  (* token of procedure ADR.  *)
    endtok := OperandTok (1) ;  (* last parameter.  *)
-   combinedTok := MakeVirtualTok (endtok, procTok, endtok) ;
+   combinedTok := MakeVirtualTok (procTok, procTok, endtok) ;
    IF noOfParameters # 1
    THEN
       MetaErrorNT1 (combinedTok,
@@ -9364,13 +9367,13 @@ BEGIN
          (* we will reference the address field of the unbounded structure *)
          UnboundedSym := OperandT (1) ;
          rw := OperandRW (1) ;
-         PushTFrw (UnboundedSym, GetSType(UnboundedSym), rw) ;
-         Field := GetUnboundedAddressOffset(GetSType(UnboundedSym)) ;
-         PushTF (Field, GetSType(Field)) ;
+         PushTFrw (UnboundedSym, GetSType (UnboundedSym), rw) ;
+         Field := GetUnboundedAddressOffset (GetSType (UnboundedSym)) ;
+         PushTF (Field, GetSType (Field)) ;
          PushT (1) ;
          BuildDesignatorRecord ;
          PopTrw (returnVar, rw) ;
-         IF GetMode (returnVar)=LeftValue
+         IF GetMode (returnVar) = LeftValue
          THEN
             t := MakeTemporary (combinedTok, RightValue) ;
             PutVar (t, GetSType (procSym)) ;
@@ -9380,7 +9383,7 @@ BEGIN
             (* we need to cast returnVar into ADDRESS *)
             t := MakeTemporary (combinedTok, RightValue) ;
             PutVar (t, GetSType (procSym)) ;
-            GenQuad (ConvertOp, t, GetSType (procSym), returnVar) ;
+            GenQuadO (combinedTok, ConvertOp, t, GetSType (procSym), returnVar, FALSE) ;
             returnVar := t
          END
       ELSE
@@ -9389,9 +9392,9 @@ BEGIN
          IF GetMode (OperandT (1)) = LeftValue
          THEN
             PutVar (returnVar, GetSType (procSym)) ;
-            GenQuad (ConvertOp, returnVar, GetSType (procSym), OperandT (1))
+            GenQuadO (combinedTok, ConvertOp, returnVar, GetSType (procSym), OperandT (1), FALSE)
          ELSE
-            GenQuad (AddrOp, returnVar, NulSym, OperandT (1))
+            GenQuadO (combinedTok, AddrOp, returnVar, NulSym, OperandT (1), FALSE)
          END ;
          rw := OperandMergeRW (1) ;
          Assert (IsLegal (rw))
@@ -10339,7 +10342,7 @@ VAR
    t, f,
    Des   : CARDINAL ;
 BEGIN
-   IF IsBoolean(1)
+   IF IsBoolean (1)
    THEN
       PopBool(t, f) ;
       (* Des will be a boolean type *)
@@ -10347,7 +10350,7 @@ BEGIN
       PutVar (Des, Boolean) ;
       PushTF (Des, Boolean) ;
       PushBool (t, f) ;
-      BuildAssignmentWithoutBounds (FALSE, TRUE) ;
+      BuildAssignmentWithoutBounds (tokno, FALSE, TRUE) ;
       PushTF (Des, Boolean)
    END ;
    PopTF (e1, t1) ;
@@ -10363,18 +10366,18 @@ BEGIN
          e2 := MakeTemporary (tokno, RightValue) ;
          PutVar(e2, t2) ;
          CheckPointerThroughNil (tokno, e1) ;
-         doIndrX(tokno, e2, e1) ;
+         doIndrX (tokno, e2, e1) ;
 	 (* here we check the data contents to ensure no overflow.  *)
-         BuildRange(InitReturnRangeCheck(tokno, CurrentProc, e2)) ;
-         GenQuad(ReturnValueOp, e2, NulSym, CurrentProc)
+         BuildRange (InitReturnRangeCheck (tokno, CurrentProc, e2)) ;
+         GenQuadO (tokno, ReturnValueOp, e2, NulSym, CurrentProc, FALSE)
       ELSE
 	 (* here we check the data contents to ensure no overflow.  *)
-         BuildRange(InitReturnRangeCheck(tokno, CurrentProc, e1)) ;
-         GenQuad(ReturnValueOp, e1, NulSym, CurrentProc)
+         BuildRange (InitReturnRangeCheck (tokno, CurrentProc, e1)) ;
+         GenQuadO (tokno, ReturnValueOp, e1, NulSym, CurrentProc, FALSE)
       END
    END ;
-   GenQuad(GotoOp, NulSym, NulSym, PopWord(ReturnStack)) ;
-   PushWord(ReturnStack, NextQuad-1)
+   GenQuadO (tokno, GotoOp, NulSym, NulSym, PopWord(ReturnStack), FALSE) ;
+   PushWord (ReturnStack, NextQuad-1)
 END BuildReturn ;
 
 
@@ -10461,30 +10464,32 @@ END BuildDesignatorRecord ;
 
 PROCEDURE BuildDesignatorArray ;
 VAR
-   tok     : CARDINAL ;
-   s       : String ;
+   combinedTok,
+   arrayTok,
+   exprTok    : CARDINAL ;
+   s          : String ;
    e, t, d,
    Sym,
-   Type    : CARDINAL ;
+   Type       : CARDINAL ;
 BEGIN
-   tok := GetTokenNo () ;
-   IF IsConst(OperandT(2)) AND IsConstructor(OperandT(2))
+   IF IsConst (OperandT (2)) AND IsConstructor (OperandT (2))
    THEN
-      t := GetDType(OperandT(2)) ;
-      IF t=NulSym
+      t := GetDType (OperandT (2)) ;
+      IF t = NulSym
       THEN
          InternalError ('constructor type should have been resolved')
-      ELSIF IsArray(t)
+      ELSIF IsArray (t)
       THEN
-         PopT(e) ;
-         PopTFD(Sym, Type, d) ;
-         t := MakeTemporary(tok, RightValue) ;
-         PutVar(t, Type) ;
-         PushTF(t, GetSType(t)) ;
-         PushT(Sym) ;
-         BuildAssignment (GetTokenNo ()) ;
-         PushTFD(t, GetDType(t), d) ;
-         PushT(e)
+         PopTtok (e, exprTok) ;
+         PopTFDtok (Sym, Type, d, arrayTok) ;
+         t := MakeTemporary (exprTok, RightValue) ;
+         PutVar (t, Type) ;
+         PushTFtok (t, GetSType(t), exprTok) ;
+         PushTtok (Sym, arrayTok) ;
+         combinedTok := MakeVirtualTok (arrayTok, arrayTok, exprTok) ;
+         BuildAssignment (combinedTok) ;
+         PushTFDtok (t, GetDType(t), d, arrayTok) ;
+         PushTtok (e, exprTok)
       END
    END ;
    IF (NOT IsVar(OperandT(2))) AND (NOT IsTemporary(OperandT(2)))
@@ -10535,7 +10540,9 @@ END BuildDesignatorArray ;
 
 PROCEDURE BuildStaticArray ;
 VAR
-   tok        : CARDINAL ;
+   combinedTok,
+   indexTok,
+   arrayTok   : CARDINAL ;
    rw,
    Dim,
    Array,
@@ -10544,34 +10551,36 @@ VAR
    Type, Adr  : CARDINAL ;
 BEGIN
    Index := OperandT (1) ;
+   indexTok := OperandTtok (1) ;
    Array  := OperandT (2) ;
+   arrayTok := OperandTtok (2) ;
    Type := SkipType (OperandF (2)) ;
    rw := OperandMergeRW (2) ;
    Assert (IsLegal (rw)) ;
    Dim := OperandD (2) ;
    INC (Dim) ;
-   tok := GetTokenNo () ;
    IF GetMode (Index)=LeftValue
    THEN
-      Index := MakeRightValue (tok, Index, GetSType(Index))
+      Index := MakeRightValue (indexTok, Index, GetSType (Index))
    END ;
    BuildRange (InitStaticArraySubscriptRangeCheck (GetArraySubscript (Type), Index, Dim)) ;
 
    (* now make Adr point to the address of the indexed element *)
-   Adr := MakeTemporary (tok, LeftValue) ;
+   combinedTok := MakeVirtualTok (arrayTok, arrayTok, indexTok) ;
+   Adr := MakeTemporary (combinedTok, LeftValue) ;
    (*
       From now on it must reference the array element by its lvalue
       - so we create the type of the referenced entity
    *)
 
-   BackEndType := MakePointer (tok, NulName) ;
+   BackEndType := MakePointer (combinedTok, NulName) ;
    PutPointer (BackEndType, GetDType (Type)) ;
    (* PutVar(Adr, BackEndType) ; *)
    PutLeftValueFrontBackType (Adr, GetDType (Type), BackEndType) ;
 
-   GenQuadO (tok, ArrayOp, Adr, Index, Array, TRUE) ;
+   GenQuadO (combinedTok, ArrayOp, Adr, Index, Array, TRUE) ;
    PopN (2) ;   (* remove all parameters to this procedure *)
-   PushTFDrw (Adr, GetSType (Adr), Dim, rw)
+   PushTFDrwtok (Adr, GetSType (Adr), Dim, rw, combinedTok)
 END BuildStaticArray ;
 
 
@@ -10634,7 +10643,9 @@ END calculateMultipicand ;
 
 PROCEDURE BuildDynamicArray ;
 VAR
-   tok          : CARDINAL ;
+   combinedTok,
+   arrayTok,
+   indexTok     : CARDINAL ;
    Sym, idx,
    Type, Adr,
    ArraySym,
@@ -10646,14 +10657,16 @@ VAR
    ti, tj, tk   : CARDINAL ;
 BEGIN
    DisplayStack ;
-   Sym  := OperandT(2) ;
-   Type := SkipType(OperandF(2)) ;
+   Sym  := OperandT (2) ;
+   Type := SkipType (OperandF (2)) ;
+   arrayTok := OperandTok (2) ;
+   indexTok := OperandTok (1) ;
+   combinedTok := MakeVirtualTok (arrayTok, arrayTok, indexTok) ;
    Dim := OperandD(2) ;
    rw := OperandMergeRW(2) ;
-   Assert(IsLegal(rw)) ;
-   tok := GetTokenNo () ;
-   INC(Dim) ;
-   IF Dim=1
+   Assert (IsLegal (rw)) ;
+   INC (Dim) ;
+   IF Dim = 1
    THEN
       (*
          Base has type address because
@@ -10669,85 +10682,85 @@ BEGIN
       *)
       ArraySym := Sym ;
       UnboundedType := GetUnboundedRecordType(GetSType(Sym)) ;
-      PushTFrw(Sym, UnboundedType, rw) ;
-      PushTF(GetUnboundedAddressOffset(GetSType(Sym)),
-             GetSType(GetUnboundedAddressOffset(GetSType(Sym)))) ;
-      PushT(1) ;  (* One record field to dereference *)
+      PushTFrwtok(Sym, UnboundedType, rw, arrayTok) ;
+      PushTF (GetUnboundedAddressOffset(GetSType(Sym)),
+              GetSType(GetUnboundedAddressOffset(GetSType(Sym)))) ;
+      PushT (1) ;  (* One record field to dereference *)
       BuildDesignatorRecord ;
-      PopT(PtrToBase) ;
+      PopT (PtrToBase) ;
       DisplayStack ;
       (* Now actually copy Unbounded.ArrayAddress into base *)
-      IF GetMode(PtrToBase)=LeftValue
+      IF GetMode(PtrToBase) = LeftValue
       THEN
-         Base := MakeTemporary(tok, RightValue) ;
-         PutVar(Base, Address) ;           (* has type ADDRESS *)
-         CheckPointerThroughNil (tok, PtrToBase) ;
-         GenQuad(IndrXOp, Base, Address, PtrToBase)           (* Base = *PtrToBase *)
+         Base := MakeTemporary (arrayTok, RightValue) ;
+         PutVar (Base, Address) ;           (* has type ADDRESS *)
+         CheckPointerThroughNil (arrayTok, PtrToBase) ;
+         GenQuad (IndrXOp, Base, Address, PtrToBase)           (* Base = *PtrToBase *)
       ELSE
-         Assert(GetMode(PtrToBase)#ImmediateValue) ;
+         Assert (GetMode (PtrToBase) # ImmediateValue) ;
          Base := PtrToBase
       END
    ELSE
       (* Base already calculated previously and pushed to stack *)
-      UnboundedType := SkipType(OperandF(2)) ;
+      UnboundedType := SkipType (OperandF (2)) ;
       Base := Sym ;
-      ArraySym := OperandA(2)
+      ArraySym := OperandA (2)
    END ;
-   Assert(GetSType(Sym)=Type) ;
-   ti := calculateMultipicand(tok, Sym, Type, Dim) ;
-   idx := OperandT(1) ;
-   IF IsConst(idx)
+   Assert (GetSType (Sym) = Type) ;
+   ti := calculateMultipicand (indexTok, Sym, Type, Dim) ;
+   idx := OperandT (1) ;
+   IF IsConst (idx)
    THEN
       (* tj has no type since constant *)
-      tj := MakeTemporary(tok, ImmediateValue) ;
-      tk := MakeTemporary(tok, ImmediateValue) ;
-      PutVar(tj, Cardinal) ;
-      PutVar(tk, Cardinal)
+      tj := MakeTemporary (indexTok, ImmediateValue) ;
+      tk := MakeTemporary (indexTok, ImmediateValue) ;
+      PutVar (tj, Cardinal) ;
+      PutVar (tk, Cardinal)
    ELSE
       (* tj has Cardinal type since we have multiplied array indices *)
-      tj := MakeTemporary(tok, RightValue) ;
-      IF GetSType(idx)#Cardinal
+      tj := MakeTemporary (indexTok, RightValue) ;
+      IF GetSType (idx) # Cardinal
       THEN
-         PushTF(RequestSym(MakeKey('CONVERT')), NulSym) ;
-         PushT(Cardinal) ;
-         PushT(idx) ;
+         PushTF (RequestSym (MakeKey ('CONVERT')), NulSym) ;
+         PushT (Cardinal) ;
+         PushTtok (idx, indexTok) ;
          PushT(2) ;          (* Two parameters *)
          BuildConvertFunction ;
-         PopT(idx)
+         PopT (idx)
       END ;
-      PutVar(tj, Cardinal) ;
-      tk := MakeTemporary(tok, RightValue) ;
-      PutVar(tk, Cardinal)
+      PutVar (tj, Cardinal) ;
+      tk := MakeTemporary (indexTok, RightValue) ;
+      PutVar (tk, Cardinal)
    END ;
-   BuildRange(InitDynamicArraySubscriptRangeCheck(ArraySym, idx, Dim)) ;
+   BuildRange (InitDynamicArraySubscriptRangeCheck (ArraySym, idx, Dim)) ;
 
-   PushT(tj) ;
-   PushT(idx) ;
-   BuildAssignmentWithoutBounds(FALSE, TRUE) ;
+   PushTtok (tj, indexTok) ;
+   PushTtok (idx, indexTok) ;
+   BuildAssignmentWithoutBounds (indexTok, FALSE, TRUE) ;
 
-   GenQuad(MultOp, tk, ti, tj) ;
-   Adr := MakeTemporary(tok, LeftValue) ;
+   GenQuad (MultOp, tk, ti, tj) ;
+   Adr := MakeTemporary (combinedTok, LeftValue) ;
    (*
       Ok must reference by address
       - but we contain the type of the referenced entity
    *)
-   BackEndType := MakePointer(GetTokenNo(), NulName) ;
-   PutPointer(BackEndType, GetSType(Type)) ;
+   BackEndType := MakePointer (combinedTok, NulName) ;
+   PutPointer (BackEndType, GetSType (Type)) ;
 
-   IF Dim=GetDimension(Type)
+   IF Dim = GetDimension (Type)
    THEN
-      PutLeftValueFrontBackType(Adr, GetSType(Type), BackEndType) ;
+      PutLeftValueFrontBackType (Adr, GetSType(Type), BackEndType) ;
 
-      GenQuad(AddOp, Adr, Base, tk) ;
-      PopN(2) ;
-      PushTFADrw(Adr, GetSType(Adr), ArraySym, Dim, rw)
+      GenQuad (AddOp, Adr, Base, tk) ;
+      PopN (2) ;
+      PushTFADrwtok (Adr, GetSType(Adr), ArraySym, Dim, rw, combinedTok)
    ELSE
       (* more to index *)
-      PutLeftValueFrontBackType(Adr, Type, BackEndType) ;
+      PutLeftValueFrontBackType (Adr, Type, BackEndType) ;
 
-      GenQuad(AddOp, Adr, Base, tk) ;
-      PopN(2) ;
-      PushTFADrw(Adr, GetSType(Adr), ArraySym, Dim, rw)
+      GenQuad (AddOp, Adr, Base, tk) ;
+      PopN (2) ;
+      PushTFADrwtok (Adr, GetSType(Adr), ArraySym, Dim, rw, combinedTok)
    END
 END BuildDynamicArray ;
 
@@ -11950,23 +11963,23 @@ END AreConstant ;
                               of the stack.
 *)
 
-PROCEDURE ConvertBooleanToVariable (i: CARDINAL) ;
+PROCEDURE ConvertBooleanToVariable (tok: CARDINAL; i: CARDINAL) ;
 VAR
    Des: CARDINAL ;
    f  : BoolFrame ;
 BEGIN
-   Assert(IsBoolean(i)) ;
+   Assert (IsBoolean (i)) ;
    (*
       need to convert it to a variable containing the result.
       Des will be a boolean type
    *)
-   Des := MakeTemporary(GetTokenNo(), RightValue) ;
-   PutVar(Des, Boolean) ;
-   PushT(Des) ;   (* we have just increased the stack so we must use i+1 *)
-   f := PeepAddress(BoolStack, i+1) ;
-   PushBool(f^.TrueExit, f^.FalseExit) ;
-   BuildAssignmentWithoutBounds(FALSE, TRUE) ;  (* restored stack *)
-   f := PeepAddress(BoolStack, i) ;
+   Des := MakeTemporary (tok, RightValue) ;
+   PutVar (Des, Boolean) ;
+   PushTtok (Des, tok) ;   (* we have just increased the stack so we must use i+1 *)
+   f := PeepAddress (BoolStack, i+1) ;
+   PushBool (f^.TrueExit, f^.FalseExit) ;
+   BuildAssignmentWithoutBounds (tok, FALSE, TRUE) ;  (* restored stack *)
+   f := PeepAddress (BoolStack, i) ;
    WITH f^ DO
       TrueExit := Des ;  (* alter Stack(i) to contain the variable *)
       FalseExit := Boolean ;
@@ -11974,8 +11987,9 @@ BEGIN
       Unbounded := NulSym ;
       Dimension := 0 ;
       ReadWrite := NulSym ;
-      Annotation := KillString(Annotation) ;
-      Annotation := InitString('%1s(%1d)|%2s(%2d)||boolean var|type')
+      tokenno := tok ;
+      Annotation := KillString (Annotation) ;
+      Annotation := InitString ('%1s(%1d)|%2s(%2d)||boolean var|type')
    END
 END ConvertBooleanToVariable ;
 
@@ -11988,9 +12002,9 @@ END ConvertBooleanToVariable ;
 
 PROCEDURE BuildBooleanVariable ;
 BEGIN
-   IF IsBoolean(1)
+   IF IsBoolean (1)
    THEN
-      ConvertBooleanToVariable(1)
+      ConvertBooleanToVariable (OperandTtok (1), 1)
    END
 END BuildBooleanVariable ;
 
@@ -12188,7 +12202,7 @@ BEGIN
    THEN
       DisplayStack    (* Debugging info *)
    END ;
-   IF IsBoolean(1) AND IsBoolean(3)
+   IF IsBoolean (1) AND IsBoolean (3)
    THEN
       (*
          we allow # and = to be used with Boolean expressions.
@@ -12196,13 +12210,13 @@ BEGIN
       *)
       BuildRelOpFromBoolean
    ELSE
-      IF IsBoolean(1)
+      IF IsBoolean (1)
       THEN
-         ConvertBooleanToVariable(1)
+         ConvertBooleanToVariable (OperandTtok (1), 1)
       END ;
-      IF IsBoolean(3)
+      IF IsBoolean (3)
       THEN
-         ConvertBooleanToVariable(3)
+         ConvertBooleanToVariable (OperandTtok (3), 3)
       END ;
       PopTF(e1, t1) ;
       PopT(Op) ;
@@ -12954,8 +12968,8 @@ VAR
    f: BoolFrame ;
 BEGIN
    Assert(pos>0) ;
-   f := PeepAddress(BoolStack, pos) ;
-   RETURN( f^.FalseExit )
+   f := PeepAddress (BoolStack, pos) ;
+   RETURN f^.FalseExit
 END OperandFno ;
 
 
@@ -12968,7 +12982,7 @@ PROCEDURE OperandTtok (pos: CARDINAL) : CARDINAL ;
 VAR
    f: BoolFrame ;
 BEGIN
-   Assert(pos>0) ;
+   Assert (pos > 0) ;
    f := PeepAddress (BoolStack, pos) ;
    RETURN f^.tokenno
 END OperandTtok ;
@@ -12983,13 +12997,13 @@ PROCEDURE PopBool (VAR True, False: CARDINAL) ;
 VAR
    f: BoolFrame ;
 BEGIN
-   f := PopAddress(BoolStack) ;
+   f := PopAddress (BoolStack) ;
    WITH f^ DO
       True := TrueExit ;
       False := FalseExit ;
-      Assert(BooleanOp)
+      Assert (BooleanOp)
    END ;
-   DISPOSE(f)
+   DISPOSE (f)
 END PopBool ;
 
 
@@ -13011,8 +13025,8 @@ BEGIN
       BooleanOp := TRUE ;
       Annotation := NIL
    END ;
-   PushAddress(BoolStack, f) ;
-   Annotate('<q%1d>|<q%2d>||true quad|false quad')
+   PushAddress (BoolStack, f) ;
+   Annotate ('<q%1d>|<q%2d>||true quad|false quad')
 END PushBool ;
 
 
@@ -13041,7 +13055,7 @@ VAR
    f: BoolFrame ;
 BEGIN
    Assert(pos>0) ;
-   Assert(NOT IsBoolean(pos)) ;
+   Assert(NOT IsBoolean (pos)) ;
    f := PeepAddress(BoolStack, pos) ;
    RETURN( f^.Dimension )
 END OperandD ;
@@ -13057,7 +13071,7 @@ VAR
    f: BoolFrame ;
 BEGIN
    Assert(pos>0) ;
-   Assert(NOT IsBoolean(pos)) ;
+   Assert(NOT IsBoolean (pos)) ;
    f := PeepAddress(BoolStack, pos) ;
    RETURN( f^.Unbounded )
 END OperandA ;
@@ -13069,7 +13083,7 @@ END OperandA ;
 
 PROCEDURE OperandT (pos: CARDINAL) : WORD ;
 BEGIN
-   Assert(NOT IsBoolean(pos)) ;
+   Assert(NOT IsBoolean (pos)) ;
    RETURN( OperandTno(pos) )
 END OperandT ;
 
@@ -13080,7 +13094,7 @@ END OperandT ;
 
 PROCEDURE OperandF (pos: CARDINAL) : WORD ;
 BEGIN
-   Assert(NOT IsBoolean(pos)) ;
+   Assert(NOT IsBoolean (pos)) ;
    RETURN( OperandFno(pos) )
 END OperandF ;
 
@@ -13094,7 +13108,7 @@ VAR
    f: BoolFrame ;
 BEGIN
    Assert(pos>0) ;
-   Assert(NOT IsBoolean(pos)) ;
+   Assert(NOT IsBoolean (pos)) ;
    f := PeepAddress(BoolStack, pos) ;
    RETURN( f^.ReadWrite )
 END OperandRW ;
@@ -13669,12 +13683,12 @@ END PushTFADtok ;
 
 
 (*
-   PushTFADrw - Push True, False, Array, Dim, rw, numbers onto the
-                True/False stack.  True and False are assumed to
-                contain Symbols or Ident etc.
+   PushTFADrwtok - Push True, False, Array, Dim, rw, numbers onto the
+                   True/False stack.  True and False are assumed to
+                   contain Symbols or Ident etc.
 *)
 
-PROCEDURE PushTFADrw (True, False, Array, Dim, rw: WORD) ;
+PROCEDURE PushTFADrwtok (True, False, Array, Dim, rw: WORD; Tok: CARDINAL) ;
 VAR
    f: BoolFrame ;
 BEGIN
@@ -13684,9 +13698,10 @@ BEGIN
       FalseExit := False ;
       Unbounded := Array ;
       Dimension := Dim ;
-      ReadWrite := rw
+      ReadWrite := rw ;
+      tokenno := Tok
    END ;
-   PushAddress(BoolStack, f)
+   PushAddress (BoolStack, f)
 END PushTFADrw ;
 
 
@@ -13732,52 +13747,12 @@ END PushTFrwtok ;
 
 
 (*
-   PushTFD - Push True, False, Dim, numbers onto the
-             True/False stack.  True and False are assumed to
-             contain Symbols or Ident etc.
+   PushTFDtok - Push True, False, Dim, numbers onto the
+                True/False stack.  True and False are assumed to
+                contain Symbols or Ident etc.
 *)
 
-PROCEDURE PushTFD (True, False, Dim: WORD) ;
-VAR
-   f: BoolFrame ;
-BEGIN
-   f := newBoolFrame () ;
-   WITH f^ DO
-      TrueExit := True ;
-      FalseExit := False ;
-      Dimension := Dim
-   END ;
-   PushAddress(BoolStack, f)
-END PushTFD ;
-
-
-(*
-   PopTFD - Pop a True, False, Dim number from the True/False stack.
-            True and False are assumed to contain Symbols or Ident etc.
-*)
-
-PROCEDURE PopTFD (VAR True, False, Dim: WORD) ;
-VAR
-   f: BoolFrame ;
-BEGIN
-   f := PopAddress(BoolStack) ;
-   WITH f^ DO
-      True := TrueExit ;
-      False := FalseExit ;
-      Dim := Dimension ;
-      Assert(NOT BooleanOp)
-   END ;
-   DISPOSE(f)
-END PopTFD ;
-
-
-(*
-   PushTFDrw - Push True, False, Dim, numbers onto the
-               True/False stack.  True and False are assumed to
-               contain Symbols or Ident etc.
-*)
-
-PROCEDURE PushTFDrw (True, False, Dim, rw: WORD) ;
+PROCEDURE PushTFDtok (True, False, Dim: WORD; Tok: CARDINAL) ;
 VAR
    f: BoolFrame ;
 BEGIN
@@ -13786,10 +13761,53 @@ BEGIN
       TrueExit := True ;
       FalseExit := False ;
       Dimension := Dim ;
-      ReadWrite := rw
+      tokenno := Tok
    END ;
-   PushAddress(BoolStack, f)
-END PushTFDrw ;
+   PushAddress (BoolStack, f)
+END PushTFDtok ;
+
+
+(*
+   PopTFDtok - Pop a True, False, Dim number from the True/False stack.
+               True and False are assumed to contain Symbols or Ident etc.
+*)
+
+PROCEDURE PopTFDtok (VAR True, False, Dim: WORD; VAR Tok: CARDINAL) ;
+VAR
+   f: BoolFrame ;
+BEGIN
+   f := PopAddress(BoolStack) ;
+   WITH f^ DO
+      True := TrueExit ;
+      False := FalseExit ;
+      Dim := Dimension ;
+      Tok := tokenno ;
+      Assert(NOT BooleanOp)
+   END ;
+   DISPOSE(f)
+END PopTFDtok ;
+
+
+(*
+   PushTFDrwtok - Push True, False, Dim, numbers onto the
+                  True/False stack.  True and False are assumed to
+                  contain Symbols or Ident etc.
+*)
+
+PROCEDURE PushTFDrwtok (True, False, Dim, rw: WORD; Tok: CARDINAL) ;
+VAR
+   f: BoolFrame ;
+BEGIN
+   f := newBoolFrame () ;
+   WITH f^ DO
+      TrueExit := True ;
+      FalseExit := False ;
+      Dimension := Dim ;
+      ReadWrite := rw ;
+      tokenno := Tok
+   END ;
+   PushAddress (BoolStack, f)
+END PushTFDrwtok ;
 
 
 (*

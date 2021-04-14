@@ -1,3 +1,27 @@
+2021-04-14       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/bnf/m2-3.bnf:  cosmetic formatting changes.
+	* m2/gm2-compiler/M2Quads.mod:  (BuildAssignmentWithoutBounds)
+	introduce a tok position and use it.  (MoveWithMode) use
+	token position.  (doBuildAssignment) use token position
+	and use GenQuadO with the token position parameter.
+	(AssignHighField) pass token position to
+	BuildAssignmentWithoutBounds.  Changed all calls to
+	BuildAssignmentWithoutBounds passing in the becomes token
+	position.  (BuildReturn) use GenQuadO with the token position of
+	the RETURN keyword.  (BuildStaticArray) create virtual token
+	position for subexpression.  (BuildDynamicArray) create virtual
+	token for subexpression.  (ConvertBooleanToVariable)
+	introduce token position and use it instead of GetTokenNo ().
+	(BuildBooleanVariable) use token number on the stack associated
+	with the operand.  (PushTFADrwtok) replaces PushTFADrw.
+	(PushTFDtok) replaces PushTFD.  (PushTFDrwtok) replaces
+	PushTFDrw.  Changed all calls to replacement procedures.
+	* gcc/m2/patches/gcc/trunk/16-patch:  (remade patch).
+	* gcc/m2/patches/gcc/trunk/17-patch:  (remade patch).
+	* gcc/m2/patches/gcc/trunk/18-patch:  (remade patch).
+	* gcc/m2/patches/gcc/trunk/19-patch:  (New patch).
+
 2021-04-10       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-libs/RTint.mod:  guard against NEW (v) failing.

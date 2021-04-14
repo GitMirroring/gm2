@@ -185,7 +185,7 @@ VAR
 
 PROCEDURE ErrorString (s: String) ;
 BEGIN
-   ErrorStringAt(s, GetTokenNo()) ;
+   ErrorStringAt(s, GetTokenNo ()) ;
    WasNoError := FALSE
 END ErrorString ;
 
@@ -267,7 +267,7 @@ BEGIN
    str := DescribeStop(s0, s1, s2) ;
 
    str := ConCat(InitString('syntax error,'), Mark(str)) ;
-   ErrorStringAt(str, GetTokenNo())
+   ErrorStringAt (str, GetTokenNo ())
 END WarnMissingToken ;
 
 
@@ -399,7 +399,7 @@ PROCEDURE Ident (stopset0: SetOfStop0; stopset1: SetOfStop1; stopset2: SetOfStop
 BEGIN
    IF IsAutoPushOn()
    THEN
-      PushTFtok(makekey(currentstring), identtok, GetTokenNo())
+      PushTFtok(makekey(currentstring), identtok, GetTokenNo ())
    END ;
    Expect(identtok, stopset0, stopset1, stopset2)
 END Ident ;
@@ -413,7 +413,7 @@ PROCEDURE string (stopset0: SetOfStop0; stopset1: SetOfStop1; stopset2: SetOfSto
 BEGIN
    IF IsAutoPushOn()
    THEN
-      PushTFtok(makekey(currentstring), stringtok, GetTokenNo()) ;
+      PushTFtok(makekey(currentstring), stringtok, GetTokenNo ()) ;
       BuildString
    END ;
    Expect(stringtok, stopset0, stopset1, stopset2)
@@ -428,7 +428,7 @@ PROCEDURE Integer (stopset0: SetOfStop0; stopset1: SetOfStop1; stopset2: SetOfSt
 BEGIN
    IF IsAutoPushOn()
    THEN
-      PushTFtok(makekey(currentstring), integertok, GetTokenNo()) ;
+      PushTFtok(makekey(currentstring), integertok, GetTokenNo ()) ;
       BuildNumber
    END ;
    Expect(integertok, stopset0, stopset1, stopset2)
@@ -443,7 +443,7 @@ PROCEDURE Real (stopset0: SetOfStop0; stopset1: SetOfStop1; stopset2: SetOfStop2
 BEGIN
    IF IsAutoPushOn()
    THEN
-      PushTFtok(makekey(currentstring), realtok, GetTokenNo()) ;
+      PushTFtok(makekey(currentstring), realtok, GetTokenNo ()) ;
       BuildNumber
    END ;
    Expect(realtok, stopset0, stopset1, stopset2)
