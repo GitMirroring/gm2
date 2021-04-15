@@ -1,5 +1,7 @@
 MODULE testdoubledispose ;
 
+(* dg-warning "double-'DISPOSE' of 'head'" *)
+
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 
 TYPE
