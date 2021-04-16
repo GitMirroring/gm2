@@ -1,6 +1,6 @@
 MODULE uncheckedmalloc ;
 
-(* dg-warning "dereference of possibly-NULL '_T25'" *)
+(* dg-warning "dereference of possibly-NULL '_T25'"  *)
 
 FROM libc IMPORT malloc, free ;
 FROM SYSTEM IMPORT SIZE ;

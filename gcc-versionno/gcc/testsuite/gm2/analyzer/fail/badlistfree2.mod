@@ -1,6 +1,6 @@
 MODULE badlistfree2 ;
 
-(* dg-warning "use after 'DISPOSE' of 'l'" *)
+(* dg-warning "use after 'DISPOSE' of 'l'"  *)
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 

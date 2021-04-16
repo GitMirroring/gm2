@@ -1,5 +1,9 @@
 MODULE callbyref2 ;
 
+(* { dg-options "-fanalyzer" }  *)
+(* { dg-do compile }  *)
+(* { dg-warning "dereference of NULL '0B'" }  *)
+
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 FROM SYSTEM IMPORT ADR ;
 FROM libc IMPORT printf ;

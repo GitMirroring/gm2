@@ -1,6 +1,6 @@
 MODULE useafterdeallocate ;
 
-(* dg-warning "use after 'DISPOSE' of 'head'" *)
+(* dg-warning "use after 'DISPOSE' of 'head'"  *)
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 

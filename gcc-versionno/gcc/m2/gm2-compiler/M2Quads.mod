@@ -5583,9 +5583,9 @@ BEGIN
                MarkAsReadWrite(rw) ;
                (* must dereference LeftValue (even if we are passing variable as a vararg) *)
                t := MakeTemporary (OperandTok (pi), RightValue) ;
-               PutVar(t, GetSType(OperandT(pi))) ;
-               CheckPointerThroughNil (tokpos, OperandT(pi)) ;
-               doIndrX (OperandTok(pi), t, OperandT(pi)) ;
+               PutVar(t, GetSType (OperandT (pi))) ;
+               CheckPointerThroughNil (tokpos, OperandT (pi)) ;
+               doIndrX (OperandTok(pi), t, OperandT (pi)) ;
                f^.TrueExit := t
             END
          ELSE
@@ -5656,7 +5656,7 @@ BEGIN
          (* must dereference LeftValue *)
          t := MakeTemporary (OperandTok (pi), RightValue) ;
          PutVar(t, GetSType(OperandT(pi))) ;
-         CheckPointerThroughNil (tokpos, OperandT(pi)) ;
+         CheckPointerThroughNil (tokpos, OperandT (pi)) ;
          doIndrX (OperandTok(pi), t, OperandT(pi)) ;
          f^.TrueExit := t ;
          MarkAsRead(rw)
@@ -10779,44 +10779,45 @@ END BuildDynamicArray ;
                             |--------------|        |--------------|
 *)
 
-PROCEDURE BuildDesignatorPointer ;
+PROCEDURE BuildDesignatorPointer (ptrtok: CARDINAL) ;
 VAR
-   tok        : CARDINAL ;
+   combinedtok,
+   exprtok    : CARDINAL ;
    rw,
    Sym1, Type1,
    Sym2, Type2: CARDINAL ;
 BEGIN
-   PopTFrw(Sym1, Type1, rw) ;
-   Type1 := SkipType(Type1) ;
-   IF IsUnknown(Sym1)
+   PopTFrwtok (Sym1, Type1, rw, exprtok) ;
+   Type1 := SkipType (Type1) ;
+   IF IsUnknown (Sym1)
    THEN
       MetaError1 ('{%1EMad} is undefined and therefore {%1ad}^ cannot be resolved', Sym1)
-   ELSIF IsPointer(Type1)
+   ELSIF IsPointer (Type1)
    THEN
-      Type2 := GetSType(Type1) ;
-      tok := GetTokenNo () ;
-      Sym2 := MakeTemporary(tok, LeftValue) ;
+      Type2 := GetSType (Type1) ;
+      Sym2 := MakeTemporary (ptrtok, LeftValue) ;
       (*
          Ok must reference by address
          - but we contain the type of the referenced entity
       *)
-      MarkAsRead(rw) ;
-      IF GetMode(Sym1)=LeftValue
+      MarkAsRead (rw) ;
+      PutVarPointerCheck (Sym1, TRUE) ;
+      CheckPointerThroughNil (ptrtok, Sym1) ;
+      IF GetMode (Sym1) = LeftValue
       THEN
          rw := NulSym ;
-         CheckPointerThroughNil (tok, Sym1) ;
          PutLeftValueFrontBackType (Sym2, Type2, Type1) ;
          GenQuad (IndrXOp, Sym2, Type1, Sym1)            (* Sym2 := *Sym1 *)
       ELSE
          PutLeftValueFrontBackType (Sym2, Type2, NulSym) ;
          GenQuad (BecomesOp, Sym2, NulSym, Sym1)         (* Sym2 :=  Sym1 *)
       END ;
-
-      PutVarPointerCheck(Sym2, TRUE) ;       (* we should check this for *)
-                                             (* pointer via NIL          *)
-      PushTFrw(Sym2, Type2, rw)
+      PutVarPointerCheck (Sym2, TRUE) ;       (* we should check this for *)
+                                     (* Sym2 later on (pointer via NIL)   *)
+      combinedtok := MakeVirtualTok (exprtok, exprtok, ptrtok) ;
+      PushTFrwtok (Sym2, Type2, rw, combinedtok)
    ELSE
-      MetaError2('{%1ad} is not a pointer type but a {%2d}', Sym1, Type1)
+      MetaError2 ('{%1ad} is not a pointer type but a {%2d}', Sym1, Type1)
    END
 END BuildDesignatorPointer ;
 

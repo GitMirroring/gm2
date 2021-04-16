@@ -1749,7 +1749,7 @@ PROCEDURE BuildDesignatorArray ;
                             |--------------|        |--------------|
 *)
 
-PROCEDURE BuildDesignatorPointer ;
+PROCEDURE BuildDesignatorPointer (ptrtok: CARDINAL) ;
 
 
 (*

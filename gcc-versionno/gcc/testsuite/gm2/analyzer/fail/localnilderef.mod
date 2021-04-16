@@ -1,5 +1,10 @@
 MODULE localnilderef ;
 
+(* { dg-options "-fanalyzer -g -c -fauto-init" }  *)
+(* { dg-do compile }  *)
+(* { dg-warning "dereference of NULL '0B'" }  *)
+
+
 FROM libc IMPORT printf ;
 
 TYPE

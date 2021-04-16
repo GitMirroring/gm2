@@ -3,6 +3,12 @@
 	* m2/patches/gcc/trunk/16-patch: (remade patch with
 	ability to track SysStorage and Storage heaps).
 	* testsuite/gm2/analyzer/fail:  (new tests added).
+	* m2/gm2-compiler/M2Quads.mod:  (BuildDesignatorPointer)
+	use ptrtok position and check for NIL dereference.
+	Create virtual token for resulting subexpression.
+	* m2/gm2-compiler/M2Quads.def:  (BuildDesignatorPointer)
+	pass ptrtok position.
+	* m2/bnf/m2-3.bnf:  pass token number to BuildDesignatorPointer.
 
 2021-04-14       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

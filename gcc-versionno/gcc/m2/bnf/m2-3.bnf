@@ -1030,7 +1030,7 @@ SubDesignator := "."                                                       % VAR
                                                                              BuildDesignatorRecord %
                  | "[" ArrayExpList
                    "]"
-                 | "^"                                                     % BuildDesignatorPointer %
+                 | "^"                                                     % BuildDesignatorPointer (GetTokenNo () -1) %
             =:
 
 ArrayExpList :=
