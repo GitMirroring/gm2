@@ -1,3 +1,9 @@
+2021-04-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/patches/gcc/trunk/16-patch: (remade patch with
+	ability to track SysStorage and Storage heaps).
+	* testsuite/gm2/analyzer/fail:  (new tests added).
+
 2021-04-14       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/bnf/m2-3.bnf: cosmetic formatting changes.
