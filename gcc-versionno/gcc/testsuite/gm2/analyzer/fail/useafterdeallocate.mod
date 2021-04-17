@@ -1,6 +1,9 @@
 MODULE useafterdeallocate ;
 
-(* dg-warning "use after 'DISPOSE' of 'head'"  *)
+(* { dg-options "-fanalyzer" }  *)
+(* { dg-do compile }  *)
+(* { dg-warning "use after 'DISPOSE' of 'head'" }  *)
+
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 

@@ -1,6 +1,8 @@
 MODULE badlistfree ;
 
-(* dg-warning "use after 'DISPOSE' of 'l'"  *)
+(* { dg-options "-fanalyzer" }  *)
+(* { dg-do compile }  *)
+(* { dg-warning "use after 'DISPOSE' of 'l'" }  *)
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 

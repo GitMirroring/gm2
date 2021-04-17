@@ -1,6 +1,8 @@
 MODULE testdoublefree2 ;
 
-(* dg-warning "double-'free' of 'a'" *)
+(* { dg-options "-fanalyzer" }  *)
+(* { dg-do compile }  *)
+(* { dg-warning "double-'free' of 'a'" }  *)
 
 FROM libc IMPORT free ;
 FROM SYSTEM IMPORT ADDRESS ;

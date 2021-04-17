@@ -1,5 +1,9 @@
 MODULE globalnilderef ;
 
+(* { dg-options "-fanalyzer" }  *)
+(* { dg-do compile }  *)
+(* { dg-warning "'dereference of NULL '0B'" }  *)
+
 FROM libc IMPORT printf ;
 
 TYPE

@@ -1,6 +1,8 @@
 MODULE mismatchedheap ;
 
-(* dg-warning "'DISPOSE' of 'head' which points to memory not on the heap"  *)
+(* { dg-options "-fanalyzer" }  *)
+(* { dg-do compile }  *)
+(* { dg-warning "'l' should have been deallocated with 'DISPOSE via SysStorage.DEALLOCATE' but was deallocated with 'DISPOSE via Storage.DEALLOCATE'" }  *)
 
 FROM SysStorage IMPORT ALLOCATE, DEALLOCATE ;
 

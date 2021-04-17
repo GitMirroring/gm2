@@ -1,6 +1,8 @@
 MODULE testdoubledispose2 ;
 
-(* dg-warning "double-'DISPOSE' of 'head'" *)
+(* { dg-options "-fanalyzer" }  *)
+(* { dg-do compile }  *)
+(* { dg-warning "double-'DISPOSE' of 'head'" }  *)
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 
