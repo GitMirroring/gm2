@@ -62,7 +62,7 @@ FROM M2Quads IMPORT PushT, PopT, PushTF, PopTF, PopNothing, OperandT, PushTFA, T
                     BuildAssignment,
                     BuildInline,
                     AddRecordToList, AddVarientToList,
-                    PushT, PushTF, IsAutoPushOn, PushAutoOff, PushAutoOn, PopAuto, DisplayStack ;
+                    IsAutoPushOn, PushAutoOff, PushAutoOn, PopAuto, DisplayStack ;
 
 FROM P2SymBuild IMPORT P2StartBuildProgramModule,
                        P2EndBuildProgramModule,
@@ -388,7 +388,7 @@ PROCEDURE Integer (stopset0: SetOfStop0; stopset1: SetOfStop1; stopset2: SetOfSt
 BEGIN
    IF IsAutoPushOn()
    THEN
-      PushTF(makekey(currentstring), integertok) ;
+      PushTFtok (makekey(currentstring), integertok, GetTokenNo ()) ;
       BuildNumber
    END ;
    Expect(integertok, stopset0, stopset1, stopset2)
@@ -403,7 +403,7 @@ PROCEDURE Real (stopset0: SetOfStop0; stopset1: SetOfStop1; stopset2: SetOfStop2
 BEGIN
    IF IsAutoPushOn()
    THEN
-      PushTF(makekey(currentstring), realtok) ;
+      PushTFtok (makekey(currentstring), realtok, GetTokenNo ()) ;
       BuildNumber
    END ;
    Expect(realtok, stopset0, stopset1, stopset2)

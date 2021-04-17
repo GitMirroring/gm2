@@ -53,7 +53,7 @@ FROM M2Printf IMPORT printf0 ;
 FROM M2Debug IMPORT Assert ;
 FROM P2SymBuild IMPORT BuildString, BuildNumber ;
 
-FROM M2Quads IMPORT PushT, PopT, PushTF, PopTF, PopNothing,
+FROM M2Quads IMPORT PushT, PopT, PushTF, PopTF, PopNothing, PushTFtok,
                     StartBuildDefFile, StartBuildModFile,
                     BuildModuleStart,
                     EndBuildFile,
@@ -398,7 +398,7 @@ PROCEDURE Integer (stopset0: SetOfStop0; stopset1: SetOfStop1; stopset2: SetOfSt
 BEGIN
    IF IsAutoPushOn()
    THEN
-      PushTF(makekey(currentstring), integertok) ;
+      PushTFtok (makekey(currentstring), integertok, GetTokenNo ()) ;
       BuildNumber
    END ;
    Expect(integertok, stopset0, stopset1, stopset2)
@@ -413,7 +413,7 @@ PROCEDURE Real (stopset0: SetOfStop0; stopset1: SetOfStop1; stopset2: SetOfStop2
 BEGIN
    IF IsAutoPushOn()
    THEN
-      PushTF(makekey(currentstring), realtok) ;
+      PushTFtok (makekey(currentstring), realtok, GetTokenNo ()) ;
       BuildNumber
    END ;
    Expect(realtok, stopset0, stopset1, stopset2)
@@ -613,8 +613,10 @@ ConstantDeclaration :=                                                     % Pus
                                                                            % PopAuto %
                      =:
 
-ConstExpression :=                                                         % PushAutoOn %
-                   SimpleConstExpr [ Relation SimpleConstExpr              % BuildRelOp %
+ConstExpression :=                                                         % VAR tokpos: CARDINAL ; %
+                                                                           % PushAutoOn %
+                   SimpleConstExpr [ Relation                              % tokpos := GetTokenNo ()-1 %
+                                              SimpleConstExpr              % BuildRelOp (tokpos) %
                                    ]                                       % PopAuto %
                 =:
 

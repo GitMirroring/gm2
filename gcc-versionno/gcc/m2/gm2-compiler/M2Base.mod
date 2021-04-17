@@ -253,8 +253,8 @@ END IsNeededAtRunTime ;
 
 PROCEDURE InitBaseConstants ;
 BEGIN
-   Nil := MakeConstVar(BuiltinTokenNo, MakeKey('NIL')) ;
-   PutConst(Nil, Address)
+   Nil := MakeConstVar (BuiltinTokenNo, MakeKey ('NIL')) ;
+   PutConst (Nil, Address)
 END InitBaseConstants ;
 
 

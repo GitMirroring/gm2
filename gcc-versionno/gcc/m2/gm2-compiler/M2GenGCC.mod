@@ -1855,7 +1855,7 @@ VAR
 BEGIN
    location := TokenToLocation(CurrentQuadToken) ;
    TryDeclareConstant(CurrentQuadToken, res) ;  (* checks to see whether it is a constant and declares it *)
-   TryDeclareConstructor(CurrentQuadToken, quad, res) ;
+   TryDeclareConstructor(CurrentQuadToken, res) ;
    IF IsConstString(res) AND (SkipTypeAndSubrange(GetType(Procedure))#Char)
    THEN
       DoCopyString(CurrentQuadToken, t, op3t, GetType(Procedure), res) ;
@@ -2651,7 +2651,7 @@ VAR
    location: location_t ;
 BEGIN
    TryDeclareConstant(tokenno, op3) ;  (* checks to see whether it is a constant literal and declares it *)
-   TryDeclareConstructor(tokenno, quad, op3) ;
+   TryDeclareConstructor(tokenno, op3) ;
    location := TokenToLocation(tokenno) ;
    IF IsConst(op1) AND IsConstant(op3)
    THEN

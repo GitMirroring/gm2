@@ -1178,7 +1178,7 @@ PROCEDURE BuildPseudoBy ;
                  |------------|
 *)
 
-PROCEDURE BuildEndFor ;
+PROCEDURE BuildEndFor (endpostok: CARDINAL) ;
 
 
 (*
@@ -1705,7 +1705,7 @@ PROCEDURE CheckWithReference ;
                            |--------------|        |-------------|
 *)
 
-PROCEDURE BuildDesignatorRecord ;
+PROCEDURE BuildDesignatorRecord (dottok: CARDINAL) ;
 
 
 (*
@@ -2035,7 +2035,7 @@ PROCEDURE RecordOp ;
                     q+1   GotoOp              FalseExit
 *)
 
-PROCEDURE BuildRelOp ;
+PROCEDURE BuildRelOp (optokpos: CARDINAL) ;
 
 
 (*

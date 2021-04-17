@@ -110,7 +110,7 @@ PROCEDURE TryDeclareConstant (tokenno: CARDINAL; sym: CARDINAL) ;
                            then enter it into the to do list.
 *)
 
-PROCEDURE TryDeclareConstructor (tokenno: CARDINAL; quad: CARDINAL; sym: CARDINAL) ;
+PROCEDURE TryDeclareConstructor (tokenno: CARDINAL; sym: CARDINAL) ;
 
 
 (*

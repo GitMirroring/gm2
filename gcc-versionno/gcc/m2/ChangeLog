@@ -1,3 +1,23 @@
+2021-04-17       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/bnf/m2-1.bnf:  calls to BuildNumber pass tokenpos.
+	* m2/bnf/m2-2.bnf:  calls to BuildNumber pass tokenpos.
+	* m2/bnf/m2-3.bnf:  calls to BuildNumber pass tokenpos.
+	* m2/bnf/m2-c.bnf:  calls to BuildNumber pass tokenpos.
+	* m2/bnf/m2-h.bnf:  calls to BuildNumber pass tokenpos.
+	* m2/bnf/m2.bnf:  calls to BuildNumber pass tokenpos.
+	* m2/gm2-compiler/M2Base.mod:  improved formatting.
+	* m2/gm2-compiler/M2GCCDeclare.def:  (TryDeclareConstructor)
+	removed unused quad parameter.
+	* m2/gm2-compiler/M2GCCDeclare.mod:  (TryDeclareConstructor)
+	removed unused quad parameter.
+	* m2/gm2-compiler/M2GenGCC.mod:  Removed unused quad parameter
+	to TryDeclareConstructor.
+	* m2/gm2-compiler/M2Quads.def:  (BuildEndFor) use endpostok.
+	Tightened up the accuracy of the tokens used in subexpressions.
+	* m2/gm2-compiler/M2Quads.mod:  (BuildEndFor) use endpostok.
+	Tightened up the accuracy of the tokens used in subexpressions.
+
 2021-04-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/patches/gcc/trunk/16-patch: (remade patch with

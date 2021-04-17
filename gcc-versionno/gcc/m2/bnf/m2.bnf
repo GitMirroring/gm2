@@ -335,7 +335,7 @@ PROCEDURE Integer (stopset0: SetOfStop0; stopset1: SetOfStop1; stopset2: SetOfSt
 BEGIN
    IF IsAutoPushOn()
    THEN
-      PushTF(makekey(currentstring), integertok) ;
+      PushTFtok (makekey (currentstring), integertok, GetTokenNo ()) ;
       BuildNumber
    END ;
    Expect(integertok, stopset0, stopset1, stopset2)
@@ -350,7 +350,7 @@ PROCEDURE Real (stopset0: SetOfStop0; stopset1: SetOfStop1; stopset2: SetOfStop2
 BEGIN
    IF IsAutoPushOn()
    THEN
-      PushTF(makekey(currentstring), realtok) ;
+      PushTFtok (makekey (currentstring), realtok, GetTokenNo ()) ;
       BuildNumber
    END ;
    Expect(realtok, stopset0, stopset1, stopset2)

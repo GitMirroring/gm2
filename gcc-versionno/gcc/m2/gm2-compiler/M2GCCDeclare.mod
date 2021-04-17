@@ -1676,7 +1676,7 @@ END DeclareConstructor ;
                            then enter it into the to do list.
 *)
 
-PROCEDURE TryDeclareConstructor (tokenno: CARDINAL; quad: CARDINAL; sym: CARDINAL) ;
+PROCEDURE TryDeclareConstructor (tokenno: CARDINAL; sym: CARDINAL) ;
 BEGIN
    IF sym=NulSym
    THEN
@@ -1757,7 +1757,7 @@ PROCEDURE TryDeclareConstant (tokenno: CARDINAL; sym: CARDINAL) ;
 VAR
    type: CARDINAL ;
 BEGIN
-   TryDeclareConstructor(tokenno, 0, sym) ;
+   TryDeclareConstructor(tokenno, sym) ;
    IF IsConst(sym)
    THEN
       TraverseDependants(sym) ;

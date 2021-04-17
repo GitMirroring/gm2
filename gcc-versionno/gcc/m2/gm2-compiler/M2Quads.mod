@@ -3040,20 +3040,23 @@ END CheckAssignCompatible ;
 *)
 
 PROCEDURE CheckBooleanId ;
+VAR
+   tok: CARDINAL ;
 BEGIN
-   IF NOT IsBoolean(1)
+   IF NOT IsBoolean (1)
    THEN
-      IF IsVar(OperandT(1))
+      tok := OperandTok (1) ;
+      IF IsVar (OperandT (1))
       THEN
-         IF GetSType(OperandT(1))#Boolean
+         IF GetSType (OperandT (1)) # Boolean
          THEN
-            MetaError1('{%1Ua:is not a boolean expression}' +
-                       '{!%1Ua:boolean expression expected}', OperandT(1))
+            MetaError1 ('{%1Ua:is not a boolean expression}' +
+                        '{!%1Ua:boolean expression expected}', OperandT (1))
          END
       END ;
-      PushT(EqualTok) ;
-      PushT(True) ;
-      BuildRelOp
+      PushT (EqualTok) ;
+      PushT (True) ;
+      BuildRelOp (tok)
    END
 END CheckBooleanId ;
 
@@ -3645,15 +3648,15 @@ END PushZero ;
 
 PROCEDURE BuildPseudoBy ;
 VAR
-   e, t, tok: CARDINAL ;
+   e, t, dotok: CARDINAL ;
 BEGIN
-   PopTFtok (e, t, tok) ;
-   PushTFtok (e, t, tok) ;
+   PopTFtok (e, t, dotok) ;  (* as there is no BY token this position is the DO at the end of the last expression.  *)
+   PushTFtok (e, t, dotok) ;
    IF t=NulSym
    THEN
       t := GetSType (e)
    END ;
-   PushOne (tok, t, 'the implied FOR loop increment will cause an overflow {%1ad}')
+   PushOne (dotok, t, 'the implied FOR loop increment will cause an overflow {%1ad}')
 END BuildPseudoBy ;
 
 
@@ -3793,8 +3796,8 @@ BEGIN
 
    UseLineNote (l2) ;
    FinalValue := MakeTemporary (e2tok,
-                                AreConstant(IsConst(e1) AND IsConst(e2) AND
-                                            IsConst(BySym))) ;
+                                AreConstant (IsConst (e1) AND IsConst (e2) AND
+                                            IsConst (BySym))) ;
    PutVar (FinalValue, GetSType (IdSym)) ;
    etype := MixTypes (GetSType (e1), GetSType (e2), e2tok) ;
    e1 := doConvert (etype, e1) ;
@@ -3812,7 +3815,7 @@ BEGIN
    PushTFtok (BySym, ByType, bytok) ;
    doBuildBinaryOp (FALSE, FALSE) ;
    PushT (PlusTok) ;
-   PushTFtok (e1, GetSType(e1), e1tok) ;
+   PushTFtok (e1, GetSType (e1), e1tok) ;
    doBuildBinaryOp (FALSE, FALSE) ;
    BuildForLoopToRangeCheck ;
    BuildAssignmentWithoutBounds (e1tok, FALSE, FALSE) ;
@@ -3824,15 +3827,15 @@ BEGIN
                                        (* 3rd parameter *)
    PushZero (bytok, ByType) ;
 
-   BuildRelOp ;
+   BuildRelOp (e2tok) ;       (* choose final expression position.  *)
    PopBool(t, f) ;
    BackPatch(f, NextQuad) ;
    (* q+3 If >=       e1  e2      q+5  *)
    (* q+4 GotoOp                  Exit *)
-   PushTFtok (e1, GetSType(e1), e1tok) ;  (* BuildRelOp  1st parameter *)
-   PushT(GreaterEqualTok) ;               (*             2nd parameter *)
-   PushTFtok (e2, GetSType(e2), e2tok) ;  (*             3rd parameter *)
-   BuildRelOp ;
+   PushTFtok (e1, GetSType (e1), e1tok) ;  (* BuildRelOp  1st parameter *)
+   PushT (GreaterEqualTok) ;               (*             2nd parameter *)
+   PushTFtok (e2, GetSType (e2), e2tok) ;  (*             3rd parameter *)
+   BuildRelOp (e2tok) ;           (* choose final expression position.  *)
    PopBool (t1, exit1) ;
    BackPatch (t1, NextQuad) ;
    PushFor (Merge (PopFor(), exit1)) ;    (* merge exit1 *)
@@ -3846,7 +3849,7 @@ BEGIN
    PushTFtok (e2, GetSType(e2), e2tok) ; (* BuildRelOp  1st parameter *)
    PushT (GreaterEqualTok) ;             (*             2nd parameter *)
    PushTFtok (e1, GetSType(e1), e1tok) ; (*             3rd parameter *)
-   BuildRelOp ;
+   BuildRelOp (e2tok) ;
    PopBool (t1, exit1) ;
    BackPatch (t1, NextQuad) ;
    PushFor (Merge (PopFor (), exit1)) ;       (* merge exit1 *)
@@ -3856,9 +3859,9 @@ BEGIN
 
    (* and set up the stack *)
 
-   PushTFtok (IdSym, GetSym(IdSym), idtok) ;
+   PushTFtok (IdSym, GetSym (IdSym), idtok) ;
    PushTFtok (BySym, ByType, bytok) ;
-   PushTFtok (FinalValue, GetSType(FinalValue), e2tok) ;
+   PushTFtok (FinalValue, GetSType (FinalValue), e2tok) ;
    PushT (ForLoop)
 END BuildForToByDo ;
 
@@ -3884,9 +3887,8 @@ END BuildForToByDo ;
                  |----------------|
 *)
 
-PROCEDURE BuildEndFor ;
+PROCEDURE BuildEndFor (endpostok: CARDINAL) ;
 VAR
-   tokno  : CARDINAL ;
    t, f,
    tsym,
    IncQuad,
@@ -3894,56 +3896,56 @@ VAR
    LastSym,
    ByType,
    BySym,
-   IdSym  : CARDINAL ;
+   bytok,
+   IdSym,
+   idtok  : CARDINAL ;
 BEGIN
-   PopT(ForQuad) ;
-   PopT(LastSym) ;
-   PopTF(BySym, ByType) ;
-   PopT(IdSym) ;
-
-   tokno := GetTokenNo () ;
+   PopT (ForQuad) ;
+   PopT (LastSym) ;
+   PopTFtok (BySym, ByType, bytok) ;
+   PopTtok (IdSym, idtok) ;
 
    (* IF IdSym=LastSym THEN exit END *)
-   PushTF(IdSym, GetSType(IdSym)) ;
-   PushT(EqualTok) ;
-   PushTF(LastSym, GetSType(LastSym)) ;
-   BuildRelOp ;
-   PopBool(t, f) ;
+   PushTF(IdSym, GetSType (IdSym)) ;
+   PushT (EqualTok) ;
+   PushTF (LastSym, GetSType (LastSym)) ;
+   BuildRelOp (endpostok) ;
+   PopBool (t, f) ;
 
-   BackPatch(t, NextQuad) ;
-   GenQuad(GotoOp, NulSym, NulSym, 0) ;
-   PushFor(Merge(PopFor(), NextQuad-1)) ;
-   BackPatch(f, NextQuad) ;
-   IF GetMode(IdSym)=LeftValue
+   BackPatch (t, NextQuad) ;
+   GenQuad (GotoOp, NulSym, NulSym, 0) ;
+   PushFor (Merge (PopFor (), NextQuad-1)) ;
+   BackPatch (f, NextQuad) ;
+   IF GetMode (IdSym) = LeftValue
    THEN
       (* index variable is a LeftValue, therefore we must dereference it *)
-      tsym := MakeTemporary (GetTokenNo (), RightValue) ;
-      PutVar(tsym, GetSType(IdSym)) ;
-      CheckPointerThroughNil (GetTokenNo (), IdSym) ;
-      doIndrX(tokno, tsym, IdSym) ;
-      BuildRange(InitForLoopEndRangeCheck(tsym, BySym)) ;
+      tsym := MakeTemporary (idtok, RightValue) ;
+      PutVar (tsym, GetSType (IdSym)) ;
+      CheckPointerThroughNil (idtok, IdSym) ;
+      doIndrX (endpostok, tsym, IdSym) ;
+      BuildRange (InitForLoopEndRangeCheck (tsym, BySym)) ;  (* --fixme-- pass endpostok.  *)
       IncQuad := NextQuad ;
       (* we have explicitly checked using the above and also
          this addition can legally overflow if a cardinal type
          is counting down.  The above test will generate a more
          precise error message, so we suppress overflow detection
          here.  *)
-      GenQuadO(UnknownTokenNo, AddOp, tsym, tsym, BySym, FALSE) ;
-      CheckPointerThroughNil (tokno, IdSym) ;
-      GenQuad(XIndrOp, IdSym, GetSType(IdSym), tsym)
+      GenQuadO (bytok, AddOp, tsym, tsym, BySym, FALSE) ;
+      CheckPointerThroughNil (idtok, IdSym) ;
+      GenQuadO (idtok, XIndrOp, IdSym, GetSType (IdSym), tsym, FALSE)
    ELSE
-      BuildRange(InitForLoopEndRangeCheck(IdSym, BySym)) ;
+      BuildRange (InitForLoopEndRangeCheck (IdSym, BySym)) ;
       IncQuad := NextQuad ;
       (* we have explicitly checked using the above and also
          this addition can legally overflow if a cardinal type
          is counting down.  The above test will generate a more
          precise error message, so we suppress overflow detection
          here.  *)
-      GenQuadO(UnknownTokenNo, AddOp, IdSym, IdSym, BySym, FALSE)
+      GenQuadO (idtok, AddOp, IdSym, IdSym, BySym, FALSE)
    END ;
-   GenQuad(GotoOp, NulSym, NulSym, ForQuad) ;
-   BackPatch(PopFor(), NextQuad) ;
-   AddForInfo(ForQuad, NextQuad-1, IncQuad, IdSym)
+   GenQuadO (endpostok, GotoOp, NulSym, NulSym, ForQuad, FALSE) ;
+   BackPatch (PopFor (), NextQuad) ;
+   AddForInfo (ForQuad, NextQuad-1, IncQuad, IdSym)
 END BuildEndFor ;
 
 
@@ -4091,13 +4093,13 @@ BEGIN
    PushT(e1) ;
    PushT(GreaterEqualTok) ;
    PushT(ce1) ;
-   BuildRelOp ;
+   BuildRelOp (GetTokenNo ()) ;  (* --fixme-- *)
    PushT(AndTok) ;
    RecordOp ;
    PushT(e1) ;
    PushT(LessEqualTok) ;
    PushT(ce2) ;
-   BuildRelOp ;
+   BuildRelOp (GetTokenNo ()) ;  (* --fixme-- *)
    BuildBinaryOp
 END BuildCaseRange ;
 
@@ -4144,7 +4146,7 @@ BEGIN
    PushT(e1) ;
    PushT(EqualTok) ;
    PushT(ce1) ;
-   BuildRelOp
+   BuildRelOp (GetTokenNo ())  (* --fixme-- *)
 END BuildCaseEquality ;
 
 
@@ -5863,14 +5865,14 @@ BEGIN
    (* Unbounded.ArrayHigh := HIGH(ArraySym) *)
    PushTFtok (UnboundedSym, GetSType (UnboundedSym), tok) ;
    Field := GetUnboundedHighOffset (GetSType (UnboundedSym), formali) ;
-   PushTFtok (Field, GetSType(Field), tok) ;
+   PushTFtok (Field, GetSType (Field), tok) ;
    PushT (1) ;
-   BuildDesignatorRecord ;
+   BuildDesignatorRecord (tok) ;
    IF IsGenericSystemType (ParamType)
    THEN
       IF IsConstString (Sym)
       THEN
-         PushTtok (MakeLengthConst(tok, Sym), tok)
+         PushTtok (MakeLengthConst (tok, Sym), tok)
       ELSE
          ArrayType := GetSType (Sym) ;
          IF IsUnbounded (ArrayType)
@@ -5885,7 +5887,7 @@ BEGIN
              *  remember SIZE doubles as
              *  (HIGH(a)+1) * SIZE(ArrayType) for unbounded symbols
              *)
-            PushTFtok (calculateMultipicand(tok, ArraySym, ArrayType, actuali-1), Cardinal, tok) ;
+            PushTFtok (calculateMultipicand (tok, ArraySym, ArrayType, actuali-1), Cardinal, tok) ;
             PushT (DivideTok) ;        (* Divide by                    *)
             PushTFtok (TSize, Cardinal, tok) ; (* TSIZE(ParamType)     *)
             PushTtok (ParamType, tok) ;
@@ -5972,7 +5974,7 @@ BEGIN
    Field := GetUnboundedAddressOffset(GetSType(UnboundedSym)) ;
    PushTFtok (Field, GetSType(Field), tok) ;
    PushT (1) ;
-   BuildDesignatorRecord ;
+   BuildDesignatorRecord (tok) ;
    PopT (AddressField) ;
 
    (* caller saves non var unbounded array contents.  *)
@@ -5999,7 +6001,7 @@ BEGIN
    Field := GetUnboundedAddressOffset (GetSType (UnboundedSym)) ;
    PushTFtok (Field, GetSType (Field), tok) ;
    PushT (1) ;
-   BuildDesignatorRecord ;
+   BuildDesignatorRecord (tok) ;
    PushTFtok (Adr, Address, tok) ;   (* ADR(Sym)                     *)
    IF IsUnbounded (SymType) AND (dim = 0)
    THEN
@@ -7780,7 +7782,7 @@ BEGIN
          PushTtok (Res, optok) ;
          PushT (EqualTok) ;
          PushTFtok (MakeConstLit (optok, MakeKey ('0'), ZType), ZType, optok) ;
-         BuildRelOp ;
+         BuildRelOp (combinedtok) ;
          BuildThenIf ;
 
          Res := MakeTemporary (combinedtok, RightValue) ;
@@ -9371,7 +9373,7 @@ BEGIN
          Field := GetUnboundedAddressOffset (GetSType (UnboundedSym)) ;
          PushTF (Field, GetSType (Field)) ;
          PushT (1) ;
-         BuildDesignatorRecord ;
+         BuildDesignatorRecord (combinedTok) ;
          PopTrw (returnVar, rw) ;
          IF GetMode (returnVar) = LeftValue
          THEN
@@ -10405,39 +10407,42 @@ END BuildReturn ;
                            |--------------|        |-------------|
 *)
 
-PROCEDURE BuildDesignatorRecord ;
+PROCEDURE BuildDesignatorRecord (dottok: CARDINAL) ;
 VAR
-   tok       : CARDINAL ;
+   RecordTok,
+   FieldTok,
+   combinedtok: CARDINAL ;
    n, rw,
    Field,
    FieldType,
-   Record,
+   RecordSym,
    RecordType,
-   Res       : CARDINAL ;
+   Res        : CARDINAL ;
 BEGIN
    PopT(n) ;
-   tok := GetTokenNo () ;
-   Record := OperandT(n+1) ;
-   RecordType := SkipType(OperandF(n+1)) ;
-   rw := OperandMergeRW(n+1) ;
-   Assert(IsLegal(rw)) ;
-
-   Field := OperandT(n) ;
-   FieldType := SkipType(OperandF(n)) ;
+   RecordSym := OperandT (n+1) ;
+   RecordType := SkipType (OperandF (n+1)) ;
+   RecordTok := OperandTok (n+1) ;
+   rw := OperandMergeRW (n+1) ;
+   Assert (IsLegal (rw)) ;
+   Field := OperandT (n) ;
+   FieldType := SkipType (OperandF (n)) ;
+   FieldTok := OperandTok (n) ;
+   combinedtok := MakeVirtualTok (dottok, RecordTok, FieldTok) ;
    IF n>1
    THEN
       InternalError ('not expecting to see n>1')
    END ;
-   IF IsUnused(Field)
+   IF IsUnused (Field)
    THEN
       MetaErrors1 ('record field {%1Dad} was declared as unused by a pragma',
                    'record field {%1ad} is being used after being declared as unused by a pragma', Field)
    END ;
-   Res := MakeComponentRef(MakeComponentRecord(tok,
-                                               RightValue, Record), Field) ;
-   GenQuad(RecordFieldOp, Res, Record, Field) ;
-   PopN(n+1) ;
-   PushTFrw(Res, FieldType, rw)
+   Res := MakeComponentRef (MakeComponentRecord (combinedtok,
+                                                 RightValue, RecordSym), Field) ;
+   GenQuadO (combinedtok, RecordFieldOp, Res, RecordSym, Field, FALSE) ;
+   PopN (n+1) ;
+   PushTFrwtok (Res, FieldType, rw, combinedtok)
 END BuildDesignatorRecord ;
 
 
@@ -10686,7 +10691,7 @@ BEGIN
       PushTF (GetUnboundedAddressOffset(GetSType(Sym)),
               GetSType(GetUnboundedAddressOffset(GetSType(Sym)))) ;
       PushT (1) ;  (* One record field to dereference *)
-      BuildDesignatorRecord ;
+      BuildDesignatorRecord (combinedTok) ;
       PopT (PtrToBase) ;
       DisplayStack ;
       (* Now actually copy Unbounded.ArrayAddress into base *)
@@ -12067,46 +12072,46 @@ END BuildBooleanVariable ;
 
 *)
 
-PROCEDURE BuildRelOpFromBoolean ;
+PROCEDURE BuildRelOpFromBoolean (tokpos: CARDINAL) ;
 VAR
    Tok,
    t1, f1,
    t2, f2: CARDINAL ;
    f     : QuadFrame ;
 BEGIN
-   Assert(IsBoolean(1) AND IsBoolean(3)) ;
-   IF OperandT(2)=EqualTok
+   Assert (IsBoolean (1) AND IsBoolean (3)) ;
+   IF OperandT (2) = EqualTok
    THEN
       (* are the two boolean expressions the same? *)
-      PopBool(t1, f1) ;
-      PopT(Tok) ;
-      PopBool(t2, f2) ;
+      PopBool (t1, f1) ;
+      PopT (Tok) ;
+      PopBool (t2, f2) ;
       (* give the false exit a second chance *)
-      BackPatch(t2, t1) ;        (* q    if   _     _    q+2 *)
-      BackPatch(f2, NextQuad) ;  (* q+1  if   _     _    q+4 *)
-      Assert(NextQuad=f1+1) ;
-      f := GetQF(t1) ;
+      BackPatch (t2, t1) ;        (* q    if   _     _    q+2 *)
+      BackPatch (f2, NextQuad) ;  (* q+1  if   _     _    q+4 *)
+      Assert (NextQuad = f1+1) ;
+      f := GetQF (t1) ;
       WITH f^ DO
-         GenQuad(Operator, Operand1, Operand2, 0)
+         GenQuadO (tokpos, Operator, Operand1, Operand2, 0, FALSE)
       END ;
-      GenQuad(GotoOp, NulSym, NulSym, 0) ;
-      PushBool(Merge(NextQuad-1, t1), Merge(NextQuad-2, f1))
-   ELSIF (OperandT(2)=HashTok) OR (OperandT(2)=LessGreaterTok)
+      GenQuadO (tokpos, GotoOp, NulSym, NulSym, 0, FALSE) ;
+      PushBool (Merge (NextQuad-1, t1), Merge (NextQuad-2, f1))
+   ELSIF (OperandT (2) = HashTok) OR (OperandT (2) = LessGreaterTok)
    THEN
       (* are the two boolean expressions the different? *)
-      PopBool(t1, f1) ;
-      PopT(Tok) ;
-      PopBool(t2, f2) ;
+      PopBool (t1, f1) ;
+      PopT (Tok) ;
+      PopBool (t2, f2) ;
       (* give the false exit a second chance *)
-      BackPatch(t2, t1) ;        (* q    if   _     _    q+2 *)
-      BackPatch(f2, NextQuad) ;  (* q+1  if   _     _    q+4 *)
-      Assert(NextQuad=f1+1) ;
-      f := GetQF(t1) ;
+      BackPatch (t2, t1) ;        (* q    if   _     _    q+2 *)
+      BackPatch (f2, NextQuad) ;  (* q+1  if   _     _    q+4 *)
+      Assert (NextQuad = f1+1) ;
+      f := GetQF (t1) ;
       WITH f^ DO
-         GenQuad(Operator, Operand1, Operand2, 0)
+         GenQuadO (tokpos, Operator, Operand1, Operand2, 0, FALSE)
       END ;
-      GenQuad(GotoOp, NulSym, NulSym, 0) ;
-      PushBool(Merge(NextQuad-2, f1), Merge(NextQuad-1, t1))
+      GenQuadO (tokpos, GotoOp, NulSym, NulSym, 0, FALSE) ;
+      PushBool (Merge (NextQuad-2, f1), Merge (NextQuad-1, t1))
    ELSE
       MetaError0 ('only allowed to use the relation operators {%Ek=} {%Ek#} rather than {%Ek<} or {%Ek>} on {%EkBOOLEAN} expressions as these do not imply an ordinal value for {%kTRUE} or {%kFALSE}')
    END
@@ -12190,15 +12195,16 @@ END CheckInCompatible ;
                                                           ; requires order.
 *)
 
-PROCEDURE BuildRelOp ;
+PROCEDURE BuildRelOp (optokpos: CARDINAL) ;
 VAR
-   tokpos: CARDINAL ;
-   Op    : Name ;
+   combinedTok,
+   tokpos1,
+   tokpos2    : CARDINAL ;
+   Op         : Name ;
    t,
    t1, t2,
-   e1, e2: CARDINAL ;
+   e1, e2     : CARDINAL ;
 BEGIN
-   tokpos := GetTokenNo () ;
    IF CompilerDebugging
    THEN
       DisplayStack    (* Debugging info *)
@@ -12209,7 +12215,7 @@ BEGIN
          we allow # and = to be used with Boolean expressions.
          we do not allow >  <  >=  <=  though
       *)
-      BuildRelOpFromBoolean
+      BuildRelOpFromBoolean (optokpos)
    ELSE
       IF IsBoolean (1)
       THEN
@@ -12219,46 +12225,47 @@ BEGIN
       THEN
          ConvertBooleanToVariable (OperandTtok (3), 3)
       END ;
-      PopTF(e1, t1) ;
-      PopT(Op) ;
-      PopTF(e2, t2) ;
+      PopTFtok (e1, t1, tokpos1) ;
+      PopT (Op) ;
+      PopTFtok (e2, t2, tokpos2) ;
 
-      CheckVariableOrConstantOrProcedure(e1) ;
-      CheckVariableOrConstantOrProcedure(e2) ;
+      CheckVariableOrConstantOrProcedure (e1) ;
+      CheckVariableOrConstantOrProcedure (e2) ;
 
-      IF (Op=EqualTok) OR (Op=HashTok) OR (Op=LessGreaterTok)
+      IF (Op = EqualTok) OR (Op = HashTok) OR (Op = LessGreaterTok)
       THEN
-         CheckAssignmentCompatible(t1, t2)
+         CheckAssignmentCompatible (t1, t2)
       ELSE
-         IF IsConstructor(e1) OR IsConstSet(e1)
+         IF IsConstructor (e1) OR IsConstSet (e1)
          THEN
             (* ignore type checking for now *)
          ELSE
-            t1 := CheckInCompatible(Op, t2, t1) ;
-            CheckExpressionCompatible(t1, t2)
+            t1 := CheckInCompatible (Op, t2, t1) ;
+            CheckExpressionCompatible (t1, t2)
          END
       END ;
 
       (* must dereference LeftValue operands *)
       IF GetMode(e1) = LeftValue
       THEN
-         t := MakeTemporary (tokpos, RightValue) ;
+         t := MakeTemporary (tokpos1, RightValue) ;
          PutVar(t, GetSType(e1)) ;
-         CheckPointerThroughNil (tokpos, e1) ;
-         doIndrX (tokpos, t, e1) ;
+         CheckPointerThroughNil (tokpos1, e1) ;
+         doIndrX (tokpos1, t, e1) ;
          e1 := t
       END ;
       IF GetMode(e2) = LeftValue
       THEN
-         t := MakeTemporary (tokpos, RightValue) ;
-         PutVar (t, GetSType(e2)) ;
-         CheckPointerThroughNil (tokpos, e2) ;
-         doIndrX (tokpos, t, e2) ;
+         t := MakeTemporary (tokpos2, RightValue) ;
+         PutVar (t, GetSType (e2)) ;
+         CheckPointerThroughNil (tokpos2, e2) ;
+         doIndrX (tokpos2, t, e2) ;
          e2 := t
       END ;
-      GenQuad(MakeOp(Op), e2, e1, 0) ;      (* True  Exit *)
-      GenQuad(GotoOp, NulSym, NulSym, 0) ;  (* False Exit *)
-      PushBool(NextQuad-2, NextQuad-1)
+      combinedTok := MakeVirtualTok (optokpos, tokpos2, tokpos1) ;
+      GenQuadO (combinedTok, MakeOp(Op), e2, e1, 0, FALSE) ;      (* True  Exit *)
+      GenQuadO (combinedTok, GotoOp, NulSym, NulSym, 0, FALSE) ;  (* False Exit *)
+      PushBool (NextQuad-2, NextQuad-1)
    END
 END BuildRelOp ;
 
