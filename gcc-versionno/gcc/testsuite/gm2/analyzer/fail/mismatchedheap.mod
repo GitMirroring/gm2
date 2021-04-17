@@ -2,7 +2,6 @@ MODULE mismatchedheap ;
 
 (* { dg-options "-fanalyzer" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "'l' should have been deallocated with 'DISPOSE via SysStorage.DEALLOCATE' but was deallocated with 'DISPOSE via Storage.DEALLOCATE'" }  *)
 
 FROM SysStorage IMPORT ALLOCATE, DEALLOCATE ;
 
@@ -20,7 +19,7 @@ TYPE
 
    PROCEDURE userProc (l: List) ;
    BEGIN
-      DISPOSE (l)
+      DISPOSE (l)  (* { dg-warning "'l' should have been deallocated with 'DISPOSE via SysStorage.DEALLOCATE' but was deallocated with 'DISPOSE via Storage.DEALLOCATE'.*" }  *)
    END userProc ;
 
    END user ;

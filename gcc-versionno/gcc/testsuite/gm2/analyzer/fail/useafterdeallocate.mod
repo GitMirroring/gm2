@@ -2,8 +2,6 @@ MODULE useafterdeallocate ;
 
 (* { dg-options "-fanalyzer" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "use after 'DISPOSE' of 'head'" }  *)
-
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 
@@ -20,6 +18,6 @@ BEGIN
    THEN
       head^.foo := 1 ;
       DISPOSE (head) ;
-      head^.foo := 2
+      head^.foo := 2  (* { dg-warning "use after 'DISPOSE via Storage.DEALLOCATE' of 'head'.*" }  *)
    END
 END useafterdeallocate.

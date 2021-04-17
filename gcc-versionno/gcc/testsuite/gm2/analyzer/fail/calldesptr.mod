@@ -2,7 +2,6 @@ MODULE calldesptr ;
 
 (* { dg-options "-fanalyzer" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "dereference of possibly-NULL 'p'" }  *)
 
 FROM SYSTEM IMPORT ADR ;
 FROM libc IMPORT printf ;
@@ -22,6 +21,6 @@ BEGIN
       as a designator cannot call a procedure function.
       VAL (ProcPtr, ADR (foo))^ ()   *)
    NEW (p);
-   p^ := foo ;
+   p^ := foo ;  (* { dg-warning "dereference of possibly-NULL 'p'.*" }  *)
    p^
 END calldesptr.

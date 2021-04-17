@@ -2,7 +2,6 @@ MODULE disposenoalloc ;
 
 (* { dg-options "-fanalyzer" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "'DISPOSE' of 'head' which points to memory not on the heap" }  *)
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 FROM SYSTEM IMPORT ADR ;
@@ -17,5 +16,5 @@ VAR
 
 BEGIN
    head := ADR (head) ;
-   DISPOSE (head)
+   DISPOSE (head)  (* { dg-warning "'DISPOSE via Storage.DEALLOCATE' of 'head' which points to memory not on the heap.*" }  *)
 END disposenoalloc.

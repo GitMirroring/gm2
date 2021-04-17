@@ -2,7 +2,6 @@ MODULE mismatchedalloca ;
 
 (* { dg-options "-fanalyzer" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "'DISPOSE' of 'head' which points to memory not on the heap" }  *)
 
 FROM Builtins IMPORT alloca ;
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
@@ -19,5 +18,5 @@ VAR
    head: List ;
 BEGIN
    head := alloca (SIZE (head^)) ;
-   DISPOSE (head)
+   DISPOSE (head)  (* { dg-warning "'DISPOSE via Storage.DEALLOCATE' of 'head' which points to memory not on the heap.*" }  *)
 END mismatchedalloca.

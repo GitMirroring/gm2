@@ -2,7 +2,6 @@ MODULE globalnilderef ;
 
 (* { dg-options "-fanalyzer" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "'dereference of NULL '0B'" }  *)
 
 FROM libc IMPORT printf ;
 
@@ -15,6 +14,6 @@ TYPE
 VAR
    l: List ;
 BEGIN
-   l^.value := 1 ;
-   printf ("value is: %d\n", l^.value)
+   l^.value := 1 ;   (* { dg-warning "runtime error will occur, if this pointer value 'l' is ever dereferenced it will cause an exception.*" }  *)
+   printf ("value is: %d\n", l^.value)   (* { dg-error "runtime error will occur, if this pointer value 'l' is ever dereferenced it will cause an exception.*" }  *)
 END globalnilderef.

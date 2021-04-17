@@ -2,7 +2,6 @@ MODULE callbyref2 ;
 
 (* { dg-options "-fanalyzer" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "dereference of NULL '0B'" }  *)
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 FROM SYSTEM IMPORT ADR ;
@@ -23,7 +22,7 @@ VAR
    p: ptrProc ;
 BEGIN
    NEW (p) ;
-   p^ := foo ;
+   p^ := foo ;  (* { dg-warning "dereference of possibly-NULL 'p'.*" }  *)
    RETURN p
 END setup ;
 

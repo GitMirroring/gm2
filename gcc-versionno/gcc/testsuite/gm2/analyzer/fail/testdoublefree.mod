@@ -2,7 +2,6 @@ MODULE testdoublefree ;
 
 (* { dg-options "-fanalyzer" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "use double-'free' of 'a'" }  *)
 
 FROM libc IMPORT malloc, free ;
 FROM SYSTEM IMPORT ADDRESS ;
@@ -12,5 +11,5 @@ VAR
 BEGIN
    a := malloc (100) ;
    free (a) ;
-   free (a)
+   free (a)  (* { dg-warning "double-'free' of 'a'.*" }  *)
 END testdoublefree.

@@ -2,7 +2,6 @@ MODULE testdoubledispose2 ;
 
 (* { dg-options "-fanalyzer" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "double-'DISPOSE' of 'head'" }  *)
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 
@@ -15,5 +14,5 @@ VAR
    head: list ;
 BEGIN
    DISPOSE (head) ;
-   DISPOSE (head)
+   DISPOSE (head) ;  (* { dg-warning "double-'DISPOSE via Storage.DEALLOCATE' of 'head'.*" }  *)
 END testdoubledispose2.

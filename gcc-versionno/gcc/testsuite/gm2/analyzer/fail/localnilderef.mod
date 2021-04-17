@@ -1,9 +1,7 @@
 MODULE localnilderef ;
 
-(* { dg-options "-fanalyzer -g -c -fauto-init" }  *)
+(* { dg-options "-fanalyzer -fauto-init" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "dereference of NULL '0B'" }  *)
-
 
 FROM libc IMPORT printf ;
 
@@ -17,7 +15,7 @@ PROCEDURE test ;
 VAR
    l: List ;
 BEGIN
-   l^.value := 1 ;
+   l^.value := 1 ;    (* { dg-warning "dereference of NULL.*" }  *)
    printf ("value is: %d\n", l^.value)
 END test ;
 

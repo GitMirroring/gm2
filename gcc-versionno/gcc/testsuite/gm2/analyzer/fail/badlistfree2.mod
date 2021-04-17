@@ -2,7 +2,6 @@ MODULE badlistfree2 ;
 
 (* { dg-options "-fanalyzer" }  *)
 (* { dg-do compile }  *)
-(* { dg-warning "use after 'DISPOSE' of 'l'" }  *)
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
 
@@ -17,7 +16,7 @@ VAR
 PROCEDURE badfree (l: list) ;
 BEGIN
    DISPOSE (l) ;
-   WHILE l^.next # NIL DO
+   WHILE l^.next # NIL DO  (* { dg-warning "use after 'DISPOSE via Storage.DEALLOCATE' of 'l'.*" }  *)
       l := l^.next ;
       DISPOSE (l)
    END
