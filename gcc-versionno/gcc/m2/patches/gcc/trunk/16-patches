@@ -1,5 +1,5 @@
 diff --git a/gcc/analyzer/sm-malloc.cc b/gcc/analyzer/sm-malloc.cc
-index 1d5b8601b1f..41bc542d91a 100644
+index 1d5b8601b1f..95d6ee18431 100644
 --- a/gcc/analyzer/sm-malloc.cc
 +++ b/gcc/analyzer/sm-malloc.cc
 @@ -22,6 +22,8 @@ along with GCC; see the file COPYING3.  If not see
@@ -136,7 +136,7 @@ index 1d5b8601b1f..41bc542d91a 100644
  	if (is_named_call_p (callee_fndecl, "realloc", call, 2)
  	    || is_named_call_p (callee_fndecl, "__builtin_realloc", call, 2))
  	  {
-@@ -1731,16 +1781,69 @@ malloc_state_machine::on_allocator_call (sm_context *sm_ctxt,
+@@ -1731,16 +1781,71 @@ malloc_state_machine::on_allocator_call (sm_context *sm_ctxt,
      }
  }
  
@@ -203,11 +203,13 @@ index 1d5b8601b1f..41bc542d91a 100644
 +	     *address = NULL;
 +	  }.  */
 +      arg = skip_reference (diag_arg);
++      if (arg == NULL)
++	return;
 +    }
  
    state_t state = sm_ctxt->get_state (call, arg);
  
-@@ -1783,6 +1886,9 @@ malloc_state_machine::on_deallocator_call (sm_context *sm_ctxt,
+@@ -1783,6 +1888,9 @@ malloc_state_machine::on_deallocator_call (sm_context *sm_ctxt,
  					   d->m_name));
        sm_ctxt->set_next_state (call, arg, m_stop);
      }

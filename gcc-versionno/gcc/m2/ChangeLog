@@ -1,3 +1,8 @@
+2021-04-18       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/patches/gcc/trunk/16-patch: (on_deallocator_call)
+	defends against skip_reference returning NULL.
+
 2021-04-17       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/bnf/m2-1.bnf:  calls to BuildNumber pass tokenpos.
