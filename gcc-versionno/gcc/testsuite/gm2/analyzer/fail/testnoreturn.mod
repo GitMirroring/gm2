@@ -1,6 +1,5 @@
 MODULE testnoreturn ;
 
-(* --fixme-- modify the analyzer to detect M2RTS_NoReturnException etc.  *)
 (* { dg-options "-fsoft-check-all -O" }  *)
 (* { dg-do compile }  *)
 

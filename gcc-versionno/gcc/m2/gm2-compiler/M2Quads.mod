@@ -11019,8 +11019,8 @@ BEGIN
    PopTF(Field, FieldType) ;
    PopTFrw(Record, RecordType, rw) ;
 
-   Ref := MakeComponentRef(MakeComponentRecord(tok,
-                                               RightValue, Record), Field) ;
+   Ref := MakeComponentRef (MakeComponentRecord (tok,
+                                                 RightValue, Record), Field) ;
    GenQuad(RecordFieldOp, Ref, Record, Field) ;
 
    PushTFrw(Ref, FieldType, rw) ;

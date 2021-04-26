@@ -1,0 +1,105 @@
+PROC (*<Td3>) (CARDINAL) * setup ()
+{
+  PROC (*<Td3>) (CARDINAL) * p;
+  PROC (*<Td3>) (CARDINAL) * p.5_1;
+  signed long iftmp.6_2;
+  <unsigned-boolean:1> _3;
+  PROC (*<Td3>) (CARDINAL) * iftmp.4_4;
+  PROC (*<Td3>) (CARDINAL) * _T28_11;
+  PROC (*<Td3>) (CARDINAL) * _14;
+
+  <bb 2> [local count: 1073741824]:
+  Storage_ALLOCATE (&p, 8);
+  p.5_1 = p;
+  if (p.5_1 == 0B)
+    goto <bb 4>; [30.00%]
+  else
+    goto <bb 3>; [70.00%]
+
+  <bb 3> [local count: 751619281]:
+
+  <bb 4> [local count: 1073741824]:
+  # iftmp.4_4 = PHI <1B(2), 0B(3)>
+  iftmp.6_2 = (signed long) iftmp.4_4;
+  _3 = (<unsigned-boolean:1>) iftmp.6_2;
+  if (_3 != 0)
+    goto <bb 10>; [50.00%]
+  else
+    goto <bb 5>; [50.00%]
+
+  <bb 5> [local count: 536870913]:
+  if (p.5_1 == 0B)
+    goto <bb 6>; [17.43%]
+  else
+    goto <bb 7>; [82.57%]
+
+  <bb 6> [local count: 93576600]:
+  M2RTS_PointerNilException ("callbyref3.mod", 27, 8, "procedure setup", "if this pointer value \xe2\x80\x98p\xe2\x80\x99 is ever dereferenced it will cause an exception");
+
+  <bb 7> [local count: 536870913]:
+  _T28_11 = p;
+  if (_T28_11 == 0B)
+    goto <bb 8>; [17.43%]
+  else
+    goto <bb 9>; [82.57%]
+
+  <bb 8> [local count: 93576600]:
+  M2RTS_PointerNilException ("callbyref3.mod", 27, 10, "procedure setup", "if this pointer value is ever dereferenced it will cause an exception");
+
+  <bb 9> [local count: 536870913]:
+  MEM[(PROC * *)_T28_11] = foo;
+
+  <bb 10> [local count: 1073741824]:
+.L53:
+  _14 = p;
+  p ={v} {CLOBBER};
+  return _14;
+
+}
+
+
+PROC foo (CARDINAL c)
+{
+  <bb 2> [local count: 1073741824]:
+  printf ("yes\n");
+  return;
+
+}
+
+
+INTEGER _M2_callbyref3_finish ()
+{
+  <bb 2> [local count: 1073741824]:
+  return;
+
+}
+
+
+INTEGER _M2_callbyref3_init ()
+{
+  PROC (*<Td3>) (CARDINAL) * p.2_1;
+  PROC (*<Td3>) (CARDINAL) * _5;
+  PROC (*<Td3>) (CARDINAL) _10;
+
+  <bb 2> [local count: 1073741824]:
+  _5 = setup ();
+  _T30 = _5;
+  p = _5;
+  if (_5 == 0B)
+    goto <bb 3>; [17.43%]
+  else
+    goto <bb 4>; [82.57%]
+
+  <bb 3> [local count: 187153200]:
+  M2RTS_PointerNilException ("callbyref3.mod", 37, 5, "program module callbyref3", "if this pointer value \xe2\x80\x98p\xe2\x80\x99 is ever dereferenced it will cause an exception");
+
+  <bb 4> [local count: 1073741824]:
+  p.2_1 = p;
+  _T31 = p.2_1;
+  _10 = *p.2_1;
+  _10 (1);
+  return;
+
+}
+
+

@@ -6431,7 +6431,7 @@ VAR
    pSym: PtrToSymbol ;
    high: CARDINAL ;
 BEGIN
-   pSym := GetPsym(sym) ;
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
@@ -6440,8 +6440,8 @@ BEGIN
                   InternalError ('variable must be a temporary')
                ELSIF Var.IsComponentRef
                THEN
-                  high := Indexing.HighIndice(Var.list) ;
-                  PutIntoIndex(Var.list, high+1, field)
+                  high := Indexing.HighIndice (Var.list) ;
+                  PutIntoIndex (Var.list, high+1, field)
                ELSE
                   InternalError ('temporary is not a component reference')
                END

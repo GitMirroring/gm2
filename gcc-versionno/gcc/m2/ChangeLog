@@ -1,3 +1,13 @@
+2021-04-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-compiler/M2Quads.mod:  improve formatting.
+	* m2/gm2-compiler/SymbolTable.mod:  improve formatting.
+	* m2/patches/gcc/trunk/19-patches:  (New file).
+	* m2/patches/gcc/trunk/20-patches:  (New file).
+	* m2/patches/gcc/trunk/21-patches:  (New file).
+	* m2/patches/gcc/trunk/22-patches:  (New file).
+	* m2/patches/gcc/trunk/23-patches:  (New file).
+
 2021-04-18       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/patches/gcc/trunk/16-patch: (on_deallocator_call)
