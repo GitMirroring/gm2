@@ -1,6 +1,6 @@
 MODULE testnoreturn2 ;
 
-(* { dg-options "-fsoft-check-all -O" }  *)
+(* { dg-options "-fanalyzer -fsoft-check-all -O" }  *)
 (* { dg-do compile }  *)
 
 FROM libc IMPORT printf ;

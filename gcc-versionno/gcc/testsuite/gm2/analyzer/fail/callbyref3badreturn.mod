@@ -1,6 +1,6 @@
 MODULE callbyref3badreturn ;
 
-(* { dg-options "-fanalyzer" }  *)
+(* { dg-options "-fanalyzer -fsoft-check-all" }  *)
 (* { dg-do compile }  *)
 
 FROM Storage IMPORT ALLOCATE, DEALLOCATE ;
