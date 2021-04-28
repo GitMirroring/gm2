@@ -46,6 +46,14 @@ see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 #   include "GStorage.h"
 #   include "Gmcrts.h"
 #include <unistd.h>
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _FIO_H
 #define _FIO_C
 
@@ -552,7 +560,7 @@ static FIO_File GetNextFreeDescriptor (void)
         return f;  /* create new slot  */
       }
   }
-  ReturnException ("../../gm2-floppsie-mc/gcc/m2/gm2-libs/FIO.def", 25, 1);
+  ReturnException ("../../gm2-floppsie/gcc/m2/gm2-libs/FIO.def", 25, 1);
   __builtin_unreachable ();
 }
 
@@ -2247,7 +2255,7 @@ void * FIO_getFileName (FIO_File f)
           return fd->name.address;
         }
     }
-  ReturnException ("../../gm2-floppsie-mc/gcc/m2/gm2-libs/FIO.def", 25, 1);
+  ReturnException ("../../gm2-floppsie/gcc/m2/gm2-libs/FIO.def", 25, 1);
   __builtin_unreachable ();
 }
 
@@ -2274,7 +2282,7 @@ unsigned int FIO_getFileNameLength (FIO_File f)
           return fd->name.size;
         }
     }
-  ReturnException ("../../gm2-floppsie-mc/gcc/m2/gm2-libs/FIO.def", 25, 1);
+  ReturnException ("../../gm2-floppsie/gcc/m2/gm2-libs/FIO.def", 25, 1);
   __builtin_unreachable ();
 }
 

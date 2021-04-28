@@ -364,7 +364,7 @@ void IO_Error (char ch)
 void IO_UnBufferedMode (int fd, unsigned int input)
 {
   termios_TERMIOS term;
-  int r;
+  int result;
 
   if (IsDefaultFd (fd))
     {
@@ -376,11 +376,11 @@ void IO_UnBufferedMode (int fd, unsigned int input)
       doraw (term);
       if (input)
         {
-          r = termios_tcsetattr (fd, termios_tcsflush (), term);
+          result = termios_tcsetattr (fd, termios_tcsflush (), term);
         }
       else
         {
-          r = termios_tcsetattr (fd, termios_tcsdrain (), term);
+          result = termios_tcsetattr (fd, termios_tcsdrain (), term);
         }
     }
   term = termios_KillTermios (term);
@@ -422,8 +422,7 @@ void IO_BufferedMode (int fd, unsigned int input)
 void IO_EchoOn (int fd, unsigned int input)
 {
   termios_TERMIOS term;
-  int res;
-  int r;
+  int result;
 
   term = termios_InitTermios ();
   if ((termios_tcgetattr (fd, term)) == 0)
@@ -431,11 +430,11 @@ void IO_EchoOn (int fd, unsigned int input)
       setFlag (term, (termios_Flag) termios_lecho, TRUE);
       if (input)
         {
-          r = termios_tcsetattr (fd, termios_tcsflush (), term);
+          result = termios_tcsetattr (fd, termios_tcsflush (), term);
         }
       else
         {
-          r = termios_tcsetattr (fd, termios_tcsdrain (), term);
+          result = termios_tcsetattr (fd, termios_tcsdrain (), term);
         }
     }
   term = termios_KillTermios (term);
@@ -452,8 +451,7 @@ void IO_EchoOn (int fd, unsigned int input)
 void IO_EchoOff (int fd, unsigned int input)
 {
   termios_TERMIOS term;
-  int res;
-  int r;
+  int result;
 
   term = termios_InitTermios ();
   if ((termios_tcgetattr (fd, term)) == 0)
@@ -461,11 +459,11 @@ void IO_EchoOff (int fd, unsigned int input)
       setFlag (term, (termios_Flag) termios_lecho, FALSE);
       if (input)
         {
-          r = termios_tcsetattr (fd, termios_tcsflush (), term);
+          result = termios_tcsetattr (fd, termios_tcsflush (), term);
         }
       else
         {
-          r = termios_tcsetattr (fd, termios_tcsdrain (), term);
+          result = termios_tcsetattr (fd, termios_tcsdrain (), term);
         }
     }
   term = termios_KillTermios (term);

@@ -38,6 +38,14 @@ see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 #include <stddef.h>
 #include <string.h>
 #include <limits.h>
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _PushBackInput_H
 #define _PushBackInput_C
 
@@ -271,7 +279,7 @@ char PushBackInput_PutCh (char ch)
     }
   else
     {
-      Debug_Halt ((char *) "max push back stack exceeded, increase MaxPushBackStack", 55, 150, (char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/PushBackInput.mod", 55);
+      Debug_Halt ((char *) "max push back stack exceeded, increase MaxPushBackStack", 55, 150, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/PushBackInput.mod", 52);
     }
   return ch;
   /* static analysis guarentees a RETURN statement will be used before here.  */
@@ -297,7 +305,7 @@ void PushBackInput_PutString (char *a_, unsigned int _a_high)
       l -= 1;
       if ((PushBackInput_PutCh (a[l])) != a[l])
         {
-          Debug_Halt ((char *) "assert failed", 13, 132, (char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/PushBackInput.mod", 55);
+          Debug_Halt ((char *) "assert failed", 13, 132, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/PushBackInput.mod", 52);
         }
     }
 }
@@ -318,7 +326,7 @@ void PushBackInput_PutStr (DynamicStrings_String s)
       i -= 1;
       if ((PushBackInput_PutCh (DynamicStrings_char (s, (int) i))) != (DynamicStrings_char (s, (int) i)))
         {
-          Debug_Halt ((char *) "assert failed", 13, 113, (char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/PushBackInput.mod", 55);
+          Debug_Halt ((char *) "assert failed", 13, 113, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/PushBackInput.mod", 52);
         }
     }
 }

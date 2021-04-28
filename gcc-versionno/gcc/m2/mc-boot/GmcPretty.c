@@ -34,6 +34,14 @@ Boston, MA 02110-1301, USA.  */
 #include <string.h>
 #include <limits.h>
 #   include "GStorage.h"
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _mcPretty_H
 #define _mcPretty_C
 

@@ -37,6 +37,14 @@ see <https://www.gnu.org/licenses/>.  */
 #include <stddef.h>
 #include <string.h>
 #include <limits.h>
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _mcp5_H
 #define _mcp5_C
 
@@ -1023,6 +1031,13 @@ static void Designator (SetOfStop0 stopset0, SetOfStop1 stopset1, SetOfStop2 sto
                     % VAR n, field, type: node ;  %
                     
                     % n := peep ()  %
+                    
+                    % IF n = NIL
+                      THEN
+                      									     ErrorArray ('no expression found') ;
+                         flushErrors ;
+                         RETURN
+                      END  %
                     
                     % type := skipType (getType (n))  %
                     ( '.' Ident 
@@ -5427,6 +5442,13 @@ static void Designator (SetOfStop0 stopset0, SetOfStop1 stopset1, SetOfStop2 sto
                     
                     % n := peep ()  %
                     
+                    % IF n = NIL
+                      THEN
+                      									     ErrorArray ('no expression found') ;
+                         flushErrors ;
+                         RETURN
+                      END  %
+                    
                     % type := skipType (getType (n))  %
                     ( '.' Ident 
                       % IF isRecord (type)
@@ -5464,7 +5486,7 @@ static void SubDesignator (SetOfStop0 stopset0, SetOfStop1 stopset1, SetOfStop2 
   n = peep ();
   if (n == NULL)
     {
-      ErrorArray ((char *) "expecting expression", 23);
+      ErrorArray ((char *) "no expression found", 19);
       mcError_flushErrors ();
       return;
     }

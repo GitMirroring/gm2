@@ -30,6 +30,14 @@ Foundation, 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.  */
 #   endif
 
 #include <stddef.h>
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _mcSearch_H
 #define _mcSearch_C
 

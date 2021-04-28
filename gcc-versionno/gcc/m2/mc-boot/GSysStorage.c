@@ -41,6 +41,14 @@ see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 
 #include <stddef.h>
 #include <stdlib.h>
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _SysStorage_H
 #define _SysStorage_C
 
@@ -89,7 +97,7 @@ void SysStorage_ALLOCATE (void * *a, unsigned int size)
   (*a) = libc_malloc ((size_t) size);
   if ((*a) == NULL)
     {
-      Debug_Halt ((char *) "out of memory error", 19, 50, (char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/SysStorage.mod", 52);
+      Debug_Halt ((char *) "out of memory error", 19, 50, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/SysStorage.mod", 49);
     }
   if (enableTrace && trace)
     {
@@ -114,7 +122,7 @@ void SysStorage_DEALLOCATE (void * *a, unsigned int size)
         }
       if ((libc_memset ((*a), 0, (size_t) size)) != (*a))
         {
-          Debug_Halt ((char *) "memset should have returned the first parameter", 47, 76, (char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/SysStorage.mod", 52);
+          Debug_Halt ((char *) "memset should have returned the first parameter", 47, 76, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/SysStorage.mod", 49);
         }
     }
   if (enableDeallocation)
@@ -159,7 +167,7 @@ void SysStorage_REALLOCATE (void * *a, unsigned int size)
       (*a) = libc_realloc ((*a), (size_t) size);
       if ((*a) == NULL)
         {
-          Debug_Halt ((char *) "out of memory error", 19, 119, (char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/SysStorage.mod", 52);
+          Debug_Halt ((char *) "out of memory error", 19, 119, (char *) "../../gm2-floppsie/gcc/m2/gm2-libs/SysStorage.mod", 49);
         }
       if (enableTrace && trace)
         {

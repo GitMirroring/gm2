@@ -37,6 +37,14 @@ Boston, MA 02110-1301, USA.  */
 #include <stdlib.h>
 #   include "GStorage.h"
 #   include "Gmcrts.h"
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _Indexing_H
 #define _Indexing_C
 
@@ -218,7 +226,7 @@ unsigned int Indexing_InBounds (Indexing_Index i, unsigned int n)
     {
       return (n >= i->Low) && (n <= i->High);
     }
-  ReturnException ("../../gm2-floppsie-mc/gcc/m2/mc/Indexing.def", 20, 1);
+  ReturnException ("../../gm2-floppsie/gcc/m2/mc/Indexing.def", 20, 1);
   __builtin_unreachable ();
 }
 
@@ -238,7 +246,7 @@ unsigned int Indexing_HighIndice (Indexing_Index i)
     {
       return i->High;
     }
-  ReturnException ("../../gm2-floppsie-mc/gcc/m2/mc/Indexing.def", 20, 1);
+  ReturnException ("../../gm2-floppsie/gcc/m2/mc/Indexing.def", 20, 1);
   __builtin_unreachable ();
 }
 
@@ -258,7 +266,7 @@ unsigned int Indexing_LowIndice (Indexing_Index i)
     {
       return i->Low;
     }
-  ReturnException ("../../gm2-floppsie-mc/gcc/m2/mc/Indexing.def", 20, 1);
+  ReturnException ("../../gm2-floppsie/gcc/m2/mc/Indexing.def", 20, 1);
   __builtin_unreachable ();
 }
 

@@ -34,6 +34,14 @@ Foundation, 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.  */
 #include <string.h>
 #include <limits.h>
 #   include "Gmcrts.h"
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _mcComp_H
 #define _mcComp_C
 
@@ -291,7 +299,7 @@ static decl_node examineCompilationUnit (void)
     }
   mcflex_mcError (DynamicStrings_string (DynamicStrings_InitString ((char *) "failed to find module name", 26)));
   libc_exit (1);
-  ReturnException ("../../gm2-floppsie-mc/gcc/m2/mc/mcComp.def", 20, 1);
+  ReturnException ("../../gm2-floppsie/gcc/m2/mc/mcComp.def", 20, 1);
   __builtin_unreachable ();
 }
 
@@ -321,7 +329,7 @@ static decl_node peepInto (DynamicStrings_String s)
       mcPrintf_fprintf1 (FIO_StdErr, (char *) "failed to open %s\\n", 19, (unsigned char *) &s, (sizeof (s)-1));
       libc_exit (1);
     }
-  ReturnException ("../../gm2-floppsie-mc/gcc/m2/mc/mcComp.def", 20, 1);
+  ReturnException ("../../gm2-floppsie/gcc/m2/mc/mcComp.def", 20, 1);
   __builtin_unreachable ();
 }
 

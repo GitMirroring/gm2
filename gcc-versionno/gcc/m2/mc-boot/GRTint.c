@@ -43,6 +43,14 @@ see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 #include <limits.h>
 #   include "GStorage.h"
 #   include "Gmcrts.h"
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _RTint_H
 #define _RTint_C
 
@@ -591,7 +599,7 @@ static unsigned int activatePending (unsigned int untilInterrupt, RTint_Dispatch
 
 
               default:
-                CaseException ("../../gm2-floppsie-mc/gcc/m2/gm2-libs/RTint.def", 25, 1);
+                CaseException ("../../gm2-floppsie/gcc/m2/gm2-libs/RTint.def", 25, 1);
                 __builtin_unreachable ();
             }
           v = v->pending;
@@ -679,24 +687,32 @@ unsigned int RTint_InitOutputVector (int fd, unsigned int pri)
   if (v == NULL)
     {
       Storage_ALLOCATE ((void **) &v, sizeof (_T1));
-      VecNo += 1;
-      v->type = output;
-      v->priority = pri;
-      v->arg = NULL;
-      v->pending = NULL;
-      v->exists = Exists;
-      v->no = VecNo;
-      v->File = fd;
-      Exists = v;
-      RTco_signal (lock);
-      return VecNo;
+      if (v == NULL)
+        {
+          M2RTS_HALT (-1);
+          __builtin_unreachable ();
+        }
+      else
+        {
+          VecNo += 1;
+          v->type = output;
+          v->priority = pri;
+          v->arg = NULL;
+          v->pending = NULL;
+          v->exists = Exists;
+          v->no = VecNo;
+          v->File = fd;
+          Exists = v;
+          RTco_signal (lock);
+          return VecNo;
+        }
     }
   else
     {
       RTco_signal (lock);
       return v->no;
     }
-  /* static analysis guarentees a RETURN statement will be used before here.  */
+  ReturnException ("../../gm2-floppsie/gcc/m2/gm2-libs/RTint.def", 25, 1);
   __builtin_unreachable ();
 }
 
@@ -712,18 +728,26 @@ unsigned int RTint_InitTimeVector (unsigned int micro, unsigned int secs, unsign
 
   RTco_wait (lock);
   Storage_ALLOCATE ((void **) &v, sizeof (_T1));
-  VecNo += 1;
-  Assertion_Assert (micro < Microseconds);
-  v->type = time_;
-  v->priority = pri;
-  v->arg = NULL;
-  v->pending = NULL;
-  v->exists = Exists;
-  v->no = VecNo;
-  v->rel = Selective_InitTime (secs+DebugTime, micro);
-  v->abs_ = Selective_InitTime (0, 0);
-  v->queued = FALSE;
-  Exists = v;
+  if (v == NULL)
+    {
+      M2RTS_HALT (-1);
+      __builtin_unreachable ();
+    }
+  else
+    {
+      VecNo += 1;
+      Assertion_Assert (micro < Microseconds);
+      v->type = time_;
+      v->priority = pri;
+      v->arg = NULL;
+      v->pending = NULL;
+      v->exists = Exists;
+      v->no = VecNo;
+      v->rel = Selective_InitTime (secs+DebugTime, micro);
+      v->abs_ = Selective_InitTime (0, 0);
+      v->queued = FALSE;
+      Exists = v;
+    }
   RTco_signal (lock);
   return VecNo;
   /* static analysis guarentees a RETURN statement will be used before here.  */
@@ -745,7 +769,7 @@ void RTint_ReArmTimeVector (unsigned int vec, unsigned int micro, unsigned int s
   v = FindVectorNo (vec);
   if (v == NULL)
     {
-      M2RTS_Halt ((char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/RTint.mod", 47, 276, (char *) "ReArmTimeVector", 15, (char *) "cannot find vector supplied", 27);
+      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 286, (char *) "ReArmTimeVector", 15, (char *) "cannot find vector supplied", 27);
     }
   else
     {
@@ -770,7 +794,7 @@ void RTint_GetTimeVector (unsigned int vec, unsigned int *micro, unsigned int *s
   v = FindVectorNo (vec);
   if (v == NULL)
     {
-      M2RTS_Halt ((char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/RTint.mod", 47, 302, (char *) "GetTimeVector", 13, (char *) "cannot find vector supplied", 27);
+      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 312, (char *) "GetTimeVector", 13, (char *) "cannot find vector supplied", 27);
     }
   else
     {
@@ -796,7 +820,7 @@ void * RTint_AttachVector (unsigned int vec, void * p)
   v = FindVectorNo (vec);
   if (v == NULL)
     {
-      M2RTS_Halt ((char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/RTint.mod", 47, 329, (char *) "AttachVector", 12, (char *) "cannot find vector supplied", 27);
+      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 339, (char *) "AttachVector", 12, (char *) "cannot find vector supplied", 27);
     }
   else
     {
@@ -810,7 +834,7 @@ void * RTint_AttachVector (unsigned int vec, void * p)
       RTco_signal (lock);
       return l;
     }
-  ReturnException ("../../gm2-floppsie-mc/gcc/m2/gm2-libs/RTint.def", 25, 1);
+  ReturnException ("../../gm2-floppsie/gcc/m2/gm2-libs/RTint.def", 25, 1);
   __builtin_unreachable ();
 }
 
@@ -835,7 +859,7 @@ void RTint_IncludeVector (unsigned int vec)
       v = FindVectorNo (vec);
       if (v == NULL)
         {
-          M2RTS_Halt ((char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/RTint.mod", 47, 362, (char *) "IncludeVector", 13, (char *) "cannot find vector supplied", 27);
+          M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 372, (char *) "IncludeVector", 13, (char *) "cannot find vector supplied", 27);
         }
       else
         {
@@ -882,7 +906,7 @@ void RTint_ExcludeVector (unsigned int vec)
   v = FindPendingVector (vec);
   if (v == NULL)
     {
-      M2RTS_Halt ((char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/RTint.mod", 47, 405, (char *) "ExcludeVector", 13, (char *) "cannot find pending vector supplied", 35);
+      M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 415, (char *) "ExcludeVector", 13, (char *) "cannot find pending vector supplied", 35);
     }
   else
     {
@@ -983,7 +1007,7 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DispatchVector call, unsig
 
 
                   default:
-                    CaseException ("../../gm2-floppsie-mc/gcc/m2/gm2-libs/RTint.def", 25, 1);
+                    CaseException ("../../gm2-floppsie/gcc/m2/gm2-libs/RTint.def", 25, 1);
                     __builtin_unreachable ();
                 }
               v = v->pending;
@@ -996,7 +1020,7 @@ void RTint_Listen (unsigned int untilInterrupt, RTint_DispatchVector call, unsig
         }
       if (((untilInterrupt && (i == NULL)) && (o == NULL)) && ! found)
         {
-          M2RTS_Halt ((char *) "../../gm2-floppsie-mc/gcc/m2/gm2-libs/RTint.mod", 47, 721, (char *) "Listen", 6, (char *) "deadlock found, no more processes to run and no interrupts active", 65);
+          M2RTS_Halt ((char *) "../../gm2-floppsie/gcc/m2/gm2-libs/RTint.mod", 44, 731, (char *) "Listen", 6, (char *) "deadlock found, no more processes to run and no interrupts active", 65);
         }
       /* printf('}
       ') ;  */

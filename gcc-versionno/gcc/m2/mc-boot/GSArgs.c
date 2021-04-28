@@ -40,6 +40,14 @@ see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 #   endif
 
 #include <stddef.h>
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _SArgs_H
 #define _SArgs_C
 
@@ -82,6 +90,7 @@ unsigned int SArgs_GetArg (DynamicStrings_String *s, unsigned int i)
 
   if (i < UnixArgs_ArgC)
     {
+      /* ppc := ADDRESS (VAL (PtrToPtrToChar, ArgV) + (i * CARDINAL (TSIZE(PtrToChar)))) ;  */
       ppc = (void *) (UnixArgs_ArgV+(i*sizeof (PtrToChar)));
       (*s) = DynamicStrings_InitStringCharStar ((void *) (*ppc));
       return TRUE;

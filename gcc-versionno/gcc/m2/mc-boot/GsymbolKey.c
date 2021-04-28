@@ -32,6 +32,14 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 
 #include <stddef.h>
 #   include "GStorage.h"
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _symbolKey_H
 #define _symbolKey_C
 
@@ -137,7 +145,7 @@ static void findNodeAndParentInTree (symbolKey_symbolTree t, nameKey_Name n, sym
   (*father) = t;
   if (t == NULL)
     {
-      Debug_Halt ((char *) "parameter t should never be NIL", 31, 203, (char *) "../../gm2-floppsie-mc/gcc/m2/mc/symbolKey.mod", 45);
+      Debug_Halt ((char *) "parameter t should never be NIL", 31, 203, (char *) "../../gm2-floppsie/gcc/m2/mc/symbolKey.mod", 42);
     }
   (*child) = t->left;
   if ((*child) != NULL)
@@ -280,7 +288,7 @@ void symbolKey_putSymKey (symbolKey_symbolTree t, nameKey_Name name, void * key)
     }
   else
     {
-      Debug_Halt ((char *) "symbol already stored", 21, 119, (char *) "../../gm2-floppsie-mc/gcc/m2/mc/symbolKey.mod", 45);
+      Debug_Halt ((char *) "symbol already stored", 21, 119, (char *) "../../gm2-floppsie/gcc/m2/mc/symbolKey.mod", 42);
     }
 }
 
@@ -347,7 +355,7 @@ void symbolKey_delSymKey (symbolKey_symbolTree t, nameKey_Name name)
     }
   else
     {
-      Debug_Halt ((char *) "trying to delete a symbol that is not in the tree - the compiler never expects this to occur", 92, 186, (char *) "../../gm2-floppsie-mc/gcc/m2/mc/symbolKey.mod", 45);
+      Debug_Halt ((char *) "trying to delete a symbol that is not in the tree - the compiler never expects this to occur", 92, 186, (char *) "../../gm2-floppsie/gcc/m2/mc/symbolKey.mod", 42);
     }
 }
 

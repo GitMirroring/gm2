@@ -38,6 +38,14 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #include <string.h>
 #include <limits.h>
 #   include "GStorage.h"
+#if defined(__OpenBSD__)
+#   undef NULL
+#   if defined(__cplusplus)
+#      define NULL __null
+#   else
+#      define NULL ((void *)0)
+#   endif
+#endif
 #define _mcError_H
 #define _mcError_C
 

@@ -33,6 +33,6 @@ END setup ;
 VAR
    p: ptrProc ;
 BEGIN
-   p := setup () ;
+   p := setup () ;  (* { dg-warning "call to the procedure function 'setup' may not return a result and therefore the value of 'setup ()' maybe indeterminate.*" }  *)
    p^ (1)
 END callbyref3badreturn.

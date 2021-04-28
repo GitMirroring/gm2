@@ -1,5 +1,5 @@
 (* keyc maintains the C name scope and avoids C/C++ name conflicts.
-   Copyright (C) 2016-2019 Free Software Foundation, Inc.
+   Copyright (C) 2016-2021 Free Software Foundation, Inc.
 
 This file is part of GNU Modula-2.
 
@@ -658,6 +658,26 @@ END checkSysTypes ;
 
 
 (*
+   fixNullPointerConst - fixup for NULL on some C++11 systems.
+*)
+
+PROCEDURE fixNullPointerConst (p: pretty) ;
+BEGIN
+   IF seenNull
+   THEN
+      print (p, '#if defined(__OpenBSD__)\n') ;
+      print (p, '#   undef NULL\n') ;
+      print (p, '#   if defined(__cplusplus)\n') ;
+      print (p, '#      define NULL __null\n') ;      
+      print (p, '#   else\n') ;
+      print (p, '#      define NULL ((void *)0)\n') ;      
+      print (p, '#   endif\n')
+      print (p, '#endif\n')
+   END
+END fixNullPointerConst ;
+
+
+(*
    genDefs - generate definitions or includes for all
              macros and prototypes used.
 *)
@@ -679,7 +699,8 @@ BEGIN
    checkUnistd (p) ;
    checkSysTypes (p) ;
    checkM2RTS (p) ;
-   checkThrow (p)
+   checkThrow (p) ;
+   fixNullPointerConst (p)
 END genDefs ;
 
 
