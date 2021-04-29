@@ -25,7 +25,7 @@
 # see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 # <http://www.gnu.org/licenses/>.
 #
-AC_INIT(ASCII.def, 1.9.4, gm2@nongnu.org)
+AC_INIT(ASCII.def, 1.9.5, gm2@nongnu.org)
 AC_CONFIG_HEADER(gm2-libs-host.h:gm2-libs-host.h.in)
 
 # Checks for programs.

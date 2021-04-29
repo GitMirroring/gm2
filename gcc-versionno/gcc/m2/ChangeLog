@@ -1,3 +1,9 @@
+2021-04-29       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* NEWS: version 1.9.5.
+	* m2/gm2-libs/config-host.in:  updated to 1.9.5.
+	* m2/version.c:  1.9.5.
+
 2021-04-28       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/Make-lang.in:  added gmp.h header file include directories to

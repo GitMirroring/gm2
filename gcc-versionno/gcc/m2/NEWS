@@ -1,6 +1,13 @@
 This file describes recent user-visible changes in gm2.  Bug fixes are
 not described.  There are more details in the man and info pages.
 
+VERSION 1.9.5
+=============
+
+* More subexpressions tokens are created and accuracy of error positions
+  within subexpressions has been improved.
+* the GCC switch -fanalyzer can be used with Modula-2.
+
 VERSION 1.9.4
 =============
 
