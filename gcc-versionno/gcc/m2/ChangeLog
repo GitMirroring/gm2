@@ -1,5 +1,9 @@
 2021-04-28       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
+	* gcc_11_1_0_gm2:  (New branch).
+
+2021-04-28       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
 	* m2/Make-lang.in:  added gmp.h header file include directories to
 	the m2rte plugin compile rule.
 	* m2/mc-boot/GDynamicStrings.c:  regenerated.
