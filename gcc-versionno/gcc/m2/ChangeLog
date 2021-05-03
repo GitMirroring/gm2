@@ -1,3 +1,30 @@
+2021-05-03       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/patches/gcc/11.1.0:  (New patch dir added).
+	* m2/patches/gcc/01-patches:  (New file).
+	* m2/patches/gcc/02-patches:  (New file).
+	* m2/patches/gcc/03-patches:  (New file).
+	* m2/patches/gcc/04-patches:  (New file).
+	* m2/patches/gcc/05-patches:  (New file).
+	* m2/patches/gcc/06-patches:  (New file).
+	* m2/patches/gcc/07-patches:  (New file).
+	* m2/patches/gcc/08-patches:  (New file).
+	* m2/patches/gcc/09-patches:  (New file).
+	* m2/patches/gcc/10-patches:  (New file).
+	* m2/patches/gcc/11-patches:  (New file).
+	* m2/patches/gcc/12-patches:  (New file).
+	* m2/patches/gcc/13-patches:  (New file).
+	* m2/patches/gcc/14-patches:  (New file).
+	* m2/patches/gcc/15-patches:  (New file).
+	* m2/patches/gcc/16-patches:  (New file).
+	* m2/patches/gcc/17-patches:  (New file).
+	* m2/patches/gcc/18-patches:  (New file).
+	* m2/patches/gcc/19-patches:  (New file).
+	* m2/patches/gcc/20-patches:  (New file).
+	* m2/patches/gcc/21-patches:  (New file).
+	* m2/patches/gcc/22-patches:  (New file).
+	* m2/patches/gcc/23-patches:  (New file).
+
 2021-04-28       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gcc_11_1_0_gm2:  (New branch).

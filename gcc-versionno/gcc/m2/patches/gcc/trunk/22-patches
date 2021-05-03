@@ -1,8 +1,8 @@
 --- /dev/null	2019-02-14 10:11:58.467999981 +0000
-+++ gm2-floppsie.12/gcc/analyzer/sm-m2rts.cc	2021-04-24 12:53:26.390173287 +0100
-@@ -0,0 +1,476 @@
-+/* An experimental state machine, for tracking bad calls from within
-+   signal handlers.
++++ gm2-floppsie/gcc/analyzer/sm-m2rts.cc	2021-05-01 11:37:49.241933130 +0100
+@@ -0,0 +1,466 @@
++/* An experimental state machine, for tracking indeterminate values
++   from procedure functions.
 +
 +   Copyright (C) 2021 Free Software Foundation, Inc.
 +   Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>
@@ -71,16 +71,9 @@
 +#include "analyzer/call-string.h"
 +#include "analyzer/program-point.h"
 +#include "analyzer/store.h"
-+#include "analyzer/region-model.h"
 +#include "analyzer/program-state.h"
 +#include "analyzer/checker-path.h"
-+#include "gimple-iterator.h"
-+#include "analyzer/supergraph.h"
-+#include "analyzer/pending-diagnostic.h"
-+#include "analyzer/diagnostic-manager.h"
 +#include "analyzer/constraint-manager.h"
-+#include "analyzer/diagnostic-manager.h"
-+#include "analyzer/checker-path.h"
 +#include "analyzer/exploded-graph.h"
 +
 +/* The Modula-2 front end will place calls to NoReturnException
@@ -106,7 +99,7 @@
 +namespace {
 +
 +/* An experimental state machine, for tracking calls to M2RTS NoReturn
-+   handlers from within procedures.  */
++   exceptions from within procedure functions.  */
 +
 +class m2rts_state_machine : public state_machine
 +{
@@ -293,30 +286,28 @@
 +			  tree fndecl, tree lhs)
 +  : m_sm (sm), m_fndecl (fndecl), m_lhs (lhs) {}
 +
-+  /* Model a signal-handler FNDECL being called at some later point
-+     by injecting an edge to a new function-entry node with an empty
-+     callstring, setting the 'in-signal-handler' global state
-+     on the node.  */
++  /* Model a procedure function FNDECL being called at some later point
++     by injecting an edge to a new function-entry node.  */
 +  void impl_transition (exploded_graph *eg,
 +			exploded_node *src_enode,
 +			int sm_idx) FINAL OVERRIDE
 +  {
-+    function *handler_fun = DECL_STRUCT_FUNCTION (m_fndecl);
-+    if (!handler_fun)
++    function *procedure_fun = DECL_STRUCT_FUNCTION (m_fndecl);
++    if (!procedure_fun)
 +      return;
 +
-+    program_point entering_handler
++    program_point entering_procedure
 +      = program_point::from_function_entry (eg->get_supergraph (),
-+					    handler_fun);
++					    procedure_fun);
 +
-+    program_state state_entering_handler (eg->get_ext_state ());
-+    state_entering_handler.m_checker_states[sm_idx]->set_global_state
++    program_state state_entering_procedure (eg->get_ext_state ());
++    state_entering_procedure.m_checker_states[sm_idx]->set_global_state
 +      (m_sm.m_in_function);
 +
-+    state_entering_handler.m_region_model->push_frame (handler_fun, NULL, NULL);
++    state_entering_procedure.m_region_model->push_frame (procedure_fun, NULL, NULL);
 +
-+    exploded_node *dst_enode = eg->get_or_create_node (entering_handler,
-+						       state_entering_handler,
++    exploded_node *dst_enode = eg->get_or_create_node (entering_procedure,
++						       state_entering_procedure,
 +						       src_enode);
 +    if (dst_enode)
 +      eg->add_edge (src_enode, dst_enode, NULL, /*state_change (),*/
@@ -329,6 +320,9 @@
 +};
 +
 +/* Get a set of m2rts exception functions which must be conditionally called.  */
++/* --fixme-- extend to include other exception handlers
++   M2RTS_CaseException, M2RTS_NoException.  Possibly consider the
++   others see gcc/m2/gm2-libs/M2RTS.def.  */
 +
 +static function_set
 +get_m2rts_exception_fns ()
@@ -343,10 +337,6 @@
 +  function_set fs (m2rts_exception_fns, count);
 +  return fs;
 +}
-+
-+/*     "M2RTS_PointerNilException",
-+    "M2RTS_ReturnException",
-+    "M2RTS_AssignmentException"  */
 +
 +
 +/* Return true if FNDECL is known to be a m2rts exception handler.  */
