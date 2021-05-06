@@ -81,7 +81,7 @@ FROM SymbolTable IMPORT PushSize, PopSize, PushValue, PopValue,
                         NulSym ;
 
 FROM M2Batch IMPORT MakeDefinitionSource ;
-FROM M2LexBuf IMPORT FindFileNameFromToken, TokenToLineNo, TokenToLocation, GetTokenNo, MakeVirtualTok ;
+FROM M2LexBuf IMPORT FindFileNameFromToken, TokenToLineNo, TokenToLocation, MakeVirtualTok ;
 FROM M2Code IMPORT CodeBlock ;
 FROM M2Debug IMPORT Assert ;
 FROM M2Error IMPORT InternalError, WriteFormat0, WriteFormat1, WriteFormat2, WarnStringAt ;
@@ -1959,13 +1959,13 @@ END CanUseBuiltin ;
                 CanUseBuiltin returns TRUE.
 *)
 
-PROCEDURE UseBuiltin (Sym: CARDINAL) : Tree ;
+PROCEDURE UseBuiltin (tokenno: CARDINAL; Sym: CARDINAL) : Tree ;
 BEGIN
    IF BuiltinExists(KeyToCharStar(GetProcedureBuiltin(Sym)))
    THEN
-      RETURN( BuildBuiltinTree(TokenToLocation(GetTokenNo()), KeyToCharStar(GetProcedureBuiltin(Sym))) )
+      RETURN( BuildBuiltinTree(TokenToLocation (tokenno), KeyToCharStar(GetProcedureBuiltin(Sym))) )
    ELSE
-      RETURN( BuildBuiltinTree(TokenToLocation(GetTokenNo()), KeyToCharStar(GetSymName(Sym))) )
+      RETURN( BuildBuiltinTree(TokenToLocation (tokenno), KeyToCharStar(GetSymName(Sym))) )
    END
 END UseBuiltin ;
 
@@ -1981,7 +1981,7 @@ BEGIN
    location := TokenToLocation(tokenno) ;
    IF IsProcedureBuiltin(procedure) AND CanUseBuiltin(procedure)
    THEN
-      RETURN UseBuiltin(procedure)
+      RETURN UseBuiltin (tokenno, procedure)
    ELSE
       IF GetType(procedure)=NulSym
       THEN
@@ -2470,7 +2470,7 @@ BEGIN
       IF IsProcedureBuiltin(procedure) AND CanUseBuiltin(procedure)
       THEN
          location := TokenToLocation(tokenno) ;
-         val := FoldAndStrip(UseBuiltin(procedure)) ;
+         val := FoldAndStrip (UseBuiltin (tokenno, procedure)) ;
          PutConst(r, GetType(procedure)) ;
          AddModGcc(r, DeclareKnownConstant(location, Mod2Gcc(GetType(procedure)), val)) ;
          p(r) ;
@@ -2497,10 +2497,10 @@ BEGIN
       (* must be a function as op1 is the return parameter *)
       IF op3=MakeAdr
       THEN
-         FoldMakeAdr(tokenno, p, q, op1, op2, op3)
-      ELSIF IsProcedure(op3) AND IsProcedureBuiltin(op3) AND CanUseBuiltin(op3)
+         FoldMakeAdr (tokenno, p, q, op1, op2, op3)
+      ELSIF IsProcedure (op3) AND IsProcedureBuiltin (op3) AND CanUseBuiltin (op3)
       THEN
-         FoldBuiltin(tokenno, p, q, op1, op2, op3)
+         FoldBuiltin (tokenno, p, q, op1, op2, op3)
       END
    END
 END FoldBuiltinFunction ;
@@ -2827,7 +2827,7 @@ END DescribeTypeError ;
 
 PROCEDURE DefaultConvertGM2 (sym: CARDINAL) : Tree ;
 BEGIN
-   sym := SkipType(sym) ;
+   sym := SkipType (sym) ;
    IF sym=Bitset
    THEN
       RETURN( GetWordType() )
@@ -2878,30 +2878,30 @@ BEGIN
 *)
       IF SkipType(GetTypeMode(op1))#SkipType(GetTypeMode(op3))
       THEN
-         DescribeTypeError(tokenno, op1, op3) ;
-         RETURN( Mod2Gcc(op1) ) (* we might crash if we execute the BuildAssignmentTree with op3 *)
+         DescribeTypeError (tokenno, op1, op3) ;
+         RETURN( Mod2Gcc (op1) ) (* we might crash if we execute the BuildAssignmentTree with op3 *)
       END
    END ;
-   location := TokenToLocation(tokenno) ;
-   TryDeclareConstant(tokenno, op3) ;
-   t := Mod2Gcc(op3) ;
-   Assert(t#NIL) ;
-   IF IsConstant(op3)
+   location := TokenToLocation (tokenno) ;
+   TryDeclareConstant (tokenno, op3) ;
+   t := Mod2Gcc (op3) ;
+   Assert (t#NIL) ;
+   IF IsConstant (op3)
    THEN
-      IF IsProcedure(op3)
+      IF IsProcedure (op3)
       THEN
          RETURN t
 	 (*
          t := BuildConvert(location, Mod2Gcc(GetType(op1)), BuildAddr(location, Mod2Gcc(op3), FALSE), TRUE)
          *)
-      ELSIF (NOT IsConstString(op3)) AND (NOT IsConstSet(op3)) AND
-         (SkipType(GetType(op3))#SkipType(GetType(op1)))
+      ELSIF (NOT IsConstString (op3)) AND (NOT IsConstSet (op3)) AND
+         (SkipType (GetType (op3)) # SkipType (GetType (op1)))
       THEN
-         type := DefaultConvertGM2(GetType(op1)) ;  (* do we need this now? --fixme-- *)
-         t := ConvertConstantAndCheck(location, type, t)
-      ELSIF GetType(op1)#NulSym
+         type := DefaultConvertGM2 (GetType(op1)) ;  (* do we need this now? --fixme-- *)
+         t := ConvertConstantAndCheck (location, type, t)
+      ELSIF GetType (op1) # NulSym
       THEN
-         t := StringToChar(Mod2Gcc(op3), GetType(op1), op3)
+         t := StringToChar (Mod2Gcc (op3), GetType (op1), op3)
       END
    END ;
    RETURN( t )
@@ -4059,15 +4059,15 @@ PROCEDURE FoldBuiltinConst (tokenno: CARDINAL; p: WalkAction;
 VAR
    t: Tree ;
 BEGIN
-   t := GetBuiltinConst(KeyToCharStar(Name(op3))) ;
+   t := GetBuiltinConst (KeyToCharStar (Name (op3))) ;
    IF t=NIL
    THEN
       MetaErrorT1 (tokenno, 'unknown built in constant {%1Ead}', op3)
    ELSE
-      AddModGcc(op1, t) ;
-      p(op1) ;
+      AddModGcc (op1, t) ;
+      p (op1) ;
       NoChange := FALSE ;
-      SubQuad(quad)
+      SubQuad (quad)
    END
 END FoldBuiltinConst ;
 
