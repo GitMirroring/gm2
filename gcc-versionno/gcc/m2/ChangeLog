@@ -1,3 +1,12 @@
+2021-05-06       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-compiler/M2GenGCC.mod:  remove GetTokenNo
+	from import.  (UseBuiltin) introduce new parameter tokenno
+	and use this instead of GetTokenNo ().  Change all calls to
+	UseBuiltin to pass the tokenno across.  Fixes a bug (a bad error
+	position) seen if a constant is created by a folded builtin
+	procedure function.
+
 2021-05-03       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/patches/gcc/11.1.0:  (New patch dir added).
