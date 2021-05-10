@@ -1,4 +1,4 @@
-(* Copyright (C) 2009 Free Software Foundation, Inc. *)
+(* Copyright (C) 2009-2021 Free Software Foundation, Inc. *)
 (* This file is part of GNU Modula-2.
 
 GNU Modula-2 is free software; you can redistribute it and/or modify it under
@@ -18,6 +18,7 @@ Foundation, 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA. *)
 MODULE arith3 ;
 
 FROM M2RTS IMPORT Halt ;
+FROM libc IMPORT printf ;
 
 CONST
    i    = CMPLX (0.0, 1.0) ;
@@ -40,11 +41,18 @@ END getOne ;
 VAR
    a, b, c: COMPLEX ;
 BEGIN
+   printf ("main module starting\n");
+   printf ("a := i\n");   
    a := i ;
+   printf ("b := a*getOne()\n");
    b := a*getOne() ;
+   printf ("c := i*i\n");
    c := i*i ;
 
+   printf ("Assert (c=-one)\n");
    Assert(c=-one, __LINE__) ;
 
-   Assert(i*i=-one, __LINE__)
+   printf ("Assert (i*i=-one)\n");
+   Assert(i*i=-one, __LINE__) ;
+   printf ("main module finishing, all done\n");
 END arith3.
