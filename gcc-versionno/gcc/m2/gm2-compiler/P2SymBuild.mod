@@ -383,14 +383,15 @@ END P2EndBuildProgramModule ;
 PROCEDURE StartBuildInnerModule ;
 VAR
    name     : Name ;
+   tok      : CARDINAL ;
    ModuleSym: CARDINAL ;
 BEGIN
-   PopT(name) ;
-   ModuleSym := GetDeclareSym(name) ;
-   StartScope(ModuleSym) ;
-   Assert(NOT IsDefImp(ModuleSym)) ;
-   PushT(name) ;
-   Annotate("%1n||inner module name")
+   PopTtok (name, tok) ;
+   ModuleSym := GetDeclareSym (tok, name) ;
+   StartScope (ModuleSym) ;
+   Assert(NOT IsDefImp (ModuleSym)) ;
+   PushTtok (name, tok) ;
+   Annotate ("%1n||inner module name")
 END StartBuildInnerModule ;
 
 
@@ -463,19 +464,19 @@ VAR
    Sym, ModSym,
    i, n       : CARDINAL ;
 BEGIN
-   PopT(n) ;       (* n   = # of the Ident List *)
-   IF OperandT(n+1)#ImportTok
+   PopT (n) ;       (* n   = # of the Ident List *)
+   IF OperandT (n+1) # ImportTok
    THEN
       (* Ident List contains list of objects imported from ModSym *)
-      ModSym := LookupModule(OperandTok(n+1), OperandT(n+1)) ;
+      ModSym := LookupModule (OperandTok(n+1), OperandT (n+1)) ;
       i := 1 ;
       WHILE i<=n DO
-         Sym := GetExported(ModSym, OperandT(i)) ;
-         CheckForEnumerationInCurrentModule(Sym) ;
-         INC(i)
+         Sym := GetExported (OperandTok(i), ModSym, OperandT (i)) ;
+         CheckForEnumerationInCurrentModule (Sym) ;
+         INC (i)
       END
    END ;
-   PopN(n+1)   (* clear stack *)
+   PopN (n+1)   (* clear stack *)
 END BuildImportOuterModule ;
 
 
@@ -556,27 +557,27 @@ VAR
    Sym, ModSym,
    n, i       : CARDINAL ;
 BEGIN
-   PopT(n) ;       (* i   = # of the Ident List *)
+   PopT (n) ;       (* i   = # of the Ident List *)
    IF OperandT(n+1)=ImportTok
    THEN
       (* Ident List contains list of objects *)
       i := 1 ;
       WHILE i<=n DO
-         Sym := GetFromOuterModule(OperandT(i)) ;
-         CheckForEnumerationInCurrentModule(Sym) ;
-         INC(i)
+         Sym := GetFromOuterModule (OperandTok (i), OperandT (i)) ;
+         CheckForEnumerationInCurrentModule (Sym) ;
+         INC (i)
       END
    ELSE
       (* Ident List contains list of objects from ModSym *)
       ModSym := LookupOuterModule(OperandTok(n+1), OperandT(n+1)) ;
       i := 1 ;
       WHILE i<=n DO
-         Sym := GetExported(ModSym, OperandT(i)) ;
-         CheckForEnumerationInCurrentModule(Sym) ;
-         INC(i)
+         Sym := GetExported (OperandTok (i), ModSym, OperandT(i)) ;
+         CheckForEnumerationInCurrentModule (Sym) ;
+         INC  (i)
       END
    END ;
-   PopN(n+1)   (* Clear Stack *)
+   PopN (n+1)   (* Clear Stack *)
 END BuildImportInnerModule ;
 
 
@@ -1194,10 +1195,10 @@ VAR
    ProcSym: CARDINAL ;
    tokno  : CARDINAL ;
 BEGIN
-   PopTtok(name, tokno) ;
-   PushTtok(name, tokno) ;  (* name saved for the EndBuildProcedure name check *)
-   ProcSym := GetDeclareSym(name) ;
-   IF IsUnknown(ProcSym)
+   PopTtok (name, tokno) ;
+   PushTtok (name, tokno) ;  (* name saved for the EndBuildProcedure name check *)
+   ProcSym := GetDeclareSym (tokno, name) ;
+   IF IsUnknown (ProcSym)
    THEN
       (*
          May have been compiled in the definition or implementation module,
@@ -1205,23 +1206,23 @@ BEGIN
          definition module.
          - no definition should always be compilied before implementation modules.
       *)
-      ProcSym := MakeProcedure(tokno, name)
-   ELSIF IsProcedure(ProcSym)
+      ProcSym := MakeProcedure (tokno, name)
+   ELSIF IsProcedure (ProcSym)
    THEN
-      PutDeclared(tokno, ProcSym)
+      PutDeclared (tokno, ProcSym)
    ELSE
-      ErrorStringAt2(Sprintf1(Mark(InitString('procedure name (%a) has been declared as another object elsewhere')),
-                              name), tokno, GetDeclaredMod(ProcSym))
+      ErrorStringAt2 (Sprintf1(Mark(InitString('procedure name (%a) has been declared as another object elsewhere')),
+                               name), tokno, GetDeclaredMod (ProcSym))
    END ;
-   IF CompilingDefinitionModule()
+   IF CompilingDefinitionModule ()
    THEN
-      PutExportUnImplemented(ProcSym)    (* Defined but not yet implemented *)
+      PutExportUnImplemented (tokno, ProcSym)    (* Defined but not yet implemented *)
    ELSE
-      CheckForExportedImplementation(ProcSym)   (* May be exported procedure *)
+      CheckForExportedImplementation (ProcSym)   (* May be exported procedure *)
    END ;
-   PushTtok(ProcSym, tokno) ;
-   Annotate("%1s(%1d)||procedure start symbol") ;
-   StartScope(ProcSym)
+   PushTtok (ProcSym, tokno) ;
+   Annotate ("%1s(%1d)||procedure start symbol") ;
+   StartScope (ProcSym)
 END StartBuildProcedure ;
 
 
@@ -2302,6 +2303,7 @@ END BuildFieldRecord ;
 
 PROCEDURE BuildVarientSelector ;
 VAR
+   tagtok    : CARDINAL ;
    tag       : Name ;
    Field,
    Type,
@@ -2311,7 +2313,7 @@ VAR
    Record    : CARDINAL ;
 BEGIN
    PopT(Type) ;
-   PopT(tag) ;
+   PopTtok (tag, tagtok) ;
    Record := OperandT(1) ;
    IF IsRecord(Record)
    THEN
@@ -2327,9 +2329,9 @@ BEGIN
          MetaError1('expecting a tag field in the declaration of a varient record {%1Ua}', Record)
       ELSIF Type=NulSym
       THEN
-         PutVarientTag(Varient, RequestSym(tag))
+         PutVarientTag (Varient, RequestSym (tagtok, tag))
       ELSE
-         Field := PutFieldRecord(VarField, tag, Type, Varient) ;
+         Field := PutFieldRecord (VarField, tag, Type, Varient) ;
          PutVarientTag(Varient, Field) ;
          IF Debugging
          THEN
@@ -2354,7 +2356,7 @@ BEGIN
          MetaError1('expecting a tag field in the declaration of a varient record {%1Ua}', Record)
       ELSIF Type=NulSym
       THEN
-         PutVarientTag(Varient, RequestSym(tag))
+         PutVarientTag(Varient, RequestSym (tagtok, tag))
       ELSE
          Field := PutFieldRecord(Record, tag, Type, Varient) ;
          PutVarientTag(Varient, Field) ;

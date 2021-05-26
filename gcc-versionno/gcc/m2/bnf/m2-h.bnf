@@ -53,7 +53,7 @@ FROM M2Printf IMPORT printf0 ;
 FROM M2Debug IMPORT Assert ;
 FROM P2SymBuild IMPORT BuildString, BuildNumber ;
 
-FROM M2Quads IMPORT PushT, PopT, PushTF, PopTF, PopNothing, PushTFtok,
+FROM M2Quads IMPORT PushT, PopT, PushTF, PopTF, PopNothing, PushTFtok, PopTFtok, PopTtok,
                     StartBuildDefFile, StartBuildModFile,
                     BuildModuleStart,
                     EndBuildFile,
@@ -130,8 +130,7 @@ FROM SymbolTable IMPORT MakeGnuAsm, PutGnuAsmVolatile, PutGnuAsm, PutGnuAsmInput
                         IsVarParam, IsProcedure, IsDefImp, IsModule,
                         IsRecord,
                         RequestSym,
-                        GetSym, GetLocalSym,
-                        RequestSym ;
+                        GetSym, GetLocalSym ;
 
 FROM M2Batch IMPORT IsModuleKnown ;
 
@@ -581,25 +580,25 @@ ImplementationOrProgramModule :=                                           % Pus
 
 Number := Integer | Real =:
 
-Qualident :=                                                               % VAR name: Name;
-                                                                                 Type, Sym: CARDINAL ; %
+Qualident :=                                                               % VAR name: Name ;
+                                                                                 Type, Sym, tok: CARDINAL ; %
              Ident
                                                                            % IF IsAutoPushOn()
                                                                              THEN
-                                                                                PopT(name) ;
-                                                                                Sym := RequestSym(name) ;
+                                                                                PopTtok(name, tok) ;
+                                                                                Sym := RequestSym (tok, name) ;
                                                                                 IF IsDefImp(Sym) OR IsModule(Sym)
                                                                                 THEN
                                                                                    Expect(periodtok, stopset0, stopset1, stopset2 + SetOfStop2{identtok}) ;
                                                                                    StartScope(Sym) ;
                                                                                    Qualident(stopset0, stopset1, stopset2) ;
                                                                                    (* should we test for lack of ident? *)
-                                                                                   PopTF(Sym, Type) ;
-                                                                                   PushTF(Sym, Type) ;
-                                                                                   PutIncluded(Sym) ;
-                                                                                   EndScope
+                                                                                   PopTFtok(Sym, Type, tok) ;
+                                                                                   PushTFtok(Sym, Type, tok) ;
+                                                                                   EndScope ;
+                                                                                   PutIncluded(Sym)
                                                                                 ELSE
-                                                                                   PushTF(Sym, GetType(Sym))
+                                                                                   PushTFtok(Sym, GetType(Sym), tok) ;
                                                                                 END
                                                                              ELSE (* just parse qualident *) %
              { "." Ident }                                                 % END %

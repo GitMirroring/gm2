@@ -89,6 +89,7 @@ M2CaseList
 PCSymBuild
 PCBuild
 M2Check
+M2SSA
 Sets
 dtoa
 ldtoa

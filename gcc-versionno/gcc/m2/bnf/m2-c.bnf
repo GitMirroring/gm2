@@ -44,7 +44,9 @@ see <https://www.gnu.org/licenses/>.  *)
 
 IMPLEMENTATION MODULE PCBuild ;
 
-FROM M2LexBuf IMPORT currentstring, currenttoken, GetToken, InsertToken, InsertTokenAndRewind, GetTokenNo ;
+FROM M2LexBuf IMPORT currentstring, currenttoken, GetToken, InsertToken,
+                     InsertTokenAndRewind, GetTokenNo, MakeVirtualTok ;
+
 FROM M2Error IMPORT ErrorStringAt, WriteFormat1, WriteFormat2 ;
 FROM NameKey IMPORT NulName, Name, makekey ;
 FROM DynamicStrings IMPORT String, InitString, KillString, Mark, ConCat, ConCatChar ;
@@ -60,7 +62,7 @@ FROM M2Reserved IMPORT tokToTok, toktype,
                        AndTok, AmbersandTok, PeriodPeriodTok, ByTok ;
 
 FROM M2Quads IMPORT Top, PushT, PopT, PushTF, PopTF, PopNothing, OperandT, PushTFA,
-                    PushTFn, PopTFn, PushTFtok,
+                    PushTFn, PopTFn, PushTFtok, PopTtok, PopTFtok, PushTtok,
                     PushT, PushTF, IsAutoPushOn, PushAutoOff, PushAutoOn, PopAuto,
                     BuildTypeForConstructor, BuildConstructor, BuildConstructorEnd,
                     NextConstructorField, SilentBuildConstructor ;
@@ -111,8 +113,7 @@ FROM SymbolTable IMPORT MakeGnuAsm, PutGnuAsmVolatile, PutGnuAsm, PutGnuAsmInput
                         IsVarParam, IsProcedure, IsDefImp, IsModule,
                         IsRecord, IsProcType,
                         RequestSym,
-                        GetSym, GetLocalSym,
-                        RequestSym ;
+                        GetSym, GetLocalSym ;
 
 FROM M2Batch IMPORT IsModuleKnown ;
 
@@ -543,29 +544,35 @@ ImplementationOrProgramModule :=                                           % Pus
 
 Number := Integer | Real =:
 
-Qualident :=                                                               % VAR name     : Name ;
-                                                                                 init, ip1: CARDINAL ; %
+Qualident :=                                                               % VAR name          : Name ;
+                                                                                 init, ip1,
+                                                                                 tokstart, tok : CARDINAL ; %
              Ident
                                                                            % IF IsAutoPushOn()
                                                                              THEN
-                                                                                PopT(name) ;
-                                                                                init := RequestSym(name) ;
-                                                                                WHILE IsDefImp(init) OR IsModule(init) DO
-                                                                                   Expect(periodtok, stopset0, stopset1, stopset2 + SetOfStop2{identtok}) ;
-                                                                                   StartScope(init) ;
-                                                                                   Ident(stopset0, stopset1, stopset2) ;
-                                                                                   PopT(name) ;
-                                                                                   ip1 := RequestSym(name) ;
+                                                                                PopTtok(name, tokstart) ;
+										tok := tokstart ;
+                                                                                init := RequestSym (tok, name) ;
+                                                                                WHILE IsDefImp (init) OR IsModule (init) DO
+                                                                                   Expect (periodtok, stopset0, stopset1, stopset2 + SetOfStop2{identtok}) ;
+                                                                                   StartScope (init) ;
+                                                                                   Ident (stopset0, stopset1, stopset2) ;
+                                                                                   PopTtok (name, tok) ;
+                                                                                   ip1 := RequestSym (tok, name) ;
                                                                                    PutIncluded(ip1) ;
                                                                                    EndScope ;
                                                                                    CheckCanBeImported(init, ip1) ;
                                                                                    init := ip1
                                                                                 END ;
+										IF tok#tokstart
+										THEN
+										   tok := MakeVirtualTok (tokstart, tokstart, tok)
+										END ;
                                                                                 IF IsProcedure(init) OR IsProcType(init)
                                                                                 THEN
-                                                                                   PushT(init)
+                                                                                   PushTtok(init, tok)
                                                                                 ELSE
-                                                                                   PushTF(init, GetType(init))
+                                                                                   PushTFtok(init, GetType(init), tok) ;
                                                                                 END
                                                                              ELSE %
              { "." Ident }                                                 % END %

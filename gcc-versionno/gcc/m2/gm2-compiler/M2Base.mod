@@ -237,11 +237,11 @@ END InitBase ;
                        in M2RTS or SYSTEM and also exported.
 *)
 
-PROCEDURE IsNeededAtRunTime (sym: CARDINAL) : BOOLEAN ;
+PROCEDURE IsNeededAtRunTime (tok: CARDINAL; sym: CARDINAL) : BOOLEAN ;
 BEGIN
    RETURN(
-          ((FromModuleGetSym(GetSymName(sym), System)=sym) OR
-           (FromModuleGetSym(GetSymName(sym), m2rts)=sym)) AND
+          ((FromModuleGetSym(tok, GetSymName(sym), System)=sym) OR
+           (FromModuleGetSym(tok, GetSymName(sym), m2rts)=sym)) AND
           (IsExportQualified(sym) OR IsExportUnQualified(sym))
          )
 END IsNeededAtRunTime ;
@@ -356,8 +356,8 @@ BEGIN
    PutFieldEnumeration (BuiltinTokenNo, Boolean, MakeKey('FALSE')) ;
    PutFieldEnumeration (BuiltinTokenNo, Boolean, MakeKey('TRUE')) ;
 
-   True  := RequestSym (MakeKey('TRUE')) ;
-   False := RequestSym (MakeKey('FALSE')) ;
+   True  := RequestSym (BuiltinTokenNo, MakeKey('TRUE')) ;
+   False := RequestSym (BuiltinTokenNo, MakeKey('FALSE')) ;
 
    Proc := MakeProcType (BuiltinTokenNo, MakeKey('PROC')) ;
    PushIntegerTree(GetSizeOf(location, GetProcType())) ;
@@ -586,9 +586,10 @@ END GetBaseTypeMinMax ;
                 symbol.
 *)
 
-PROCEDURE ImportFrom (module: CARDINAL; name: ARRAY OF CHAR) : CARDINAL ;
+PROCEDURE ImportFrom (tok: CARDINAL;
+                      module: CARDINAL; name: ARRAY OF CHAR) : CARDINAL ;
 BEGIN
-   PutImported(GetExported(module, MakeKey(name))) ;
+   PutImported(GetExported(tok, module, MakeKey(name))) ;
    RETURN( GetSym(MakeKey(name)) )
 END ImportFrom ;
 
@@ -632,7 +633,7 @@ BEGIN
       within the BaseType module scope.
    *)
    m2rts := MakeDefinitionSource(BuiltinTokenNo, MakeKey('M2RTS')) ;
-   PutImported(GetExported(m2rts, MakeKey('HALT'))) ;
+   PutImported(GetExported(BuiltinTokenNo, m2rts, MakeKey('HALT'))) ;
 
    ExceptionAssign          := NulSym ;
    ExceptionReturn          := NulSym ;
@@ -662,51 +663,51 @@ BEGIN
 
    IF NilChecking
    THEN
-      ExceptionPointerNil := ImportFrom(m2rts, 'PointerNilException')
+      ExceptionPointerNil := ImportFrom(BuiltinTokenNo, m2rts, 'PointerNilException')
    END ;
    IF RangeChecking
    THEN
-      ExceptionAssign := ImportFrom(m2rts, 'AssignmentException') ;
-      ExceptionReturn := ImportFrom(m2rts, 'ReturnException') ;
-      ExceptionInc := ImportFrom(m2rts, 'IncException') ;
-      ExceptionDec := ImportFrom(m2rts, 'DecException') ;
-      ExceptionIncl := ImportFrom(m2rts, 'InclException') ;
-      ExceptionExcl := ImportFrom(m2rts, 'ExclException') ;
-      ExceptionShift := ImportFrom(m2rts, 'ShiftException') ;
-      ExceptionRotate := ImportFrom(m2rts, 'RotateException') ;
-      ExceptionForLoopBegin := ImportFrom(m2rts, 'ForLoopBeginException') ;
-      ExceptionForLoopTo := ImportFrom(m2rts, 'ForLoopToException') ;
-      ExceptionForLoopEnd := ImportFrom(m2rts, 'ForLoopEndException') ;
-      ExceptionParameterBounds := ImportFrom(m2rts, 'ParameterException') ;
+      ExceptionAssign := ImportFrom(BuiltinTokenNo, m2rts, 'AssignmentException') ;
+      ExceptionReturn := ImportFrom(BuiltinTokenNo, m2rts, 'ReturnException') ;
+      ExceptionInc := ImportFrom(BuiltinTokenNo, m2rts, 'IncException') ;
+      ExceptionDec := ImportFrom(BuiltinTokenNo, m2rts, 'DecException') ;
+      ExceptionIncl := ImportFrom(BuiltinTokenNo, m2rts, 'InclException') ;
+      ExceptionExcl := ImportFrom(BuiltinTokenNo, m2rts, 'ExclException') ;
+      ExceptionShift := ImportFrom(BuiltinTokenNo, m2rts, 'ShiftException') ;
+      ExceptionRotate := ImportFrom(BuiltinTokenNo, m2rts, 'RotateException') ;
+      ExceptionForLoopBegin := ImportFrom(BuiltinTokenNo, m2rts, 'ForLoopBeginException') ;
+      ExceptionForLoopTo := ImportFrom(BuiltinTokenNo, m2rts, 'ForLoopToException') ;
+      ExceptionForLoopEnd := ImportFrom(BuiltinTokenNo, m2rts, 'ForLoopEndException') ;
+      ExceptionParameterBounds := ImportFrom(BuiltinTokenNo, m2rts, 'ParameterException') ;
    END ;
    IF IndexChecking
    THEN
-      ExceptionStaticArray := ImportFrom(m2rts, 'StaticArraySubscriptException') ;
-      ExceptionDynamicArray := ImportFrom(m2rts, 'DynamicArraySubscriptException')
+      ExceptionStaticArray := ImportFrom(BuiltinTokenNo, m2rts, 'StaticArraySubscriptException') ;
+      ExceptionDynamicArray := ImportFrom(BuiltinTokenNo, m2rts, 'DynamicArraySubscriptException')
    END ;
    IF WholeDivChecking
    THEN
-      ExceptionNonPosDiv := ImportFrom(m2rts, 'WholeNonPosDivException') ;
-      ExceptionNonPosMod := ImportFrom(m2rts, 'WholeNonPosModException') ;
-      ExceptionZeroDiv := ImportFrom(m2rts, 'WholeZeroDivException') ;
-      ExceptionZeroRem := ImportFrom(m2rts, 'WholeZeroRemException')
+      ExceptionNonPosDiv := ImportFrom(BuiltinTokenNo, m2rts, 'WholeNonPosDivException') ;
+      ExceptionNonPosMod := ImportFrom(BuiltinTokenNo, m2rts, 'WholeNonPosModException') ;
+      ExceptionZeroDiv := ImportFrom(BuiltinTokenNo, m2rts, 'WholeZeroDivException') ;
+      ExceptionZeroRem := ImportFrom(BuiltinTokenNo, m2rts, 'WholeZeroRemException')
    END ;
    IF ReturnChecking
    THEN
-      ExceptionNoReturn := ImportFrom(m2rts, 'NoReturnException')
+      ExceptionNoReturn := ImportFrom(BuiltinTokenNo, m2rts, 'NoReturnException')
    END ;
    IF CaseElseChecking
    THEN
-      ExceptionCase := ImportFrom(m2rts, 'CaseException')
+      ExceptionCase := ImportFrom(BuiltinTokenNo, m2rts, 'CaseException')
    END ;
    IF WholeValueChecking
    THEN
-      ExceptionWholeValue := ImportFrom(m2rts, 'WholeValueException') ;
-      ExceptionRealValue := ImportFrom(m2rts, 'RealValueException')
+      ExceptionWholeValue := ImportFrom(BuiltinTokenNo, m2rts, 'WholeValueException') ;
+      ExceptionRealValue := ImportFrom(BuiltinTokenNo, m2rts, 'RealValueException')
    END ;
    IF Exceptions
    THEN
-      ExceptionNo := ImportFrom(m2rts, 'NoException') ;
+      ExceptionNo := ImportFrom(BuiltinTokenNo, m2rts, 'NoException') ;
       (* ensure that this module is included *)
       rtexceptions := MakeDefinitionSource(BuiltinTokenNo, MakeKey('RTExceptions')) ;
       IF rtexceptions = NulSym
@@ -1479,7 +1480,11 @@ PROCEDURE IsCompatible (t1, t2: CARDINAL; kind: Compatability) : Compatible ;
 BEGIN
    t1 := SkipType(t1) ;
    t2 := SkipType(t2) ;
-   IF IsPassCodeGeneration()
+   IF t1 = t2
+   THEN
+      (* same types are always compatible.  *)
+      RETURN first
+   ELSIF IsPassCodeGeneration()
    THEN
       RETURN( AfterResolved(t1, t2, kind) )
    ELSE
@@ -1846,6 +1851,10 @@ BEGIN
       RETURN( first )
    ELSIF IsHiddenType (t1) AND IsHiddenType (t2)
    THEN
+      IF t1 = t2
+      THEN
+         MetaError0 ('assert about to fail as t1 = t2')
+      END ;
       Assert (t1 # t2) ;
       (* different opaque types are not assignment or expression compatible.  *)
       RETURN no

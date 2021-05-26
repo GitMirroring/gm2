@@ -3,9 +3,18 @@
 	* testsuite/gm2/complex/pass/arith3.mod:  added diagnostic
 	printfs.
 
+2021-05-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* badimport.mod: New file.
+	* badmodule.mod: New file.
+	* badqualident.mod: New file.
+	* cardchar.mod: New file.
+	* qualidentexpr.mod: New file.
+	* qualidentparam.mod: New file.
+
 2021-04-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* analyzer/fail/badlistfree.mod:  (New file).
-	* analyzer/fail/disposenoalloc.mod:  (New file).
-	* analyzer/fail/testdoublefree.mod:  (New file).
-	* analyzer/fail/testdoubledispose.mod:  (New file).
+	* analyzer/fail/badlistfree.mod: New file.
+	* analyzer/fail/disposenoalloc.mod: New file.
+	* analyzer/fail/testdoublefree.mod: New file.
+	* analyzer/fail/testdoubledispose.mod: New file.

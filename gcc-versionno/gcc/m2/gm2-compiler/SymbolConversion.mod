@@ -164,8 +164,8 @@ END GccKnowsAbout ;
 
 PROCEDURE AddTemporaryKnown (sym: CARDINAL) ;
 BEGIN
-   (* we add the error node against symbol, sym. We expect it to be retacted later.. *)
-   PutIndice(mod2gcc, sym, GetErrorNode())
+   (* we add the error node against symbol, sym.  We expect it to be retacted later. *)
+   PutIndice (mod2gcc, sym, GetErrorNode ())
 END AddTemporaryKnown ;
 
 

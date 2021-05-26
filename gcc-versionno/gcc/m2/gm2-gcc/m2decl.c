@@ -66,9 +66,23 @@ m2decl_DeclareKnownVariable (location_t location, char *name, tree type,
   TREE_STATIC (decl) = isglobal;
   TREE_PUBLIC (decl) = exported || imported;
 
+#if 1
+  if (istemporary)
+    istemporary = 1;
+  else
+    istemporary = 0;
+#endif
+
   /* The variable was not declared by GCC, but by the front end.  */
   DECL_ARTIFICIAL (decl) = istemporary;
+  /* If istemporary then we don't want debug info for it.  */
   DECL_IGNORED_P (decl) = istemporary;
+  /* If istemporary we don't want even the fancy names of those printed in
+     -fdump-final-insns= dumps.  */
+  DECL_NAMELESS (decl) = istemporary;
+
+  /* Make the variable writable.  */
+  TREE_READONLY (decl) = 0;
 
   DECL_CONTEXT (decl) = scope;
 

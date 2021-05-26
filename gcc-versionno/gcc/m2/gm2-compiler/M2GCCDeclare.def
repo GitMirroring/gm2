@@ -36,7 +36,7 @@ FROM m2tree IMPORT Tree ;
 EXPORT QUALIFIED FoldConstants,
                  DeclareConstant, TryDeclareConstant,
                  DeclareConstructor, TryDeclareConstructor,
-                 DeclareLocalVariables, PromoteToString,
+                 DeclareLocalVariables, PromoteToString, DeclareLocalVariable,
                  InitDeclarations, StartDeclareScope, EndDeclareScope,
                  DeclareModuleVariables, IsProcedureGccNested,
                  DeclareProcedure, PoisonSymbols, DeclareParameters,
@@ -114,11 +114,18 @@ PROCEDURE TryDeclareConstructor (tokenno: CARDINAL; sym: CARDINAL) ;
 
 
 (*
-   DeclareLocalVariables - lists the Local variables for procedure Sym
+   DeclareLocalVariables - lists the Local variables for procedure
                            together with their offset.
 *)
 
-PROCEDURE DeclareLocalVariables (sym: CARDINAL) ;
+PROCEDURE DeclareLocalVariables (procedure: CARDINAL) ;
+
+
+(*
+   DeclareLocalVariable - declare a local variable var.
+*)
+
+PROCEDURE DeclareLocalVariable (var: CARDINAL) ;
 
 
 (*

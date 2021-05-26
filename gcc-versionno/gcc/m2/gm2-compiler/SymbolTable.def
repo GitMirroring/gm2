@@ -12,7 +12,7 @@ any later version.
 
 GNU Modula-2 is distributed in the hope that it will be useful, but
 WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+MERCHANTABILITY or FITNESS for A PARTICULAR PURPOSE.  See the GNU
 General Public License for more details.
 
 You should have received a copy of the GNU General Public License
@@ -184,6 +184,7 @@ EXPORT QUALIFIED NulSym,
                  PutVariableAtAddress,
                  PutAlignment, PutDefaultRecordFieldAlignment,
                  PutUnused, IsUnused,
+                 PutVariableSSA, IsVariableSSA,
 
                  IsDefImp,
                  IsModule,
@@ -292,11 +293,10 @@ EXPORT QUALIFIED NulSym,
                  CheckForExportedImplementation,
                  CheckForUnImplementedExports,
                  CheckForUndeclaredExports,
-                 CheckForUnknownInModule,
+                 CheckForUnknownInModule, UnknownReported,
                  CheckHiddenTypeAreAddress,
 
                  CheckForEnumerationInCurrentModule,
-
                  PutHiddenTypeDeclared,
                  IsHiddenTypeDeclared,
 
@@ -752,6 +752,20 @@ PROCEDURE IsVariableAtAddress (sym: CARDINAL) : BOOLEAN ;
 
 
 (*
+   PutVariableSSA - assigns value to the SSA field within variable sym.
+*)
+
+PROCEDURE PutVariableSSA (sym: CARDINAL; value: BOOLEAN) ;
+
+
+(*
+   IsVariableSSA - returns TRUE if variable is known to be a SSA.
+*)
+
+PROCEDURE IsVariableSSA (sym: CARDINAL) : BOOLEAN ;
+
+
+(*
    MakeGnuAsm - create a GnuAsm symbol.
 *)
 
@@ -1008,7 +1022,7 @@ PROCEDURE GetSym (name: Name) : CARDINAL ;
                    identifiers).
 *)
 
-PROCEDURE GetDeclareSym (SymName: Name) : CARDINAL ;
+PROCEDURE GetDeclareSym (tok: CARDINAL; SymName: Name) : CARDINAL ;
 
 
 (*
@@ -1030,10 +1044,12 @@ PROCEDURE GetRecord (Sym: CARDINAL) : CARDINAL ;
 
 (*
    FromModuleGetSym - attempts to find a symbol of name, n, in the
-                      module, mod, scope.
+                      module, mod, scope.  An unknown symbol is created
+                      at token position tok if necessary.
 *)
 
-PROCEDURE FromModuleGetSym (n: Name; mod: CARDINAL) : CARDINAL ;
+PROCEDURE FromModuleGetSym (tok: CARDINAL;
+                            n: Name; mod: CARDINAL) : CARDINAL ;
 
 
 (*
@@ -1882,12 +1898,13 @@ PROCEDURE IsPartialUnbounded (sym: CARDINAL) : BOOLEAN ;
    RequestSym - searches for a symbol with a name SymName in the
                 current and previous scopes.
                 If the symbol is found then it is returned
-                else an unknown symbol is returned.
+                else an unknown symbol is returned create at token
+                position, tok.
                 This procedure does search the base scope (for
                 pervasive identifiers).
 *)
 
-PROCEDURE RequestSym (SymName: Name) : CARDINAL ;
+PROCEDURE RequestSym (tok: CARDINAL; SymName: Name) : CARDINAL ;
 
 
 (*
@@ -1903,7 +1920,7 @@ PROCEDURE PutImported (Sym: CARDINAL) ;
                  Symbols that are placed in this list are indirectly declared
                  by:
 
-                 IMPORT modulename ;
+                 import modulename ;
 
                  modulename.identifier
 *)
@@ -1924,26 +1941,26 @@ PROCEDURE PutExported (Sym: CARDINAL) ;
    PutExportQualified - places a symbol with the name, SymName,
                         into the export tree of the
                         Definition module being compiled.
-                        The symbol with SymName has been EXPORT QUALIFIED
+                        The symbol with SymName has been export QUALIFIED
                         by the definition module and therefore any reference
                         to this symbol in the code generation phase
                         will be in the form _Module_SymName.
 *)
 
-PROCEDURE PutExportQualified (SymName: Name) ;
+PROCEDURE PutExportQualified (tokenno: CARDINAL; SymName: Name) ;
 
 
 (*
    PutExportUnQualified - places a symbol with the name, SymName,
                           into the export tree of the
                           Definition module being compiled.
-                          The symbol with SymName has been EXPORT UNQUALIFIED
+                          The symbol with SymName has been export unqualified
                           by the definition module and therefore any reference
                           to this symbol in the code generation phase
                           will be in the form _SymName.
 *)
 
-PROCEDURE PutExportUnQualified (SymName: Name) ;
+PROCEDURE PutExportUnQualified (tokenno: CARDINAL; SymName: Name) ;
 
 
 (*
@@ -1951,7 +1968,7 @@ PROCEDURE PutExportUnQualified (SymName: Name) ;
                             DefImp module NeedToBeImplemented list.
 *)
 
-PROCEDURE PutExportUnImplemented (Sym: CARDINAL) ;
+PROCEDURE PutExportUnImplemented (tokenno: CARDINAL; Sym: CARDINAL) ;
 
 
 (*
@@ -1960,7 +1977,8 @@ PROCEDURE PutExportUnImplemented (Sym: CARDINAL) ;
 
 *)
 
-PROCEDURE GetExported (ModSym: CARDINAL;
+PROCEDURE GetExported (tokenno: CARDINAL;
+                       ModSym: CARDINAL;
                        SymName: Name) : CARDINAL ;
 
 
@@ -1969,7 +1987,7 @@ PROCEDURE GetExported (ModSym: CARDINAL;
                         from outside the current module.
 *)
 
-PROCEDURE GetFromOuterModule (SymName: Name) : CARDINAL ;
+PROCEDURE GetFromOuterModule (tokenno: CARDINAL; SymName: Name) : CARDINAL ;
 
 
 (*
@@ -2111,6 +2129,14 @@ PROCEDURE CheckForUnknownInModule ;
 
 
 (*
+   UnknownReported - if sym is an unknown symbol and has not been reported
+                     then include it into the set of reported unknowns.
+*)
+
+PROCEDURE UnknownReported (sym: CARDINAL) ;
+
+
+(*
    IsReallyPointer - returns TRUE is sym is a pointer, address or a
                      type declared as a pointer or address.
 *)
@@ -2183,7 +2209,7 @@ PROCEDURE CheckForEnumerationInCurrentModule (Sym: CARDINAL) ;
 (*
    SanityCheckConstants - must only be called once all constants, types, procedures
                           have been declared.  It checks to see that constants are
-                          not used as procedure parameter types.
+                          not used as PROCEDURE parameter types.
 *)
 
 PROCEDURE SanityCheckConstants ;
@@ -2213,7 +2239,7 @@ PROCEDURE IsType (Sym: CARDINAL) : BOOLEAN ;
 
 
 (*
-   IsProcedure - returns true is Sym is a procedure symbol.
+   IsProcedure - returns true is Sym is a PROCEDURE symbol.
 *)
 
 PROCEDURE IsProcedure (Sym: CARDINAL) : BOOLEAN ;
@@ -2582,7 +2608,7 @@ PROCEDURE GetModuleScope (sym: CARDINAL) : CARDINAL ;
 (*
    GetProcedureScope - returns the innermost procedure (if any)
                        in which the symbol, sym, resides.
-                       A module inside the procedure is skipped
+                       A module inside the PROCEDURE is skipped
                        over.
 *)
 
@@ -3118,7 +3144,7 @@ PROCEDURE IsLegal (sym: CARDINAL) : BOOLEAN ;
 
 (*
    PutModuleContainsBuiltin - sets a flag in the current compiled module which
-                              indicates that a builtin procedure is being declared.
+                              indicates that a builtin PROCEDURE is being declared.
                               This is only expected to be called when we are
                               parsing the definition module.
 *)

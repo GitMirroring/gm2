@@ -44,6 +44,7 @@ FROM M2Error IMPORT Error, NewError, ChainError, InternalError,
                     ErrorAbort0, FlushErrors ;
 
 FROM M2MetaError IMPORT MetaError1, MetaError2, MetaError3, MetaErrors1,
+                        MetaErrorT0,
                         MetaErrorString1,
                         MetaErrorStringT0, MetaErrorStringT1,
                         MetaErrorT1 ;
@@ -467,6 +468,7 @@ TYPE
                IsPointerCheck: BOOLEAN ;      (* Is variable used to         *)
                                               (* dereference a pointer?      *)
                IsWritten     : BOOLEAN ;      (* Is variable written to?     *)
+               IsSSA         : BOOLEAN ;      (* Is variable a SSA?          *)
                At            : Where ;        (* Where was sym declared/used *)
                ReadUsageList,                 (* list of var read quads      *)
                WriteUsageList: LRLists ;      (* list of var write quads     *)
@@ -1330,21 +1332,23 @@ END Init ;
 
 (*
    FromModuleGetSym - attempts to find a symbol of name, n, in the
-                      module, mod, scope.
+                      module, mod, scope.  An unknown symbol is created
+                      at token position tok if necessary.
 *)
 
-PROCEDURE FromModuleGetSym (n: Name; mod: CARDINAL) : CARDINAL ;
+PROCEDURE FromModuleGetSym (tok: CARDINAL; n: Name; mod: CARDINAL) : CARDINAL ;
 VAR
    n1         : Name ;
    sym        : CARDINAL ;
    OldScopePtr: CARDINAL ;
 BEGIN
    OldScopePtr := ScopePtr ;
-   StartScope(mod) ;
-   sym := RequestSym(n) ;
+   StartScope (mod) ;
+   sym := RequestSym (tok, n) ;
    EndScope ;
    IF sym=NulSym
    THEN
+      (* --fixme-- can sym ever be NulSym?  *)
       n1 := GetSymName(mod) ;
       WriteFormat2('cannot find procedure %a in module, %a',
                    n, n1)
@@ -3216,6 +3220,7 @@ BEGIN
             IsParam := FALSE ;
             IsPointerCheck := FALSE ;
             IsWritten := FALSE ;
+            IsSSA := FALSE ;
             InitWhereDeclaredTok(tok, At) ;
             InitWhereFirstUsedTok(tok, At) ;   (* Where symbol first used.  *)
             InitList(ReadUsageList[RightValue]) ;
@@ -3681,7 +3686,7 @@ BEGIN
             InitWhereDeclaredTok(tok, At) (* Declared here         *)
          END
       END ;
-      PutExportUnImplemented(Sym) ;
+      PutExportUnImplemented (tok, Sym) ;
       IF ExtendedOpaque OR (GetMainModule()=GetCurrentScope())
       THEN
          PutHiddenTypeDeclared
@@ -4413,6 +4418,50 @@ END IsVariableAtAddress ;
 
 
 (*
+   PutVariableSSA - assigns value to the SSA field within variable sym.
+*)
+
+PROCEDURE PutVariableSSA (sym: CARDINAL; value: BOOLEAN) ;
+VAR
+   pSym: PtrToSymbol ;
+BEGIN
+   Assert (sym#NulSym) ;
+   pSym := GetPsym (sym) ;
+   WITH pSym^ DO
+      CASE SymbolType OF
+
+      VarSym:  Var.IsSSA := value
+
+      ELSE
+         InternalError ('expecting a variable symbol')
+      END
+   END
+END PutVariableSSA ;
+
+
+(*
+   IsVariableSSA - returns TRUE if variable is known to be a SSA.
+*)
+
+PROCEDURE IsVariableSSA (sym: CARDINAL) : BOOLEAN ;
+VAR
+   pSym: PtrToSymbol ;
+BEGIN
+   Assert (sym#NulSym) ;
+   pSym := GetPsym (sym) ;
+   WITH pSym^ DO
+      CASE SymbolType OF
+
+      VarSym:  RETURN Var.IsSSA
+
+      ELSE
+         InternalError ('expecting a variable symbol')
+      END
+   END
+END IsVariableSSA ;
+
+
+(*
    PutPriority - places a interrupt, priority, value into module, module.
 *)
 
@@ -5058,7 +5107,7 @@ END GetLowestType ;
 
 
 (*
-   doGetType -
+   doGetType - subsiduary helper procedure function of GetDType, GetSType and GetLType.
 *)
 
 PROCEDURE doGetType (sym: CARDINAL; skipEquiv, skipAlign, skipHidden, skipBase: BOOLEAN) : CARDINAL ;
@@ -5067,8 +5116,8 @@ VAR
    type: CARDINAL ;
 BEGIN
    type := NulSym ;
-   Assert(sym#NulSym) ;
-   pSym := GetPsym(sym) ;
+   Assert (sym # NulSym) ;
+   pSym := GetPsym (sym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
@@ -5330,7 +5379,7 @@ VAR
    needsUnsigned: BOOLEAN ;
 BEGIN
    s := InitStringCharStar (KeyToCharStar (name)) ;
-   IF char(s, -1)='C'
+   IF char (s, -1) = 'C'
    THEN
       s := KillString (s) ;
       RETURN Char
@@ -6684,9 +6733,9 @@ PROCEDURE IsUnknown (Sym: WORD) : BOOLEAN ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   CheckLegal(Sym) ;
+   CheckLegal (Sym) ;
    pSym := GetPsym(Sym) ;
-   RETURN( pSym^.SymbolType=UndefinedSym )
+   RETURN pSym^.SymbolType=UndefinedSym
 END IsUnknown ;
 
 
@@ -6783,12 +6832,14 @@ END SkipHiddenType ;
 
 PROCEDURE IsHiddenReallyPointer (Sym: CARDINAL) : BOOLEAN ;
 BEGIN
-   IF IsVar(Sym)
+   IF IsVar (Sym)
    THEN
-      Sym := GetType(Sym)
+      Sym := GetType (Sym)
    END ;
-   Sym := SkipHiddenType(Sym) ;
-   RETURN( IsPointer(Sym) OR (Sym=Address) )
+   WHILE (Sym # NulSym) AND IsType (Sym) DO
+      Sym := SkipType (GetType (Sym))
+   END ;
+   RETURN (Sym # NulSym) AND (IsPointer (Sym) OR (Sym = Address))
 END IsHiddenReallyPointer ;
 
 
@@ -6859,24 +6910,21 @@ END GetLastMainScopeId ;
                    identifiers).
 *)
 
-PROCEDURE GetDeclareSym (SymName: Name) : CARDINAL ;
+PROCEDURE GetDeclareSym (tok: CARDINAL; SymName: Name) : CARDINAL ;
 VAR
    Sym: CARDINAL ;
 BEGIN
-   (*
-      WriteString('RequestSym for: ') ; WriteKey(SymName) ; WriteLn ;
-   *)
-   Sym := GetScopeSym(SymName, FALSE) ;  (* must not be allowed to fetch a symbol through a procedure scope *)
+   Sym := GetScopeSym (SymName, FALSE) ;  (* must not be allowed to fetch a symbol through a procedure scope *)
    IF Sym=NulSym
    THEN
-      Sym := GetSymFromUnknownTree(SymName) ;
+      Sym := GetSymFromUnknownTree (SymName) ;
       IF Sym=NulSym
       THEN
          (* Make unknown *)
-         NewSym(Sym) ;
-         FillInUnknownFields(Sym, SymName) ;
+         NewSym (Sym) ;
+         FillInUnknownFields (tok, Sym, SymName) ;
          (* Add to unknown tree *)
-         AddSymToUnknownTree(ScopePtr, SymName, Sym)
+         AddSymToUnknownTree (ScopePtr, SymName, Sym)
          (*
            ; WriteKey(SymName) ; WriteString(' unknown demanded') ; WriteLn
          *)
@@ -6890,29 +6938,30 @@ END GetDeclareSym ;
    RequestSym - searches for a symbol with a name SymName in the
                 current and previous scopes.
                 If the symbol is found then it is returned
-                else an unknown symbol is returned.
+                else an unknown symbol is returned create at token
+                position, tok.
                 This procedure does search the base scope (for
                 pervasive identifiers).
 *)
 
-PROCEDURE RequestSym (SymName: Name) : CARDINAL ;
+PROCEDURE RequestSym (tok: CARDINAL; SymName: Name) : CARDINAL ;
 VAR
    Sym: CARDINAL ;
 BEGIN
    (*
       WriteString('RequestSym for: ') ; WriteKey(SymName) ; WriteLn ;
    *)
-   Sym := GetSym(SymName) ;
+   Sym := GetSym (SymName) ;
    IF Sym=NulSym
    THEN
-      Sym := GetSymFromUnknownTree(SymName) ;
+      Sym := GetSymFromUnknownTree (SymName) ;
       IF Sym=NulSym
       THEN
          (* Make unknown *)
-         NewSym(Sym) ;
-         FillInUnknownFields(Sym, SymName) ;
+         NewSym (Sym) ;
+         FillInUnknownFields (tok, Sym, SymName) ;
          (* Add to unknown tree *)
-         AddSymToUnknownTree(ScopePtr, SymName, Sym)
+         AddSymToUnknownTree (ScopePtr, SymName, Sym)
          (*
            ; WriteKey(SymName) ; WriteString(' unknown demanded') ; WriteLn
          *)
@@ -7075,28 +7124,29 @@ END PutExported ;
                         will be in the form _Module_Name.
 *)
 
-PROCEDURE PutExportQualified (SymName: Name) ;
+PROCEDURE PutExportQualified (tokenno: CARDINAL; SymName: Name) ;
 VAR
    pSym  : PtrToSymbol ;
    n     : Name ;
    Sym,
    ModSym: CARDINAL ;
 BEGIN
-   ModSym := GetCurrentModule() ;
-   Assert(IsDefImp(ModSym)) ;
-   Assert(CompilingDefinitionModule() OR (GetSymName(ModSym)=MakeKey('SYSTEM'))) ;
+   ModSym := GetCurrentModule () ;
+   Assert (IsDefImp (ModSym)) ;
+   Assert (CompilingDefinitionModule () OR
+           (GetSymName(ModSym) = MakeKey ('SYSTEM'))) ;
 (* printf2('module %a exporting %a\n', GetSymName(ModSym), SymName) ; *)
 (*
    WriteString('1st MODULE ') ; WriteKey(GetSymName(ModSym)) ;
    WriteString(' identifier ') ; WriteKey(SymName) ; WriteLn ;
 *)
-   pSym := GetPsym(ModSym) ;
+   pSym := GetPsym (ModSym) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
       DefImpSym: WITH DefImp DO
-                    IF (GetSymKey(ExportQualifiedTree, SymName)#NulKey) AND
-                       (GetSymKey(ExportRequest, SymName)=NulKey)
+                    IF (GetSymKey (ExportQualifiedTree, SymName) # NulKey) AND
+                       (GetSymKey (ExportRequest, SymName) = NulKey)
                     THEN
                        n := GetSymName(ModSym) ;
                        WriteFormat2('identifier (%a) has already been exported from MODULE %a',
@@ -7106,11 +7156,11 @@ BEGIN
                        Sym := GetSymKey(ExportRequest, SymName) ;
                        DelSymKey(ExportRequest, SymName) ;
                        PutSymKey(ExportQualifiedTree, SymName, Sym) ;
-                       PutExportUndeclared(ModSym, Sym)
+                       PutExportUndeclared (ModSym, Sym)
                     ELSE
-                       Sym := GetDeclareSym(SymName) ;
+                       Sym := GetDeclareSym(tokenno, SymName) ;
                        PutSymKey(ExportQualifiedTree, SymName, Sym) ;
-                       PutExportUndeclared(ModSym, Sym)
+                       PutExportUndeclared (ModSym, Sym)
                     END
                  END
 
@@ -7131,7 +7181,7 @@ END PutExportQualified ;
                           will be in the form _Name.
 *)
 
-PROCEDURE PutExportUnQualified (SymName: Name) ;
+PROCEDURE PutExportUnQualified (tokenno: CARDINAL; SymName: Name) ;
 VAR
    pSym  : PtrToSymbol ;
    n     : Name ;
@@ -7159,7 +7209,7 @@ BEGIN
                        PutSymKey(ExportUnQualifiedTree, SymName, Sym) ;
                        PutExportUndeclared(ModSym, Sym)
                     ELSE
-                       Sym := GetDeclareSym(SymName) ;
+                       Sym := GetDeclareSym(tokenno, SymName) ;
                        PutSymKey(ExportUnQualifiedTree, SymName, Sym) ;
                        PutExportUndeclared(ModSym, Sym)
                     END
@@ -7178,7 +7228,8 @@ END PutExportUnQualified ;
 
 *)
 
-PROCEDURE GetExported (ModSym: CARDINAL;
+PROCEDURE GetExported (tokenno: CARDINAL;
+                       ModSym: CARDINAL;
                        SymName: Name) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
@@ -7188,8 +7239,8 @@ BEGIN
    WITH pSym^ DO
       CASE SymbolType OF
 
-      DefImpSym: Sym := RequestFromDefinition(ModSym, SymName) |
-      ModuleSym: Sym := RequestFromModule(ModSym, SymName)
+      DefImpSym: Sym := RequestFromDefinition (tokenno, ModSym, SymName) |
+      ModuleSym: Sym := RequestFromModule (tokenno, ModSym, SymName)
 
       ELSE
          InternalError ('expecting a DefImp symbol')
@@ -7203,7 +7254,7 @@ END GetExported ;
    RequestFromModule - returns a symbol from module ModSym with name, SymName.
 *)
 
-PROCEDURE RequestFromModule (ModSym: CARDINAL; SymName: Name) : CARDINAL ;
+PROCEDURE RequestFromModule (tok: CARDINAL; ModSym: CARDINAL; SymName: Name) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
    Sym : CARDINAL ;
@@ -7213,18 +7264,18 @@ BEGIN
       CASE SymbolType OF
 
       DefImpSym: WITH DefImp DO
-                    Sym := GetSymKey(LocalSymbols, SymName) ;
+                    Sym := GetSymKey (LocalSymbols, SymName) ;
                     IF Sym=NulSym
                     THEN
-                       Sym := FetchUnknownFromDefImp(ModSym, SymName)
+                       Sym := FetchUnknownFromDefImp (tok, ModSym, SymName)
                     END
                  END |
 
       ModuleSym: WITH Module DO
-                    Sym := GetSymKey(LocalSymbols, SymName) ;
+                    Sym := GetSymKey (LocalSymbols, SymName) ;
                     IF Sym=NulSym
                     THEN
-                       Sym := FetchUnknownFromModule(ModSym, SymName)
+                       Sym := FetchUnknownFromModule (tok, ModSym, SymName)
                     END
                  END
 
@@ -7241,7 +7292,8 @@ END RequestFromModule ;
                            SymName.
 *)
 
-PROCEDURE RequestFromDefinition (ModSym: CARDINAL; SymName: Name) : CARDINAL ;
+PROCEDURE RequestFromDefinition (tok: CARDINAL;
+                                 ModSym: CARDINAL; SymName: Name) : CARDINAL ;
 VAR
    pSym       : PtrToSymbol ;
    Sym        : CARDINAL ;
@@ -7252,33 +7304,33 @@ BEGIN
       CASE SymbolType OF
 
       DefImpSym: WITH DefImp DO
-                    Sym := GetSymKey(ExportQualifiedTree, SymName) ;
+                    Sym := GetSymKey (ExportQualifiedTree, SymName) ;
                     IF Sym=NulSym
                     THEN
-                       Sym := GetSymKey(ExportUnQualifiedTree, SymName) ;
+                       Sym := GetSymKey (ExportUnQualifiedTree, SymName) ;
                        IF Sym=NulSym
                        THEN
-                          Sym := GetSymKey(ExportRequest, SymName) ;
+                          Sym := GetSymKey (ExportRequest, SymName) ;
                           IF Sym=NulSym
                           THEN
                              OldScopePtr := ScopePtr ;
-                             StartScope(ModSym) ;
-                             Sym := GetScopeSym(SymName, TRUE) ;
+                             StartScope (ModSym) ;
+                             Sym := GetScopeSym (SymName, TRUE) ;
                              EndScope ;
-                             Assert(OldScopePtr=ScopePtr) ;
+                             Assert (OldScopePtr=ScopePtr) ;
                              IF Sym=NulSym
                              THEN
-                                Sym := FetchUnknownFromDefImp(ModSym, SymName)
+                                Sym := FetchUnknownFromDefImp (tok, ModSym, SymName)
                              ELSE
-                                IF IsFieldEnumeration(Sym)
+                                IF IsFieldEnumeration (Sym)
                                 THEN
-                                   IF IsExported(ModSym, GetType(Sym))
+                                   IF IsExported (ModSym, GetType (Sym))
                                    THEN
                                       RETURN( Sym )
                                    END
                                 END
                              END ;
-                             PutSymKey(ExportRequest, SymName, Sym)
+                             PutSymKey (ExportRequest, SymName, Sym)
                           END
                        END
                     END
@@ -7460,22 +7512,23 @@ END DisplayTrees ;
    FetchUnknownFromModule - returns an Unknown symbol from module, ModSym.
 *)
 
-PROCEDURE FetchUnknownFromModule (ModSym: CARDINAL;
+PROCEDURE FetchUnknownFromModule (tok: CARDINAL;
+                                  ModSym: CARDINAL;
                                   SymName: Name) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
    Sym : CARDINAL ;
 BEGIN
-   pSym := GetPsym(ModSym) ;
+   pSym := GetPsym (ModSym) ;
    WITH pSym^ DO
       CASE SymbolType OF
          ModuleSym: WITH Module DO
-                       Sym := GetSymKey(Unresolved, SymName) ;
+                       Sym := GetSymKey (Unresolved, SymName) ;
                        IF Sym=NulSym
                        THEN
-                          NewSym(Sym) ;
-                          FillInUnknownFields(Sym, SymName) ;
-                          PutSymKey(Unresolved, SymName, Sym)
+                          NewSym (Sym) ;
+                          FillInUnknownFields (tok, Sym, SymName) ;
+                          PutSymKey (Unresolved, SymName, Sym)
                        END
                     END
       ELSE
@@ -7490,22 +7543,23 @@ END FetchUnknownFromModule ;
    FetchUnknownFromDefImp - returns an Unknown symbol from module, ModSym.
 *)
 
-PROCEDURE FetchUnknownFromDefImp (ModSym: CARDINAL;
+PROCEDURE FetchUnknownFromDefImp (tok: CARDINAL;
+                                  ModSym: CARDINAL;
                                   SymName: Name) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
    Sym : CARDINAL ;
 BEGIN
-   pSym := GetPsym(ModSym) ;
+   pSym := GetPsym (ModSym) ;
    WITH pSym^ DO
       CASE SymbolType OF
          DefImpSym: WITH DefImp DO
-                       Sym := GetSymKey(Unresolved , SymName) ;
+                       Sym := GetSymKey (Unresolved , SymName) ;
                        IF Sym=NulSym
                        THEN
                           NewSym(Sym) ;
-                          FillInUnknownFields(Sym, SymName) ;
-                          PutSymKey(Unresolved, SymName, Sym)
+                          FillInUnknownFields (tok, Sym, SymName) ;
+                          PutSymKey (Unresolved, SymName, Sym)
                        END
                     END
       ELSE
@@ -7516,7 +7570,8 @@ BEGIN
 END FetchUnknownFromDefImp ;
 
 
-PROCEDURE FetchUnknownFrom (scope: CARDINAL;
+PROCEDURE FetchUnknownFrom (tok: CARDINAL;
+                            scope: CARDINAL;
                             SymName: Name) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
@@ -7530,7 +7585,7 @@ BEGIN
                        IF Sym=NulSym
                        THEN
                           NewSym(Sym) ;
-                          FillInUnknownFields(Sym, SymName) ;
+                          FillInUnknownFields (tok, Sym, SymName) ;
                           PutSymKey(Unresolved, SymName, Sym)
                        END
                     END |
@@ -7539,7 +7594,7 @@ BEGIN
                        IF Sym=NulSym
                        THEN
                           NewSym(Sym) ;
-                          FillInUnknownFields(Sym, SymName) ;
+                          FillInUnknownFields (tok, Sym, SymName) ;
                           PutSymKey(Unresolved, SymName, Sym)
                        END
                     END |
@@ -7548,7 +7603,7 @@ BEGIN
                           IF Sym=NulSym
                           THEN
                              NewSym(Sym) ;
-                             FillInUnknownFields(Sym, SymName) ;
+                             FillInUnknownFields (tok, Sym, SymName) ;
                              PutSymKey(Unresolved, SymName, Sym)
                           END
                        END
@@ -7566,7 +7621,7 @@ END FetchUnknownFrom ;
                         from outside the current module.
 *)
 
-PROCEDURE GetFromOuterModule (SymName: Name) : CARDINAL ;
+PROCEDURE GetFromOuterModule (tokenno: CARDINAL; SymName: Name) : CARDINAL ;
 VAR
    pCall   : PtrToCallFrame ;
    ScopeId : CARDINAL ;
@@ -7577,11 +7632,11 @@ BEGIN
    pCall := GetPcall(ScopeId) ;
    WHILE (NOT IsModule(pCall^.Search)) AND
          (NOT IsDefImp(pCall^.Search)) DO
-      Assert(ScopeId>0) ;
-      DEC(ScopeId) ;
-      pCall := GetPcall(ScopeId)
+      Assert (ScopeId>0) ;
+      DEC (ScopeId) ;
+      pCall := GetPcall (ScopeId)
    END ;
-   DEC(ScopeId) ;
+   DEC (ScopeId) ;
    (* we are now below the current module *)
    WHILE ScopeId>0 DO
       pCall := GetPcall(ScopeId) ;
@@ -7610,7 +7665,7 @@ BEGIN
       pCall := GetPcall(ScopeId)
    END ;
    (* at this point we force an unknown from the last module scope *)
-   RETURN( RequestFromModule(GetLastModuleScope(), SymName) )
+   RETURN( RequestFromModule (tokenno, GetLastModuleScope(), SymName) )
 END GetFromOuterModule ;
 
 
@@ -7820,9 +7875,23 @@ BEGIN
    IF IsUnreportedUnknown (sym)
    THEN
       IncludeElementIntoSet (ReportedUnknowns, sym) ;
-      MetaErrorStringT1 (GetFirstUsed (sym), InitString("unknown symbol {%1EUad}"), sym)
+      MetaErrorStringT1 (GetFirstUsed (sym), InitString ("unknown symbol {%1EUad}"), sym)
    END
 END UnknownSymbolError ;
+
+
+(*
+   UnknownReported - if sym is an unknown symbol and has not been reported
+                     then include it into the set of reported unknowns.
+*)
+
+PROCEDURE UnknownReported (sym: CARDINAL) ;
+BEGIN
+   IF IsUnreportedUnknown (sym)
+   THEN
+      IncludeElementIntoSet (ReportedUnknowns, sym)
+   END
+END UnknownReported ;
 
 
 (*
@@ -7832,7 +7901,7 @@ END UnknownSymbolError ;
 
 PROCEDURE IsUnreportedUnknown (sym: CARDINAL) : BOOLEAN ;
 BEGIN
-   RETURN( IsUnknown(sym) AND (NOT IsElementInSet(ReportedUnknowns, sym)) )
+   RETURN IsUnknown (sym) AND (NOT IsElementInSet (ReportedUnknowns, sym))
 END IsUnreportedUnknown ;
 
 
@@ -7905,14 +7974,14 @@ PROCEDURE PutExportUndeclared (ModSym: CARDINAL; Sym: CARDINAL) ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
-   IF IsUnknown(Sym)
+   IF IsUnknown (Sym)
    THEN
-      pSym := GetPsym(ModSym) ;
+      pSym := GetPsym (ModSym) ;
       WITH pSym^ DO
          CASE SymbolType OF
 
-         ModuleSym: PutSymKey(Module.ExportUndeclared, GetSymName(Sym), Sym) |
-         DefImpSym: PutSymKey(DefImp.ExportUndeclared, GetSymName(Sym), Sym)
+         ModuleSym: PutSymKey (Module.ExportUndeclared, GetSymName (Sym), Sym) |
+         DefImpSym: PutSymKey (DefImp.ExportUndeclared, GetSymName (Sym), Sym)
 
          ELSE
             InternalError ('expecting a DefImp or Module symbol')
@@ -8050,23 +8119,22 @@ END UndeclaredSymbolError ;
                             DefImp module NeedToBeImplemented list.
 *)
 
-PROCEDURE PutExportUnImplemented (Sym: CARDINAL) ;
+PROCEDURE PutExportUnImplemented (tokenno: CARDINAL; Sym: CARDINAL) ;
 VAR
    pSym  : PtrToSymbol ;
    n1, n2: Name ;
 BEGIN
-   pSym := GetPsym(CurrentModule) ;
+   pSym := GetPsym (CurrentModule) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
-      DefImpSym: IF GetSymKey(DefImp.NeedToBeImplemented, GetSymName(Sym))=Sym
+      DefImpSym: IF GetSymKey (DefImp.NeedToBeImplemented, GetSymName (Sym)) = Sym
                  THEN
-                    n1 := GetSymName(Sym) ;
-                    n2 := GetSymName(CurrentModule) ;
-                    WriteFormat2('symbol (%a) already exported from module (%a)', n1, n2)
-
-                 ELSE
-                    PutSymKey(DefImp.NeedToBeImplemented, GetSymName(Sym), Sym)
+                    n1 := GetSymName (Sym) ;
+                    n2 := GetSymName (CurrentModule) ;
+                    WriteFormat2 ('symbol (%a) already exported from module (%a)', n1, n2)
+                ELSE
+                    PutSymKey (DefImp.NeedToBeImplemented, GetSymName(Sym), Sym)
                  END
 
       ELSE
@@ -9601,7 +9669,7 @@ END AreParametersDefinedInImplementation ;
    FillInUnknownFields -
 *)
 
-PROCEDURE FillInUnknownFields (sym: CARDINAL; SymName: Name) ;
+PROCEDURE FillInUnknownFields (tok: CARDINAL; sym: CARDINAL; SymName: Name) ;
 VAR
    pSym: PtrToSymbol ;
 BEGIN
@@ -9611,7 +9679,7 @@ BEGIN
       WITH Undefined DO
          name     := SymName ;
          oafamily := NulSym ;
-         InitWhereFirstUsed(At)
+         InitWhereFirstUsedTok (tok, At)
       END
    END
 END FillInUnknownFields ;
@@ -10265,7 +10333,7 @@ BEGIN
    IF sym=NulSym
    THEN
       NewSym(sym) ;
-      IF IsUnknown(SimpleType)
+      IF IsUnknown (SimpleType)
       THEN
          PutPartialUnbounded(sym, SimpleType, ndim)
       ELSE
@@ -10815,20 +10883,20 @@ VAR
    CollectSymbolFrom -
 *)
 
-PROCEDURE CollectSymbolFrom (scope: CARDINAL; n: Name) : CARDINAL ;
+PROCEDURE CollectSymbolFrom (tok: CARDINAL; scope: CARDINAL; n: Name) : CARDINAL ;
 VAR
    n1 : Name ;
    sym: CARDINAL ;
 BEGIN
-   n1 := GetSymName(scope) ;
+   n1 := GetSymName (scope) ;
    IF DebugUnknowns
    THEN
       printf2('declaring %a in %a', n, n1)
    END ;
-   sym := CheckScopeForSym(scope, n) ;
+   sym := CheckScopeForSym (scope, n) ;
    IF sym=NulSym
    THEN
-      sym := FetchUnknownFrom(scope, n)
+      sym := FetchUnknownFrom (tok, scope, n)
    END ;
    IF DebugUnknowns
    THEN
@@ -10842,33 +10910,33 @@ END CollectSymbolFrom ;
    CollectUnknown -
 *)
 
-PROCEDURE CollectUnknown (sym: CARDINAL; n: Name) : CARDINAL ;
+PROCEDURE CollectUnknown (tok: CARDINAL; sym: CARDINAL; n: Name) : CARDINAL ;
 VAR
    pSym: PtrToSymbol ;
    s   : CARDINAL ;
 BEGIN
-   IF IsModule(sym) OR IsDefImp(sym)
+   IF IsModule (sym) OR IsDefImp (sym)
    THEN
-      RETURN( CollectSymbolFrom(sym, n) )
+      RETURN( CollectSymbolFrom (tok, sym, n) )
    ELSIF IsProcedure(sym)
    THEN
-      s := CheckScopeForSym(sym, n) ;
+      s := CheckScopeForSym (sym, n) ;
       IF s=NulSym
       THEN
-         pSym := GetPsym(sym) ;
+         pSym := GetPsym (sym) ;
          WITH pSym^ DO
             CASE SymbolType OF
 
-            ProcedureSym:  IF GetSymKey(Procedure.NamedObjects, n)#NulKey
+            ProcedureSym:  IF GetSymKey (Procedure.NamedObjects, n) # NulKey
                            THEN
-                              RETURN( CollectSymbolFrom(sym, n) )
+                              RETURN( CollectSymbolFrom (tok, sym, n) )
                            END
 
             ELSE
                InternalError ('expecting - Procedure symbol')
             END
          END ;
-         s := CollectUnknown(GetScope(sym), n)
+         s := CollectUnknown (tok, GetScope (sym), n)
       END ;
       RETURN( s )
    END
@@ -10882,6 +10950,7 @@ END CollectUnknown ;
 PROCEDURE ResolveImport (o: WORD) ;
 VAR
    n1, n2: Name ;
+   tok   : CARDINAL ;
    sym   : CARDINAL ;
 BEGIN
    IF DebugUnknowns
@@ -10892,7 +10961,8 @@ BEGIN
       n2 := GetSymName(GetScope(ResolveModule)) ;
       printf2('scope of module %a is %a\n', n1, n2)
    END ;
-   sym := CollectUnknown(GetScope(ResolveModule), GetSymName(o)) ;
+   tok := GetFirstUsed (o) ;
+   sym := CollectUnknown (tok, GetScope(ResolveModule), GetSymName(o)) ;
    IF sym=NulSym
    THEN
       MetaError2('unknown symbol {%1Uad} found in import list of module {%2a}',

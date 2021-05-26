@@ -570,7 +570,7 @@ Qualident :=                                                               % VAR
                                                                            % IF IsAutoPushOn()
                                                                              THEN
                                                                                 PopTtok(name, tok) ;
-                                                                                Sym := RequestSym(name) ;
+                                                                                Sym := RequestSym (tok, name) ;
                                                                                 IF IsDefImp(Sym) OR IsModule(Sym)
                                                                                 THEN
                                                                                    Expect(periodtok, stopset0, stopset1, stopset2 + SetOfStop2{identtok}) ;

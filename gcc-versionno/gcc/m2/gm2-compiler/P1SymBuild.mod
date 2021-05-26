@@ -500,12 +500,13 @@ BEGIN
 (*
          WriteString('Importing ') ; WriteKey(Operand(j)) ; WriteString(' from ') ; WriteKey(GetSymName(ModSym)) ; WriteLn ;
 *)
-         Sym := GetExported(ModSym, OperandT(n+1-i)) ;
-         PutImported(Sym) ;
-         INC(i)
+         Sym := GetExported (OperandTok (n+1-i),
+                             ModSym, OperandT (n+1-i)) ;
+         PutImported (Sym) ;
+         INC (i)
       END
    END ;
-   PopN(n+1)   (* clear stack *)
+   PopN (n+1)   (* clear stack *)
 END BuildImportOuterModule ;
 
 
@@ -546,15 +547,15 @@ PROCEDURE BuildExportOuterModule ;
 VAR
    i, n: CARDINAL ;
 BEGIN
-   PopT(n) ;       (* n   = # of the Ident List *)
+   PopT (n) ;       (* n   = # of the Ident List *)
    IF (OperandT(n+1)=QualifiedTok) AND CompilingDefinitionModule()
    THEN
       PutDoesNeedExportList(GetCurrentModule()) ;
       (* Ident List contains list of export qualified objects *)
       i := 1 ;
       WHILE i<=n DO
-         PutExportQualified(OperandT(i)) ;
-         INC(i)
+         PutExportQualified (OperandTok (i), OperandT (i)) ;
+         INC (i)
       END
    ELSIF (OperandT(n+1)=UnQualifiedTok) AND CompilingDefinitionModule()
    THEN
@@ -562,8 +563,8 @@ BEGIN
       (* Ident List contains list of export unqualified objects *)
       i := 1 ;
       WHILE i<=n DO
-         PutExportUnQualified(OperandT(i)) ;
-         INC(i)
+         PutExportUnQualified (OperandTok (i), OperandT(i)) ;
+         INC (i)
       END
    ELSIF CompilingDefinitionModule()
    THEN
@@ -571,7 +572,7 @@ BEGIN
    ELSE
       MetaError0 ('{%E}only allowed inter module exports in a definition module')
    END ;
-   PopN(n+1)  (* clear stack *)
+   PopN (n+1)  (* clear stack *)
 END BuildExportOuterModule ;
 
 
@@ -599,9 +600,9 @@ BEGIN
       (* printf1('exporting identifier %a\n', OperandT(1)) ; *)
       IF IsDefinitionForC(GetCurrentModule())
       THEN
-         PutExportUnQualified(OperandT(1))
+         PutExportUnQualified (OperandTok (1), OperandT(1))
       ELSE
-         PutExportQualified(OperandT(1))
+         PutExportQualified (OperandTok (1), OperandT(1))
       END
    END
 END CheckExplicitExported ;
@@ -642,27 +643,27 @@ VAR
    Sym, ModSym,
    i, n       : CARDINAL ;
 BEGIN
-   PopT(n) ;       (* n   = # of the Ident List *)
-   IF OperandT(n+1)=ImportTok
+   PopT (n) ;       (* n   = # of the Ident List *)
+   IF OperandT (n+1) = ImportTok
    THEN
       (* Ident List contains list of objects *)
       i := 1 ;
       WHILE i<=n DO
-         AddNameToImportList(OperandT(i)) ;
-         INC(i)
+         AddNameToImportList (OperandT (i)) ;
+         INC (i)
       END
    ELSE
       (* Ident List contains list of objects *)
-      ModSym := LookupOuterModule(OperandTok(n+1),
-                                  OperandT(n+1)) ;
+      ModSym := LookupOuterModule (OperandTok(n+1),
+                                   OperandT(n+1)) ;
       i := 1 ;
       WHILE i<=n DO
-         Sym := GetExported(ModSym, OperandT(n+1-i)) ;
-         PutImported(Sym) ;
-         INC(i)
+         Sym := GetExported (OperandTok (n+1-i), ModSym, OperandT (n+1-i)) ;
+         PutImported (Sym) ;
+         INC (i)
       END
    END ;
-   PopN(n+1)    (* clear stack *)
+   PopN (n+1)    (* clear stack *)
 END BuildImportInnerModule ;
 
 
@@ -700,38 +701,39 @@ END BuildImportInnerModule ;
 
 PROCEDURE BuildExportInnerModule ;
 VAR
+   tok    : CARDINAL ;
    PrevMod,
    Sym,
    i, n   : CARDINAL ;
 BEGIN
-   (* --fixme-- *)
-   PopT(n) ;       (* n   = # of the Ident List *)
-   IF OperandT(n+1)=ExportTok
+   PopT (n) ;       (* n   = # of the Ident List *)
+   IF OperandT (n+1) = ExportTok
    THEN
       (* Ident List contains list of objects *)
       i := 1 ;
-      PrevMod := GetScope(GetCurrentScope()) ;
+      PrevMod := GetScope (GetCurrentScope ()) ;
       WHILE i<=n DO
+         tok := OperandTok (i) ;
          IF (PrevMod#NulSym) AND (IsModule(PrevMod) OR IsDefImp(PrevMod))
          THEN
-            Sym := GetLocalSym(PrevMod, OperandT(i)) ;
+            Sym := GetLocalSym (PrevMod, OperandT(i)) ;
             IF Sym=NulSym
             THEN
-               Sym := TryMoveUndeclaredSymToInnerModule(PrevMod, GetCurrentScope(), OperandT(i)) ;
+               Sym := TryMoveUndeclaredSymToInnerModule (PrevMod, GetCurrentScope (), OperandT (i)) ;
                IF Sym=NulSym
                THEN
-                  Sym := RequestSym(OperandT(i)) ;
-                  PutExported(Sym)
+                  Sym := RequestSym (tok, OperandT(i)) ;
+                  PutExported (Sym)
                END
             ELSE
                (* use Sym which has already been created in outer scope *)
-               AddSymToModuleScope(GetCurrentScope(), Sym)
+               AddSymToModuleScope (GetCurrentScope (), Sym)
             END
          ELSE
-            Sym := RequestSym(OperandT(i)) ;
-            PutExported(Sym)
+            Sym := RequestSym (tok, OperandT(i)) ;
+            PutExported (Sym)
          END ;
-         INC(i)
+         INC (i)
       END
    ELSE
       MetaError0 ('{%EkQUALIFIED} not allowed in an inner module')
@@ -921,43 +923,43 @@ VAR
    name    : Name ;
    ProcSym : CARDINAL ;
 BEGIN
-   PopTtok(name, tokno) ;
-   PopT(builtin) ; (* was this procedure defined as a builtin?        *)
-   PushTtok(name, tokno) ;   (* Name saved for the EndBuildProcedure name check *)
-   ProcSym := RequestSym(name) ;
-   IF IsUnknown(ProcSym)
+   PopTtok (name, tokno) ;
+   PopT (builtin) ; (* was this procedure defined as a builtin?        *)
+   PushTtok (name, tokno) ;   (* Name saved for the EndBuildProcedure name check *)
+   ProcSym := RequestSym (tokno, name) ;
+   IF IsUnknown (ProcSym)
    THEN
       (*
          May have been compiled in DEF or IMP module, remember that IMP maybe
          compiled before corresponding DEF module.
       *)
-      ProcSym := MakeProcedure(tokno, name)
-   ELSIF IsProcedure(ProcSym)
+      ProcSym := MakeProcedure (tokno, name)
+   ELSIF IsProcedure (ProcSym)
    THEN
       (* declared in the other module, we record declaration here as well *)
-      PutDeclared(tokno, ProcSym)
+      PutDeclared (tokno, ProcSym)
    ELSE
       MetaError1 ('expecting a procedure name and symbol {%1Ea} has been declared as a {%1d}', ProcSym) ;
-      PushT(ProcSym) ;
+      PushT (ProcSym) ;
       RETURN
    END ;
    IF builtin#NulTok
    THEN
       IF builtin=BuiltinTok
       THEN
-         PutProcedureBuiltin(ProcSym, name)
+         PutProcedureBuiltin (ProcSym, name)
       ELSIF builtin=InlineTok
       THEN
-         PutProcedureInline(ProcSym)
+         PutProcedureInline (ProcSym)
       ELSE
-         PutProcedureBuiltin(ProcSym, builtin)
+         PutProcedureBuiltin (ProcSym, builtin)
       END
    END ;
-   PushT(ProcSym) ;
-   StartScope(ProcSym) ;
-   IF NOT CompilingDefinitionModule()
+   PushT (ProcSym) ;
+   StartScope (ProcSym) ;
+   IF NOT CompilingDefinitionModule ()
    THEN
-      EnterBlock(name)
+      EnterBlock (name)
    END
 END StartBuildProcedure ;
 

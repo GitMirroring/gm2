@@ -106,7 +106,7 @@ FROM SymbolTable IMPORT ModeOfAddr, GetMode, PutMode, GetSymName, IsUnknown,
                         PutLeftValueFrontBackType,
                         PushSize, PushValue, PopValue,
                         GetVariableAtAddress, IsVariableAtAddress,
-                        MakeError,
+                        MakeError, UnknownReported,
 
                         GetUnboundedRecordType,
                         GetUnboundedAddressOffset,
@@ -2709,11 +2709,12 @@ END MoveWithMode ;
 
 PROCEDURE BuildBuiltinConst ;
 VAR
-   Id : CARDINAL ;
-   Sym: CARDINAL ;
+   idtok: CARDINAL ;
+   Id   : CARDINAL ;
+   Sym  : CARDINAL ;
 BEGIN
-   PopT(Id) ;
-   Sym := MakeTemporary (BuiltinTokenNo, ImmediateValue) ;
+   PopTtok (Id, idtok) ;
+   Sym := MakeTemporary (idtok, ImmediateValue) ;
    PutVar (Sym, Integer) ;
 (*
    CASE GetBuiltinConstType(KeyToCharStar(Name(Id))) OF
@@ -2727,8 +2728,8 @@ BEGIN
       InternalError ('unrecognised value')
    END ;
 *)
-   GenQuad (BuiltinConstOp, Sym, NulSym, Id) ;
-   PushTtok (Sym, BuiltinTokenNo)
+   GenQuadO (idtok, BuiltinConstOp, Sym, NulSym, Id, FALSE) ;
+   PushTtok (Sym, idtok)
 END BuildBuiltinConst ;
 
 
@@ -2752,26 +2753,27 @@ END BuildBuiltinConst ;
 
 PROCEDURE BuildBuiltinTypeInfo ;
 VAR
+   idtok: CARDINAL ;
    Ident,
    Type,
    Sym  : CARDINAL ;
 BEGIN
-   PopT(Ident) ;
-   PopT(Type) ;
+   PopTtok (Ident, idtok) ;
+   PopT (Type) ;
    Sym := MakeTemporary (BuiltinTokenNo, ImmediateValue) ;
-   CASE GetBuiltinTypeInfoType(KeyToCharStar(Name(Ident))) OF
+   CASE GetBuiltinTypeInfoType (KeyToCharStar (Name (Ident))) OF
 
-   0:  ErrorFormat1(NewError(GetTokenNo()),
-                    '%a unrecognised builtin constant', Ident) |
-   1:  PutVar(Sym, Boolean) |
-   2:  PutVar(Sym, ZType) |
-   3:  PutVar(Sym, RType)
+   0:  ErrorFormat1 (NewError(idtok),
+                     '%a unrecognised builtin constant', Ident) |
+   1:  PutVar (Sym, Boolean) |
+   2:  PutVar (Sym, ZType) |
+   3:  PutVar (Sym, RType)
 
    ELSE
       InternalError ('unrecognised value')
    END ;
-   GenQuad (BuiltinTypeInfoOp, Sym, Type, Ident) ;
-   PushTtok (Sym, BuiltinTokenNo)
+   GenQuadO (idtok, BuiltinTypeInfoOp, Sym, Type, Ident, FALSE) ;
+   PushTtok (Sym, idtok)
 END BuildBuiltinTypeInfo ;
 
 
@@ -2940,6 +2942,7 @@ BEGIN
       MoveWithMode (becomesTokNo, Des, Exp, Array, destok, exptok, checkOverflow) ;
       IF checkTypes
       THEN
+         (*
          IF (CannotCheckTypeInPass3 (Des) OR CannotCheckTypeInPass3 (Exp))
          THEN
             (* we must do this after the assignment to allow the Designator to be
@@ -2947,6 +2950,8 @@ BEGIN
             (* prompt post pass 3 to check the assignment once all types are resolved *)
             BuildRange (InitTypesAssignmentCheck (combinedtok, Des, Exp))
          END ;
+         *)
+         (* BuildRange (InitTypesAssignmentCheck (combinedtok, Des, Exp)) ; *)
          CheckAssignCompatible (Des, Exp)
       END
    END ;
@@ -3771,7 +3776,7 @@ BEGIN
    PopTtok (e2, e2tok) ;
    PopTtok (e1, e1tok) ;
    PopTtok (Id, idtok) ;
-   IdSym := RequestSym (Id) ;
+   IdSym := RequestSym (idtok, Id) ;
    IF NOT IsExpressionCompatible (GetSType (e1), GetSType (e2))
    THEN
       MetaError2 ('incompatible types found in {%EkFOR} loop header, initial expression {%E1tsad} and final expression {%E2tsad}',
@@ -3976,9 +3981,9 @@ END BuildEndFor ;
 
 PROCEDURE BuildCaseStart ;
 BEGIN
-   BuildRange(InitCaseBounds(PushCase(NulSym, NulSym))) ;
-   PushBool(0, 0) ;  (* BackPatch list initialized *)
-   PushBool(0, 0)    (* Room for a boolean expression *)
+   BuildRange (InitCaseBounds (PushCase (NulSym, NulSym))) ;
+   PushBool (0, 0) ;  (* BackPatch list initialized *)
+   PushBool (0, 0)    (* Room for a boolean expression *)
 END BuildCaseStart ;
 
 
@@ -4001,9 +4006,9 @@ PROCEDURE BuildCaseStartStatementSequence ;
 VAR
    t, f: CARDINAL ;
 BEGIN
-   PopBool(t, f) ;
-   BackPatch(t, NextQuad) ;
-   PushBool(0, f)
+   PopBool (t, f) ;
+   BackPatch (t, NextQuad) ;
+   PushBool (0, f)
 END BuildCaseStartStatementSequence ;
 
 
@@ -4036,14 +4041,14 @@ VAR
    t1, f1,
    t2, f2: CARDINAL ;
 BEGIN
-   GenQuad(GotoOp, NulSym, NulSym, 0) ;
-   PopBool(t1, f1) ;
-   PopBool(t2, f2) ;          (* t2 contains the break list for the case *)
-   BackPatch(f1, NextQuad) ;  (* f1 no longer needed *)
-   Assert(t1=0) ;
-   Assert(f2=0) ;
-   PushBool(Merge(t2, NextQuad-1), 0) ;  (* NextQuad-1 = Goto Quad *)
-   PushBool(0, 0)             (* Room for boolean expression *)
+   GenQuad (GotoOp, NulSym, NulSym, 0) ;
+   PopBool (t1, f1) ;
+   PopBool (t2, f2) ;          (* t2 contains the break list for the case *)
+   BackPatch (f1, NextQuad) ;  (* f1 no longer needed *)
+   Assert (t1=0) ;
+   Assert (f2=0) ;
+   PushBool (Merge (t2, NextQuad-1), 0) ;  (* NextQuad-1 = Goto Quad *)
+   PushBool (0, 0)             (* Room for boolean expression *)
 END BuildCaseEndStatementSequence ;
 
 
@@ -4077,29 +4082,34 @@ END BuildCaseEndStatementSequence ;
 PROCEDURE BuildCaseRange ;
 VAR
    ce1, ce2,
+   combinedtok,
+   ce1tok,
+   ce2tok,
+   e1tok,
    e1,
    t2, f2,
    t1, f1  : CARDINAL ;
 BEGIN
-   PopT(ce2) ;
-   PopT(ce1) ;
-   AddRange(ce1, ce2, GetTokenNo()) ;
-   PopBool(t1, f1) ;
-   PopBool(t2, f2) ;
-   PopT(e1) ;
-   PushT(e1) ;         (* leave e1 on bottom of stack when exit procedure *)
-   PushBool(t2, f2) ;
-   PushBool(t1, f1) ;  (* also leave t1 and f1 on the bottom of the stack *)
-   PushT(e1) ;
-   PushT(GreaterEqualTok) ;
-   PushT(ce1) ;
-   BuildRelOp (GetTokenNo ()) ;  (* --fixme-- *)
-   PushT(AndTok) ;
+   PopTtok (ce2, ce2tok) ;
+   PopTtok (ce1, ce1tok) ;
+   combinedtok := MakeVirtualTok (ce2tok, ce2tok, ce1tok) ;
+   AddRange (ce1, ce2, combinedtok) ;
+   PopBool (t1, f1) ;
+   PopBool (t2, f2) ;
+   PopTtok (e1, e1tok) ;
+   PushTtok (e1, e1tok) ;  (* leave e1 on bottom of stack when exit procedure *)
+   PushBool (t2, f2) ;
+   PushBool (t1, f1) ;  (* also leave t1 and f1 on the bottom of the stack *)
+   PushTtok (e1, e1tok) ;
+   PushT (GreaterEqualTok) ;
+   PushTtok (ce1, ce1tok) ;
+   BuildRelOp (combinedtok) ;
+   PushT (AndTok) ;
    RecordOp ;
-   PushT(e1) ;
-   PushT(LessEqualTok) ;
-   PushT(ce2) ;
-   BuildRelOp (GetTokenNo ()) ;  (* --fixme-- *)
+   PushTtok (e1, e1tok) ;
+   PushT (LessEqualTok) ;
+   PushTtok (ce2, ce2tok) ;
+   BuildRelOp (combinedtok) ;
    BuildBinaryOp
 END BuildCaseRange ;
 
@@ -4131,22 +4141,24 @@ END BuildCaseRange ;
 
 PROCEDURE BuildCaseEquality ;
 VAR
+   ce1tok,
+   e1tok,
    ce1, e1,
    t2, f2,
    t1, f1 : CARDINAL ;
 BEGIN
-   PopT(ce1) ;
-   AddRange(ce1, NulSym, GetTokenNo()) ;
-   PopBool(t1, f1) ;
-   PopBool(t2, f2) ;
-   PopT(e1) ;
-   PushT(e1) ;        (* leave e1 on bottom of stack when exit procedure *)
-   PushBool(t2, f2) ; (* also leave t2 and f2 on the bottom of the stack *)
-   PushBool(t1, f1) ;
-   PushT(e1) ;
-   PushT(EqualTok) ;
-   PushT(ce1) ;
-   BuildRelOp (GetTokenNo ())  (* --fixme-- *)
+   PopTtok (ce1, ce1tok) ;
+   AddRange (ce1, NulSym, ce1tok) ;
+   PopBool (t1, f1) ;
+   PopBool (t2, f2) ;
+   PopTtok (e1, e1tok) ;
+   PushTtok (e1, e1tok) ;   (* leave e1 on bottom of stack when exit procedure *)
+   PushBool (t2, f2) ;      (* also leave t2 and f2 on the bottom of the stack *)
+   PushBool (t1, f1) ;
+   PushTtok (e1, e1tok) ;
+   PushT (EqualTok) ;
+   PushTtok (ce1, ce1tok) ;
+   BuildRelOp (ce1tok)
 END BuildCaseEquality ;
 
 
@@ -4170,9 +4182,9 @@ VAR
    t2, f2,
    t1, f1: CARDINAL ;
 BEGIN
-   PopBool(t2, f2) ;
-   PopBool(t1, f1) ;
-   PushBool(Merge(t1, t2), Merge(f1, f2))
+   PopBool (t2, f2) ;
+   PopBool (t1, f1) ;
+   PushBool (Merge (t1, t2), Merge (f1, f2))
 END BuildCaseList ;
 
 
@@ -4193,9 +4205,9 @@ PROCEDURE BuildCaseOr ;
 VAR
    t, f: CARDINAL ;
 BEGIN
-   PopBool(t, f) ;
-   BackPatch(f, NextQuad) ;
-   PushBool(t, 0)
+   PopBool (t, f) ;
+   BackPatch (f, NextQuad) ;
+   PushBool (t, 0)
 END BuildCaseOr ;
 
 
@@ -4216,9 +4228,9 @@ PROCEDURE BuildCaseElse ;
 VAR
    t, f: CARDINAL ;
 BEGIN
-   PopBool(t, f) ;
-   BackPatch(f, NextQuad) ;
-   PushBool(t, 0)
+   PopBool (t, f) ;
+   BackPatch (f, NextQuad) ;
+   PushBool (t, 0)
 END BuildCaseElse ;
 
 
@@ -4244,13 +4256,13 @@ VAR
    e1,
    t, f: CARDINAL ;
 BEGIN
-   PopBool(t, f) ;
-   BackPatch(f, NextQuad) ;
-   BackPatch(t, NextQuad) ;
-   PopBool(t, f) ;
-   BackPatch(f, NextQuad) ;
-   BackPatch(t, NextQuad) ;
-   PopT(e1) ;
+   PopBool (t, f) ;
+   BackPatch (f, NextQuad) ;
+   BackPatch (t, NextQuad) ;
+   PopBool (t, f) ;
+   BackPatch (f, NextQuad) ;
+   BackPatch (t, NextQuad) ;
+   PopT (e1) ;
    PopCase
 END BuildCaseEnd ;
 
@@ -4263,7 +4275,7 @@ END BuildCaseEnd ;
 
 PROCEDURE BuildCaseCheck ;
 BEGIN
-   BuildError(InitNoElseRangeCheck())
+   BuildError (InitNoElseRangeCheck ())
 END BuildCaseCheck ;
 
 
@@ -4281,7 +4293,7 @@ END BuildCaseCheck ;
 
 PROCEDURE BuildNulParam ;
 BEGIN
-   PushT(0)
+   PushT (0)
 END BuildNulParam ;
 
 
@@ -6208,7 +6220,7 @@ BEGIN
    PopT(NoOfParam) ;
    IF NoOfParam>=1
    THEN
-      ProcSym := RequestSym(MakeKey('ALLOCATE')) ;
+      ProcSym := RequestSym (functok, MakeKey('ALLOCATE')) ;
       IF (ProcSym#NulSym) AND IsProcedure(ProcSym)
       THEN
          PtrSym := OperandT (NoOfParam) ;
@@ -6297,7 +6309,7 @@ BEGIN
    PopT (NoOfParam) ;
    IF NoOfParam>=1
    THEN
-      ProcSym := RequestSym (MakeKey ('DEALLOCATE')) ;
+      ProcSym := RequestSym (functok, MakeKey ('DEALLOCATE')) ;
       IF (ProcSym # NulSym) AND IsProcedure (ProcSym)
       THEN
          PtrSym := OperandT (NoOfParam) ;
@@ -7595,14 +7607,14 @@ BEGIN
       RETURN( NulSym )
    END ;
    Assert(IsDefImp(ModSym)) ;
-   IF (GetExported(ModSym, n)=NulSym) OR IsUnknown(GetExported(ModSym, n))
+   IF (GetExported(tokno, ModSym, n)=NulSym) OR IsUnknown (GetExported (tokno, ModSym, n))
    THEN
       MetaErrorN2 ('module {%E%a} does not export procedure {%E%a} which is a necessary component of the runtime system, hint check the path and library/language variant',
                    module, n) ;
       FlushErrors ;
       RETURN NulSym
    END ;
-   RETURN GetExported (MakeDefinitionSource (tokno, module), n)
+   RETURN GetExported (tokno, MakeDefinitionSource (tokno, module), n)
 END GetQualidentImport ;
 
 
@@ -8953,7 +8965,7 @@ BEGIN
    functok := OperandTtok (NoOfParam + 1) ;
    IF NoOfParam = 1
    THEN
-      ProcSym := RequestSym (MakeKey ('CONVERT')) ;
+      ProcSym := RequestSym (functok, MakeKey ('CONVERT')) ;
       IF (ProcSym # NulSym) AND IsProcedure (ProcSym)
       THEN
          Var := OperandT (1) ;
@@ -9040,7 +9052,7 @@ BEGIN
    Type := GetSType (Sym) ;
    IF NoOfParam = 1
    THEN
-      ProcSym := RequestSym (MakeKey ('CONVERT')) ;
+      ProcSym := RequestSym (functok, MakeKey ('CONVERT')) ;
       IF (ProcSym # NulSym) AND IsProcedure (ProcSym)
       THEN
          Var := OperandT (1) ;
@@ -10726,7 +10738,7 @@ BEGIN
       tj := MakeTemporary (indexTok, RightValue) ;
       IF GetSType (idx) # Cardinal
       THEN
-         PushTF (RequestSym (MakeKey ('CONVERT')), NulSym) ;
+         PushTF (RequestSym (indexTok, MakeKey ('CONVERT')), NulSym) ;
          PushT (Cardinal) ;
          PushTtok (idx, indexTok) ;
          PushT(2) ;          (* Two parameters *)
@@ -12126,10 +12138,11 @@ PROCEDURE CheckVariableOrConstantOrProcedure (sym: CARDINAL) ;
 VAR
    type: CARDINAL ;
 BEGIN
-   type := GetSType(sym) ;
-   IF IsUnknown(sym)
+   type := GetSType (sym) ;
+   IF IsUnknown (sym)
    THEN
-      MetaError1 ('{%1Uad} has not been declared', sym)
+      MetaError1 ('{%1EUad} has not been declared', sym) ;
+      UnknownReported (sym)
    ELSIF (NOT IsConst(sym)) AND (NOT IsVar(sym)) AND
          (NOT IsProcedure(sym)) AND
          (NOT IsTemporary(sym)) AND (NOT MustNotCheckBounds)

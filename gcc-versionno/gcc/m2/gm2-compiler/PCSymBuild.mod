@@ -35,7 +35,7 @@ FROM M2Const IMPORT constType ;
 FROM Indexing IMPORT Index, InitIndex, GetIndice, PutIndice, InBounds, IncludeIndiceIntoIndex, HighIndice ;
 
 FROM M2Quads IMPORT PushT, PopT, OperandT, PopN, PopTF, PushTF, IsAutoPushOn,
-                    PopNothing, PushTFn, PopTFn, PushTtok, PopTtok, OperandTok ;
+                    PopNothing, PushTFn, PopTFn, PushTtok, PopTtok, PushTFtok, PopTFtok, OperandTok ;
 
 FROM M2Options IMPORT Iso ;
 FROM StdIO IMPORT Write ;
@@ -416,15 +416,16 @@ END PCEndBuildProgModule ;
 PROCEDURE PCStartBuildInnerModule ;
 VAR
    name     : Name ;
+   tok      : CARDINAL ;
    ModuleSym: CARDINAL ;
 BEGIN
-   PopT(name) ;
-   ModuleSym := RequestSym(name) ;
+   PopTtok(name, tok) ;
+   ModuleSym := RequestSym(tok, name) ;
    Assert(IsModule(ModuleSym)) ;
    StartScope(ModuleSym) ;
    Assert(NOT IsDefImp(ModuleSym)) ;
    SetCurrentModule(ModuleSym) ;
-   PushT(name)
+   PushTtok(name, tok)
 END PCStartBuildInnerModule ;
 
 
@@ -508,7 +509,7 @@ BEGIN
       ModSym := LookupModule(OperandTok(n+1), OperandT(n+1)) ;
       i := 1 ;
       WHILE i<=n DO
-         Sym := GetExported(ModSym, OperandT(i)) ;
+         Sym := GetExported (OperandTok (i), ModSym, OperandT (i)) ;
          CheckForEnumerationInCurrentModule(Sym) ;
          INC(i)
       END
@@ -552,27 +553,27 @@ VAR
    Sym, ModSym,
    n, i       : CARDINAL ;
 BEGIN
-   PopT(n) ;       (* i   = # of the Ident List *)
-   IF OperandT(n+1)=ImportTok
+   PopT (n) ;       (* i   = # of the Ident List *)
+   IF OperandT (n+1) = ImportTok
    THEN
       (* Ident List contains list of objects *)
       i := 1 ;
       WHILE i<=n DO
-         Sym := GetFromOuterModule(OperandT(i)) ;
+         Sym := GetFromOuterModule (OperandTok (i), OperandT (i)) ;
          CheckForEnumerationInCurrentModule(Sym) ;
          INC(i)
       END
    ELSE
       (* Ident List contains list of objects imported from ModSym *)
-      ModSym := LookupOuterModule(OperandTok(n+1), OperandT(n+1)) ;
+      ModSym := LookupOuterModule (OperandTok (n+1), OperandT (n+1)) ;
       i := 1 ;
       WHILE i<=n DO
-         Sym := GetExported(ModSym, OperandT(i)) ;
-         CheckForEnumerationInCurrentModule(Sym) ;
-         INC(i)
+         Sym := GetExported (OperandTok (i), ModSym, OperandT (i)) ;
+         CheckForEnumerationInCurrentModule (Sym) ;
+         INC (i)
       END
    END ;
-   PopN(n+1)   (* Clear Stack *)
+   PopN (n+1)   (* Clear Stack *)
 END PCBuildImportInnerModule ;
 
 
@@ -598,17 +599,18 @@ PROCEDURE PCStartBuildProcedure ;
 VAR
    name    : Name ;
    ProcSym : CARDINAL ;
+   tok     : CARDINAL ;
 BEGIN
-   PopT(name) ;
-   PushT(name) ;  (* Name saved for the EndBuildProcedure name check *)
+   PopTtok(name, tok) ;
+   PushTtok(name, tok) ;  (* Name saved for the EndBuildProcedure name check *)
    IF name=1181
    THEN
       stop
    END ;
-   ProcSym := RequestSym(name) ;
-   Assert(IsProcedure(ProcSym)) ;
-   PushT(ProcSym) ;
-   StartScope(ProcSym)
+   ProcSym := RequestSym (tok, name) ;
+   Assert (IsProcedure (ProcSym)) ;
+   PushTtok (ProcSym, tok) ;
+   StartScope (ProcSym)
 END PCStartBuildProcedure ;
 
 
@@ -724,11 +726,12 @@ END BuildNulName ;
 PROCEDURE BuildConst ;
 VAR
    name: Name ;
+   tok : CARDINAL ;
    Sym : CARDINAL ;
 BEGIN
-   PopT(name) ;
-   Sym := RequestSym(name) ;
-   PushT(Sym)
+   PopTtok (name, tok) ;
+   Sym := RequestSym (tok, name) ;
+   PushTtok (Sym, tok)
 END BuildConst ;
 
 
@@ -753,11 +756,12 @@ VAR
    name      : Name ;
    Sym, SType,
    Exp, EType: CARDINAL ;
+   etok, ntok: CARDINAL ;
 BEGIN
-   PopTF(Exp, EType) ;
-   PopTF(name, SType) ;
-   PushTF(name, SType) ;
-   Sym := RequestSym(name) ;
+   PopTFtok (Exp, EType, etok) ;
+   PopTFtok (name, SType, ntok) ;
+   PushTFtok (name, SType, ntok) ;
+   Sym := RequestSym (ntok, name) ;
    IF GetMode(Sym)=LeftValue
    THEN
       PutVariableAtAddress(Sym, Exp)
@@ -1069,12 +1073,13 @@ END PopInConstructor ;
 PROCEDURE StartDesConst ;
 VAR
    name: Name ;
+   tok : CARDINAL ;
 BEGIN
    inDesignator := TRUE ;
    exprStack := KillStackAddress (exprStack) ;
    exprStack := InitStackAddress () ;
-   PopT (name) ;
-   InitDesExpr (RequestSym (name))
+   PopTtok (name, tok) ;
+   InitDesExpr (RequestSym (tok, name))
 END StartDesConst ;
 
 

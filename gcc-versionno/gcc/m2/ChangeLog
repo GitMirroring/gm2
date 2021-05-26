@@ -1,3 +1,95 @@
+2021-05-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/Make-lang.in:  added entries for M2SSA.def and M2SSA.mod.
+	* m2/bnf/m2-2.bnf:  (Qualident) pass tok to RequestSym.
+	* m2/bnf/m2-3.bnf:  (Qualident) rewritten to generate a virtual
+	token for the complete qualident.
+	* m2/bnf/m2-c.bnf:  (Qualident) rewritten to generate a virtual
+	token for the complete qualident.
+	* m2/bnf/m2-h.bnf:  (Qualident) rewritten to generate a virtual
+	token for the complete qualident.
+	* m2/gm2-compiler/M2Base.def:  (IsNeededAtRunTime) introduce
+	extra parameter, tok.
+	* m2/gm2-compiler/M2Base.mod:  ImportFrom changed to include
+	location position.  RequestSym changed to include location
+	position.  FromModuleGetSym changed to include location
+	position.  (IsCompatible) short circuit the same types.
+	* m2/gm2-compiler/M2Code.mod:  (DetermineSubExpTemporaries) New
+	procedure.  (Code) call DetermineSubExpTemporaries after
+	dependant types have been created.
+	* m2/gm2-compiler/M2GCCDeclare.def:  (DeclareLocalVariable)
+	New procedure.
+	* m2/gm2-compiler/M2GCCDeclare.def:  (DeclareLocalVariables)
+	changed parameter names to be more informative.
+	(DeclareLocalVariable) New procedure.  Updated formatting to
+	use GNU coding standard spacing.
+	* m2/gm2-compiler/M2GenGCC.mod:  (Replace) New procedure.
+	(CodeFunctValue) check for SSA variable and call Replace if
+	necessary.  (checkDeclare) New procedure.  (CodeBinaryCheck)
+	check if SSA variable needs to be replaced.  (CodeUnaryCheck)
+	check if SSA variable needs to be replaced.  (CodeBecomes)
+	check if SSA variable needs to be replaced.
+	* m2/gm2-compiler/M2Quads.mod:  Updated some of the procedures
+	to adhere to GNU coding standard spacing.  Change all calls to
+	RequestSym to pass location reference.  (BuildCaseEquality)
+	no longer use GetTokenNo but the location of the expression on
+	the expression stack.
+	* m2/gm2-compiler/M2Scope.mod:  added developer
+	debugging information.
+	* m2/gm2-compiler/M2System.def:  (InitSystem) pass location rather
+	than tokenno.
+	* m2/gm2-compiler/P1SymBuild.mod:  use tokenno on the expression
+	stack rather than GetTokenNo when building import/export lists.
+	* m2/gm2-compiler/P2SymBuild.mod:  (BuildImportOuterModule)
+	(BuildImportInnerModule) change GetExported to pass token number
+	stored on the expression stack.  (BuildVarientSelector)
+	pass token number on the expression stack rather than GetTokenNo.
+	* m2/gm2-compiler/P3SymBuild.mod:  (StartBuildInnerModule) use
+	expression stack tokenno when calling RequestSym.
+	(CheckImportListOuterModule)  use expression stack tokenno when
+	calling RequestSym.  (StartBuildProcedure) use expression stack
+	tokenno when calling RequestSym.  (BuildConst) use expression stack
+	tokenno when calling RequestSym.
+	(BuildVarAtAddress) use expression stack tokenno when calling
+	RequestSym.
+	* m2/gm2-compiler/PCSymBuild.mod: (PCStartBuildInnerModule) use
+	expression stack tokenno when calling RequestSym.
+	(PCStartBuildProcedure) use expression stack
+	tokenno when calling RequestSym.  (BuildConst) use expression stack
+	tokenno when calling RequestSym.  (StartDesConst) use expression stack
+	tokenno when calling RequestSym.
+	* m2/gm2-compiler/SymbolConversion.mod:  (AddTemporaryKnown)
+	New procedure.
+	* m2/gm2-compiler/SymbolTable.def:  (PutVariableSSA) New
+	procedure.  (IsVariableSSA) New procedure function.
+	(GetDeclareSym) introduce token position parameter.
+	(FromModuleGetSym) introduce token position parameter.
+	(RequestSym) introduce token position parameter.
+	(PutExportQualified) introduce token position parameter.
+	(PutExportUnQualified) introduce token position parameter.
+	(PutExportUnImplemented) introduce token position parameter.
+	(GetExported) introduce token position parameter.
+	(GetFromOuterModule) introduce token position parameter.
+	(UnknownReported) New procedure.
+	* m2/gm2-compiler/SymbolTable.mod:  (PutVariableSSA) Implement
+	new procedure.  (IsVariableSSA) New procedure function.
+	(GetDeclareSym) introduce token position parameter.
+	(FromModuleGetSym) introduce token position parameter.
+	(RequestSym) introduce token position parameter.
+	(PutExportQualified) introduce token position parameter.
+	(PutExportUnQualified) introduce token position parameter.
+	(PutExportUnImplemented) introduce token position parameter.
+	(GetExported) introduce token position parameter.
+	(GetFromOuterModule) introduce token position parameter.
+	(UnknownReported) Implement new procedure.
+	* m2/gm2-gcc/init.c:  call M2_M2SSA_init before module
+	compilation.
+	* m2/gm2-gcc/m2decl.c:  attempt to create a nameless temporary
+	if necessary.
+	* m2/gm2-gcc/m2statement.c:  GNU coding standard formatting
+	changes.
+	* m2/init/gm2-gccinit:  add M2SSA to list of compiler modules.
+
 2021-05-06       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-compiler/M2GenGCC.mod:  remove GetTokenNo

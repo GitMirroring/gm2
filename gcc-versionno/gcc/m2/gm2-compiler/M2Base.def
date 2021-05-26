@@ -199,7 +199,7 @@ PROCEDURE IsPseudoBaseProcedure (Sym: CARDINAL) : BOOLEAN ;
                        in M2RTS or SYSTEM and also exported.
 *)
 
-PROCEDURE IsNeededAtRunTime (sym: CARDINAL) : BOOLEAN ;
+PROCEDURE IsNeededAtRunTime (tok: CARDINAL; sym: CARDINAL) : BOOLEAN ;
 
 
 (*

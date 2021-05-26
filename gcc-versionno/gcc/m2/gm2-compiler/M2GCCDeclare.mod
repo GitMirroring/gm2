@@ -114,7 +114,7 @@ FROM SymbolTable IMPORT NulSym,
                         GetParameterShadowVar,
                         GetUnboundedRecordType,
 			ForeachOAFamily, GetOAFamily,
-                        IsModuleWithinProcedure,
+                        IsModuleWithinProcedure, IsVariableSSA,
                         IsVariableAtAddress, IsConstructorConstant,
                         ForeachLocalSymDo, ForeachFieldEnumerationDo,
       	       	     	ForeachProcedureDo, ForeachModuleDo,
@@ -200,6 +200,7 @@ TYPE
 CONST
    Debugging = FALSE ;
    Progress  = FALSE ;
+   EnableSSA = FALSE ;
 
 VAR
    ToBeSolvedByQuads,               (* constants which must be solved *)
@@ -2469,11 +2470,13 @@ VAR
    b, e      : CARDINAL ;
    begin, end,
    location  : location_t ;
+   tok       : CARDINAL ;
 BEGIN
+   tok := GetDeclaredMod(Sym) ;
    IF (NOT GccKnowsAbout(Sym)) AND (NOT IsPseudoProcFunc(Sym)) AND
       (IsEffectivelyImported(GetMainModule(), Sym) OR
        (GetModuleWhereDeclared(Sym)=GetMainModule()) OR
-       IsNeededAtRunTime(Sym) OR
+       IsNeededAtRunTime(tok, Sym) OR
        IsImported(GetBaseModule(), Sym) OR
        IsExported(GetModuleWhereDeclared(Sym), Sym))
    THEN
@@ -3276,45 +3279,46 @@ VAR
    varType : CARDINAL ;
    location: location_t ;
 BEGIN
-   IF IsComponent(var)
+   IF IsComponent (var)
    THEN
       RETURN
    END ;
-   IF GetMode(var)=LeftValue
+   IF GetMode (var) = LeftValue
    THEN
       (*
         There are two issues to deal with:
 
-        (i)   LeftValue is really a pointer to GetSType(Son)
+        (i)   LeftValue is really a pointer to GetSType(Son), which is built
+              here.
         (ii)  Front end might have specified the back end use a particular
-              data type - in which case we might tell gcc exactly this.
+              data type, in which case we use the specified type.
               We do not add an extra pointer if this is the case.
       *)
-      varType := SkipType(GetVarBackEndType(var)) ;
+      varType := SkipType (GetVarBackEndType (var)) ;
       IF varType=NulSym
       THEN
          (* we have not explicity told back end the type, so build it *)
-         varType := GetSType(var) ;
-         IF IsVariableAtAddress(var)
+         varType := GetSType (var) ;
+         IF IsVariableAtAddress (var)
          THEN
-            type := BuildConstPointerType(Mod2Gcc(varType))
+            type := BuildConstPointerType (Mod2Gcc (varType))
          ELSE
-            type := BuildPointerType(Mod2Gcc(varType))
+            type := BuildPointerType (Mod2Gcc (varType))
          END
       ELSE
-         type := Mod2Gcc(varType)
+         type := Mod2Gcc (varType)
       END ;
-      Assert(AllDependantsFullyDeclared(varType))
+      Assert (AllDependantsFullyDeclared (varType))
    ELSE
-      type := Mod2Gcc(GetDType(var))
+      type := Mod2Gcc (GetDType (var))
    END ;
-   location := TokenToLocation(GetDeclaredMod(var)) ;
-   PreAddModGcc(var, DeclareKnownVariable(location,
-                                          name, type,
-                                          isExported, isImported, isTemporary,
-                                          isGlobal, scope)) ;
-   WatchRemoveList(var, todolist) ;
-   WatchIncludeList(var, fullydeclared)
+   location := TokenToLocation (GetDeclaredMod (var)) ;
+   PreAddModGcc (var, DeclareKnownVariable (location,
+                                            name, type,
+                                            isExported, isImported, isTemporary,
+                                            isGlobal, scope)) ;
+   WatchRemoveList (var, todolist) ;
+   WatchIncludeList (var, fullydeclared)
 END DoVariableDeclaration ;
 
 
@@ -3342,27 +3346,27 @@ END IsGlobal ;
    DeclareVariable - declares a global variable to GCC.
 *)
 
-PROCEDURE DeclareVariable (ModSym, Son: CARDINAL) ;
+PROCEDURE DeclareVariable (ModSym, variable: CARDINAL) ;
 VAR
    scope: Tree ;
    decl : CARDINAL ;
 BEGIN
-   IF NOT GccKnowsAbout(Son)
+   IF NOT GccKnowsAbout (variable)
    THEN
-      AlignDeclarationWithSource(Son) ;
-      scope := FindContext(ModSym) ;
-      decl := FindOuterModule(Son) ;
-      Assert(AllDependantsFullyDeclared(GetSType(Son))) ;
-      PushBinding(ModSym) ;
-      DoVariableDeclaration(Son,
-                            KeyToCharStar(GetFullSymName(Son)),
-                            (* in Modula-2 we are allowed to import from ourselves, but we do not present this to GCC *)
-                            IsEffectivelyImported(ModSym, Son) AND (GetMainModule()#decl),
-                            IsExported(ModSym, Son),
-                            IsTemporary(Son),
-                            IsGlobal(Son),
-                            scope) ;
-      PopBinding(ModSym)
+      AlignDeclarationWithSource (variable) ;
+      scope := FindContext (ModSym) ;
+      decl := FindOuterModule (variable) ;
+      Assert (AllDependantsFullyDeclared (GetSType (variable))) ;
+      PushBinding (ModSym) ;
+      DoVariableDeclaration (variable,
+                             KeyToCharStar (GetFullSymName (variable)),
+                             (* in Modula-2 we are allowed to import from ourselves, but we do not present this to GCC *)
+                             IsEffectivelyImported(ModSym, variable) AND (GetMainModule () # decl),
+                             IsExported(ModSym, variable),
+                             IsTemporary (variable),
+                             IsGlobal (variable),
+                             scope) ;
+      PopBinding (ModSym)
    END
 END DeclareVariable ;
 
@@ -3402,12 +3406,10 @@ END DeclareVariableWholeProgram ;
 
 PROCEDURE DeclareGlobalVariablesWholeProgram (ModSym: CARDINAL) ;
 VAR
-   o,
    n, Son: CARDINAL ;
 BEGIN
    n := 1 ;
    Son := GetNth(ModSym, n) ;
-   o := 0 ;
    WHILE Son#NulSym DO
       DeclareVariableWholeProgram(ModSym, Son) ;
       INC(n) ;
@@ -3424,18 +3426,16 @@ END DeclareGlobalVariablesWholeProgram ;
 
 PROCEDURE DeclareGlobalVariables (ModSym: CARDINAL) ;
 VAR
-   o,
-   n, Son: CARDINAL ;
+   n, variable: CARDINAL ;
 BEGIN
    n := 1 ;
-   Son := GetNth(ModSym, n) ;
-   o := 0 ;
-   WHILE Son#NulSym DO
-      DeclareVariable(ModSym, Son) ;
-      INC(n) ;
-      Son := GetNth(ModSym, n)
+   variable := GetNth (ModSym, n) ;
+   WHILE variable # NulSym DO
+      DeclareVariable (ModSym, variable) ;
+      INC (n) ;
+      variable := GetNth (ModSym, n)
    END ;
-   ForeachInnerModuleDo(ModSym, DeclareGlobalVariables)
+   ForeachInnerModuleDo (ModSym, DeclareGlobalVariables)
 END DeclareGlobalVariables ;
 
 
@@ -3445,12 +3445,12 @@ END DeclareGlobalVariables ;
 
 PROCEDURE DeclareImportedVariables (sym: WORD) ;
 BEGIN
-   IF IsVar(sym)
+   IF IsVar (sym)
    THEN
-      DeclareVariable(GetMainModule(), sym)
-   ELSIF IsDefImp(sym)
+      DeclareVariable (GetMainModule (), sym)
+   ELSIF IsDefImp (sym)
    THEN
-      ForeachExportedDo(sym, DeclareImportedVariables)
+      ForeachExportedDo (sym, DeclareImportedVariables)
    END
 END DeclareImportedVariables ;
 
@@ -3477,27 +3477,38 @@ END DeclareImportedVariablesWholeProgram ;
 
 
 (*
-   DeclareLocalVariables - declares Local variables for procedure Sym.
+   DeclareLocalVariable - declare a local variable var.
 *)
 
-PROCEDURE DeclareLocalVariables (sym: CARDINAL) ;
-VAR
-   i, Var: CARDINAL ;
+PROCEDURE DeclareLocalVariable (var: CARDINAL) ;
 BEGIN
-   i := NoOfParam(sym)+1 ;
-   Var := GetNth(sym, i) ;
-   WHILE Var#NulSym DO
-      AlignDeclarationWithSource(Var) ;
-      Assert(AllDependantsFullyDeclared(Var)) ;
-      DoVariableDeclaration(Var,
-                            KeyToCharStar(GetFullSymName(Var)),
-                            FALSE,  (* local variables cannot be imported *)
-                            FALSE,  (* or exported *)
-                            IsTemporary(Var),
-                            FALSE,  (* and are not global *)
-                            Mod2Gcc(sym)) ;
-      INC(i) ;
-      Var := GetNth(sym, i)
+   AlignDeclarationWithSource (var) ;
+   Assert (AllDependantsFullyDeclared (var)) ;
+   DoVariableDeclaration (var,
+                          KeyToCharStar (GetFullSymName (var)),
+                          FALSE,  (* local variables cannot be imported *)
+                          FALSE,  (* or exported *)
+                          IsTemporary (var),
+                          FALSE,  (* and are not global *)
+                          Mod2Gcc (GetScope (var)))
+END DeclareLocalVariable ;
+
+
+(*
+   DeclareLocalVariables - declares Local variables for procedure.
+*)
+
+PROCEDURE DeclareLocalVariables (procedure: CARDINAL) ;
+VAR
+   i, var: CARDINAL ;
+BEGIN
+   i := NoOfParam (procedure) + 1 ;
+   var := GetNth (procedure, i) ;
+   WHILE var # NulSym DO
+      Assert (procedure = GetScope (var)) ;
+      DeclareLocalVariable (var) ;
+      INC (i) ;
+      var := GetNth (procedure, i)
    END
 END DeclareLocalVariables ;
 
@@ -3513,20 +3524,20 @@ VAR
    i, Var: CARDINAL ;
 BEGIN
    i := 1 ;
-   scope := Mod2Gcc(GetProcedureScope(sym)) ;
-   Var := GetNth(sym, i) ;
-   WHILE Var#NulSym DO
-      AlignDeclarationWithSource(Var) ;
-      Assert(AllDependantsFullyDeclared(GetSType(Var))) ;
-      DoVariableDeclaration(Var,
-                            KeyToCharStar(GetFullSymName(Var)),
-                            FALSE,   (* inner module variables cannot be imported *)
-                            FALSE,   (* or exported (as far as GCC is concerned)  *)
-                            IsTemporary(Var),
-                            FALSE,   (* and are not global *)
-                            scope) ;
-      INC(i) ;
-      Var := GetNth(sym, i)
+   scope := Mod2Gcc (GetProcedureScope (sym)) ;
+   Var := GetNth (sym, i) ;
+   WHILE Var # NulSym DO
+      AlignDeclarationWithSource (Var) ;
+      Assert (AllDependantsFullyDeclared (GetSType (Var))) ;
+      DoVariableDeclaration (Var,
+                             KeyToCharStar (GetFullSymName (Var)),
+                             FALSE,   (* inner module variables cannot be imported *)
+                             FALSE,   (* or exported (as far as GCC is concerned)  *)
+                             IsTemporary (Var),
+                             FALSE,   (* and are not global *)
+                             scope) ;
+      INC (i) ;
+      Var := GetNth (sym, i)
    END
 END DeclareModuleVariables ;
 
@@ -3561,12 +3572,12 @@ VAR
    enumlist: Tree ;
 BEGIN
    (* add relationship between gccSym and sym *)
-   type := GetSType(sym) ;
-   enumlist := GetEnumList(type) ;
-   PushValue(sym) ;
-   field := DeclareFieldValue(sym, PopIntegerTree(), enumlist) ;
-   PutEnumList(type, enumlist) ;
-   RETURN( field )
+   type := GetSType (sym) ;
+   enumlist := GetEnumList (type) ;
+   PushValue (sym) ;
+   field := DeclareFieldValue (sym, PopIntegerTree (), enumlist) ;
+   PutEnumList (type, enumlist) ;
+   RETURN field
 END DeclareFieldEnumeration ;
 
 
@@ -3580,10 +3591,10 @@ VAR
    gccenum : Tree ;
    location: location_t ;
 BEGIN
-   location := TokenToLocation(GetDeclaredMod(sym)) ;
-   gccenum := BuildStartEnumeration(location, KeyToCharStar(GetFullSymName(sym)), FALSE) ;
-   enumlist := GetEnumList(sym) ;
-   RETURN( BuildEndEnumeration(location, gccenum, enumlist) )
+   location := TokenToLocation (GetDeclaredMod (sym)) ;
+   gccenum := BuildStartEnumeration (location, KeyToCharStar (GetFullSymName (sym)), FALSE) ;
+   enumlist := GetEnumList (sym) ;
+   RETURN BuildEndEnumeration (location, gccenum, enumlist)
 END DeclareEnumeration ;
 
 

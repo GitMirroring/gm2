@@ -208,19 +208,19 @@ END ReduceBranch ;
 
 PROCEDURE IsBasicBlock (From, To: CARDINAL) : BOOLEAN ;
 BEGIN
-   WHILE From#To DO
-      IF IsReferenced(From)
+   WHILE From # To DO
+      IF IsReferenced (From)
       THEN
-         RETURN( FALSE )
+         RETURN FALSE
       ELSE
-         IF From>To
+         IF From > To
          THEN
             InternalError ('assert failed From should never be larger than To')
          END ;
-         From := GetNextQuad(From)
+         From := GetNextQuad (From)
       END
    END ;
-   RETURN( TRUE )
+   RETURN TRUE 
 END IsBasicBlock ;
 
 

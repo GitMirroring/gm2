@@ -89,7 +89,7 @@ VAR
                 SYSTEM.
 *)
 
-PROCEDURE InitSystem (location: location_t) ;
+PROCEDURE InitSystem (tokenno: CARDINAL) ;
 
 
 (*

@@ -438,7 +438,7 @@ m2statement_BuildFunctValue (location_t location, tree value)
   return assign;
 }
 
-/* BuildCall2 - builds a tree representing: function(arg1, arg2).  */
+/* BuildCall2 - builds a tree representing: function (arg1, arg2).  */
 
 tree
 m2statement_BuildCall2 (location_t location, tree function, tree rettype,
@@ -452,7 +452,7 @@ m2statement_BuildCall2 (location_t location, tree function, tree rettype,
   return m2statement_BuildProcedureCallTree (location, function, rettype);
 }
 
-/* BuildCall3 - builds a tree representing: function(arg1, arg2,
+/* BuildCall3 - builds a tree representing: function (arg1, arg2,
    arg3).  */
 
 tree

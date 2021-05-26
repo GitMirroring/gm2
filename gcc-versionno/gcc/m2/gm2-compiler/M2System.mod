@@ -330,7 +330,7 @@ BEGIN
    THEN
       InitISOTypes ;
       MakeSize ;
-      PutExportQualified(MakeKey('SIZE'))
+      PutExportQualified(BuiltinTokenNo, MakeKey('SIZE'))
    ELSE
       InitPIMTypes ;
       (* SIZE is declared in SYSTEM.def in PIM-2 but not PIM-[34] *)
@@ -339,11 +339,11 @@ BEGIN
          IF Pim2
          THEN
             MakeSize ;
-            PutExportQualified(MakeKey('SIZE'))
+            PutExportQualified(BuiltinTokenNo, MakeKey('SIZE'))
          END
       ELSE
          MakeSize ;
-         PutExportQualified(MakeKey('SIZE'))
+         PutExportQualified(BuiltinTokenNo, MakeKey('SIZE'))
       END
    END ;
 

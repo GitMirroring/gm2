@@ -66,6 +66,7 @@ FROM M2Swig IMPORT GenerateSwigFile ;
 FROM m2flex IMPORT GetTotalLines ;
 FROM FIO IMPORT FlushBuffer, StdOut ;
 FROM M2Quiet IMPORT qprintf0 ;
+FROM M2SSA IMPORT DiscoverSSA ;
 
 
 CONST
@@ -203,6 +204,21 @@ END DoCodeBlock ;
 
 
 (*
+   DetermineSubExpTemporaries -
+*)
+
+PROCEDURE DetermineSubExpTemporaries ;
+BEGIN
+   IF WholeProgram
+   THEN
+      ForeachSourceModuleDo (DiscoverSSA)
+   ELSE
+      DiscoverSSA (GetMainModule ())
+   END
+END DetermineSubExpTemporaries ;
+
+
+(*
    Code - calls procedures to generates trees from the quadruples.
           All front end quadruple optimization is performed via this call.
 *)
@@ -212,13 +228,13 @@ BEGIN
    CheckHiddenTypeAreAddress ;
    SetPassToNoPass ;
    BackPatchSubrangesAndOptParam ;
-   Total := CountQuads() ;
+   Total := CountQuads () ;
 
    ForLoopAnalysis ;   (* must be done before any optimization as the index variable increment quad might change *)
 
    IF DisplayQuadruples
    THEN
-      printf0('before any optimization\n') ;
+      printf0 ('before any optimization\n') ;
       DisplayQuadList
    END ;
 
@@ -231,30 +247,38 @@ BEGIN
    END ;
 
    SetPassToCodeGeneration ;
-   SetFlagUnitAtATime(Optimizing) ;
+   SetFlagUnitAtATime (Optimizing) ;
    StartGlobalContext ;
-   InitDeclarations ;
+   InitDeclarations ;     (* default and fixed sized types are all declared from now on.  *)
 
    RemoveUnreachableCode ;
 
    IF DisplayQuadruples
    THEN
-      printf0('after dead procedure elimination\n') ;
+      printf0 ('after dead procedure elimination\n') ;
       DisplayQuadList
    END ;
 
-   qprintf0('        symbols to gcc trees\n') ;
+   DetermineSubExpTemporaries ;
+
+   IF DisplayQuadruples
+   THEN
+      printf0 ('after identifying simple subexpression temporaries\n') ;
+      DisplayQuadList
+   END ;
+
+   qprintf0 ('        symbols to gcc trees\n') ;
    DoModuleDeclare ;
 
    FlushWarnings ;
    FlushErrors ;
-   qprintf0('        statements to gcc trees\n') ;
+   qprintf0 ('        statements to gcc trees\n') ;
    DoCodeBlock ;
 
-   MarkExported(GetMainModule()) ;
-   GenerateSwigFile(GetMainModule()) ;
-   DebugLineNumbers(GetMainModule()) ;
-   qprintf0('        gcc trees given to the gcc backend\n') ;
+   MarkExported (GetMainModule ()) ;
+   GenerateSwigFile (GetMainModule ()) ;
+   DebugLineNumbers (GetMainModule ()) ;
+   qprintf0 ('        gcc trees given to the gcc backend\n') ;
    EndGlobalContext ;
 
    OptimizationAnalysis

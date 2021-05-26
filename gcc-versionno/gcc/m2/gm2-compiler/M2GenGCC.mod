@@ -56,7 +56,7 @@ FROM SymbolTable IMPORT PushSize, PopSize, PushValue, PopValue,
                         IsParameter, IsParameterVar,
                         IsValueSolved, IsSizeSolved,
                         IsProcedureNested, IsInnerModule, IsArrayLarge,
-                        IsComposite,
+                        IsComposite, IsVariableSSA,
                         ForeachExportedDo,
                         ForeachImportedDo,
                         ForeachProcedureDo,
@@ -109,7 +109,7 @@ FROM FormatStrings IMPORT Sprintf0, Sprintf1, Sprintf2, Sprintf3, Sprintf4 ;
 FROM M2System IMPORT Address, Word, System, TBitSize, MakeAdr, IsSystemType, IsGenericSystemType, IsRealN, IsComplexN, IsSetN, IsWordN, Loc, Byte ;
 FROM M2FileName IMPORT CalculateFileName ;
 FROM M2AsmUtil IMPORT GetModuleInitName, GetModuleFinallyName ;
-FROM SymbolConversion IMPORT AddModGcc, Mod2Gcc, GccKnowsAbout ;
+FROM SymbolConversion IMPORT AddModGcc, Mod2Gcc, GccKnowsAbout, RemoveMod2Gcc ;
 
 FROM M2StackWord IMPORT InitStackWord, StackOfWord, PeepWord, ReduceWord,
                         PushWord, PopWord, IsEmptyWord ;
@@ -140,7 +140,7 @@ FROM M2GCCDeclare IMPORT WalkAction,
                          DeclareConstant, TryDeclareConstant,
                          DeclareConstructor, TryDeclareConstructor,
                          StartDeclareScope, EndDeclareScope,
-                         DeclareLocalVariables, PromoteToString,
+                         PromoteToString, DeclareLocalVariable,
                          CompletelyResolved,
                          PoisonSymbols, GetTypeMin, GetTypeMax,
                          IsProcedureGccNested, DeclareParameters,
@@ -214,7 +214,7 @@ FROM m2statement IMPORT BuildAsm, BuildProcedureCallTree, BuildParam, BuildFunct
                         BuildExcludeVarConst, BuildExcludeVarVar,
 			GetParamTree, BuildCleanUp,
 			BuildTryFinally,
-			GetLastFunction,
+			GetLastFunction, SetLastFunction,
                         SetBeginLocation, SetEndLocation ;
 
 FROM m2type IMPORT ChainOnParamValue, GetPointerType, GetIntegerType, AddStatement,
@@ -240,6 +240,8 @@ FROM M2Quads IMPORT QuadOperator, GetQuad, IsReferenced, GetNextQuad,
                     DisplayQuadList ;
 
 FROM M2Check IMPORT ParameterTypeCompatible, AssignmentTypeCompatible ;
+
+FROM M2SSA IMPORT EnableSSA ;
 
 
 CONST
@@ -640,14 +642,18 @@ BEGIN
    ELSE
       IF GccKnowsAbout (sym)
       THEN
+         IF IsVar (sym) AND IsVariableSSA (sym)
+         THEN
+            sym := GetType (sym)
+         END ;
          PushIntegerTree (BuildSize (location, Mod2Gcc (sym), FALSE)) ;
          PopSize (sym) ;
          PushSize (sym) ;
          RETURN PopIntegerTree ()
-      ELSIF IsVar (sym) AND GccKnowsAbout (GetType(sym))
+      ELSIF IsVar (sym) AND GccKnowsAbout (GetType (sym))
       THEN
-         PushIntegerTree(BuildSize(location, Mod2Gcc(GetType(sym)), FALSE)) ;
-         RETURN PopIntegerTree()
+         PushIntegerTree (BuildSize (location, Mod2Gcc (GetType (sym)), FALSE)) ;
+         RETURN PopIntegerTree ()
       ELSE
          InternalError ('expecting gcc to already know about this symbol')
       END
@@ -1304,7 +1310,10 @@ VAR
 BEGIN
    IF DebugBuiltins
    THEN
-      func := Mod2Gcc(FromModuleGetSym(MakeKey('alloca_trace'), MakeDefinitionSource(tok, MakeKey('Builtins')))) ;
+      func := Mod2Gcc(FromModuleGetSym(tok,
+                                       MakeKey('alloca_trace'),
+                                       MakeDefinitionSource(tok,
+                                       MakeKey('Builtins')))) ;
       RETURN( BuildCall2(location, func, GetPointerType(), BuiltInAlloca(location, high), high) )
    ELSE
       RETURN( BuiltInAlloca(location, high) )
@@ -1322,7 +1331,10 @@ VAR
 BEGIN
    IF DebugBuiltins
    THEN
-      func := Mod2Gcc(FromModuleGetSym(MakeKey('memcpy'), MakeDefinitionSource(tok, MakeKey('Builtins')))) ;
+      func := Mod2Gcc(FromModuleGetSym(tok,
+                                       MakeKey('memcpy'),
+                                       MakeDefinitionSource(tok,
+                                       MakeKey('Builtins')))) ;
       RETURN( BuildCall3(location, func, GetPointerType(), src, dest, nbytes) )
    ELSE
       RETURN( BuiltInMemCopy(location, src, dest, nbytes) )
@@ -1868,6 +1880,7 @@ BEGIN
 END CodeReturnValue ;
 
 
+(* *******************************
 (*
    GenerateCleanup - generates a try/catch/clobber tree containing the call to ptree
 *)
@@ -1906,6 +1919,7 @@ BEGIN
       RETURN tree
    END
 END CheckCleanup ;
+************************************** *)
 
 
 (*
@@ -1932,8 +1946,9 @@ BEGIN
    END ;
    IF GetType(procedure)=NulSym
    THEN
-      location := TokenToLocation(tokenno) ;
-      AddStatement(location, CheckCleanup(location, procedure, tree, tree))
+      location := TokenToLocation (tokenno) ;
+      AddStatement (location, tree)
+      (* was AddStatement(location, CheckCleanup(location, procedure, tree, tree))  *)
    ELSE
       (* leave tree alone - as it will be picked up when processing FunctValue *)
    END
@@ -2164,7 +2179,7 @@ END IsConstProcedure ;
 
 PROCEDURE IsConstant (p: CARDINAL) : BOOLEAN ;
 BEGIN
-   RETURN( IsConst(p) OR IsProcedure(p) )
+   RETURN IsConst (p) OR IsProcedure (p)
 END IsConstant ;
 
 
@@ -2571,6 +2586,20 @@ END CodeParam ;
 
 
 (*
+   Replace - replace the entry for sym in the double entry bookkeeping with sym/tree.
+*)
+
+PROCEDURE Replace (sym: CARDINAL; tree: Tree) ;
+BEGIN
+   IF GccKnowsAbout (sym)
+   THEN
+      RemoveMod2Gcc (sym)
+   END ;
+   AddModGcc (sym, tree)
+END Replace ;
+
+
+(*
    CodeFunctValue - retrieves the function return value and assigns it
                     into a variable.
 *)
@@ -2578,16 +2607,23 @@ END CodeParam ;
 PROCEDURE CodeFunctValue (location: location_t; op1, op2, op3: CARDINAL) ;
 VAR
    call,
-   tree: Tree ;
+   value: Tree ;
 BEGIN
    (*
       operator : FunctValueOp
       op1 : The Returned Variable
       op3 : The Function Returning this Variable
    *)
-   call := GetLastFunction () ;
-   tree := BuildFunctValue (location, Mod2Gcc(op1)) ;
-   AddStatement (location, CheckCleanup (location, op3, tree, call))
+   IF EnableSSA AND IsVariableSSA (op1)
+   THEN
+      call := GetLastFunction () ;
+      SetLastFunction (NIL) ;
+      Replace (op1, call)
+   ELSE
+      value := BuildFunctValue (location, Mod2Gcc (op1)) ;
+      (* AddStatement (location, CheckCleanup (location, op3, value, call))  *)
+      AddStatement (location, value)
+   END
 END CodeFunctValue ;
 
 
@@ -2653,13 +2689,14 @@ BEGIN
    TryDeclareConstant(tokenno, op3) ;  (* checks to see whether it is a constant literal and declares it *)
    TryDeclareConstructor(tokenno, op3) ;
    location := TokenToLocation(tokenno) ;
-   IF IsConst(op1) AND IsConstant(op3)
+   IF IsConst (op1) AND IsConstant (op3)
    THEN
       (* constant folding taking place, but have we resolved op3 yet? *)
-      IF GccKnowsAbout(op3)
+      IF GccKnowsAbout (op3)
       THEN
-         (* great, now we can tell gcc about the relationship between, op1 and op3 *)
-         IF GccKnowsAbout(op1)
+         (* now we can tell gcc about the relationship between, op1 and op3 *)
+         (* RemoveSSAPlaceholder (quad, op1) ;  *)
+         IF GccKnowsAbout (op1)
          THEN
             MetaErrorT1 (tokenno, 'constant {%1Ead} should not be reassigned', op1)
          ELSE
@@ -2725,7 +2762,7 @@ BEGIN
                                                  Mod2Gcc(op3)))
                END
             END ;
-            p(op1) ;
+            p (op1) ;
             NoChange := FALSE ;
             SubQuad(quad) ;
             t := RememberConstant(Mod2Gcc(op1))
@@ -3121,6 +3158,19 @@ END checkBecomes ;
 
 
 (*
+   checkDeclare - checks to see if sym is declared and if it is not then declare it.
+*)
+
+PROCEDURE checkDeclare (sym: CARDINAL) ;
+BEGIN
+   IF IsTemporary (sym) AND IsVariableSSA (sym) AND (NOT GccKnowsAbout (sym))
+   THEN
+      DeclareLocalVariable (sym)
+   END
+END checkDeclare ;
+
+
+(*
 ------------------------------------------------------------------------------
    := Operator
 ------------------------------------------------------------------------------
@@ -3157,12 +3207,13 @@ BEGIN
       ConstantKnownAndUsed (op1, CheckConstant (CurrentQuadToken, op1, op3))
    ELSIF IsConstString (op3) AND (SkipTypeAndSubrange (GetType (op1)) # Char)
    THEN
+      checkDeclare (op1) ;
       DoCopyString (CurrentQuadToken, t, op3t, SkipType (GetType (op1)), op3) ;
       AddStatement (location,
-                    MaybeDebugBuiltinMemcpy(location, CurrentQuadToken,
-                                            BuildAddr (location, Mod2Gcc (op1), FALSE),
-                                            BuildAddr (location, op3t, FALSE),
-                                            t))
+                    MaybeDebugBuiltinMemcpy (location, CurrentQuadToken,
+                                             BuildAddr (location, Mod2Gcc (op1), FALSE),
+                                             BuildAddr (location, op3t, FALSE),
+                                             t))
    ELSE
       IF ((IsGenericSystemType(SkipType(GetType(op1))) #
            IsGenericSystemType(SkipType(GetType(op3)))) OR
@@ -3172,17 +3223,23 @@ BEGIN
             IsGenericSystemType(SkipType(GetType(GetType(op3))))))) AND
          (NOT IsConstant(op3))
       THEN
-         AddStatement(location,
-                      MaybeDebugBuiltinMemcpy(location, CurrentQuadToken,
-                                              BuildAddr(location, Mod2Gcc(op1), FALSE),
-                                              BuildAddr(location, Mod2Gcc(op3), FALSE),
-                                              BuildSize(location, Mod2Gcc(op1), FALSE)))
+         checkDeclare (op1) ;
+         AddStatement (location,
+                       MaybeDebugBuiltinMemcpy (location, CurrentQuadToken,
+                                                BuildAddr(location, Mod2Gcc (op1), FALSE),
+                                                BuildAddr(location, Mod2Gcc (op3), FALSE),
+                                                BuildSize(location, Mod2Gcc (op1), FALSE)))
       ELSE
          IF checkBecomes (quad, op1, op3)
          THEN
-            t := BuildAssignmentTree (location,
-                                      Mod2Gcc (op1),
-                                      FoldConstBecomes (CurrentQuadToken, op1, op3))
+            IF IsVariableSSA (op1)
+            THEN
+               Replace (op1, FoldConstBecomes (CurrentQuadToken, op1, op3))
+            ELSE
+               t := BuildAssignmentTree (location,
+                                         Mod2Gcc (op1),
+                                         FoldConstBecomes (CurrentQuadToken, op1, op3))
+            END
          ELSE
             SubQuad (quad)  (* we don't want multiple errors for the quad.  *)
          END
@@ -3413,7 +3470,12 @@ BEGIN
       PutConst (op1, MixTypes (FindType (op3), FindType (op2), op3pos)) ;
       ConstantKnownAndUsed (op1, DeclareKnownConstant (location, Mod2Gcc (GetType (op3)), tv))
    ELSE
-      t := BuildAssignmentTree (location, Mod2Gcc (op1), tv)
+      IF EnableSSA AND IsVariableSSA (op1)
+      THEN
+         Replace (op1, tv)
+      ELSE
+         t := BuildAssignmentTree (location, Mod2Gcc (op1), tv)
+      END
    END
 END CodeBinaryCheck ;
 
@@ -3454,7 +3516,12 @@ BEGIN
       PutConst (op1, MixTypes (FindType (op3), FindType (op2), op1pos)) ;
       ConstantKnownAndUsed (op1, DeclareKnownConstant (location, Mod2Gcc(GetType(op3)), tv))
    ELSE
-      t := BuildAssignmentTree (location, Mod2Gcc (op1), tv)
+      IF EnableSSA AND IsVariableSSA (op1)
+      THEN
+         Replace (op1, tv)
+      ELSE
+         t := BuildAssignmentTree (location, Mod2Gcc (op1), tv)
+      END
    END
 END CodeBinary ;
 
@@ -3492,6 +3559,7 @@ BEGIN
                       '{%E}constant expression cannot be evaluated')
       END
    ELSE
+      checkDeclare (op1) ;
       BuildBinaryForeachWordDo(location,
                                Mod2Gcc(SkipType(GetType(op1))),
                                Mod2Gcc(op1), Mod2Gcc(op2), Mod2Gcc(op3), binop,
@@ -4544,10 +4612,11 @@ BEGIN
          MetaErrorT0 (CurrentQuadToken, '{%E}constant expression cannot be evaluated')
       END
    ELSE
-      varproc := Mod2Gcc(FromModuleGetSym(var, System)) ;
-      leftproc := Mod2Gcc(FromModuleGetSym(left, System)) ;
-      rightproc := Mod2Gcc(FromModuleGetSym(right, System)) ;
-      unbounded := Mod2Gcc(GetType(GetNthParam(FromModuleGetSym(var, System), 1))) ;
+      varproc := Mod2Gcc(FromModuleGetSym(CurrentQuadToken, var, System)) ;
+      leftproc := Mod2Gcc(FromModuleGetSym(CurrentQuadToken, left, System)) ;
+      rightproc := Mod2Gcc(FromModuleGetSym(CurrentQuadToken, right, System)) ;
+      unbounded := Mod2Gcc(GetType(GetNthParam(FromModuleGetSym(CurrentQuadToken,
+                                                                var, System), 1))) ;
       PushValue(GetTypeMax(SkipType(GetType(op1)))) ;
       PushIntegerTree(BuildConvert(location, GetM2ZType(), PopIntegerTree(), FALSE)) ;
 
@@ -4705,6 +4774,7 @@ BEGIN
                       '{%E}constant expression cannot be evaluated')
       END
    ELSE
+      checkDeclare (op1) ;
       BuildUnaryForeachWordDo(location,
                               Mod2Gcc(GetType(op1)), Mod2Gcc(op1), Mod2Gcc(op3), unop,
                               GetMode(op1)=LeftValue, GetMode(op3)=LeftValue,
@@ -5161,7 +5231,12 @@ BEGIN
       PutConst(op1, FindType(op3)) ;
       ConstantKnownAndUsed(op1, DeclareKnownConstant(location, ZConstToTypedConst, tv))
    ELSE
-      t := BuildAssignmentTree(location, Mod2Gcc(op1), tv)
+      IF EnableSSA AND IsVariableSSA (op1)
+      THEN
+         Replace (op1, tv)
+      ELSE
+         t := BuildAssignmentTree(location, Mod2Gcc(op1), tv)
+      END
    END
 END CodeUnaryCheck ;
 
@@ -5193,7 +5268,12 @@ BEGIN
       PutConst(op1, FindType(op3)) ;
       ConstantKnownAndUsed(op1, DeclareKnownConstant(location, ZConstToTypedConst, tv))
    ELSE
-      t := BuildAssignmentTree(location, Mod2Gcc(op1), tv)
+      IF EnableSSA AND IsVariableSSA (op1)
+      THEN
+         Replace (op1, tv)
+      ELSE
+         t := BuildAssignmentTree (location, Mod2Gcc (op1), tv)
+      END
    END
 END CodeUnary ;
 
@@ -6179,6 +6259,7 @@ BEGIN
             t := BuildAssignmentTree(location, Mod2Gcc(op1), Mod2Gcc(op3))
          ELSE
             (* does not work t := BuildCoerce(Mod2Gcc(op1), Mod2Gcc(op2), Mod2Gcc(op3)) *)
+            checkDeclare (op1) ;            
             AddStatement(location,
                          MaybeDebugBuiltinMemcpy(location, CurrentQuadToken,
                                                  BuildAddr(location, Mod2Gcc(op1), FALSE),

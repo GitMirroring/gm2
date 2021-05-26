@@ -281,6 +281,7 @@ END DisplayScope ;
 PROCEDURE InitScopeBlock (scope: CARDINAL) : ScopeBlock ;
 VAR
    sb: ScopeBlock ;
+   n : Name ;
 BEGIN
    New(sb) ;
    WITH sb^ DO
@@ -297,7 +298,8 @@ BEGIN
             sb := GetGlobalQuads(sb, scope) ;
             IF DisplayQuadruples
             THEN
-               printf1("scope %a is defined by\n", scope) ;
+               n := GetSymName (scope) ;
+               printf1("scope %a is defined by\n", n) ;
                DisplayScope(sb)
             END
          END

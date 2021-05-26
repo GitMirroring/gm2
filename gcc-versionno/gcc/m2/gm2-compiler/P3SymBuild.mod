@@ -288,10 +288,11 @@ END P3EndBuildProgModule ;
 PROCEDURE StartBuildInnerModule ;
 VAR
    name     : Name ;
+   tok      : CARDINAL ;
    ModuleSym: CARDINAL ;
 BEGIN
-   PopT(name) ;
-   ModuleSym := RequestSym(name) ;
+   PopTtok (name, tok) ;
+   ModuleSym := RequestSym (tok, name) ;
    Assert(IsModule(ModuleSym)) ;
    StartScope(ModuleSym) ;
    Assert(NOT IsDefImp(ModuleSym)) ;
@@ -372,6 +373,7 @@ END EndBuildInnerModule ;
 PROCEDURE CheckImportListOuterModule ;
 VAR
    n1, n2     : Name ;
+   tok        : CARDINAL ;
    ModSym,
    i, n       : CARDINAL ;
 BEGIN
@@ -382,12 +384,13 @@ BEGIN
       ModSym := LookupOuterModule(OperandTok(n+1), OperandT(n+1)) ;
       i := 1 ;
       WHILE i<=n DO
-         IF (NOT IsExported(ModSym, RequestSym(OperandT(i)))) AND
-            (NOT IsImplicityExported(ModSym, RequestSym(OperandT(i))))
+         tok := OperandTok (i) ;
+         IF (NOT IsExported(ModSym, RequestSym (tok, OperandT (i)))) AND
+            (NOT IsImplicityExported(ModSym, RequestSym (tok, OperandT(i))))
          THEN
             n1 := OperandT(n+1) ;
             n2 := OperandT(i) ;
-            WriteFormat2('symbol %a is not exported from definition or inner module %a', n2, n1)
+            WriteFormat2 ('symbol %a is not exported from definition or inner module %a', n2, n1)
          END ;
          INC(i)
       END
@@ -445,15 +448,16 @@ END CheckCanBeImported ;
 
 PROCEDURE StartBuildProcedure ;
 VAR
+   tok     : CARDINAL ;
    name    : Name ;
    ProcSym : CARDINAL ;
 BEGIN
-   PopT(name) ;
-   PushT(name) ;  (* Name saved for the EndBuildProcedure name check *)
-   ProcSym := RequestSym(name) ;
-   Assert(IsProcedure(ProcSym)) ;
-   PushT(ProcSym) ;
-   StartScope(ProcSym)
+   PopTtok (name, tok) ;
+   PushTtok (name, tok) ;  (* Name saved for the EndBuildProcedure name check *)
+   ProcSym := RequestSym (tok, name) ;
+   Assert (IsProcedure (ProcSym)) ;
+   PushTtok (ProcSym, tok) ;
+   StartScope (ProcSym)
 END StartBuildProcedure ;
 
 
@@ -607,11 +611,12 @@ END BuildNulName ;
 PROCEDURE BuildConst ;
 VAR
    name: Name ;
+   tok : CARDINAL ;
    Sym : CARDINAL ;
 BEGIN
-   PopT(name) ;
-   Sym := RequestSym(name) ;
-   PushT(Sym)
+   PopTtok (name, tok) ;
+   Sym := RequestSym (tok, name) ;
+   PushTtok (Sym, tok)
 END BuildConst ;
 
 
@@ -633,14 +638,15 @@ END BuildConst ;
 
 PROCEDURE BuildVarAtAddress ;
 VAR
+   nametok   : CARDINAL ;
    name      : Name ;
    Sym, SType,
    Exp, EType: CARDINAL ;
 BEGIN
    PopTF(Exp, EType) ;
-   PopTF(name, SType) ;
+   PopTFtok (name, SType, nametok) ;
    PushTF(name, SType) ;
-   Sym := RequestSym(name) ;
+   Sym := RequestSym (nametok, name) ;
    IF GetMode(Sym)=LeftValue
    THEN
       PutVariableAtAddress(Sym, Exp)
