@@ -121,7 +121,7 @@ gm2version.o: m2/gm2version.c
 # Create the compiler driver for M2.
 CFLAGS-m2/m2/gm2spec.o += $(DRIVER_DEFINES)
 
-GM2_OBJS = $(GCC_OBJS) m2/gm2version.o version.o \
+GM2_OBJS = $(GCC_OBJS) m2/gm2version.o \
     prefix.o intl.o m2/gm2spec.o
 
 # Create the compiler driver for gm2.

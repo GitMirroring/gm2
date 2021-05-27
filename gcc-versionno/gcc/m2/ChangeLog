@@ -3,6 +3,9 @@
 	* m2/patches/gcc/trunk/14-patches:  (removed brig patch).
 	* m2/patches/gcc/trunk/23-patches:  (renamed as 14-patches).
 	* m2/patches/gcc/trunk/{01-22}-patches:  rebuilt.
+	* m2/Make-lang.in:  removed reference to version.o
+	* m2/gm2-compiler/M2SSA.def:  (New file).
+	* m2/gm2-compiler/M2SSA.mod:  (New file).
 
 2021-05-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
