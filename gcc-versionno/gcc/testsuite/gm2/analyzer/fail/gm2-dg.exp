@@ -28,6 +28,9 @@ if ![info exists DEFAULT_GM2CFLAGS] then {
 # Initialize `dg'.
 dg-init
 
+# set up gm2 path and defaults
+gm2_init_pim "${srcdir}/gm2/analyzer/fail" $DEFAULT_GM2CFLAGS
+
 # Main loop.
 gm2-dg-runtest [lsort \
        [glob -nocomplain $srcdir/$subdir/*.mod ] ] "" $DEFAULT_GM2CFLAGS
