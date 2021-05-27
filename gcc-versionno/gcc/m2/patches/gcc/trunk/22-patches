@@ -1,8 +1,8 @@
---- /dev/null	2019-02-14 10:11:58.467999981 +0000
-+++ gm2-floppsie.12/gcc/analyzer/sm-m2rts.cc	2021-04-24 12:53:26.390173287 +0100
-@@ -0,0 +1,476 @@
-+/* An experimental state machine, for tracking bad calls from within
-+   signal handlers.
+--- /dev/null	2021-05-24 11:05:43.267999929 +0100
++++ gm2-floppsie/gcc/analyzer/sm-m2rts.cc	2021-05-27 23:53:40.805558543 +0100
+@@ -0,0 +1,472 @@
++/* An experimental state machine, for detecting no returns from procedure
++   functions.
 +
 +   Copyright (C) 2021 Free Software Foundation, Inc.
 +   Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>
@@ -82,6 +82,8 @@
 +#include "analyzer/diagnostic-manager.h"
 +#include "analyzer/checker-path.h"
 +#include "analyzer/exploded-graph.h"
++
++#undef DEBUGGING
 +
 +/* The Modula-2 front end will place calls to NoReturnException
 +   calls at the end of every procedure function (if -fsoft-check-all)
@@ -233,7 +235,7 @@
 +  void update_model (region_model *model,
 +		     const exploded_edge &eedge) FINAL OVERRIDE
 +  {
-+#if 0
++#if defined(DEBUGGING)
 +    fprintf (stderr, "depth of stack here is: %d\n",
 +	     eedge.m_dest->get_stack_depth ());
 +    function *f = eedge.m_dest->get_function ();
@@ -246,9 +248,6 @@
 +    fprintf (stderr, "  eedge.m_src.lhs: \n");
 +    debug_tree (gimple_get_lhs (g));
 +#endif
-+#if 0
-+    update_model_for_m2rts_handler (model, eedge.m_src->get_function ());
-+#endif
 +    model->push_frame (eedge.m_src->get_function (), NULL, NULL);
 +  }
 +
@@ -256,7 +255,7 @@
 +			   const exploded_edge &eedge)
 +    FINAL OVERRIDE
 +  {
-+#if 0
++#if defined(DEBUGGING)
 +    fprintf (stderr, "add_events_to_path: depth of stack here is: %d\n",
 +	     eedge.m_dest->get_stack_depth ());
 +    function *f = eedge.m_dest->get_function ();
@@ -264,13 +263,13 @@
 +    debug_tree (f->decl);
 +#endif
 +    function *f = eedge.m_src->get_function ();
-+#if 0
++#if defined(DEBUGGING)
 +    fprintf (stderr, "  add_events_to_path: eedge.m_src: \n");
 +    debug_tree (f->decl);
 +#endif
 +    tree fndecl = f->decl;
 +    const gimple *g = eedge.m_src->get_stmt ();
-+#if 0
++#if defined(DEBUGGING)
 +    fprintf (stderr, "  add_events_to_path: eedge.m_src.lhs: \n");
 +    debug_tree (gimple_get_lhs (g));
 +#endif
@@ -290,33 +289,31 @@
 +{
 +public:
 +  m2_procedure_function (const m2rts_state_machine &sm,
-+			  tree fndecl, tree lhs)
++			 tree fndecl, tree lhs)
 +  : m_sm (sm), m_fndecl (fndecl), m_lhs (lhs) {}
 +
-+  /* Model a signal-handler FNDECL being called at some later point
-+     by injecting an edge to a new function-entry node with an empty
-+     callstring, setting the 'in-signal-handler' global state
-+     on the node.  */
++  /* Model a procedure function call FNDECL being called
++     by injecting an edge to a new function-entry node.  */
 +  void impl_transition (exploded_graph *eg,
 +			exploded_node *src_enode,
 +			int sm_idx) FINAL OVERRIDE
 +  {
-+    function *handler_fun = DECL_STRUCT_FUNCTION (m_fndecl);
-+    if (!handler_fun)
++    function *function_decl = DECL_STRUCT_FUNCTION (m_fndecl);
++    if (!function_decl)
 +      return;
 +
-+    program_point entering_handler
++    program_point entering_function
 +      = program_point::from_function_entry (eg->get_supergraph (),
-+					    handler_fun);
++					    function_decl);
 +
-+    program_state state_entering_handler (eg->get_ext_state ());
-+    state_entering_handler.m_checker_states[sm_idx]->set_global_state
++    program_state state_entering_function (eg->get_ext_state ());
++    state_entering_function.m_checker_states[sm_idx]->set_global_state
 +      (m_sm.m_in_function);
 +
-+    state_entering_handler.m_region_model->push_frame (handler_fun, NULL, NULL);
++    state_entering_function.m_region_model->push_frame (function_decl, NULL, NULL);
 +
-+    exploded_node *dst_enode = eg->get_or_create_node (entering_handler,
-+						       state_entering_handler,
++    exploded_node *dst_enode = eg->get_or_create_node (entering_function,
++						       state_entering_function,
 +						       src_enode);
 +    if (dst_enode)
 +      eg->add_edge (src_enode, dst_enode, NULL, /*state_change (),*/
@@ -344,10 +341,8 @@
 +  return fs;
 +}
 +
-+/*     "M2RTS_PointerNilException",
-+    "M2RTS_ReturnException",
-+    "M2RTS_AssignmentException"  */
-+
++/*  consider extending the m2rts analyzer to include "M2RTS_PointerNilException",
++    "M2RTS_ReturnException" and "M2RTS_AssignmentException".  */
 +
 +/* Return true if FNDECL is known to be a m2rts exception handler.  */
 +
@@ -358,9 +353,13 @@
 +  return fs.contains_decl_p (fndecl);
 +}
 +
-+#if 1
++/* We need to remember the current_call and last_call so we can issue warnings
++   about which function might not have a return statement.  */
++
 +static const gcall *last_call;
 +static const gcall *current_call;
++
++/* Move the current_call to last_call and record call as the current_call.  */
 +
 +void
 +update_procedure_function (const gcall *call)
@@ -368,7 +367,6 @@
 +  last_call = current_call;
 +  current_call = call;
 +}
-+#endif
 +
 +
 +/* Implementation of state_machine::on_stmt vfunc for m2rts_state_machine.  */
@@ -392,9 +390,7 @@
 +	      if (tree lhs = gimple_get_lhs (call))
 +		{
 +		  m2_procedure_function m2pf (*this, fndecl, lhs);
-+#if 1
 +		  update_procedure_function (call);
-+#endif
 +		  sm_ctxt->on_custom_transition (&m2pf);
 +		}
 +	    }
