@@ -1,3 +1,9 @@
+2021-05-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/patches/gcc/trunk/14-patches:  (removed brig patch).
+	* m2/patches/gcc/trunk/23-patches:  (renamed as 14-patches).
+	* m2/patches/gcc/trunk/{01-22}-patches:  rebuilt.
+
 2021-05-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/Make-lang.in:  added entries for M2SSA.def and M2SSA.mod.

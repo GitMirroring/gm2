@@ -1,6 +1,6 @@
---- git-gcc/gcc/gcc.c	2021-01-27 10:18:12.614745562 +0000
-+++ gm2-floppsie/gcc/gcc.c	2021-01-27 12:58:00.806865446 +0000
-@@ -328,6 +328,10 @@
+--- gcc-git/gcc/gcc.c	2021-05-27 01:12:51.428146759 +0100
++++ gm2-floppsie/gcc/gcc.c	2021-05-27 01:15:07.624883371 +0100
+@@ -334,6 +334,10 @@
  static const char *cross_compile = "0";
  #endif
  
@@ -11,7 +11,7 @@
  /* Greatest exit code of sub-processes that has been encountered up to
     now.  */
  static int greatest_status = 1;
-@@ -356,7 +360,6 @@
+@@ -362,7 +366,6 @@
  static struct compiler *lookup_compiler (const char *, size_t, const char *);
  static char *build_search_list (const struct path_prefix *, const char *,
  				bool, bool);
@@ -19,7 +19,7 @@
  static void putenv_from_prefixes (const struct path_prefix *, const char *,
  				  bool);
  static int access_check (const char *, int);
-@@ -1142,6 +1145,7 @@
+@@ -1148,6 +1151,7 @@
  /* We pass any -flto flags on to the linker, which is expected
     to understand them.  In practice, this means it had better be collect2.  */
  /* %{e*} includes -export-dynamic; see comment in common.opt.  */
@@ -27,7 +27,7 @@
  #ifndef LINK_COMMAND_SPEC
  #define LINK_COMMAND_SPEC "\
  %{!fsyntax-only:%{!c:%{!M:%{!MM:%{!E:%{!S:\
-@@ -1775,6 +1779,10 @@
+@@ -1781,6 +1785,10 @@
    { 0, 0 }
  };
  
@@ -38,7 +38,7 @@
  static int processing_spec_function;
  
  /* Add appropriate libgcc specs to OBSTACK, taking into account
-@@ -2937,12 +2945,20 @@
+@@ -2943,12 +2951,20 @@
  
  /* Add or change the value of an environment variable, outputting the
     change to standard error if in verbose mode.  */
@@ -60,7 +60,7 @@
  /* Build a list of search directories from PATHS.
     PREFIX is a string to prepend to the list.
     If CHECK_DIR_P is true we ensure the directory exists.
-@@ -3871,7 +3887,7 @@
+@@ -3877,7 +3893,7 @@
  /* Save an option OPT with N_ARGS arguments in array ARGS, marking it
     as validated if VALIDATED and KNOWN if it is an internal switch.  */
  
@@ -69,7 +69,7 @@
  save_switch (const char *opt, size_t n_args, const char *const *args,
  	     bool validated, bool known)
  {
-@@ -3916,6 +3932,66 @@
+@@ -3922,6 +3938,66 @@
    setenv ("SOURCE_DATE_EPOCH", source_date_epoch, 0);
  }
  
@@ -136,7 +136,7 @@
  /* Handle an option DECODED that is unknown to the option-processing
     machinery.  */
  
-@@ -4417,33 +4493,7 @@
+@@ -4423,33 +4499,7 @@
        break;
  
      case OPT_B:
@@ -171,7 +171,7 @@
        validated = true;
        break;
  
-@@ -4566,6 +4616,68 @@
+@@ -4572,6 +4622,68 @@
    return ret;
  }
  
@@ -240,7 +240,7 @@
  /* Create the vector `switches' and its contents.
     Store its length in `n_switches'.  */
  
-@@ -6720,6 +6832,33 @@
+@@ -6731,6 +6843,33 @@
    return 0;
  }
  
@@ -274,7 +274,7 @@
  /* Look up a spec function.  */
  
  static const struct spec_function *
-@@ -6731,6 +6870,11 @@
+@@ -6742,6 +6881,11 @@
      if (strcmp (sf->name, name) == 0)
        return sf;
  
@@ -286,7 +286,7 @@
    return NULL;
  }
  
-@@ -8217,6 +8361,8 @@
+@@ -8228,6 +8372,8 @@
  			   accel_dir_suffix, dir_separator_str, NULL);
    just_machine_suffix = concat (spec_machine, dir_separator_str, NULL);
  
@@ -295,7 +295,7 @@
    specs_file = find_a_file (&startfile_prefixes, "specs", R_OK, true);
    /* Read the specs file unless it is a default one.  */
    if (specs_file != 0 && strcmp (specs_file, "specs"))
-@@ -8947,7 +9093,8 @@
+@@ -8962,7 +9108,8 @@
  
    /* Run ld to link all the compiler output files.  */
  
@@ -305,7 +305,7 @@
      {
        int tmp = execution_count;
  
-@@ -9016,7 +9163,7 @@
+@@ -9031,7 +9178,7 @@
    /* If options said don't run linker,
       complain about input files to be given to the linker.  */
  
