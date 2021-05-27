@@ -1,59 +1,60 @@
 2021-05-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/patches/gcc/trunk/14-patches:  (removed brig patch).
-	* m2/patches/gcc/trunk/23-patches:  (renamed as 14-patches).
-	* m2/patches/gcc/trunk/{01-22}-patches:  rebuilt.
-	* m2/Make-lang.in:  removed reference to version.o
-	* m2/gm2-compiler/M2SSA.def:  (New file).
-	* m2/gm2-compiler/M2SSA.mod:  (New file).
+	* patches/gcc/trunk/14-patches:  (removed brig patch).
+	* patches/gcc/trunk/23-patches:  (renamed as 14-patches).
+	* patches/gcc/trunk/{01-22}-patches:  rebuilt.
+	* Make-lang.in:  removed reference to version.o
+	* gm2-compiler/M2SSA.def:  (New file).
+	* gm2-compiler/M2SSA.mod:  (New file).
+	* patches/gcc/trunk/{01-22}-patches:  rebuilt.
 
 2021-05-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/Make-lang.in:  added entries for M2SSA.def and M2SSA.mod.
-	* m2/bnf/m2-2.bnf:  (Qualident) pass tok to RequestSym.
-	* m2/bnf/m2-3.bnf:  (Qualident) rewritten to generate a virtual
+	* Make-lang.in:  added entries for M2SSA.def and M2SSA.mod.
+	* bnf/m2-2.bnf:  (Qualident) pass tok to RequestSym.
+	* bnf/m2-3.bnf:  (Qualident) rewritten to generate a virtual
 	token for the complete qualident.
-	* m2/bnf/m2-c.bnf:  (Qualident) rewritten to generate a virtual
+	* bnf/m2-c.bnf:  (Qualident) rewritten to generate a virtual
 	token for the complete qualident.
-	* m2/bnf/m2-h.bnf:  (Qualident) rewritten to generate a virtual
+	* bnf/m2-h.bnf:  (Qualident) rewritten to generate a virtual
 	token for the complete qualident.
-	* m2/gm2-compiler/M2Base.def:  (IsNeededAtRunTime) introduce
+	* gm2-compiler/M2Base.def:  (IsNeededAtRunTime) introduce
 	extra parameter, tok.
-	* m2/gm2-compiler/M2Base.mod:  ImportFrom changed to include
+	* gm2-compiler/M2Base.mod:  ImportFrom changed to include
 	location position.  RequestSym changed to include location
 	position.  FromModuleGetSym changed to include location
 	position.  (IsCompatible) short circuit the same types.
-	* m2/gm2-compiler/M2Code.mod:  (DetermineSubExpTemporaries) New
+	* gm2-compiler/M2Code.mod:  (DetermineSubExpTemporaries) New
 	procedure.  (Code) call DetermineSubExpTemporaries after
 	dependant types have been created.
-	* m2/gm2-compiler/M2GCCDeclare.def:  (DeclareLocalVariable)
+	* gm2-compiler/M2GCCDeclare.def:  (DeclareLocalVariable)
 	New procedure.
-	* m2/gm2-compiler/M2GCCDeclare.def:  (DeclareLocalVariables)
+	* gm2-compiler/M2GCCDeclare.def:  (DeclareLocalVariables)
 	changed parameter names to be more informative.
 	(DeclareLocalVariable) New procedure.  Updated formatting to
 	use GNU coding standard spacing.
-	* m2/gm2-compiler/M2GenGCC.mod:  (Replace) New procedure.
+	* gm2-compiler/M2GenGCC.mod:  (Replace) New procedure.
 	(CodeFunctValue) check for SSA variable and call Replace if
 	necessary.  (checkDeclare) New procedure.  (CodeBinaryCheck)
 	check if SSA variable needs to be replaced.  (CodeUnaryCheck)
 	check if SSA variable needs to be replaced.  (CodeBecomes)
 	check if SSA variable needs to be replaced.
-	* m2/gm2-compiler/M2Quads.mod:  Updated some of the procedures
+	* gm2-compiler/M2Quads.mod:  Updated some of the procedures
 	to adhere to GNU coding standard spacing.  Change all calls to
 	RequestSym to pass location reference.  (BuildCaseEquality)
 	no longer use GetTokenNo but the location of the expression on
 	the expression stack.
-	* m2/gm2-compiler/M2Scope.mod:  added developer
+	* gm2-compiler/M2Scope.mod:  added developer
 	debugging information.
-	* m2/gm2-compiler/M2System.def:  (InitSystem) pass location rather
+	* gm2-compiler/M2System.def:  (InitSystem) pass location rather
 	than tokenno.
-	* m2/gm2-compiler/P1SymBuild.mod:  use tokenno on the expression
+	* gm2-compiler/P1SymBuild.mod:  use tokenno on the expression
 	stack rather than GetTokenNo when building import/export lists.
-	* m2/gm2-compiler/P2SymBuild.mod:  (BuildImportOuterModule)
+	* gm2-compiler/P2SymBuild.mod:  (BuildImportOuterModule)
 	(BuildImportInnerModule) change GetExported to pass token number
 	stored on the expression stack.  (BuildVarientSelector)
 	pass token number on the expression stack rather than GetTokenNo.
-	* m2/gm2-compiler/P3SymBuild.mod:  (StartBuildInnerModule) use
+	* gm2-compiler/P3SymBuild.mod:  (StartBuildInnerModule) use
 	expression stack tokenno when calling RequestSym.
 	(CheckImportListOuterModule)  use expression stack tokenno when
 	calling RequestSym.  (StartBuildProcedure) use expression stack
@@ -61,15 +62,15 @@
 	tokenno when calling RequestSym.
 	(BuildVarAtAddress) use expression stack tokenno when calling
 	RequestSym.
-	* m2/gm2-compiler/PCSymBuild.mod: (PCStartBuildInnerModule) use
+	* gm2-compiler/PCSymBuild.mod: (PCStartBuildInnerModule) use
 	expression stack tokenno when calling RequestSym.
 	(PCStartBuildProcedure) use expression stack
 	tokenno when calling RequestSym.  (BuildConst) use expression stack
 	tokenno when calling RequestSym.  (StartDesConst) use expression stack
 	tokenno when calling RequestSym.
-	* m2/gm2-compiler/SymbolConversion.mod:  (AddTemporaryKnown)
+	* gm2-compiler/SymbolConversion.mod:  (AddTemporaryKnown)
 	New procedure.
-	* m2/gm2-compiler/SymbolTable.def:  (PutVariableSSA) New
+	* gm2-compiler/SymbolTable.def:  (PutVariableSSA) New
 	procedure.  (IsVariableSSA) New procedure function.
 	(GetDeclareSym) introduce token position parameter.
 	(FromModuleGetSym) introduce token position parameter.
@@ -80,7 +81,7 @@
 	(GetExported) introduce token position parameter.
 	(GetFromOuterModule) introduce token position parameter.
 	(UnknownReported) New procedure.
-	* m2/gm2-compiler/SymbolTable.mod:  (PutVariableSSA) Implement
+	* gm2-compiler/SymbolTable.mod:  (PutVariableSSA) Implement
 	new procedure.  (IsVariableSSA) New procedure function.
 	(GetDeclareSym) introduce token position parameter.
 	(FromModuleGetSym) introduce token position parameter.
@@ -91,17 +92,17 @@
 	(GetExported) introduce token position parameter.
 	(GetFromOuterModule) introduce token position parameter.
 	(UnknownReported) Implement new procedure.
-	* m2/gm2-gcc/init.c:  call M2_M2SSA_init before module
+	* gm2-gcc/init.c:  call M2_M2SSA_init before module
 	compilation.
-	* m2/gm2-gcc/m2decl.c:  attempt to create a nameless temporary
+	* gm2-gcc/m2decl.c:  attempt to create a nameless temporary
 	if necessary.
-	* m2/gm2-gcc/m2statement.c:  GNU coding standard formatting
+	* gm2-gcc/m2statement.c:  GNU coding standard formatting
 	changes.
-	* m2/init/gm2-gccinit:  add M2SSA to list of compiler modules.
+	* init/gm2-gccinit:  add M2SSA to list of compiler modules.
 
 2021-05-06       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/gm2-compiler/M2GenGCC.mod:  remove GetTokenNo
+	* gm2-compiler/M2GenGCC.mod:  remove GetTokenNo
 	from import.  (UseBuiltin) introduce new parameter tokenno
 	and use this instead of GetTokenNo ().  Change all calls to
 	UseBuiltin to pass the tokenno across.  Fixes a bug (a bad error
@@ -111,109 +112,109 @@
 2021-04-29       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* NEWS: version 1.9.5.
-	* m2/gm2-libs/config-host.in:  updated to 1.9.5.
-	* m2/version.c:  1.9.5.
+	* gm2-libs/config-host.in:  updated to 1.9.5.
+	* version.c:  1.9.5.
 
 2021-04-28       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/Make-lang.in:  added gmp.h header file include directories to
+	* Make-lang.in:  added gmp.h header file include directories to
 	the m2rte plugin compile rule.
-	* m2/mc-boot/GDynamicStrings.c:  regenerated.
-	* m2/mc-boot/GEnvironment.c:  regenerated.
-	* m2/mc-boot/GFIO.c:  regenerated.
-	* m2/mc-boot/GFormatStrings.c:  regenerated.
-	* m2/mc-boot/GIO.c:  regenerated.
-	* m2/mc-boot/GIndexing.c:  regenerated.
-	* m2/mc-boot/GM2EXCEPTION.c:  regenerated.
-	* m2/mc-boot/GPushBackInput.c:  regenerated.
-	* m2/mc-boot/GRTExceptions.c:  regenerated.
-	* m2/mc-boot/GRTint.c:  regenerated.
-	* m2/mc-boot/GSArgs.c:  regenerated.
-	* m2/mc-boot/GSFIO.c:  regenerated.
-	* m2/mc-boot/GStdIO.c:  regenerated.
-	* m2/mc-boot/GStringConvert.c:  regenerated.
-	* m2/mc-boot/GSysStorage.c:  regenerated.
-	* m2/mc-boot/GTimeString.c:  regenerated.
-	* m2/mc-boot/Galists.c:  regenerated.
-	* m2/mc-boot/Gdecl.c:  regenerated.
-	* m2/mc-boot/Gkeyc.c:  regenerated.
-	* m2/mc-boot/Glists.c:  regenerated.
-	* m2/mc-boot/GmcComment.c:  regenerated.
-	* m2/mc-boot/GmcComp.c:  regenerated.
-	* m2/mc-boot/GmcDebug.c:  regenerated.
-	* m2/mc-boot/GmcError.c:  regenerated.
-	* m2/mc-boot/GmcLexBuf.c:  regenerated.
-	* m2/mc-boot/GmcMetaError.c:  regenerated.
-	* m2/mc-boot/GmcOptions.c:  regenerated.
-	* m2/mc-boot/GmcPretty.c:  regenerated.
-	* m2/mc-boot/GmcPrintf.c:  regenerated.
-	* m2/mc-boot/GmcSearch.c:  regenerated.
-	* m2/mc-boot/GmcStack.c:  regenerated.
-	* m2/mc-boot/GmcStream.c:  regenerated.
-	* m2/mc-boot/Gmcp1.c:  regenerated.
-	* m2/mc-boot/Gmcp2.c:  regenerated.
-	* m2/mc-boot/Gmcp3.c:  regenerated.
-	* m2/mc-boot/Gmcp4.c:  regenerated.
-	* m2/mc-boot/Gmcp5.c:  regenerated.
-	* m2/mc-boot/GnameKey.c:  regenerated.
-	* m2/mc-boot/GsymbolKey.c:  regenerated.
-	* m2/mc-boot/Gvarargs.c:  regenerated.
-	* m2/mc-boot/Gwlists.c:  regenerated.
-	* m2/mc/keyc.mod:  redefine NULL for OpenBSD.
+	* mc-boot/GDynamicStrings.c:  regenerated.
+	* mc-boot/GEnvironment.c:  regenerated.
+	* mc-boot/GFIO.c:  regenerated.
+	* mc-boot/GFormatStrings.c:  regenerated.
+	* mc-boot/GIO.c:  regenerated.
+	* mc-boot/GIndexing.c:  regenerated.
+	* mc-boot/GM2EXCEPTION.c:  regenerated.
+	* mc-boot/GPushBackInput.c:  regenerated.
+	* mc-boot/GRTExceptions.c:  regenerated.
+	* mc-boot/GRTint.c:  regenerated.
+	* mc-boot/GSArgs.c:  regenerated.
+	* mc-boot/GSFIO.c:  regenerated.
+	* mc-boot/GStdIO.c:  regenerated.
+	* mc-boot/GStringConvert.c:  regenerated.
+	* mc-boot/GSysStorage.c:  regenerated.
+	* mc-boot/GTimeString.c:  regenerated.
+	* mc-boot/Galists.c:  regenerated.
+	* mc-boot/Gdecl.c:  regenerated.
+	* mc-boot/Gkeyc.c:  regenerated.
+	* mc-boot/Glists.c:  regenerated.
+	* mc-boot/GmcComment.c:  regenerated.
+	* mc-boot/GmcComp.c:  regenerated.
+	* mc-boot/GmcDebug.c:  regenerated.
+	* mc-boot/GmcError.c:  regenerated.
+	* mc-boot/GmcLexBuf.c:  regenerated.
+	* mc-boot/GmcMetaError.c:  regenerated.
+	* mc-boot/GmcOptions.c:  regenerated.
+	* mc-boot/GmcPretty.c:  regenerated.
+	* mc-boot/GmcPrintf.c:  regenerated.
+	* mc-boot/GmcSearch.c:  regenerated.
+	* mc-boot/GmcStack.c:  regenerated.
+	* mc-boot/GmcStream.c:  regenerated.
+	* mc-boot/Gmcp1.c:  regenerated.
+	* mc-boot/Gmcp2.c:  regenerated.
+	* mc-boot/Gmcp3.c:  regenerated.
+	* mc-boot/Gmcp4.c:  regenerated.
+	* mc-boot/Gmcp5.c:  regenerated.
+	* mc-boot/GnameKey.c:  regenerated.
+	* mc-boot/GsymbolKey.c:  regenerated.
+	* mc-boot/Gvarargs.c:  regenerated.
+	* mc-boot/Gwlists.c:  regenerated.
+	* mc/keyc.mod:  redefine NULL for OpenBSD.
 	* testsuite/gm2/analyzer/fail/callbyref3badreturn.mod:  added dg-warning.
 	* testsuite/gm2/analyzer/fail/testnoreturn.mod:  added dg-warning.
 
 2021-04-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/gm2-compiler/M2Quads.mod:  improve formatting.
-	* m2/gm2-compiler/SymbolTable.mod:  improve formatting.
-	* m2/patches/gcc/trunk/19-patches:  (New file).
-	* m2/patches/gcc/trunk/20-patches:  (New file).
-	* m2/patches/gcc/trunk/21-patches:  (New file).
-	* m2/patches/gcc/trunk/22-patches:  (New file).
-	* m2/patches/gcc/trunk/23-patches:  (New file).
+	* gm2-compiler/M2Quads.mod:  improve formatting.
+	* gm2-compiler/SymbolTable.mod:  improve formatting.
+	* patches/gcc/trunk/19-patches:  (New file).
+	* patches/gcc/trunk/20-patches:  (New file).
+	* patches/gcc/trunk/21-patches:  (New file).
+	* patches/gcc/trunk/22-patches:  (New file).
+	* patches/gcc/trunk/23-patches:  (New file).
 
 2021-04-18       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/patches/gcc/trunk/16-patch: (on_deallocator_call)
+	* patches/gcc/trunk/16-patch: (on_deallocator_call)
 	defends against skip_reference returning NULL.
 
 2021-04-17       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/bnf/m2-1.bnf:  calls to BuildNumber pass tokenpos.
-	* m2/bnf/m2-2.bnf:  calls to BuildNumber pass tokenpos.
-	* m2/bnf/m2-3.bnf:  calls to BuildNumber pass tokenpos.
-	* m2/bnf/m2-c.bnf:  calls to BuildNumber pass tokenpos.
-	* m2/bnf/m2-h.bnf:  calls to BuildNumber pass tokenpos.
-	* m2/bnf/m2.bnf:  calls to BuildNumber pass tokenpos.
-	* m2/gm2-compiler/M2Base.mod:  improved formatting.
-	* m2/gm2-compiler/M2GCCDeclare.def:  (TryDeclareConstructor)
+	* bnf/m2-1.bnf:  calls to BuildNumber pass tokenpos.
+	* bnf/m2-2.bnf:  calls to BuildNumber pass tokenpos.
+	* bnf/m2-3.bnf:  calls to BuildNumber pass tokenpos.
+	* bnf/m2-c.bnf:  calls to BuildNumber pass tokenpos.
+	* bnf/m2-h.bnf:  calls to BuildNumber pass tokenpos.
+	* bnf/m2.bnf:  calls to BuildNumber pass tokenpos.
+	* gm2-compiler/M2Base.mod:  improved formatting.
+	* gm2-compiler/M2GCCDeclare.def:  (TryDeclareConstructor)
 	removed unused quad parameter.
-	* m2/gm2-compiler/M2GCCDeclare.mod:  (TryDeclareConstructor)
+	* gm2-compiler/M2GCCDeclare.mod:  (TryDeclareConstructor)
 	removed unused quad parameter.
-	* m2/gm2-compiler/M2GenGCC.mod:  Removed unused quad parameter
+	* gm2-compiler/M2GenGCC.mod:  Removed unused quad parameter
 	to TryDeclareConstructor.
-	* m2/gm2-compiler/M2Quads.def:  (BuildEndFor) use endpostok.
+	* gm2-compiler/M2Quads.def:  (BuildEndFor) use endpostok.
 	Tightened up the accuracy of the tokens used in subexpressions.
-	* m2/gm2-compiler/M2Quads.mod:  (BuildEndFor) use endpostok.
+	* gm2-compiler/M2Quads.mod:  (BuildEndFor) use endpostok.
 	Tightened up the accuracy of the tokens used in subexpressions.
 
 2021-04-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/patches/gcc/trunk/16-patch: (remade patch with
+	* patches/gcc/trunk/16-patch: (remade patch with
 	ability to track SysStorage and Storage heaps).
 	* testsuite/gm2/analyzer/fail:  (new tests added).
-	* m2/gm2-compiler/M2Quads.mod:  (BuildDesignatorPointer)
+	* gm2-compiler/M2Quads.mod:  (BuildDesignatorPointer)
 	use ptrtok position and check for NIL dereference.
 	Create virtual token for resulting subexpression.
-	* m2/gm2-compiler/M2Quads.def:  (BuildDesignatorPointer)
+	* gm2-compiler/M2Quads.def:  (BuildDesignatorPointer)
 	pass ptrtok position.
-	* m2/bnf/m2-3.bnf:  pass token number to BuildDesignatorPointer.
+	* bnf/m2-3.bnf:  pass token number to BuildDesignatorPointer.
 
 2021-04-14       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/bnf/m2-3.bnf: cosmetic formatting changes.
-	* m2/gm2-compiler/M2Quads.mod: (BuildAssignmentWithoutBounds)
+	* bnf/m2-3.bnf: cosmetic formatting changes.
+	* gm2-compiler/M2Quads.mod: (BuildAssignmentWithoutBounds)
 	introduce a tok position and use it.  (MoveWithMode) use token
 	position.  (doBuildAssignment) use token position and use GenQuadO
 	with the token position parameter.
@@ -229,28 +230,28 @@
 	with the operand.  (PushTFADrwtok) replaces PushTFADrw.
 	(PushTFDtok) replaces PushTFD.  (PushTFDrwtok) replaces PushTFDrw.
 	Changed all calls to replacement procedures.
-	* m2/patches/gcc/trunk/16-patch: (remade patch).
-	* m2/patches/gcc/trunk/17-patch: (remade patch).
-	* m2/patches/gcc/trunk/18-patch: (remade patch).
-	* m2/patches/gcc/trunk/19-patch: (New patch).
-	* m2/gm2-lang.c: (gm2_langhook_new_dispose_storage_substitution)
+	* patches/gcc/trunk/16-patch: (remade patch).
+	* patches/gcc/trunk/17-patch: (remade patch).
+	* patches/gcc/trunk/18-patch: (remade patch).
+	* patches/gcc/trunk/19-patch: (New patch).
+	* gm2-lang.c: (gm2_langhook_new_dispose_storage_substitution)
 	New function.  (LANG_HOOKS_NEW_DISPOSE_STORAGE_SUBSTITUTION)
 	defined to gm2_langhook_new_dispose_storage_substitution.
 
 2021-04-10       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/gm2-libs/RTint.mod: guard against NEW (v) failing.
-	* m2/patches/gcc/trunk/16-patch: (remade patch).
+	* gm2-libs/RTint.mod: guard against NEW (v) failing.
+	* patches/gcc/trunk/16-patch: (remade patch).
 
 2021-04-09       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/patches/gcc/trunk/16-patch: (remade patch).
+	* patches/gcc/trunk/16-patch: (remade patch).
 
 2021-04-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/bnf/m2-3.bnf: (AssignmentOrProcedureCall) pass function token
+	* bnf/m2-3.bnf: (AssignmentOrProcedureCall) pass function token
 	number to BuildProcedureCall.
-	* m2/gm2-compiler/M2Quads.mod: (BuildProcedureCall) use functok
+	* gm2-compiler/M2Quads.mod: (BuildProcedureCall) use functok
 	and generate combinedtok.
 	(BuildNewProcedure) use functok and combinedtok for
 	accurate token position for generated results.
@@ -258,133 +259,133 @@
 	accurate token position for generated results.
 	(BuildRealFunctionCall) pass tokno to BuildRealFunctionCall.
 	(BuildPseudoProcedureCall) pass tokno to lower level procedures.
-	* m2/gm2-lang.c: remove #if 1 debugging aids.
-	* m2/patches/gcc/trunk/{17,18}-patch: (New files).
-	* m2/patches/gcc/trunk/{16,17,18-patch}: (remade patches).
+	* gm2-lang.c: remove #if 1 debugging aids.
+	* patches/gcc/trunk/{17,18}-patch: (New files).
+	* patches/gcc/trunk/{16,17,18-patch}: (remade patches).
 
 2021-04-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/patches/gcc/trunk/16-patches: added analyzer patch.
+	* patches/gcc/trunk/16-patches: added analyzer patch.
 
 2021-03-05       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/Make-lang.in: invoke all shell scripts using sh.
+	* Make-lang.in: invoke all shell scripts using sh.
 
 2021-03-04       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/gm2-tools/M2Emit.mod:  (InternalError) call abort.
-	* m2/Make-lang.in: invoke all shell scripts with the appropriate
+	* gm2-tools/M2Emit.mod:  (InternalError) call abort.
+	* Make-lang.in: invoke all shell scripts with the appropriate
 	interpreter.
 
 2021-02-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/gm2-compiler/M2ALU.mod: changed calls to InternalError to use
+	* gm2-compiler/M2ALU.mod: changed calls to InternalError to use
 	a single parameter.
-	* m2/gm2-compiler/M2Base.mod: changed calls to InternalError to
+	* gm2-compiler/M2Base.mod: changed calls to InternalError to
 	use a single parameter.
-	* m2/gm2-compiler/M2Check.mod: changed calls to InternalError to
+	* gm2-compiler/M2Check.mod: changed calls to InternalError to
 	use a single parameter.
-	* m2/gm2-compiler/M2Error.mod: changed calls to InternalError to
+	* gm2-compiler/M2Error.mod: changed calls to InternalError to
 	use a single parameter.
-	* m2/gm2-compiler/M2GCCDeclare.mod: changed calls to InternalError
+	* gm2-compiler/M2GCCDeclare.mod: changed calls to InternalError
 	to use a single parameter.
-	* m2/gm2-compiler/M2GenGCC.mod:  changed calls to InternalError to
+	* gm2-compiler/M2GenGCC.mod:  changed calls to InternalError to
 	use a single parameter.
-	* m2/gm2-compiler/M2MetaError.mod:  changed calls to InternalError
+	* gm2-compiler/M2MetaError.mod:  changed calls to InternalError
 	to use a single parameter.
-	* m2/gm2-compiler/M2Quads.mod:  changed calls to InternalError to
+	* gm2-compiler/M2Quads.mod:  changed calls to InternalError to
 	use a single parameter.
-	* m2/gm2-compiler/M2Range.mod:  changed calls to InternalError to
+	* gm2-compiler/M2Range.mod:  changed calls to InternalError to
 	use a single parameter.
-	* m2/gm2-compiler/P2SymBuild.mod:  changed calls to InternalError
+	* gm2-compiler/P2SymBuild.mod:  changed calls to InternalError
 	to use a single parameter.
-	* m2/gm2-compiler/P3SymBuild.mod:  changed calls to InternalError
+	* gm2-compiler/P3SymBuild.mod:  changed calls to InternalError
 	to use a single parameter.
-	* m2/gm2-compiler/PCSymBuild.mod:  changed calls to InternalError
+	* gm2-compiler/PCSymBuild.mod:  changed calls to InternalError
 	to use a single parameter.
-	* m2/gm2-compiler/Sets.mod:  changed calls to InternalError to use
+	* gm2-compiler/Sets.mod:  changed calls to InternalError to use
 	a single parameter.
-	* m2/gm2-compiler/SymbolConversion.mod:  changed calls to
+	* gm2-compiler/SymbolConversion.mod:  changed calls to
 	InternalError to use a single parameter.
-	* m2/gm2-compiler/SymbolTable.mod:  changed calls to InternalError
+	* gm2-compiler/SymbolTable.mod:  changed calls to InternalError
 	to use a single parameter.
-	* m2/gm2-tools/M2Emit.mod:  changed calls to InternalError to use
+	* gm2-tools/M2Emit.mod:  changed calls to InternalError to use
 	a single parameter.
 
 2021-02-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/gm2-compiler/Lists.mod:  all calls to InternalError changed
+	* gm2-compiler/Lists.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2ALU.mod:  all calls to InternalError changed
+	* gm2-compiler/M2ALU.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2AsmUtil.mod:  all calls to InternalError
+	* gm2-compiler/M2AsmUtil.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/M2Base.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Base.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2Batch.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Batch.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2CaseList.mod:  all calls to InternalError
+	* gm2-compiler/M2CaseList.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/M2Check.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Check.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2Const.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Const.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2Debug.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Debug.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2DebugStack.mod:  all calls to InternalError
+	* gm2-compiler/M2DebugStack.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/M2Emit.def:  all calls to InternalError changed
+	* gm2-compiler/M2Emit.def:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2Emit.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Emit.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2Error.def:  all calls to InternalError changed
+	* gm2-compiler/M2Error.def:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2Error.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Error.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2GCCDeclare.mod:  all calls to InternalError
+	* gm2-compiler/M2GCCDeclare.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/M2GenGCC.mod:  all calls to InternalError
+	* gm2-compiler/M2GenGCC.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/M2MetaError.mod:  all calls to InternalError
+	* gm2-compiler/M2MetaError.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/M2Optimize.mod:  all calls to InternalError
+	* gm2-compiler/M2Optimize.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/M2Pass.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Pass.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2Quads.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Quads.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2Range.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Range.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2StackAddress.mod:  all calls to InternalError
+	* gm2-compiler/M2StackAddress.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/M2StackWord.mod:  all calls to InternalError
+	* gm2-compiler/M2StackWord.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/M2Swig.mod:  all calls to InternalError changed
+	* gm2-compiler/M2Swig.mod:  all calls to InternalError changed
 	to use single parameter.
-	* m2/gm2-compiler/M2System.mod:  all calls to InternalError
+	* gm2-compiler/M2System.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/P2SymBuild.mod:  all calls to InternalError
+	* gm2-compiler/P2SymBuild.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/PCSymBuild.mod:  all calls to InternalError
+	* gm2-compiler/PCSymBuild.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-compiler/Sets.mod:  all calls to InternalError changed to
+	* gm2-compiler/Sets.mod:  all calls to InternalError changed to
 	use single parameter.
-	* m2/gm2-compiler/SymbolConversion.mod:  all calls to
+	* gm2-compiler/SymbolConversion.mod:  all calls to
 	InternalErrorchanged to use single parameter.
-	* m2/gm2-compiler/SymbolTable.mod:  all calls to InternalError
+	* gm2-compiler/SymbolTable.mod:  all calls to InternalError
 	changed to use single parameter.
-	* m2/gm2-tools/M2Emit.mod:  all calls to InternalError changed to
+	* gm2-tools/M2Emit.mod:  all calls to InternalError changed to
 	use single parameter.
 
 2021-02-10       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/mc-boot/Gmcp5.c:  (SubDesignator) check to see if expression
+	* mc-boot/Gmcp5.c:  (SubDesignator) check to see if expression
 	is NIL.
-	* m2/bnf/mc-5.bnf:  (SubDesignator) check to see if expression
+	* bnf/mc-5.bnf:  (SubDesignator) check to see if expression
 	is NIL.
-	* m2/gm2-gcc/rtegraph.c:  (DEBUGGING) includes complete functions
+	* gm2-gcc/rtegraph.c:  (DEBUGGING) includes complete functions
 	rather than just the body of a function.
-	* m2/gm2-compiler/M2Check.mod:  (isTrue) commented out.
+	* gm2-compiler/M2Check.mod:  (isTrue) commented out.
 	(checkTypeEquivalence) completed comment.  (checkTypeEquivalence)
 	removed unused parameter tInfo and added comments.
 	(checkSubrange) completed comment and check for result known
@@ -400,99 +401,99 @@
 
 2021-01-29       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-        * m2/gm2-compiler/M2GenGCC.mod:  (ToSubrange) removed unused export.
-        * m2/gm2-gcc/m2convert.c:  (ToSubrange) removed.
-        * m2/gm2-gcc/m2convert.h:  (ToSubrange) removed.
-        * m2/gm2-libs/SArgs.mod:  Reverted change.
+        * gm2-compiler/M2GenGCC.mod:  (ToSubrange) removed unused export.
+        * gm2-gcc/m2convert.c:  (ToSubrange) removed.
+        * gm2-gcc/m2convert.h:  (ToSubrange) removed.
+        * gm2-libs/SArgs.mod:  Reverted change.
 
 2021-01-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/gm2-compiler/M2BasicBlock.def:  (KillBasicBlock) use
+	* gm2-compiler/M2BasicBlock.def:  (KillBasicBlock) use
 	optional return.
-	* m2/gm2-compiler/M2BasicBlock.mod:  (KillBasicBlock) parameter
+	* gm2-compiler/M2BasicBlock.mod:  (KillBasicBlock) parameter
 	is VAR and the parameter is assigned to NIL.  (FreeBasicBlocks)
 	New procedure.  (BasicBlock) declared without unnecessary
 	forward type.  (InitBasicBlocks) formatting.
-	* m2/gm2-compiler/M2Code.mod:  (Percent) formatting.
+	* gm2-compiler/M2Code.mod:  (Percent) formatting.
 	(SecondDeclareAndOptimize) remove unnecessary variable bb.
 	Use FreeBasicBlocks on functional basic block evaluations.
-	* m2/gm2-compiler/M2GenGCC.mod:  (IsExported) Reformatted.
-	* m2/gm2-compiler/M2LexBuf.mod:  (GetToken) call GetToken
+	* gm2-compiler/M2GenGCC.mod:  (IsExported) Reformatted.
+	* gm2-compiler/M2LexBuf.mod:  (GetToken) call GetToken
 	without using the return result to advance token position.
-	* m2/gm2-compiler/m2flex.def:  (GetToken) declared with optional
+	* gm2-compiler/m2flex.def:  (GetToken) declared with optional
 	return result.
-	* m2/gm2-gcc/gcc-consolidation.h:  corrected dates.
-	* m2/gm2-gcc/init.c:  corrected dates.
-	* m2/gm2-gcc/init.def:  corrected dates.
-	* m2/gm2-gcc/init.h:  corrected dates.
-	* m2/gm2-gcc/m2assert.c:  corrected dates.
-	* m2/gm2-gcc/m2assert.h:  corrected dates.
-	* m2/gm2-gcc/m2block.c:  corrected dates.
-	* m2/gm2-gcc/m2block.def:  corrected dates.
-	* m2/gm2-gcc/m2block.h:  corrected dates.
-	* m2/gm2-gcc/m2builtins.c:  corrected dates.
-	* m2/gm2-gcc/m2builtins.def:  corrected dates.
-	* m2/gm2-gcc/m2builtins.h:  corrected dates.
-	* m2/gm2-gcc/m2color.c:  corrected dates.
-	* m2/gm2-gcc/m2color.def:  corrected dates.
-	* m2/gm2-gcc/m2color.h:  corrected dates.
-	* m2/gm2-gcc/m2convert.c:  corrected dates.
-	* m2/gm2-gcc/m2convert.def:  corrected dates.
-	* m2/gm2-gcc/m2convert.h:  corrected dates.
-	* m2/gm2-gcc/m2decl.c:  corrected dates.
-	* m2/gm2-gcc/m2decl.def:  corrected dates.
-	* m2/gm2-gcc/m2decl.h:  corrected dates.
-	* m2/gm2-gcc/m2except.c:  corrected dates.
-	* m2/gm2-gcc/m2except.def:  corrected dates.
-	* m2/gm2-gcc/m2except.h:  corrected dates.
-	* m2/gm2-gcc/m2expr.c:  corrected dates.
-	* m2/gm2-gcc/m2expr.def:  corrected dates.
-	* m2/gm2-gcc/m2expr.h:  corrected dates.
-	* m2/gm2-gcc/m2linemap.c:  corrected dates.
-	* m2/gm2-gcc/m2linemap.def:  corrected dates.
-	* m2/gm2-gcc/m2linemap.h:  corrected dates.
-	* m2/gm2-gcc/m2misc.c:  corrected dates.
-	* m2/gm2-gcc/m2misc.def:  corrected dates.
-	* m2/gm2-gcc/m2misc.h:  corrected dates.
-	* m2/gm2-gcc/m2options.h:  corrected dates.
-	* m2/gm2-gcc/m2range.h:  corrected dates.
-	* m2/gm2-gcc/m2search.h:  corrected dates.
-	* m2/gm2-gcc/m2statement.c:  corrected dates.
-	* m2/gm2-gcc/m2statement.def:  corrected dates.
-	* m2/gm2-gcc/m2statement.h:  corrected dates.
-	* m2/gm2-gcc/m2top.c:  corrected dates.
-	* m2/gm2-gcc/m2top.def:  corrected dates.
-	* m2/gm2-gcc/m2top.h:  corrected dates.
-	* m2/gm2-gcc/m2tree.c:  corrected dates.
-	* m2/gm2-gcc/m2tree.def:  corrected dates.
-	* m2/gm2-gcc/m2tree.h:  corrected dates.
-	* m2/gm2-gcc/m2treelib.c:  corrected dates.
-	* m2/gm2-gcc/m2treelib.def:  corrected dates.
-	* m2/gm2-gcc/m2treelib.h:  corrected dates.
-	* m2/gm2-gcc/m2type.c:  corrected dates.
-	* m2/gm2-gcc/m2type.def:  corrected dates.
-	* m2/gm2-gcc/m2type.h:  corrected dates.
-	* m2/gm2-gcc/rtegraph.c:  corrected dates.
-	* m2/gm2-gcc/rtegraph.h:  corrected dates.
-	* m2/patches/gcc/trunk:  rebuilt all patches.
-	* m2/gm2-compiler/M2Base.mod:  (InitBuiltins) check builtins to
+	* gm2-gcc/gcc-consolidation.h:  corrected dates.
+	* gm2-gcc/init.c:  corrected dates.
+	* gm2-gcc/init.def:  corrected dates.
+	* gm2-gcc/init.h:  corrected dates.
+	* gm2-gcc/m2assert.c:  corrected dates.
+	* gm2-gcc/m2assert.h:  corrected dates.
+	* gm2-gcc/m2block.c:  corrected dates.
+	* gm2-gcc/m2block.def:  corrected dates.
+	* gm2-gcc/m2block.h:  corrected dates.
+	* gm2-gcc/m2builtins.c:  corrected dates.
+	* gm2-gcc/m2builtins.def:  corrected dates.
+	* gm2-gcc/m2builtins.h:  corrected dates.
+	* gm2-gcc/m2color.c:  corrected dates.
+	* gm2-gcc/m2color.def:  corrected dates.
+	* gm2-gcc/m2color.h:  corrected dates.
+	* gm2-gcc/m2convert.c:  corrected dates.
+	* gm2-gcc/m2convert.def:  corrected dates.
+	* gm2-gcc/m2convert.h:  corrected dates.
+	* gm2-gcc/m2decl.c:  corrected dates.
+	* gm2-gcc/m2decl.def:  corrected dates.
+	* gm2-gcc/m2decl.h:  corrected dates.
+	* gm2-gcc/m2except.c:  corrected dates.
+	* gm2-gcc/m2except.def:  corrected dates.
+	* gm2-gcc/m2except.h:  corrected dates.
+	* gm2-gcc/m2expr.c:  corrected dates.
+	* gm2-gcc/m2expr.def:  corrected dates.
+	* gm2-gcc/m2expr.h:  corrected dates.
+	* gm2-gcc/m2linemap.c:  corrected dates.
+	* gm2-gcc/m2linemap.def:  corrected dates.
+	* gm2-gcc/m2linemap.h:  corrected dates.
+	* gm2-gcc/m2misc.c:  corrected dates.
+	* gm2-gcc/m2misc.def:  corrected dates.
+	* gm2-gcc/m2misc.h:  corrected dates.
+	* gm2-gcc/m2options.h:  corrected dates.
+	* gm2-gcc/m2range.h:  corrected dates.
+	* gm2-gcc/m2search.h:  corrected dates.
+	* gm2-gcc/m2statement.c:  corrected dates.
+	* gm2-gcc/m2statement.def:  corrected dates.
+	* gm2-gcc/m2statement.h:  corrected dates.
+	* gm2-gcc/m2top.c:  corrected dates.
+	* gm2-gcc/m2top.def:  corrected dates.
+	* gm2-gcc/m2top.h:  corrected dates.
+	* gm2-gcc/m2tree.c:  corrected dates.
+	* gm2-gcc/m2tree.def:  corrected dates.
+	* gm2-gcc/m2tree.h:  corrected dates.
+	* gm2-gcc/m2treelib.c:  corrected dates.
+	* gm2-gcc/m2treelib.def:  corrected dates.
+	* gm2-gcc/m2treelib.h:  corrected dates.
+	* gm2-gcc/m2type.c:  corrected dates.
+	* gm2-gcc/m2type.def:  corrected dates.
+	* gm2-gcc/m2type.h:  corrected dates.
+	* gm2-gcc/rtegraph.c:  corrected dates.
+	* gm2-gcc/rtegraph.h:  corrected dates.
+	* patches/gcc/trunk:  rebuilt all patches.
+	* gm2-compiler/M2Base.mod:  (InitBuiltins) check builtins to
 	ensure source file was found.  (GetBaseTypeMinMax) remove unused
 	local variable.  (GetBaseTypeMinMax) reformatted.
 	(InitBaseProcedures):  check rtexceptions to determine whether
 	source file was found.
-	* m2/gm2-compiler/M2Code.mod:  (CodeBlock) KillScopeBlock no
+	* gm2-compiler/M2Code.mod:  (CodeBlock) KillScopeBlock no
 	longer returns a value.
-	* m2/gm2-compiler/M2GCCDeclare.mod:
+	* gm2-compiler/M2GCCDeclare.mod:
 	(DeclareTypesConstantsProcedures) KillScopeBlock no longer returns
 	a value.
-	* m2/gm2-compiler/M2Scope.def:  (KillScopeBlock) remove
+	* gm2-compiler/M2Scope.def:  (KillScopeBlock) remove
 	return result and pass sb by reference.
-	* m2/gm2-compiler/M2Scope.mod:  assign parameter to NIL.
-	* m2/gm2-compiler/M2Swig.mod: (DetermineParameter) KillBasicBlock
+	* gm2-compiler/M2Scope.mod:  assign parameter to NIL.
+	* gm2-compiler/M2Swig.mod: (DetermineParameter) KillBasicBlock
 	no longer returns a value.
-	* m2/gm2-gcc/m2type.c:  (build_set_type) commented out.
+	* gm2-gcc/m2type.c:  (build_set_type) commented out.
 	(convert_type_to_range) commented out.
-	* m2/gm2-libs/SArgs.mod:  convert pointer to non void * pointer before
+	* gm2-libs/SArgs.mod:  convert pointer to non void * pointer before
 	performing arithmetic.
 	* gcc/m2/gm2-compiler/M2Optimize.mod:  (DisplayReachable)
 	exported.
@@ -567,188 +568,188 @@
 
 2021-01-13       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* m2/gm2-compiler/M2CaseList.mod:  (DisposeRanges) remove
+	* gm2-compiler/M2CaseList.mod:  (DisposeRanges) remove
 	unused variable tag.  (SubBitRange) remove dummy.  Use
 	MetaErrorT0.
-	* m2/gm2-compiler/M2GenGCC.mod:  Use tokenno rather than
+	* gm2-compiler/M2GenGCC.mod:  Use tokenno rather than
 	CurrentQuadToken when passed as a parameter.  (CodeMakeAdr)
 	Initialize location before use.
-	* m2/bnf/gm2l.bnf:  altered grammar to include <* noreturn *>
+	* bnf/gm2l.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/gm2m.bnf:  altered grammar to include <* noreturn *>
+	* bnf/gm2m.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/Make-lang.in:  updated dates and also the bootstrap path
+	* Make-lang.in:  updated dates and also the bootstrap path
 	for mc.
-	* m2/bnf/m2-1.bnf:  altered grammar to include <* noreturn *>
+	* bnf/m2-1.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/m2-2.bnf:  altered grammar to include <* noreturn *>
+	* bnf/m2-2.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/m2-3.bnf:  altered grammar to include <* noreturn *>
+	* bnf/m2-3.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/m2-c.bnf:  altered grammar to include <* noreturn *>
+	* bnf/m2-c.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/m2-h.bnf:  altered grammar to include <* noreturn *>
+	* bnf/m2-h.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/m2.bnf:  altered grammar to include <* noreturn *>
+	* bnf/m2.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/mc-1.bnf:  altered grammar to include <* noreturn *>
+	* bnf/mc-1.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/mc-2.bnf:  altered grammar to include <* noreturn *>
+	* bnf/mc-2.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/mc-3.bnf:  altered grammar to include <* noreturn *>
+	* bnf/mc-3.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/mc-4.bnf:  altered grammar to include <* noreturn *>
+	* bnf/mc-4.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/bnf/mc-5.bnf:  altered grammar to include <* noreturn *>
+	* bnf/mc-5.bnf:  altered grammar to include <* noreturn *>
 	attribute.
-	* m2/gm2-compiler/M2BasicBlock.mod:  (ConvertQuads2BasicBlock) removed
+	* gm2-compiler/M2BasicBlock.mod:  (ConvertQuads2BasicBlock) removed
 	unused variable.
-	* m2/gm2-compiler/M2Error.def:  (InternalError) added <* noreturn *>.
-	* m2/gm2-compiler/M2Error.mod:  (InternalError) added <* noreturn *>.
-	* m2/gm2-compiler/M2Quads.mod:  (CheckCompatibleWithBecomes) improved
+	* gm2-compiler/M2Error.def:  (InternalError) added <* noreturn *>.
+	* gm2-compiler/M2Error.mod:  (InternalError) added <* noreturn *>.
+	* gm2-compiler/M2Quads.mod:  (CheckCompatibleWithBecomes) improved
 	error messages and tidied up formatting.
-	* m2/gm2-compiler/M2StackAddress.mod:  (PushAddress) removed unused variable.
-	* m2/gm2-compiler/P0SymBuild.mod:  (pc) added comment.
-	* m2/gm2-compiler/P1SymBuild.mod:  (CheckFileName) corrected type of basename.
+	* gm2-compiler/M2StackAddress.mod:  (PushAddress) removed unused variable.
+	* gm2-compiler/P0SymBuild.mod:  (pc) added comment.
+	* gm2-compiler/P1SymBuild.mod:  (CheckFileName) corrected type of basename.
 	(P1StartBuildDefinitionModule) removed unused variable.  (BuildImportInnerModule)
 	removed unused variable.  (BuildExportInnerModule) removed unused variable.
-	* m2/gm2-compiler/SymbolTable.mod:  (IsLegal) removed useless comparison.
-	* m2/gm2-compiler/gm2lgen.mod:  (GenExternals) removed unused variable.
+	* gm2-compiler/SymbolTable.mod:  (IsLegal) removed useless comparison.
+	* gm2-compiler/gm2lgen.mod:  (GenExternals) removed unused variable.
 	(GenInitializationCalls) removed unused variable.  (GenFinalizationCalls)
 	removed unused variable.
-	* m2/gm2-libs/M2RTS.def:  (Terminate) added <* noreturn *>.  (HALT)
+	* gm2-libs/M2RTS.def:  (Terminate) added <* noreturn *>.  (HALT)
 	added <* noreturn *>.  (Halt) added <* noreturn *>.  (ErrorMessage)
 	added <* noreturn *>.
-	* m2/gm2-libs/M2RTS.mod:  (Terminate) added <* noreturn *>.  (HALT)
+	* gm2-libs/M2RTS.mod:  (Terminate) added <* noreturn *>.  (HALT)
 	added <* noreturn *>.  (Halt) added <* noreturn *>.  (ErrorMessage)
 	added <* noreturn *>.
-	* m2/gm2-libs/libc.def:  (abort) <* noreturn *>.  (exit) <* noreturn *>.
-	* m2/mc-boot/GASCII.c:  (rebuilt).
-	* m2/mc-boot/GASCII.h:  (rebuilt).
-	* m2/mc-boot/GArgs.c:  (rebuilt).
-	* m2/mc-boot/GArgs.h:  (rebuilt).
-	* m2/mc-boot/GAssertion.c:  (rebuilt).
-	* m2/mc-boot/GAssertion.h:  (rebuilt).
-	* m2/mc-boot/GBreak.c:  (rebuilt).
-	* m2/mc-boot/GBreak.h:  (rebuilt).
-	* m2/mc-boot/GCOROUTINES.h:  (rebuilt).
-	* m2/mc-boot/GCmdArgs.c:  (rebuilt).
-	* m2/mc-boot/GCmdArgs.h:  (rebuilt).
-	* m2/mc-boot/GDebug.c:  (rebuilt).
-	* m2/mc-boot/GDebug.h:  (rebuilt).
-	* m2/mc-boot/GDynamicStrings.c:  (rebuilt).
-	* m2/mc-boot/GDynamicStrings.h:  (rebuilt).
-	* m2/mc-boot/GEnvironment.c:  (rebuilt).
-	* m2/mc-boot/GEnvironment.h:  (rebuilt).
-	* m2/mc-boot/GFIO.c:  (rebuilt).
-	* m2/mc-boot/GFIO.h:  (rebuilt).
-	* m2/mc-boot/GFormatStrings.c:  (rebuilt).
-	* m2/mc-boot/GFormatStrings.h:  (rebuilt).
-	* m2/mc-boot/GFpuIO.c:  (rebuilt).
-	* m2/mc-boot/GFpuIO.h:  (rebuilt).
-	* m2/mc-boot/GIO.c:  (rebuilt).
-	* m2/mc-boot/GIO.h:  (rebuilt).
-	* m2/mc-boot/GIndexing.c:  (rebuilt).
-	* m2/mc-boot/GIndexing.h:  (rebuilt).
-	* m2/mc-boot/GM2EXCEPTION.c:  (rebuilt).
-	* m2/mc-boot/GM2EXCEPTION.h:  (rebuilt).
-	* m2/mc-boot/GM2RTS.c:  (rebuilt).
-	* m2/mc-boot/GM2RTS.h:  (rebuilt).
-	* m2/mc-boot/GMemUtils.c:  (rebuilt).
-	* m2/mc-boot/GMemUtils.h:  (rebuilt).
-	* m2/mc-boot/GNumberIO.c:  (rebuilt).
-	* m2/mc-boot/GNumberIO.h:  (rebuilt).
-	* m2/mc-boot/GPushBackInput.c:  (rebuilt).
-	* m2/mc-boot/GPushBackInput.h:  (rebuilt).
-	* m2/mc-boot/GRTExceptions.c:  (rebuilt).
-	* m2/mc-boot/GRTExceptions.h:  (rebuilt).
-	* m2/mc-boot/GRTco.h:  (rebuilt).
-	* m2/mc-boot/GRTint.c:  (rebuilt).
-	* m2/mc-boot/GRTint.h:  (rebuilt).
-	* m2/mc-boot/GSArgs.c:  (rebuilt).
-	* m2/mc-boot/GSArgs.h:  (rebuilt).
-	* m2/mc-boot/GSFIO.c:  (rebuilt).
-	* m2/mc-boot/GSFIO.h:  (rebuilt).
-	* m2/mc-boot/GSYSTEM.h:  (rebuilt).
-	* m2/mc-boot/GSelective.h:  (rebuilt).
-	* m2/mc-boot/GStdIO.c:  (rebuilt).
-	* m2/mc-boot/GStdIO.h:  (rebuilt).
-	* m2/mc-boot/GStorage.c:  (rebuilt).
-	* m2/mc-boot/GStorage.h:  (rebuilt).
-	* m2/mc-boot/GStrCase.c:  (rebuilt).
-	* m2/mc-boot/GStrCase.h:  (rebuilt).
-	* m2/mc-boot/GStrIO.c:  (rebuilt).
-	* m2/mc-boot/GStrIO.h:  (rebuilt).
-	* m2/mc-boot/GStrLib.c:  (rebuilt).
-	* m2/mc-boot/GStrLib.h:  (rebuilt).
-	* m2/mc-boot/GStringConvert.c:  (rebuilt).
-	* m2/mc-boot/GStringConvert.h:  (rebuilt).
-	* m2/mc-boot/GSysExceptions.h:  (rebuilt).
-	* m2/mc-boot/GSysStorage.c:  (rebuilt).
-	* m2/mc-boot/GSysStorage.h:  (rebuilt).
-	* m2/mc-boot/GTimeString.c:  (rebuilt).
-	* m2/mc-boot/GTimeString.h:  (rebuilt).
-	* m2/mc-boot/GUnixArgs.h:  (rebuilt).
-	* m2/mc-boot/Galists.c:  (rebuilt).
-	* m2/mc-boot/Galists.h:  (rebuilt).
-	* m2/mc-boot/Gdecl.c:  (rebuilt).
-	* m2/mc-boot/Gdecl.h:  (rebuilt).
-	* m2/mc-boot/Gdtoa.h:  (rebuilt).
-	* m2/mc-boot/Gerrno.h:  (rebuilt).
-	* m2/mc-boot/Gkeyc.c:  (rebuilt).
-	* m2/mc-boot/Gkeyc.h:  (rebuilt).
-	* m2/mc-boot/Gldtoa.h:  (rebuilt).
-	* m2/mc-boot/Glibc.h:  (rebuilt).
-	* m2/mc-boot/Glibm.h:  (rebuilt).
-	* m2/mc-boot/Glists.h:  (rebuilt).
-	* m2/mc-boot/GmcComment.c:  (rebuilt).
-	* m2/mc-boot/GmcComment.h:  (rebuilt).
-	* m2/mc-boot/GmcComp.c:  (rebuilt).
-	* m2/mc-boot/GmcComp.h:  (rebuilt).
-	* m2/mc-boot/GmcDebug.c:  (rebuilt).
-	* m2/mc-boot/GmcDebug.h:  (rebuilt).
-	* m2/mc-boot/GmcError.c:  (rebuilt).
-	* m2/mc-boot/GmcError.h:  (rebuilt).
-	* m2/mc-boot/GmcFileName.h:  (rebuilt).
-	* m2/mc-boot/GmcLexBuf.c:  (rebuilt).
-	* m2/mc-boot/GmcLexBuf.h:  (rebuilt).
-	* m2/mc-boot/GmcMetaError.c:  (rebuilt).
-	* m2/mc-boot/GmcMetaError.h:  (rebuilt).
-	* m2/mc-boot/GmcOptions.h:  (rebuilt).
-	* m2/mc-boot/GmcPreprocess.h:  (rebuilt).
-	* m2/mc-boot/GmcPretty.h:  (rebuilt).
-	* m2/mc-boot/GmcPrintf.h:  (rebuilt).
-	* m2/mc-boot/GmcQuiet.h:  (rebuilt).
-	* m2/mc-boot/GmcReserved.h:  (rebuilt).
-	* m2/mc-boot/GmcSearch.h:  (rebuilt).
-	* m2/mc-boot/GmcStack.c:  (rebuilt).
-	* m2/mc-boot/GmcStack.h:  (rebuilt).
-	* m2/mc-boot/GmcStream.c:  (rebuilt).
-	* m2/mc-boot/GmcStream.h:  (rebuilt).
-	* m2/mc-boot/Gmcflex.h:  (rebuilt).
-	* m2/mc-boot/Gmcp1.c:  (rebuilt).
-	* m2/mc-boot/Gmcp1.h:  (rebuilt).
-	* m2/mc-boot/Gmcp2.c:  (rebuilt).
-	* m2/mc-boot/Gmcp2.h:  (rebuilt).
-	* m2/mc-boot/Gmcp3.c:  (rebuilt).
-	* m2/mc-boot/Gmcp3.h:  (rebuilt).
-	* m2/mc-boot/Gmcp4.c:  (rebuilt).
-	* m2/mc-boot/Gmcp4.h:  (rebuilt).
-	* m2/mc-boot/Gmcp5.c:  (rebuilt).
-	* m2/mc-boot/Gmcp5.h:  (rebuilt).
-	* m2/mc-boot/GnameKey.c:  (rebuilt).
-	* m2/mc-boot/GnameKey.h:  (rebuilt).
-	* m2/mc-boot/GsymbolKey.c:  (rebuilt).
-	* m2/mc-boot/GsymbolKey.h:  (rebuilt).
-	* m2/mc-boot/Gtermios.h:  (rebuilt).
-	* m2/mc-boot/Gtop.c:  (rebuilt).
-	* m2/mc-boot/Gvarargs.c:  (rebuilt).
-	* m2/mc-boot/Gvarargs.h:  (rebuilt).
-	* m2/mc-boot/Gwlists.c:  (rebuilt).
-	* m2/mc-boot/Gwlists.h:  (rebuilt).
-	* m2/mc-boot/Gwrapc.h:  (rebuilt).
-	* m2/mc/decl.def:  (setNoReturn) new procedure.
-	* m2/mc/decl.mod:  (doProcedureHeadingC) added extra parameter for heading.
+	* gm2-libs/libc.def:  (abort) <* noreturn *>.  (exit) <* noreturn *>.
+	* mc-boot/GASCII.c:  (rebuilt).
+	* mc-boot/GASCII.h:  (rebuilt).
+	* mc-boot/GArgs.c:  (rebuilt).
+	* mc-boot/GArgs.h:  (rebuilt).
+	* mc-boot/GAssertion.c:  (rebuilt).
+	* mc-boot/GAssertion.h:  (rebuilt).
+	* mc-boot/GBreak.c:  (rebuilt).
+	* mc-boot/GBreak.h:  (rebuilt).
+	* mc-boot/GCOROUTINES.h:  (rebuilt).
+	* mc-boot/GCmdArgs.c:  (rebuilt).
+	* mc-boot/GCmdArgs.h:  (rebuilt).
+	* mc-boot/GDebug.c:  (rebuilt).
+	* mc-boot/GDebug.h:  (rebuilt).
+	* mc-boot/GDynamicStrings.c:  (rebuilt).
+	* mc-boot/GDynamicStrings.h:  (rebuilt).
+	* mc-boot/GEnvironment.c:  (rebuilt).
+	* mc-boot/GEnvironment.h:  (rebuilt).
+	* mc-boot/GFIO.c:  (rebuilt).
+	* mc-boot/GFIO.h:  (rebuilt).
+	* mc-boot/GFormatStrings.c:  (rebuilt).
+	* mc-boot/GFormatStrings.h:  (rebuilt).
+	* mc-boot/GFpuIO.c:  (rebuilt).
+	* mc-boot/GFpuIO.h:  (rebuilt).
+	* mc-boot/GIO.c:  (rebuilt).
+	* mc-boot/GIO.h:  (rebuilt).
+	* mc-boot/GIndexing.c:  (rebuilt).
+	* mc-boot/GIndexing.h:  (rebuilt).
+	* mc-boot/GM2EXCEPTION.c:  (rebuilt).
+	* mc-boot/GM2EXCEPTION.h:  (rebuilt).
+	* mc-boot/GM2RTS.c:  (rebuilt).
+	* mc-boot/GM2RTS.h:  (rebuilt).
+	* mc-boot/GMemUtils.c:  (rebuilt).
+	* mc-boot/GMemUtils.h:  (rebuilt).
+	* mc-boot/GNumberIO.c:  (rebuilt).
+	* mc-boot/GNumberIO.h:  (rebuilt).
+	* mc-boot/GPushBackInput.c:  (rebuilt).
+	* mc-boot/GPushBackInput.h:  (rebuilt).
+	* mc-boot/GRTExceptions.c:  (rebuilt).
+	* mc-boot/GRTExceptions.h:  (rebuilt).
+	* mc-boot/GRTco.h:  (rebuilt).
+	* mc-boot/GRTint.c:  (rebuilt).
+	* mc-boot/GRTint.h:  (rebuilt).
+	* mc-boot/GSArgs.c:  (rebuilt).
+	* mc-boot/GSArgs.h:  (rebuilt).
+	* mc-boot/GSFIO.c:  (rebuilt).
+	* mc-boot/GSFIO.h:  (rebuilt).
+	* mc-boot/GSYSTEM.h:  (rebuilt).
+	* mc-boot/GSelective.h:  (rebuilt).
+	* mc-boot/GStdIO.c:  (rebuilt).
+	* mc-boot/GStdIO.h:  (rebuilt).
+	* mc-boot/GStorage.c:  (rebuilt).
+	* mc-boot/GStorage.h:  (rebuilt).
+	* mc-boot/GStrCase.c:  (rebuilt).
+	* mc-boot/GStrCase.h:  (rebuilt).
+	* mc-boot/GStrIO.c:  (rebuilt).
+	* mc-boot/GStrIO.h:  (rebuilt).
+	* mc-boot/GStrLib.c:  (rebuilt).
+	* mc-boot/GStrLib.h:  (rebuilt).
+	* mc-boot/GStringConvert.c:  (rebuilt).
+	* mc-boot/GStringConvert.h:  (rebuilt).
+	* mc-boot/GSysExceptions.h:  (rebuilt).
+	* mc-boot/GSysStorage.c:  (rebuilt).
+	* mc-boot/GSysStorage.h:  (rebuilt).
+	* mc-boot/GTimeString.c:  (rebuilt).
+	* mc-boot/GTimeString.h:  (rebuilt).
+	* mc-boot/GUnixArgs.h:  (rebuilt).
+	* mc-boot/Galists.c:  (rebuilt).
+	* mc-boot/Galists.h:  (rebuilt).
+	* mc-boot/Gdecl.c:  (rebuilt).
+	* mc-boot/Gdecl.h:  (rebuilt).
+	* mc-boot/Gdtoa.h:  (rebuilt).
+	* mc-boot/Gerrno.h:  (rebuilt).
+	* mc-boot/Gkeyc.c:  (rebuilt).
+	* mc-boot/Gkeyc.h:  (rebuilt).
+	* mc-boot/Gldtoa.h:  (rebuilt).
+	* mc-boot/Glibc.h:  (rebuilt).
+	* mc-boot/Glibm.h:  (rebuilt).
+	* mc-boot/Glists.h:  (rebuilt).
+	* mc-boot/GmcComment.c:  (rebuilt).
+	* mc-boot/GmcComment.h:  (rebuilt).
+	* mc-boot/GmcComp.c:  (rebuilt).
+	* mc-boot/GmcComp.h:  (rebuilt).
+	* mc-boot/GmcDebug.c:  (rebuilt).
+	* mc-boot/GmcDebug.h:  (rebuilt).
+	* mc-boot/GmcError.c:  (rebuilt).
+	* mc-boot/GmcError.h:  (rebuilt).
+	* mc-boot/GmcFileName.h:  (rebuilt).
+	* mc-boot/GmcLexBuf.c:  (rebuilt).
+	* mc-boot/GmcLexBuf.h:  (rebuilt).
+	* mc-boot/GmcMetaError.c:  (rebuilt).
+	* mc-boot/GmcMetaError.h:  (rebuilt).
+	* mc-boot/GmcOptions.h:  (rebuilt).
+	* mc-boot/GmcPreprocess.h:  (rebuilt).
+	* mc-boot/GmcPretty.h:  (rebuilt).
+	* mc-boot/GmcPrintf.h:  (rebuilt).
+	* mc-boot/GmcQuiet.h:  (rebuilt).
+	* mc-boot/GmcReserved.h:  (rebuilt).
+	* mc-boot/GmcSearch.h:  (rebuilt).
+	* mc-boot/GmcStack.c:  (rebuilt).
+	* mc-boot/GmcStack.h:  (rebuilt).
+	* mc-boot/GmcStream.c:  (rebuilt).
+	* mc-boot/GmcStream.h:  (rebuilt).
+	* mc-boot/Gmcflex.h:  (rebuilt).
+	* mc-boot/Gmcp1.c:  (rebuilt).
+	* mc-boot/Gmcp1.h:  (rebuilt).
+	* mc-boot/Gmcp2.c:  (rebuilt).
+	* mc-boot/Gmcp2.h:  (rebuilt).
+	* mc-boot/Gmcp3.c:  (rebuilt).
+	* mc-boot/Gmcp3.h:  (rebuilt).
+	* mc-boot/Gmcp4.c:  (rebuilt).
+	* mc-boot/Gmcp4.h:  (rebuilt).
+	* mc-boot/Gmcp5.c:  (rebuilt).
+	* mc-boot/Gmcp5.h:  (rebuilt).
+	* mc-boot/GnameKey.c:  (rebuilt).
+	* mc-boot/GnameKey.h:  (rebuilt).
+	* mc-boot/GsymbolKey.c:  (rebuilt).
+	* mc-boot/GsymbolKey.h:  (rebuilt).
+	* mc-boot/Gtermios.h:  (rebuilt).
+	* mc-boot/Gtop.c:  (rebuilt).
+	* mc-boot/Gvarargs.c:  (rebuilt).
+	* mc-boot/Gvarargs.h:  (rebuilt).
+	* mc-boot/Gwlists.c:  (rebuilt).
+	* mc-boot/Gwlists.h:  (rebuilt).
+	* mc-boot/Gwrapc.h:  (rebuilt).
+	* mc/decl.def:  (setNoReturn) new procedure.
+	* mc/decl.mod:  (doProcedureHeadingC) added extra parameter for heading.
         (setNoReturn) new procedure.
 
 2021-01-12       Gaius Mulley <gaius.mulley@southwales.ac.uk>

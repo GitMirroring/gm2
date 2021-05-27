@@ -1,5 +1,5 @@
 --- gcc-git/Makefile.def	2021-05-27 01:12:49.100135102 +0100
-+++ gm2-floppsie/Makefile.def	2021-05-27 01:18:00.237943756 +0100
++++ gm2-floppsie/Makefile.def	2021-05-27 10:24:28.631114556 +0100
 @@ -179,6 +179,7 @@
  target_modules = { module= zlib; };
  target_modules = { module= rda; };

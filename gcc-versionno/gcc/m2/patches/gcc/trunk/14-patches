@@ -1,0 +1,10 @@
+--- gcc-git/gcc/Makefile.in	2021-05-27 01:12:49.592137563 +0100
++++ gm2-floppsie/gcc/Makefile.in	2021-05-27 10:36:01.129275744 +0100
+@@ -1266,6 +1266,7 @@
+ 	analyzer/region-model-reachability.o \
+ 	analyzer/sm.o \
+ 	analyzer/sm-file.o \
++	analyzer/sm-m2rts.o \
+ 	analyzer/sm-malloc.o \
+ 	analyzer/sm-pattern-test.o \
+ 	analyzer/sm-sensitive.o \
