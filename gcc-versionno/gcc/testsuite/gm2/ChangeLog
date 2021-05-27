@@ -1,21 +1,21 @@
 2021-05-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* testsuite/gm2/analyzer/fail/gm2-dg.exp:  call gm2_init_pim
+	* analyzer/fail/gm2-dg.exp:  call gm2_init_pim
 	to initialize local in build tree directory search paths.
 
 2021-05-10       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* testsuite/gm2/complex/pass/arith3.mod:  added diagnostic
+	* complex/pass/arith3.mod:  added diagnostic
 	printfs.
 
 2021-05-26       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	* badimport.mod: New file.
-	* badmodule.mod: New file.
-	* badqualident.mod: New file.
-	* cardchar.mod: New file.
-	* qualidentexpr.mod: New file.
-	* qualidentparam.mod: New file.
+	* errors/fail/badimport.mod: New file.
+	* errors/fail/badmodule.mod: New file.
+	* errors/fail/badqualident.mod: New file.
+	* errors/fail/cardchar.mod: New file.
+	* errors/fail/qualidentexpr.mod: New file.
+	* errors/fail/qualidentparam.mod: New file.
 
 2021-04-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
