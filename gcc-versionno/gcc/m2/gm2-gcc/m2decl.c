@@ -66,12 +66,7 @@ m2decl_DeclareKnownVariable (location_t location, char *name, tree type,
   TREE_STATIC (decl) = isglobal;
   TREE_PUBLIC (decl) = exported || imported;
 
-#if 1
-  if (istemporary)
-    istemporary = 1;
-  else
-    istemporary = 0;
-#endif
+  gcc_assert ((istemporary == 0) || (istemporary == 1));
 
   /* The variable was not declared by GCC, but by the front end.  */
   DECL_ARTIFICIAL (decl) = istemporary;

@@ -260,15 +260,50 @@ GM2_CHECK_LIB([m],[signbit],[SIGNBIT])
 GM2_CHECK_LIB([m],[signbitf],[SIGNBITF])
 GM2_CHECK_LIB([m],[signbitl],[SIGNBITL])
 
+AC_MSG_NOTICE([libgm2 has finished checking target libc and libm contents.])
+
+# cc1gm2 requires the PIM libraries, so we test the host here and later on check the target.
+
+# All known M2_HOST_OS values.  This is the union of all host operating systems
+# supported by gm2.
+
+M2_SUPPORTED_HOST_OS="aix android freebsd hurd linux netbsd openbsd solaris windows"
+
+M2_HOST_OS=unknown
+
+case ${host} in
+  *-*-darwin*)   M2_HOST_OS=darwin ;;
+  *-*-freebsd*)  M2_HOST_OS=freebsd ;;
+  *-*-linux*)    M2_HOST_OS=linux ;;
+  *-*-netbsd*)	 M2_HOST_OS=netbsd ;;
+  *-*-openbsd*)  M2_HOST_OS=openbsd ;;
+  *-*-solaris2*) M2_HOST_OS=solaris ;;
+  *-*-aix*)      M2_HOST_OS=aix ;;
+  *-*-gnu*)      M2_HOST_OS=hurd ;;
+esac
+
+if test x${M2_HOST_OS} = xunknown; then
+   AC_MSG_CHECKING([unsupported host, will build a minimal m2 library])
+   BUILD_PIMLIB=false
+   BUILD_ISOLIB=false
+   BUILD_CORLIB=false
+   BUILD_LOGLIB=false
+else
+   AC_MSG_CHECKING([m2 library will be built on ${M2_HOST_OS}])
+   BUILD_PIMLIB=true
+   BUILD_ISOLIB=true
+   BUILD_CORLIB=true
+   BUILD_LOGLIB=true
+fi
 
 CC_FOR_BUILD=${CC_FOR_BUILD:-gcc}
 AC_SUBST(CC_FOR_BUILD)
 
-BUILD_PIMLIB=true
-BUILD_ISOLIB=true
-BUILD_CORLIB=true
-BUILD_LOGLIB=true
-
+# Now we check the target as long as it is a supported host.
+# For some embedded targets we choose minimal runtime system which is
+# just enough to satisfy the linker targetting raw metal.
+if test x${M2_HOST_OS} != xunknown; then
+AC_MSG_CHECKING([m2 library checking ${target}])
 case "$target" in
 
   avr25*-*-* | avr31*-*-* | avr35*-*-* | avr4*-*-* | avr5*-*-* | avr51*-*-* | avr6*-*-*)
@@ -291,13 +326,36 @@ case "$target" in
   BUILD_CORLIB=true
   BUILD_LOGLIB=true
   ;;
+  esp32-*-*)
+  BUILD_PIMLIB=false
+  BUILD_ISOLIB=false
+  BUILD_CORLIB=false
+  BUILD_LOGLIB=false
+  ;;
 
 esac
+fi
 
-BUILD_PIMLIB=true
-BUILD_ISOLIB=true
-BUILD_CORLIB=true
-BUILD_LOGLIB=true
+# GM2_MSG_RESULT issue a query message from the first parameter and a boolean result
+# in the second parameter is printed as a "yes" or "no".
+
+AC_DEFUN([GM2_MSG_RESULT],[
+   AC_MSG_CHECKING([$1])
+   if test x${$2} = xtrue; then
+      AC_MSG_RESULT([yes])
+   else
+      AC_MSG_RESULT([no])
+   fi
+])
+
+if test x${M2_HOST_OS} = xunknown; then
+   AC_MSG_RESULT([m2 front end will only build minimal Modula-2 runtime library on this host])
+else
+   GM2_MSG_RESULT([m2 front end will build PIM libraries:],[BUILD_PIMLIB])
+   GM2_MSG_RESULT([m2 front end will build ISO libraries:],[BUILD_ISOLIB])
+   GM2_MSG_RESULT([m2 front end will build coroutine libraries:],[BUILD_CORLIB])
+   GM2_MSG_RESULT([m2 front end will build Logitech compatability libraries:],[BUILD_LOGLIB])
+fi
 
 AM_CONDITIONAL([BUILD_PIMLIB], [test x$BUILD_PIMLIB = xtrue])
 AM_CONDITIONAL([BUILD_ISOLIB], [test x$BUILD_ISOLIB = xtrue])
