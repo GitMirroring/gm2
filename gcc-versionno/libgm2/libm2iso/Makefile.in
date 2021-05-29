@@ -153,27 +153,37 @@ am__uninstall_files_from_dir = { \
 am__installdirs = "$(DESTDIR)$(toolexeclibdir)"
 LTLIBRARIES = $(toolexeclib_LTLIBRARIES)
 libm2iso_la_LIBADD =
-am__objects_1 = ChanConsts.lo CharClass.lo ClientSocket.lo \
-	ComplexMath.lo ConvStringLong.lo ConvStringReal.lo \
-	ConvTypes.lo COROUTINES.lo EXCEPTIONS.lo \
-	GeneralUserExceptions.lo IOChan.lo IOConsts.lo IOLink.lo \
-	IOResult.lo LongComplexMath.lo LongConv.lo LongIO.lo \
-	LongMath.lo LongStr.lo LongWholeIO.lo LowLong.lo LowReal.lo \
-	LowShort.lo M2EXCEPTION.lo M2RTS.lo MemStream.lo Preemptive.lo \
-	Processes.lo ProgramArgs.lo RandomNumber.lo RawIO.lo \
-	RealConv.lo RealIO.lo RealMath.lo RealStr.lo RndFile.lo \
-	RTdata.lo RTentity.lo RTfio.lo RTgenif.lo RTgen.lo RTio.lo \
-	Semaphores.lo SeqFile.lo ServerSocket.lo ShortComplexMath.lo \
-	ShortIO.lo ShortWholeIO.lo SimpleCipher.lo SIOResult.lo \
-	SLongIO.lo SLongWholeIO.lo SRawIO.lo SRealIO.lo SShortIO.lo \
-	SShortWholeIO.lo StdChans.lo STextIO.lo Storage.lo \
-	StreamFile.lo StringChan.lo Strings.lo SWholeIO.lo SysClock.lo \
-	SYSTEM.lo TermFile.lo TERMINATION.lo TextIO.lo WholeConv.lo \
-	WholeIO.lo WholeStr.lo
-am_libm2iso_la_OBJECTS = $(am__objects_1) libm2iso_la-ErrnoCategory.lo \
-	libm2iso_la-wrapsock.lo libm2iso_la-wraptime.lo \
-	libm2iso_la-RTco.lo
+@BUILD_ISOLIB_TRUE@am__objects_1 = ChanConsts.lo CharClass.lo \
+@BUILD_ISOLIB_TRUE@	ClientSocket.lo ComplexMath.lo \
+@BUILD_ISOLIB_TRUE@	ConvStringLong.lo ConvStringReal.lo \
+@BUILD_ISOLIB_TRUE@	ConvTypes.lo COROUTINES.lo EXCEPTIONS.lo \
+@BUILD_ISOLIB_TRUE@	GeneralUserExceptions.lo IOChan.lo \
+@BUILD_ISOLIB_TRUE@	IOConsts.lo IOLink.lo IOResult.lo \
+@BUILD_ISOLIB_TRUE@	LongComplexMath.lo LongConv.lo LongIO.lo \
+@BUILD_ISOLIB_TRUE@	LongMath.lo LongStr.lo LongWholeIO.lo \
+@BUILD_ISOLIB_TRUE@	LowLong.lo LowReal.lo LowShort.lo \
+@BUILD_ISOLIB_TRUE@	M2EXCEPTION.lo M2RTS.lo MemStream.lo \
+@BUILD_ISOLIB_TRUE@	Preemptive.lo Processes.lo ProgramArgs.lo \
+@BUILD_ISOLIB_TRUE@	RandomNumber.lo RawIO.lo RealConv.lo \
+@BUILD_ISOLIB_TRUE@	RealIO.lo RealMath.lo RealStr.lo RndFile.lo \
+@BUILD_ISOLIB_TRUE@	RTdata.lo RTentity.lo RTfio.lo RTgenif.lo \
+@BUILD_ISOLIB_TRUE@	RTgen.lo RTio.lo Semaphores.lo SeqFile.lo \
+@BUILD_ISOLIB_TRUE@	ServerSocket.lo ShortComplexMath.lo \
+@BUILD_ISOLIB_TRUE@	ShortIO.lo ShortWholeIO.lo SimpleCipher.lo \
+@BUILD_ISOLIB_TRUE@	SIOResult.lo SLongIO.lo SLongWholeIO.lo \
+@BUILD_ISOLIB_TRUE@	SRawIO.lo SRealIO.lo SShortIO.lo \
+@BUILD_ISOLIB_TRUE@	SShortWholeIO.lo StdChans.lo STextIO.lo \
+@BUILD_ISOLIB_TRUE@	Storage.lo StreamFile.lo StringChan.lo \
+@BUILD_ISOLIB_TRUE@	Strings.lo SWholeIO.lo SysClock.lo \
+@BUILD_ISOLIB_TRUE@	SYSTEM.lo TermFile.lo TERMINATION.lo \
+@BUILD_ISOLIB_TRUE@	TextIO.lo WholeConv.lo WholeIO.lo \
+@BUILD_ISOLIB_TRUE@	WholeStr.lo
+@BUILD_ISOLIB_TRUE@am_libm2iso_la_OBJECTS = $(am__objects_1) \
+@BUILD_ISOLIB_TRUE@	libm2iso_la-ErrnoCategory.lo \
+@BUILD_ISOLIB_TRUE@	libm2iso_la-wrapsock.lo \
+@BUILD_ISOLIB_TRUE@	libm2iso_la-wraptime.lo libm2iso_la-RTco.lo
 libm2iso_la_OBJECTS = $(am_libm2iso_la_OBJECTS)
+@BUILD_ISOLIB_TRUE@am_libm2iso_la_rpath = -rpath $(toolexeclibdir)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -452,100 +462,98 @@ AM_MAKEFLAGS = \
 
 # Subdir rules rely on $(FLAGS_TO_PASS)
 FLAGS_TO_PASS = $(AM_MAKEFLAGS)
+@BUILD_ISOLIB_TRUE@M2DEFS = ChanConsts.def  CharClass.def \
+@BUILD_ISOLIB_TRUE@         ClientSocket.def  ComplexMath.def \
+@BUILD_ISOLIB_TRUE@         ConvStringLong.def  ConvStringReal.def \
+@BUILD_ISOLIB_TRUE@         ConvTypes.def  COROUTINES.def \
+@BUILD_ISOLIB_TRUE@         ErrnoCategory.def  EXCEPTIONS.def \
+@BUILD_ISOLIB_TRUE@         GeneralUserExceptions.def  IOChan.def \
+@BUILD_ISOLIB_TRUE@         IOConsts.def  IOLink.def \
+@BUILD_ISOLIB_TRUE@         IOResult.def  LongComplexMath.def \
+@BUILD_ISOLIB_TRUE@         LongConv.def  LongIO.def \
+@BUILD_ISOLIB_TRUE@         LongMath.def  LongStr.def \
+@BUILD_ISOLIB_TRUE@         LongWholeIO.def  LowLong.def \
+@BUILD_ISOLIB_TRUE@         LowReal.def  LowShort.def \
+@BUILD_ISOLIB_TRUE@         M2EXCEPTION.def  M2RTS.def \
+@BUILD_ISOLIB_TRUE@         MemStream.def \
+@BUILD_ISOLIB_TRUE@         Preemptive.def \
+@BUILD_ISOLIB_TRUE@         Processes.def  ProgramArgs.def \
+@BUILD_ISOLIB_TRUE@         RandomNumber.def \
+@BUILD_ISOLIB_TRUE@         RawIO.def  RealConv.def \
+@BUILD_ISOLIB_TRUE@         RealIO.def  RealMath.def \
+@BUILD_ISOLIB_TRUE@         RealStr.def  RndFile.def \
+@BUILD_ISOLIB_TRUE@         RTco.def \
+@BUILD_ISOLIB_TRUE@         RTdata.def  RTentity.def \
+@BUILD_ISOLIB_TRUE@         RTfio.def  RTgen.def \
+@BUILD_ISOLIB_TRUE@         RTgenif.def  RTio.def \
+@BUILD_ISOLIB_TRUE@         Semaphores.def  SeqFile.def \
+@BUILD_ISOLIB_TRUE@         ServerSocket.def  ShortComplexMath.def \
+@BUILD_ISOLIB_TRUE@         ShortIO.def  ShortWholeIO.def \
+@BUILD_ISOLIB_TRUE@         SimpleCipher.def  SIOResult.def \
+@BUILD_ISOLIB_TRUE@         SLongIO.def  SLongWholeIO.def \
+@BUILD_ISOLIB_TRUE@         SRawIO.def  SRealIO.def \
+@BUILD_ISOLIB_TRUE@         SShortIO.def  SShortWholeIO.def \
+@BUILD_ISOLIB_TRUE@         StdChans.def  STextIO.def \
+@BUILD_ISOLIB_TRUE@         Storage.def  StreamFile.def \
+@BUILD_ISOLIB_TRUE@         StringChan.def  Strings.def \
+@BUILD_ISOLIB_TRUE@         SWholeIO.def  SysClock.def \
+@BUILD_ISOLIB_TRUE@         SYSTEM.def  TermFile.def \
+@BUILD_ISOLIB_TRUE@         TERMINATION.def  TextIO.def \
+@BUILD_ISOLIB_TRUE@         WholeConv.def  WholeIO.def \
+@BUILD_ISOLIB_TRUE@         WholeStr.def  wrapsock.def \
+@BUILD_ISOLIB_TRUE@         wraptime.def
 
-# if BUILD_ISOLIB
-M2DEFS = ChanConsts.def  CharClass.def \
-         ClientSocket.def  ComplexMath.def \
-         ConvStringLong.def  ConvStringReal.def \
-         ConvTypes.def  COROUTINES.def \
-         ErrnoCategory.def  EXCEPTIONS.def \
-         GeneralUserExceptions.def  IOChan.def \
-         IOConsts.def  IOLink.def \
-         IOResult.def  LongComplexMath.def \
-         LongConv.def  LongIO.def \
-         LongMath.def  LongStr.def \
-         LongWholeIO.def  LowLong.def \
-         LowReal.def  LowShort.def \
-         M2EXCEPTION.def  M2RTS.def \
-         MemStream.def \
-         Preemptive.def \
-         Processes.def  ProgramArgs.def \
-         RandomNumber.def \
-         RawIO.def  RealConv.def \
-         RealIO.def  RealMath.def \
-         RealStr.def  RndFile.def \
-         RTco.def \
-         RTdata.def  RTentity.def \
-         RTfio.def  RTgen.def \
-         RTgenif.def  RTio.def \
-         Semaphores.def  SeqFile.def \
-         ServerSocket.def  ShortComplexMath.def \
-         ShortIO.def  ShortWholeIO.def \
-         SimpleCipher.def  SIOResult.def \
-         SLongIO.def  SLongWholeIO.def \
-         SRawIO.def  SRealIO.def \
-         SShortIO.def  SShortWholeIO.def \
-         StdChans.def  STextIO.def \
-         Storage.def  StreamFile.def \
-         StringChan.def  Strings.def \
-         SWholeIO.def  SysClock.def \
-         SYSTEM.def  TermFile.def \
-         TERMINATION.def  TextIO.def \
-         WholeConv.def  WholeIO.def \
-         WholeStr.def  wrapsock.def \
-         wraptime.def
+@BUILD_ISOLIB_TRUE@M2MODS = ChanConsts.mod  CharClass.mod \
+@BUILD_ISOLIB_TRUE@         ClientSocket.mod  ComplexMath.mod \
+@BUILD_ISOLIB_TRUE@         ConvStringLong.mod  ConvStringReal.mod \
+@BUILD_ISOLIB_TRUE@         ConvTypes.mod  COROUTINES.mod \
+@BUILD_ISOLIB_TRUE@         EXCEPTIONS.mod  GeneralUserExceptions.mod \
+@BUILD_ISOLIB_TRUE@         IOChan.mod  IOConsts.mod \
+@BUILD_ISOLIB_TRUE@         IOLink.mod  IOResult.mod \
+@BUILD_ISOLIB_TRUE@         LongComplexMath.mod  LongConv.mod \
+@BUILD_ISOLIB_TRUE@         LongIO.mod  LongMath.mod \
+@BUILD_ISOLIB_TRUE@         LongStr.mod  LongWholeIO.mod \
+@BUILD_ISOLIB_TRUE@         LowLong.mod  LowReal.mod \
+@BUILD_ISOLIB_TRUE@         LowShort.mod  M2EXCEPTION.mod \
+@BUILD_ISOLIB_TRUE@         M2RTS.mod  MemStream.mod \
+@BUILD_ISOLIB_TRUE@         Preemptive.mod \
+@BUILD_ISOLIB_TRUE@         Processes.mod \
+@BUILD_ISOLIB_TRUE@         ProgramArgs.mod  RandomNumber.mod \
+@BUILD_ISOLIB_TRUE@         RawIO.mod  RealConv.mod \
+@BUILD_ISOLIB_TRUE@         RealIO.mod  RealMath.mod \
+@BUILD_ISOLIB_TRUE@         RealStr.mod  RndFile.mod \
+@BUILD_ISOLIB_TRUE@         RTdata.mod  RTentity.mod \
+@BUILD_ISOLIB_TRUE@         RTfio.mod  RTgenif.mod \
+@BUILD_ISOLIB_TRUE@         RTgen.mod  RTio.mod \
+@BUILD_ISOLIB_TRUE@         Semaphores.mod  SeqFile.mod \
+@BUILD_ISOLIB_TRUE@         ServerSocket.mod  ShortComplexMath.mod \
+@BUILD_ISOLIB_TRUE@         ShortIO.mod  ShortWholeIO.mod \
+@BUILD_ISOLIB_TRUE@         SimpleCipher.mod  SIOResult.mod \
+@BUILD_ISOLIB_TRUE@         SLongIO.mod  SLongWholeIO.mod \
+@BUILD_ISOLIB_TRUE@         SRawIO.mod  SRealIO.mod \
+@BUILD_ISOLIB_TRUE@         SShortIO.mod  SShortWholeIO.mod \
+@BUILD_ISOLIB_TRUE@         StdChans.mod  STextIO.mod \
+@BUILD_ISOLIB_TRUE@         Storage.mod  StreamFile.mod \
+@BUILD_ISOLIB_TRUE@         StringChan.mod  Strings.mod \
+@BUILD_ISOLIB_TRUE@         SWholeIO.mod  SysClock.mod \
+@BUILD_ISOLIB_TRUE@         SYSTEM.mod  TermFile.mod \
+@BUILD_ISOLIB_TRUE@         TERMINATION.mod  TextIO.mod \
+@BUILD_ISOLIB_TRUE@         WholeConv.mod  WholeIO.mod \
+@BUILD_ISOLIB_TRUE@         WholeStr.mod
 
-M2MODS = ChanConsts.mod  CharClass.mod \
-         ClientSocket.mod  ComplexMath.mod \
-         ConvStringLong.mod  ConvStringReal.mod \
-         ConvTypes.mod  COROUTINES.mod \
-         EXCEPTIONS.mod  GeneralUserExceptions.mod \
-         IOChan.mod  IOConsts.mod \
-         IOLink.mod  IOResult.mod \
-         LongComplexMath.mod  LongConv.mod \
-         LongIO.mod  LongMath.mod \
-         LongStr.mod  LongWholeIO.mod \
-         LowLong.mod  LowReal.mod \
-         LowShort.mod  M2EXCEPTION.mod \
-         M2RTS.mod  MemStream.mod \
-         Preemptive.mod \
-         Processes.mod \
-         ProgramArgs.mod  RandomNumber.mod \
-         RawIO.mod  RealConv.mod \
-         RealIO.mod  RealMath.mod \
-         RealStr.mod  RndFile.mod \
-         RTdata.mod  RTentity.mod \
-         RTfio.mod  RTgenif.mod \
-         RTgen.mod  RTio.mod \
-         Semaphores.mod  SeqFile.mod \
-         ServerSocket.mod  ShortComplexMath.mod \
-         ShortIO.mod  ShortWholeIO.mod \
-         SimpleCipher.mod  SIOResult.mod \
-         SLongIO.mod  SLongWholeIO.mod \
-         SRawIO.mod  SRealIO.mod \
-         SShortIO.mod  SShortWholeIO.mod \
-         StdChans.mod  STextIO.mod \
-         Storage.mod  StreamFile.mod \
-         StringChan.mod  Strings.mod \
-         SWholeIO.mod  SysClock.mod \
-         SYSTEM.mod  TermFile.mod \
-         TERMINATION.mod  TextIO.mod \
-         WholeConv.mod  WholeIO.mod \
-         WholeStr.mod
+@BUILD_ISOLIB_TRUE@toolexeclib_LTLIBRARIES = libm2iso.la
+@BUILD_ISOLIB_TRUE@libm2iso_la_SOURCES = $(M2MODS) \
+@BUILD_ISOLIB_TRUE@                     ErrnoCategory.c  wrapsock.c \
+@BUILD_ISOLIB_TRUE@                     wraptime.c RTco.c
 
-toolexeclib_LTLIBRARIES = libm2iso.la
-libm2iso_la_SOURCES = $(M2MODS) \
-                     ErrnoCategory.c  wrapsock.c \
-                     wraptime.c RTco.c
-
-libm2isodir = libm2iso
-libm2iso_la_DEPENDENCIES = SYSTEM.def
-libm2iso_la_CFLAGS = -I. -I.. -I$(GM2_SRC)/gm2-libs-iso -I$(GM2_SRC)/gm2-libs -DBUILD_GM2_LIBS -I@srcdir@/../ -I../../../gcc -I$(GCC_DIR) -I$(GCC_DIR)/../include -I../../libgcc -I$(GCC_DIR)/../libgcc -I$(MULTIBUILDTOP)../../gcc/include
-libm2iso_la_M2FLAGS = -I. -Ilibm2iso -I$(GM2_SRC)/gm2-libs-iso -I$(GM2_SRC)/gm2-libs -fiso -fextended-opaque -fm2-g -g
-libm2iso_la_LINK = $(LINK) -version-info $(libtool_VERSION)
-CLEANFILES = SYSTEM.def
-BUILT_SOURCES = SYSTEM.def
-M2LIBDIR = /m2/m2iso/
+@BUILD_ISOLIB_TRUE@libm2isodir = libm2iso
+@BUILD_ISOLIB_TRUE@libm2iso_la_DEPENDENCIES = SYSTEM.def
+@BUILD_ISOLIB_TRUE@libm2iso_la_CFLAGS = -I. -I.. -I$(GM2_SRC)/gm2-libs-iso -I$(GM2_SRC)/gm2-libs -DBUILD_GM2_LIBS -I@srcdir@/../ -I../../../gcc -I$(GCC_DIR) -I$(GCC_DIR)/../include -I../../libgcc -I$(GCC_DIR)/../libgcc -I$(MULTIBUILDTOP)../../gcc/include
+@BUILD_ISOLIB_TRUE@libm2iso_la_M2FLAGS = -I. -Ilibm2iso -I$(GM2_SRC)/gm2-libs-iso -I$(GM2_SRC)/gm2-libs -fiso -fextended-opaque -fm2-g -g
+@BUILD_ISOLIB_TRUE@libm2iso_la_LINK = $(LINK) -version-info $(libtool_VERSION)
+@BUILD_ISOLIB_TRUE@CLEANFILES = SYSTEM.def
+@BUILD_ISOLIB_TRUE@BUILT_SOURCES = SYSTEM.def
+@BUILD_ISOLIB_TRUE@M2LIBDIR = /m2/m2iso/
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -617,7 +625,7 @@ clean-toolexeclibLTLIBRARIES:
 	}
 
 libm2iso.la: $(libm2iso_la_OBJECTS) $(libm2iso_la_DEPENDENCIES) $(EXTRA_libm2iso_la_DEPENDENCIES) 
-	$(AM_V_GEN)$(libm2iso_la_LINK) -rpath $(toolexeclibdir) $(libm2iso_la_OBJECTS) $(libm2iso_la_LIBADD) $(LIBS)
+	$(AM_V_GEN)$(libm2iso_la_LINK) $(am_libm2iso_la_rpath) $(libm2iso_la_OBJECTS) $(libm2iso_la_LIBADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
@@ -783,6 +791,7 @@ maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
 	@echo "it deletes files that may require special tools to rebuild."
 	-test -z "$(BUILT_SOURCES)" || rm -f $(BUILT_SOURCES)
+@BUILD_ISOLIB_FALSE@install-data-local:
 clean: clean-am
 
 clean-am: clean-generic clean-libtool clean-toolexeclibLTLIBRARIES \
@@ -880,37 +889,35 @@ uninstall-am: uninstall-toolexeclibLTLIBRARIES
 .PRECIOUS: Makefile
 
 
-SYSTEM.def: Makefile
-	bash $(GM2_SRC)/tools-src/makeSystem -fiso \
-             $(GM2_SRC)/gm2-libs-iso/SYSTEM.def \
-             $(GM2_SRC)/gm2-libs-iso/SYSTEM.mod \
-             -I$(GM2_SRC)/gm2-libs-iso:$(GM2_SRC)/gm2-libs \
-             "$(GM2_FOR_TARGET)" $@
+@BUILD_ISOLIB_TRUE@SYSTEM.def: Makefile
+@BUILD_ISOLIB_TRUE@	bash $(GM2_SRC)/tools-src/makeSystem -fiso \
+@BUILD_ISOLIB_TRUE@             $(GM2_SRC)/gm2-libs-iso/SYSTEM.def \
+@BUILD_ISOLIB_TRUE@             $(GM2_SRC)/gm2-libs-iso/SYSTEM.mod \
+@BUILD_ISOLIB_TRUE@             -I$(GM2_SRC)/gm2-libs-iso:$(GM2_SRC)/gm2-libs \
+@BUILD_ISOLIB_TRUE@             "$(GM2_FOR_TARGET)" $@
 
-.mod.lo:
-	$(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(GM2_FOR_TARGET) -c $(CFLAGS_FOR_TARGET) $(LIBCFLAGS) $(libm2iso_la_M2FLAGS) $< -o $@
+@BUILD_ISOLIB_TRUE@.mod.lo:
+@BUILD_ISOLIB_TRUE@	$(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(GM2_FOR_TARGET) -c $(CFLAGS_FOR_TARGET) $(LIBCFLAGS) $(libm2iso_la_M2FLAGS) $< -o $@
 
-install-data-local: force
-	mkdir -p $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	$(INSTALL_DATA) .libs/libm2iso.la $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2iso.la
-	$(INSTALL_DATA) .libs/libm2iso.a $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)/libm2iso.a
-	$(RANLIB) $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)/libm2iso.a
-	for i in $(M2DEFS) $(M2MODS) ; do \
-           if [ -f $$i ] ; then \
-              $(INSTALL_DATA) $$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
-           elif [ -f @srcdir@/../../gcc/m2/gm2-libs-iso/$$i ] ; then \
-              $(INSTALL_DATA) @srcdir@/../../gcc/m2/gm2-libs-iso/$$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
-           else \
-              echo "cannot find $$i" ; exit 1 ; \
-           fi ; \
-           chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)$$i ; \
-	done
+@BUILD_ISOLIB_TRUE@install-data-local: force
+@BUILD_ISOLIB_TRUE@	mkdir -p $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_ISOLIB_TRUE@	$(INSTALL_DATA) .libs/libm2iso.la $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_ISOLIB_TRUE@	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2iso.la
+@BUILD_ISOLIB_TRUE@	$(INSTALL_DATA) .libs/libm2iso.a $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_ISOLIB_TRUE@	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)/libm2iso.a
+@BUILD_ISOLIB_TRUE@	$(RANLIB) $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)/libm2iso.a
+@BUILD_ISOLIB_TRUE@	for i in $(M2DEFS) $(M2MODS) ; do \
+@BUILD_ISOLIB_TRUE@           if [ -f $$i ] ; then \
+@BUILD_ISOLIB_TRUE@              $(INSTALL_DATA) $$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
+@BUILD_ISOLIB_TRUE@           elif [ -f @srcdir@/../../gcc/m2/gm2-libs-iso/$$i ] ; then \
+@BUILD_ISOLIB_TRUE@              $(INSTALL_DATA) @srcdir@/../../gcc/m2/gm2-libs-iso/$$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
+@BUILD_ISOLIB_TRUE@           else \
+@BUILD_ISOLIB_TRUE@              echo "cannot find $$i" ; exit 1 ; \
+@BUILD_ISOLIB_TRUE@           fi ; \
+@BUILD_ISOLIB_TRUE@           chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)$$i ; \
+@BUILD_ISOLIB_TRUE@	done
 
-force:
-
-# endif
+@BUILD_ISOLIB_TRUE@force:
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

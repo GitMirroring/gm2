@@ -1143,10 +1143,8 @@ m2/gm2-libs-iso/%.o: $(srcdir)/m2/gm2-libs-iso/%.mod
 	$(GM2_1) $(GM2_ISO_FLAGS) -c -B./ -Im2/gm2-libs-iso:$(srcdir)/m2/gm2-libs-iso -I$(srcdir)/m2/gm2-libs $< -o $@
 
 
-#
-#  we build the cc1gm2$(exeext) from the boot stage and then proceed to build it again using
-#  itself.
-#
+# We build the cc1gm2$(exeext) from the boot stage and then proceed to build it
+# again using itself.
 
 m2/gm2-libs/gm2-libs-host.h:
 	echo "Configuring to build libraries using native compiler" ; \
@@ -1156,9 +1154,13 @@ m2/gm2-libs/gm2-libs-host.h:
                --target=$(target) \
                --program-suffix=$(exeext)'
 
+# Autoconf inserts -DCROSS_DIRECTORY_STRUCTURE if we are building a
+# cross compiler and the ../Makefile.in above appends this to INTERNAL_CFLAGS.
+
 m2/gm2config.h:
 	cd m2 ; \
-	if echo $(INTERNAL_CFLAGS) | grep \\-DCROSS_COMPILE; then \
+        echo "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ" ; \
+	if echo $(INTERNAL_CFLAGS) | grep \\-DCROSS_DIRECTORY_STRUCTURE; then \
             AR=`echo $(AR_FOR_TARGET) | sed -e "s/^ //"` ; \
             export AR ; \
             RANLIB=`echo $(RANLIB_FOR_TARGET) | sed -e "s/^ //"` ; \

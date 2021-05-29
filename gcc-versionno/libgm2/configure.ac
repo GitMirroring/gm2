@@ -262,12 +262,12 @@ GM2_CHECK_LIB([m],[signbitl],[SIGNBITL])
 
 AC_MSG_NOTICE([libgm2 has finished checking target libc and libm contents.])
 
-# cc1gm2 requires the PIM libraries, so we test the host here and later on check the target.
+# We test the host here and later on check the target.
 
 # All known M2_HOST_OS values.  This is the union of all host operating systems
 # supported by gm2.
 
-M2_SUPPORTED_HOST_OS="aix android freebsd hurd linux netbsd openbsd solaris windows"
+M2_SUPPORTED_HOST_OS="aix freebsd hurd linux netbsd openbsd solaris windows"
 
 M2_HOST_OS=unknown
 
@@ -282,14 +282,15 @@ case ${host} in
   *-*-gnu*)      M2_HOST_OS=hurd ;;
 esac
 
+# M2_HOST_OS=unknown
 if test x${M2_HOST_OS} = xunknown; then
-   AC_MSG_CHECKING([unsupported host, will build a minimal m2 library])
+   AC_MSG_NOTICE([unsupported host, will build a minimal m2 library])
    BUILD_PIMLIB=false
    BUILD_ISOLIB=false
    BUILD_CORLIB=false
    BUILD_LOGLIB=false
 else
-   AC_MSG_CHECKING([m2 library will be built on ${M2_HOST_OS}])
+   AC_MSG_NOTICE([m2 library will be built on ${M2_HOST_OS}])
    BUILD_PIMLIB=true
    BUILD_ISOLIB=true
    BUILD_CORLIB=true
@@ -303,7 +304,7 @@ AC_SUBST(CC_FOR_BUILD)
 # For some embedded targets we choose minimal runtime system which is
 # just enough to satisfy the linker targetting raw metal.
 if test x${M2_HOST_OS} != xunknown; then
-AC_MSG_CHECKING([m2 library checking ${target}])
+AC_MSG_NOTICE([m2 library building for target ${target}])
 case "$target" in
 
   avr25*-*-* | avr31*-*-* | avr35*-*-* | avr4*-*-* | avr5*-*-* | avr51*-*-* | avr6*-*-*)
@@ -349,7 +350,7 @@ AC_DEFUN([GM2_MSG_RESULT],[
 ])
 
 if test x${M2_HOST_OS} = xunknown; then
-   AC_MSG_RESULT([m2 front end will only build minimal Modula-2 runtime library on this host])
+   AC_MSG_NOTICE([m2 front end will only build minimal Modula-2 runtime library on this host])
 else
    GM2_MSG_RESULT([m2 front end will build PIM libraries:],[BUILD_PIMLIB])
    GM2_MSG_RESULT([m2 front end will build ISO libraries:],[BUILD_ISOLIB])

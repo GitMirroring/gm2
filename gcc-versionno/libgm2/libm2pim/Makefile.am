@@ -96,8 +96,7 @@ AM_MAKEFLAGS = \
 # Subdir rules rely on $(FLAGS_TO_PASS)
 FLAGS_TO_PASS = $(AM_MAKEFLAGS)
 
-
-# if BUILD_LIBM2PIM
+if BUILD_PIMLIB
 toolexeclib_LTLIBRARIES = libm2pim.la
 
 M2MODS = ASCII.mod IO.mod \
@@ -201,4 +200,4 @@ install-data-local: force
 
 force:
 
-# endif
+endif

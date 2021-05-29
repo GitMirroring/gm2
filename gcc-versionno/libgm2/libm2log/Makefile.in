@@ -153,14 +153,19 @@ am__uninstall_files_from_dir = { \
 am__installdirs = "$(DESTDIR)$(toolexeclibdir)"
 LTLIBRARIES = $(toolexeclib_LTLIBRARIES)
 libm2log_la_LIBADD =
-am__objects_1 = BitBlockOps.lo BitByteOps.lo BitWordOps.lo BlockOps.lo \
-	CardinalIO.lo Conversions.lo DebugPMD.lo DebugTrace.lo \
-	Delay.lo Display.lo ErrorCode.lo FileSystem.lo \
-	FloatingUtilities.lo InOut.lo Keyboard.lo LongIO.lo \
-	NumberConversion.lo Random.lo RealConversions.lo RealInOut.lo \
-	Strings.lo Termbase.lo Terminal.lo TimeDate.lo
-am_libm2log_la_OBJECTS = $(am__objects_1) libm2log_la-Break.lo
+@BUILD_LOGLIB_TRUE@am__objects_1 = BitBlockOps.lo BitByteOps.lo \
+@BUILD_LOGLIB_TRUE@	BitWordOps.lo BlockOps.lo CardinalIO.lo \
+@BUILD_LOGLIB_TRUE@	Conversions.lo DebugPMD.lo DebugTrace.lo \
+@BUILD_LOGLIB_TRUE@	Delay.lo Display.lo ErrorCode.lo \
+@BUILD_LOGLIB_TRUE@	FileSystem.lo FloatingUtilities.lo InOut.lo \
+@BUILD_LOGLIB_TRUE@	Keyboard.lo LongIO.lo NumberConversion.lo \
+@BUILD_LOGLIB_TRUE@	Random.lo RealConversions.lo RealInOut.lo \
+@BUILD_LOGLIB_TRUE@	Strings.lo Termbase.lo Terminal.lo \
+@BUILD_LOGLIB_TRUE@	TimeDate.lo
+@BUILD_LOGLIB_TRUE@am_libm2log_la_OBJECTS = $(am__objects_1) \
+@BUILD_LOGLIB_TRUE@	libm2log_la-Break.lo
 libm2log_la_OBJECTS = $(am_libm2log_la_OBJECTS)
+@BUILD_LOGLIB_TRUE@am_libm2log_la_rpath = -rpath $(toolexeclibdir)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -436,44 +441,42 @@ AM_MAKEFLAGS = \
 
 # Subdir rules rely on $(FLAGS_TO_PASS)
 FLAGS_TO_PASS = $(AM_MAKEFLAGS)
+@BUILD_LOGLIB_TRUE@M2DEFS = BitBlockOps.def  BitByteOps.def \
+@BUILD_LOGLIB_TRUE@         BitWordOps.def  BlockOps.def \
+@BUILD_LOGLIB_TRUE@         Break.def  CardinalIO.def \
+@BUILD_LOGLIB_TRUE@         Conversions.def  DebugPMD.def \
+@BUILD_LOGLIB_TRUE@         DebugTrace.def  Delay.def \
+@BUILD_LOGLIB_TRUE@         Display.def  ErrorCode.def \
+@BUILD_LOGLIB_TRUE@         FileSystem.def  FloatingUtilities.def \
+@BUILD_LOGLIB_TRUE@         InOut.def  Keyboard.def \
+@BUILD_LOGLIB_TRUE@         LongIO.def  NumberConversion.def \
+@BUILD_LOGLIB_TRUE@         Random.def  RealConversions.def \
+@BUILD_LOGLIB_TRUE@         RealInOut.def  Strings.def \
+@BUILD_LOGLIB_TRUE@         Termbase.def  Terminal.def \
+@BUILD_LOGLIB_TRUE@         TimeDate.def
 
-# if BUILD_LOGLIB
-M2DEFS = BitBlockOps.def  BitByteOps.def \
-         BitWordOps.def  BlockOps.def \
-         Break.def  CardinalIO.def \
-         Conversions.def  DebugPMD.def \
-         DebugTrace.def  Delay.def \
-         Display.def  ErrorCode.def \
-         FileSystem.def  FloatingUtilities.def \
-         InOut.def  Keyboard.def \
-         LongIO.def  NumberConversion.def \
-         Random.def  RealConversions.def \
-         RealInOut.def  Strings.def \
-         Termbase.def  Terminal.def \
-         TimeDate.def
+@BUILD_LOGLIB_TRUE@M2MODS = BitBlockOps.mod  BitByteOps.mod \
+@BUILD_LOGLIB_TRUE@         BitWordOps.mod  BlockOps.mod \
+@BUILD_LOGLIB_TRUE@         CardinalIO.mod  Conversions.mod \
+@BUILD_LOGLIB_TRUE@         DebugPMD.mod  DebugTrace.mod \
+@BUILD_LOGLIB_TRUE@         Delay.mod  Display.mod \
+@BUILD_LOGLIB_TRUE@         ErrorCode.mod  FileSystem.mod \
+@BUILD_LOGLIB_TRUE@         FloatingUtilities.mod  InOut.mod \
+@BUILD_LOGLIB_TRUE@         Keyboard.mod  LongIO.mod \
+@BUILD_LOGLIB_TRUE@         NumberConversion.mod  Random.mod \
+@BUILD_LOGLIB_TRUE@         RealConversions.mod  RealInOut.mod \
+@BUILD_LOGLIB_TRUE@         Strings.mod  Termbase.mod \
+@BUILD_LOGLIB_TRUE@         Terminal.mod  TimeDate.mod
 
-M2MODS = BitBlockOps.mod  BitByteOps.mod \
-         BitWordOps.mod  BlockOps.mod \
-         CardinalIO.mod  Conversions.mod \
-         DebugPMD.mod  DebugTrace.mod \
-         Delay.mod  Display.mod \
-         ErrorCode.mod  FileSystem.mod \
-         FloatingUtilities.mod  InOut.mod \
-         Keyboard.mod  LongIO.mod \
-         NumberConversion.mod  Random.mod \
-         RealConversions.mod  RealInOut.mod \
-         Strings.mod  Termbase.mod \
-         Terminal.mod  TimeDate.mod
-
-libm2logdir = libm2log
-toolexeclib_LTLIBRARIES = libm2log.la
-libm2log_la_SOURCES = $(M2MODS) Break.c
-libm2log_la_DEPENDENCIES = ../libm2pim/SYSTEM.def
-libm2log_la_CFLAGS = -I. -DBUILD_GM2_LIBS -I@srcdir@/../
-libm2log_la_M2FLAGS = -I../libm2pim -I$(GM2_SRC)/gm2-libs-pim -I$(GM2_SRC)/gm2-libs -I$(GM2_SRC)/gm2-libs-iso
-libm2log_la_LINK = $(LINK) -version-info $(libtool_VERSION)
-BUILT_SOURCES = ../libm2pim/SYSTEM.def
-M2LIBDIR = /m2/m2log/
+@BUILD_LOGLIB_TRUE@libm2logdir = libm2log
+@BUILD_LOGLIB_TRUE@toolexeclib_LTLIBRARIES = libm2log.la
+@BUILD_LOGLIB_TRUE@libm2log_la_SOURCES = $(M2MODS) Break.c
+@BUILD_LOGLIB_TRUE@libm2log_la_DEPENDENCIES = ../libm2pim/SYSTEM.def
+@BUILD_LOGLIB_TRUE@libm2log_la_CFLAGS = -I. -DBUILD_GM2_LIBS -I@srcdir@/../
+@BUILD_LOGLIB_TRUE@libm2log_la_M2FLAGS = -I../libm2pim -I$(GM2_SRC)/gm2-libs-pim -I$(GM2_SRC)/gm2-libs -I$(GM2_SRC)/gm2-libs-iso
+@BUILD_LOGLIB_TRUE@libm2log_la_LINK = $(LINK) -version-info $(libtool_VERSION)
+@BUILD_LOGLIB_TRUE@BUILT_SOURCES = ../libm2pim/SYSTEM.def
+@BUILD_LOGLIB_TRUE@M2LIBDIR = /m2/m2log/
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -545,7 +548,7 @@ clean-toolexeclibLTLIBRARIES:
 	}
 
 libm2log.la: $(libm2log_la_OBJECTS) $(libm2log_la_DEPENDENCIES) $(EXTRA_libm2log_la_DEPENDENCIES) 
-	$(AM_V_GEN)$(libm2log_la_LINK) -rpath $(toolexeclibdir) $(libm2log_la_OBJECTS) $(libm2log_la_LIBADD) $(LIBS)
+	$(AM_V_GEN)$(libm2log_la_LINK) $(am_libm2log_la_rpath) $(libm2log_la_OBJECTS) $(libm2log_la_LIBADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
@@ -686,6 +689,7 @@ maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
 	@echo "it deletes files that may require special tools to rebuild."
 	-test -z "$(BUILT_SOURCES)" || rm -f $(BUILT_SOURCES)
+@BUILD_LOGLIB_FALSE@install-data-local:
 clean: clean-am
 
 clean-am: clean-generic clean-libtool clean-toolexeclibLTLIBRARIES \
@@ -777,33 +781,31 @@ uninstall-am: uninstall-toolexeclibLTLIBRARIES
 .PRECIOUS: Makefile
 
 
-../libm2pim/SYSTEM.def: ../libm2pim/Makefile
-	cd ../libm2pim ; $(MAKE) $(AM_MAKEFLAGS) SYSTEM.def
+@BUILD_LOGLIB_TRUE@../libm2pim/SYSTEM.def: ../libm2pim/Makefile
+@BUILD_LOGLIB_TRUE@	cd ../libm2pim ; $(MAKE) $(AM_MAKEFLAGS) SYSTEM.def
 
-.mod.lo:
-	$(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(GM2_FOR_TARGET) -c $(CFLAGS_FOR_TARGET) $(LIBCFLAGS) $(libm2log_la_M2FLAGS) $< -o $@
+@BUILD_LOGLIB_TRUE@.mod.lo:
+@BUILD_LOGLIB_TRUE@	$(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(GM2_FOR_TARGET) -c $(CFLAGS_FOR_TARGET) $(LIBCFLAGS) $(libm2log_la_M2FLAGS) $< -o $@
 
-install-data-local: force
-	mkdir -p $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	$(INSTALL_DATA) .libs/libm2log.la $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2log.la
-	$(INSTALL_DATA) .libs/libm2log.a $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2log.a
-	$(RANLIB) $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2log.a
-	for i in $(M2DEFS) $(M2MODS) ; do \
-           if [ -f $$i ] ; then \
-              $(INSTALL_DATA) $$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
-           elif [ -f @srcdir@/../../gcc/m2/gm2-libs-pim/$$i ] ; then \
-              $(INSTALL_DATA) @srcdir@/../../gcc/m2/gm2-libs-pim/$$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
-           else \
-              echo "cannot find $$i" ; exit 1 ; \
-           fi ; \
-           chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)$$i ; \
-	done
+@BUILD_LOGLIB_TRUE@install-data-local: force
+@BUILD_LOGLIB_TRUE@	mkdir -p $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_LOGLIB_TRUE@	$(INSTALL_DATA) .libs/libm2log.la $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_LOGLIB_TRUE@	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2log.la
+@BUILD_LOGLIB_TRUE@	$(INSTALL_DATA) .libs/libm2log.a $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_LOGLIB_TRUE@	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2log.a
+@BUILD_LOGLIB_TRUE@	$(RANLIB) $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2log.a
+@BUILD_LOGLIB_TRUE@	for i in $(M2DEFS) $(M2MODS) ; do \
+@BUILD_LOGLIB_TRUE@           if [ -f $$i ] ; then \
+@BUILD_LOGLIB_TRUE@              $(INSTALL_DATA) $$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
+@BUILD_LOGLIB_TRUE@           elif [ -f @srcdir@/../../gcc/m2/gm2-libs-pim/$$i ] ; then \
+@BUILD_LOGLIB_TRUE@              $(INSTALL_DATA) @srcdir@/../../gcc/m2/gm2-libs-pim/$$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
+@BUILD_LOGLIB_TRUE@           else \
+@BUILD_LOGLIB_TRUE@              echo "cannot find $$i" ; exit 1 ; \
+@BUILD_LOGLIB_TRUE@           fi ; \
+@BUILD_LOGLIB_TRUE@           chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)$$i ; \
+@BUILD_LOGLIB_TRUE@	done
 
-force:
-
-# endif
+@BUILD_LOGLIB_TRUE@force:
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

@@ -97,7 +97,7 @@ AM_MAKEFLAGS = \
 FLAGS_TO_PASS = $(AM_MAKEFLAGS)
 
 
-# if BUILD_LOGLIB
+if BUILD_LOGLIB
 M2DEFS = BitBlockOps.def  BitByteOps.def \
          BitWordOps.def  BlockOps.def \
          Break.def  CardinalIO.def \
@@ -164,4 +164,4 @@ install-data-local: force
 
 force:
 
-# endif
+endif

@@ -97,7 +97,7 @@ AM_MAKEFLAGS = \
 FLAGS_TO_PASS = $(AM_MAKEFLAGS)
 
 
-# if BUILD_ISOLIB
+if BUILD_ISOLIB
 M2DEFS = ChanConsts.def  CharClass.def \
          ClientSocket.def  ComplexMath.def \
          ConvStringLong.def  ConvStringReal.def \
@@ -224,4 +224,4 @@ install-data-local: force
 
 force:
 
-# endif
+endif

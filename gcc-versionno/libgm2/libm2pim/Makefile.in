@@ -153,22 +153,31 @@ am__uninstall_files_from_dir = { \
 am__installdirs = "$(DESTDIR)$(toolexeclibdir)"
 LTLIBRARIES = $(toolexeclib_LTLIBRARIES)
 libm2pim_la_LIBADD =
-am__objects_1 = ASCII.lo IO.lo Args.lo M2RTS.lo Assertion.lo \
-	NumberIO.lo Break.lo SYSTEM.lo CmdArgs.lo Scan.lo StrCase.lo \
-	FIO.lo StrIO.lo StrLib.lo TimeString.lo Environment.lo \
-	FpuIO.lo Debug.lo SysStorage.lo Storage.lo StdIO.lo \
-	SEnvironment.lo DynamicStrings.lo SFIO.lo SArgs.lo SCmdArgs.lo \
-	PushBackInput.lo StringConvert.lo FormatStrings.lo Builtins.lo \
-	MathLib0.lo M2EXCEPTION.lo RTExceptions.lo SMathLib0.lo \
-	RTint.lo COROUTINES.lo Indexing.lo LMathLib0.lo LegacyReal.lo \
-	MemUtils.lo gdbif.lo GetOpt.lo OptLib.lo
-am_libm2pim_la_OBJECTS = $(am__objects_1) libm2pim_la-UnixArgs.lo \
-	libm2pim_la-Selective.lo libm2pim_la-sckt.lo \
-	libm2pim_la-errno.lo libm2pim_la-dtoa.lo libm2pim_la-ldtoa.lo \
-	libm2pim_la-termios.lo libm2pim_la-SysExceptions.lo \
-	libm2pim_la-target.lo libm2pim_la-wrapc.lo \
-	libm2pim_la-getopt.lo
+@BUILD_PIMLIB_TRUE@am__objects_1 = ASCII.lo IO.lo Args.lo M2RTS.lo \
+@BUILD_PIMLIB_TRUE@	Assertion.lo NumberIO.lo Break.lo SYSTEM.lo \
+@BUILD_PIMLIB_TRUE@	CmdArgs.lo Scan.lo StrCase.lo FIO.lo \
+@BUILD_PIMLIB_TRUE@	StrIO.lo StrLib.lo TimeString.lo \
+@BUILD_PIMLIB_TRUE@	Environment.lo FpuIO.lo Debug.lo \
+@BUILD_PIMLIB_TRUE@	SysStorage.lo Storage.lo StdIO.lo \
+@BUILD_PIMLIB_TRUE@	SEnvironment.lo DynamicStrings.lo SFIO.lo \
+@BUILD_PIMLIB_TRUE@	SArgs.lo SCmdArgs.lo PushBackInput.lo \
+@BUILD_PIMLIB_TRUE@	StringConvert.lo FormatStrings.lo \
+@BUILD_PIMLIB_TRUE@	Builtins.lo MathLib0.lo M2EXCEPTION.lo \
+@BUILD_PIMLIB_TRUE@	RTExceptions.lo SMathLib0.lo RTint.lo \
+@BUILD_PIMLIB_TRUE@	COROUTINES.lo Indexing.lo LMathLib0.lo \
+@BUILD_PIMLIB_TRUE@	LegacyReal.lo MemUtils.lo gdbif.lo \
+@BUILD_PIMLIB_TRUE@	GetOpt.lo OptLib.lo
+@BUILD_PIMLIB_TRUE@am_libm2pim_la_OBJECTS = $(am__objects_1) \
+@BUILD_PIMLIB_TRUE@	libm2pim_la-UnixArgs.lo \
+@BUILD_PIMLIB_TRUE@	libm2pim_la-Selective.lo \
+@BUILD_PIMLIB_TRUE@	libm2pim_la-sckt.lo libm2pim_la-errno.lo \
+@BUILD_PIMLIB_TRUE@	libm2pim_la-dtoa.lo libm2pim_la-ldtoa.lo \
+@BUILD_PIMLIB_TRUE@	libm2pim_la-termios.lo \
+@BUILD_PIMLIB_TRUE@	libm2pim_la-SysExceptions.lo \
+@BUILD_PIMLIB_TRUE@	libm2pim_la-target.lo libm2pim_la-wrapc.lo \
+@BUILD_PIMLIB_TRUE@	libm2pim_la-getopt.lo
 libm2pim_la_OBJECTS = $(am_libm2pim_la_OBJECTS)
+@BUILD_PIMLIB_TRUE@am_libm2pim_la_rpath = -rpath $(toolexeclibdir)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -454,79 +463,77 @@ AM_MAKEFLAGS = \
 
 # Subdir rules rely on $(FLAGS_TO_PASS)
 FLAGS_TO_PASS = $(AM_MAKEFLAGS)
+@BUILD_PIMLIB_TRUE@toolexeclib_LTLIBRARIES = libm2pim.la
+@BUILD_PIMLIB_TRUE@M2MODS = ASCII.mod IO.mod \
+@BUILD_PIMLIB_TRUE@       Args.mod M2RTS.mod \
+@BUILD_PIMLIB_TRUE@       Assertion.mod NumberIO.mod \
+@BUILD_PIMLIB_TRUE@       Break.mod SYSTEM.mod \
+@BUILD_PIMLIB_TRUE@       CmdArgs.mod Scan.mod \
+@BUILD_PIMLIB_TRUE@       StrCase.mod FIO.mod \
+@BUILD_PIMLIB_TRUE@       StrIO.mod StrLib.mod \
+@BUILD_PIMLIB_TRUE@       TimeString.mod Environment.mod \
+@BUILD_PIMLIB_TRUE@       FpuIO.mod Debug.mod \
+@BUILD_PIMLIB_TRUE@       SysStorage.mod Storage.mod \
+@BUILD_PIMLIB_TRUE@       StdIO.mod SEnvironment.mod \
+@BUILD_PIMLIB_TRUE@       DynamicStrings.mod SFIO.mod \
+@BUILD_PIMLIB_TRUE@       SArgs.mod SCmdArgs.mod \
+@BUILD_PIMLIB_TRUE@       PushBackInput.mod \
+@BUILD_PIMLIB_TRUE@       StringConvert.mod FormatStrings.mod \
+@BUILD_PIMLIB_TRUE@       Builtins.mod MathLib0.mod \
+@BUILD_PIMLIB_TRUE@       M2EXCEPTION.mod RTExceptions.mod \
+@BUILD_PIMLIB_TRUE@       SMathLib0.mod RTint.mod \
+@BUILD_PIMLIB_TRUE@       COROUTINES.mod Indexing.mod \
+@BUILD_PIMLIB_TRUE@       LMathLib0.mod LegacyReal.mod \
+@BUILD_PIMLIB_TRUE@       MemUtils.mod gdbif.mod \
+@BUILD_PIMLIB_TRUE@       GetOpt.mod OptLib.mod
 
-# if BUILD_LIBM2PIM
-toolexeclib_LTLIBRARIES = libm2pim.la
-M2MODS = ASCII.mod IO.mod \
-       Args.mod M2RTS.mod \
-       Assertion.mod NumberIO.mod \
-       Break.mod SYSTEM.mod \
-       CmdArgs.mod Scan.mod \
-       StrCase.mod FIO.mod \
-       StrIO.mod StrLib.mod \
-       TimeString.mod Environment.mod \
-       FpuIO.mod Debug.mod \
-       SysStorage.mod Storage.mod \
-       StdIO.mod SEnvironment.mod \
-       DynamicStrings.mod SFIO.mod \
-       SArgs.mod SCmdArgs.mod \
-       PushBackInput.mod \
-       StringConvert.mod FormatStrings.mod \
-       Builtins.mod MathLib0.mod \
-       M2EXCEPTION.mod RTExceptions.mod \
-       SMathLib0.mod RTint.mod \
-       COROUTINES.mod Indexing.mod \
-       LMathLib0.mod LegacyReal.mod \
-       MemUtils.mod gdbif.mod \
-       GetOpt.mod OptLib.mod
+@BUILD_PIMLIB_TRUE@M2DEFS = Args.def   ASCII.def \
+@BUILD_PIMLIB_TRUE@         Assertion.def  Break.def \
+@BUILD_PIMLIB_TRUE@         Builtins.def  cbuiltin.def \
+@BUILD_PIMLIB_TRUE@         CmdArgs.def  COROUTINES.def \
+@BUILD_PIMLIB_TRUE@         cxxabi.def  Debug.def \
+@BUILD_PIMLIB_TRUE@         dtoa.def  DynamicStrings.def \
+@BUILD_PIMLIB_TRUE@         Environment.def  errno.def \
+@BUILD_PIMLIB_TRUE@         FIO.def  FormatStrings.def \
+@BUILD_PIMLIB_TRUE@         FpuIO.def  gdbif.def \
+@BUILD_PIMLIB_TRUE@         Indexing.def \
+@BUILD_PIMLIB_TRUE@         IO.def  ldtoa.def \
+@BUILD_PIMLIB_TRUE@         LegacyReal.def  libc.def \
+@BUILD_PIMLIB_TRUE@         libm.def  LMathLib0.def \
+@BUILD_PIMLIB_TRUE@         M2EXCEPTION.def  M2RTS.def \
+@BUILD_PIMLIB_TRUE@         MathLib0.def  MemUtils.def \
+@BUILD_PIMLIB_TRUE@         NumberIO.def  PushBackInput.def \
+@BUILD_PIMLIB_TRUE@         RTExceptions.def  RTint.def \
+@BUILD_PIMLIB_TRUE@         SArgs.def  SCmdArgs.def \
+@BUILD_PIMLIB_TRUE@         Scan.def \
+@BUILD_PIMLIB_TRUE@         sckt.def  Selective.def \
+@BUILD_PIMLIB_TRUE@         SEnvironment.def  SFIO.def \
+@BUILD_PIMLIB_TRUE@         SMathLib0.def  StdIO.def \
+@BUILD_PIMLIB_TRUE@         Storage.def  StrCase.def \
+@BUILD_PIMLIB_TRUE@         StringConvert.def  StrIO.def \
+@BUILD_PIMLIB_TRUE@         StrLib.def  SysExceptions.def \
+@BUILD_PIMLIB_TRUE@         SysStorage.def  SYSTEM.def \
+@BUILD_PIMLIB_TRUE@         termios.def  TimeString.def \
+@BUILD_PIMLIB_TRUE@         UnixArgs.def  wrapc.def  \
+@BUILD_PIMLIB_TRUE@         GetOpt.def OptLib.def \
+@BUILD_PIMLIB_TRUE@         getopt.def
 
-M2DEFS = Args.def   ASCII.def \
-         Assertion.def  Break.def \
-         Builtins.def  cbuiltin.def \
-         CmdArgs.def  COROUTINES.def \
-         cxxabi.def  Debug.def \
-         dtoa.def  DynamicStrings.def \
-         Environment.def  errno.def \
-         FIO.def  FormatStrings.def \
-         FpuIO.def  gdbif.def \
-         Indexing.def \
-         IO.def  ldtoa.def \
-         LegacyReal.def  libc.def \
-         libm.def  LMathLib0.def \
-         M2EXCEPTION.def  M2RTS.def \
-         MathLib0.def  MemUtils.def \
-         NumberIO.def  PushBackInput.def \
-         RTExceptions.def  RTint.def \
-         SArgs.def  SCmdArgs.def \
-         Scan.def \
-         sckt.def  Selective.def \
-         SEnvironment.def  SFIO.def \
-         SMathLib0.def  StdIO.def \
-         Storage.def  StrCase.def \
-         StringConvert.def  StrIO.def \
-         StrLib.def  SysExceptions.def \
-         SysStorage.def  SYSTEM.def \
-         termios.def  TimeString.def \
-         UnixArgs.def  wrapc.def  \
-         GetOpt.def OptLib.def \
-         getopt.def
+@BUILD_PIMLIB_TRUE@libm2pim_la_SOURCES = $(M2MODS) \
+@BUILD_PIMLIB_TRUE@                      UnixArgs.c \
+@BUILD_PIMLIB_TRUE@                      Selective.c sckt.c \
+@BUILD_PIMLIB_TRUE@                      errno.c dtoa.c \
+@BUILD_PIMLIB_TRUE@                      ldtoa.c termios.c \
+@BUILD_PIMLIB_TRUE@                      SysExceptions.c target.c \
+@BUILD_PIMLIB_TRUE@                      wrapc.c getopt.c
 
-libm2pim_la_SOURCES = $(M2MODS) \
-                      UnixArgs.c \
-                      Selective.c sckt.c \
-                      errno.c dtoa.c \
-                      ldtoa.c termios.c \
-                      SysExceptions.c target.c \
-                      wrapc.c getopt.c
-
-libm2pimdir = libm2pim
-libm2pim_la_DEPENDENCIES = SYSTEM.def
-libm2pim_la_CFLAGS = -I. -I$(GM2_SRC)/gm2-libs -I$(GM2_SRC)/gm2-libs-iso -DBUILD_GM2_LIBS -I@srcdir@/../
-libm2pim_la_M2FLAGS = -I. -I$(GM2_SRC)/gm2-libs -I$(GM2_SRC)/gm2-libs-iso -fm2-g -g
-libm2pim_la_LINK = $(LINK) -version-info $(libtool_VERSION)
-BUILT_SOURCES = SYSTEM.def
-CLEANFILES = SYSTEM.def
-M2LIBDIR = /m2/m2pim/
+@BUILD_PIMLIB_TRUE@libm2pimdir = libm2pim
+@BUILD_PIMLIB_TRUE@libm2pim_la_DEPENDENCIES = SYSTEM.def
+@BUILD_PIMLIB_TRUE@libm2pim_la_CFLAGS = -I. -I$(GM2_SRC)/gm2-libs -I$(GM2_SRC)/gm2-libs-iso -DBUILD_GM2_LIBS -I@srcdir@/../
+@BUILD_PIMLIB_TRUE@libm2pim_la_M2FLAGS = -I. -I$(GM2_SRC)/gm2-libs -I$(GM2_SRC)/gm2-libs-iso -fm2-g -g
+@BUILD_PIMLIB_TRUE@libm2pim_la_LINK = $(LINK) -version-info $(libtool_VERSION)
+@BUILD_PIMLIB_TRUE@BUILT_SOURCES = SYSTEM.def
+@BUILD_PIMLIB_TRUE@CLEANFILES = SYSTEM.def
+@BUILD_PIMLIB_TRUE@M2LIBDIR = /m2/m2pim/
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -598,7 +605,7 @@ clean-toolexeclibLTLIBRARIES:
 	}
 
 libm2pim.la: $(libm2pim_la_OBJECTS) $(libm2pim_la_DEPENDENCIES) $(EXTRA_libm2pim_la_DEPENDENCIES) 
-	$(AM_V_GEN)$(libm2pim_la_LINK) -rpath $(toolexeclibdir) $(libm2pim_la_OBJECTS) $(libm2pim_la_LIBADD) $(LIBS)
+	$(AM_V_GEN)$(libm2pim_la_LINK) $(am_libm2pim_la_rpath) $(libm2pim_la_OBJECTS) $(libm2pim_la_LIBADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
@@ -820,6 +827,7 @@ maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
 	@echo "it deletes files that may require special tools to rebuild."
 	-test -z "$(BUILT_SOURCES)" || rm -f $(BUILT_SOURCES)
+@BUILD_PIMLIB_FALSE@install-data-local:
 clean: clean-am
 
 clean-am: clean-generic clean-libtool clean-toolexeclibLTLIBRARIES \
@@ -931,36 +939,34 @@ uninstall-am: uninstall-toolexeclibLTLIBRARIES
 .PRECIOUS: Makefile
 
 
-SYSTEM.def: Makefile
-	bash $(GM2_SRC)/tools-src/makeSystem -fpim \
-             $(GM2_SRC)/gm2-libs/SYSTEM.def \
-             $(GM2_SRC)/gm2-libs/SYSTEM.mod \
-             -I$(GM2_SRC)/gm2-libs \
-             "$(GM2_FOR_TARGET)" $@
+@BUILD_PIMLIB_TRUE@SYSTEM.def: Makefile
+@BUILD_PIMLIB_TRUE@	bash $(GM2_SRC)/tools-src/makeSystem -fpim \
+@BUILD_PIMLIB_TRUE@             $(GM2_SRC)/gm2-libs/SYSTEM.def \
+@BUILD_PIMLIB_TRUE@             $(GM2_SRC)/gm2-libs/SYSTEM.mod \
+@BUILD_PIMLIB_TRUE@             -I$(GM2_SRC)/gm2-libs \
+@BUILD_PIMLIB_TRUE@             "$(GM2_FOR_TARGET)" $@
 
-.mod.lo: SYSTEM.def
-	$(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(GM2_FOR_TARGET) -c $(CFLAGS_FOR_TARGET) $(LIBCFLAGS) $(libm2pim_la_M2FLAGS) $< -o $@
+@BUILD_PIMLIB_TRUE@.mod.lo: SYSTEM.def
+@BUILD_PIMLIB_TRUE@	$(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(GM2_FOR_TARGET) -c $(CFLAGS_FOR_TARGET) $(LIBCFLAGS) $(libm2pim_la_M2FLAGS) $< -o $@
 
-install-data-local: force
-	mkdir -p $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	$(INSTALL_DATA) .libs/libm2pim.la $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2pim.la
-	$(INSTALL_DATA) .libs/libm2pim.a $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	$(RANLIB) $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2pim.a
-	for i in $(M2DEFS) $(M2MODS) ; do \
-           if [ -f $$i ] ; then \
-              $(INSTALL_DATA) $$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
-           elif [ -f @srcdir@/../../gcc/m2/gm2-libs/$$i ] ; then \
-              $(INSTALL_DATA) @srcdir@/../../gcc/m2/gm2-libs/$$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
-           else \
-              echo "cannot find $$i" ; exit 1 ; \
-           fi ; \
-           chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)$$i ; \
-	done
+@BUILD_PIMLIB_TRUE@install-data-local: force
+@BUILD_PIMLIB_TRUE@	mkdir -p $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_PIMLIB_TRUE@	$(INSTALL_DATA) .libs/libm2pim.la $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_PIMLIB_TRUE@	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2pim.la
+@BUILD_PIMLIB_TRUE@	$(INSTALL_DATA) .libs/libm2pim.a $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_PIMLIB_TRUE@	$(RANLIB) $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2pim.a
+@BUILD_PIMLIB_TRUE@	for i in $(M2DEFS) $(M2MODS) ; do \
+@BUILD_PIMLIB_TRUE@           if [ -f $$i ] ; then \
+@BUILD_PIMLIB_TRUE@              $(INSTALL_DATA) $$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
+@BUILD_PIMLIB_TRUE@           elif [ -f @srcdir@/../../gcc/m2/gm2-libs/$$i ] ; then \
+@BUILD_PIMLIB_TRUE@              $(INSTALL_DATA) @srcdir@/../../gcc/m2/gm2-libs/$$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
+@BUILD_PIMLIB_TRUE@           else \
+@BUILD_PIMLIB_TRUE@              echo "cannot find $$i" ; exit 1 ; \
+@BUILD_PIMLIB_TRUE@           fi ; \
+@BUILD_PIMLIB_TRUE@           chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)$$i ; \
+@BUILD_PIMLIB_TRUE@	done
 
-force:
-
-# endif
+@BUILD_PIMLIB_TRUE@force:
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

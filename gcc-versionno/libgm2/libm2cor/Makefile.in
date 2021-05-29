@@ -153,9 +153,12 @@ am__uninstall_files_from_dir = { \
 am__installdirs = "$(DESTDIR)$(toolexeclibdir)"
 LTLIBRARIES = $(toolexeclib_LTLIBRARIES)
 libm2cor_la_LIBADD =
-am__objects_1 = Debug.lo Executive.lo SYSTEM.lo TimerHandler.lo
-am_libm2cor_la_OBJECTS = $(am__objects_1) KeyBoardLEDs.lo
+@BUILD_CORLIB_TRUE@am__objects_1 = Debug.lo Executive.lo SYSTEM.lo \
+@BUILD_CORLIB_TRUE@	TimerHandler.lo
+@BUILD_CORLIB_TRUE@am_libm2cor_la_OBJECTS = $(am__objects_1) \
+@BUILD_CORLIB_TRUE@	KeyBoardLEDs.lo
 libm2cor_la_OBJECTS = $(am_libm2cor_la_OBJECTS)
+@BUILD_CORLIB_TRUE@am_libm2cor_la_rpath = -rpath $(toolexeclibdir)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -432,25 +435,23 @@ AM_MAKEFLAGS = \
 
 # Subdir rules rely on $(FLAGS_TO_PASS)
 FLAGS_TO_PASS = $(AM_MAKEFLAGS)
+@BUILD_CORLIB_TRUE@M2DEFS = Debug.def  Executive.def \
+@BUILD_CORLIB_TRUE@         KeyBoardLEDs.def  SYSTEM.def \
+@BUILD_CORLIB_TRUE@         TimerHandler.def
 
-# if BUILD_LIBM2COR
-M2DEFS = Debug.def  Executive.def \
-         KeyBoardLEDs.def  SYSTEM.def \
-         TimerHandler.def
+@BUILD_CORLIB_TRUE@M2MODS = Debug.mod  Executive.mod \
+@BUILD_CORLIB_TRUE@         SYSTEM.mod  TimerHandler.mod
 
-M2MODS = Debug.mod  Executive.mod \
-         SYSTEM.mod  TimerHandler.mod
-
-toolexeclib_LTLIBRARIES = libm2cor.la
-libm2cor_la_SOURCES = $(M2MODS) KeyBoardLEDs.c
-nodist_EXTRA_libm2cor_la_SOURCES = dummy.c  ## forces automake to generate the LINK definition
-libm2cordir = libm2cor
-libm2cor_la_DEPENDENCIES = SYSTEM.def
-libm2cor_la_M2FLAGS = -I. -I$(GM2_SRC)/gm2-libs-coroutines -I$(GM2_SRC)/gm2-libs -I$(GM2_SRC)/gm2-libs-iso -fm2-g -g
-libm2cor_la_LINK = $(LINK) -version-info $(libtool_VERSION)
-BUILT_SOURCES = SYSTEM.def
-CLEANFILES = SYSTEM.def
-M2LIBDIR = /m2/m2cor/
+@BUILD_CORLIB_TRUE@toolexeclib_LTLIBRARIES = libm2cor.la
+@BUILD_CORLIB_TRUE@libm2cor_la_SOURCES = $(M2MODS) KeyBoardLEDs.c
+@BUILD_CORLIB_TRUE@nodist_EXTRA_libm2cor_la_SOURCES = dummy.c  ## forces automake to generate the LINK definition
+@BUILD_CORLIB_TRUE@libm2cordir = libm2cor
+@BUILD_CORLIB_TRUE@libm2cor_la_DEPENDENCIES = SYSTEM.def
+@BUILD_CORLIB_TRUE@libm2cor_la_M2FLAGS = -I. -I$(GM2_SRC)/gm2-libs-coroutines -I$(GM2_SRC)/gm2-libs -I$(GM2_SRC)/gm2-libs-iso -fm2-g -g
+@BUILD_CORLIB_TRUE@libm2cor_la_LINK = $(LINK) -version-info $(libtool_VERSION)
+@BUILD_CORLIB_TRUE@BUILT_SOURCES = SYSTEM.def
+@BUILD_CORLIB_TRUE@CLEANFILES = SYSTEM.def
+@BUILD_CORLIB_TRUE@M2LIBDIR = /m2/m2cor/
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -522,7 +523,7 @@ clean-toolexeclibLTLIBRARIES:
 	}
 
 libm2cor.la: $(libm2cor_la_OBJECTS) $(libm2cor_la_DEPENDENCIES) $(EXTRA_libm2cor_la_DEPENDENCIES) 
-	$(AM_V_GEN)$(libm2cor_la_LINK) -rpath $(toolexeclibdir) $(libm2cor_la_OBJECTS) $(libm2cor_la_LIBADD) $(LIBS)
+	$(AM_V_GEN)$(libm2cor_la_LINK) $(am_libm2cor_la_rpath) $(libm2cor_la_OBJECTS) $(libm2cor_la_LIBADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
@@ -658,6 +659,7 @@ maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
 	@echo "it deletes files that may require special tools to rebuild."
 	-test -z "$(BUILT_SOURCES)" || rm -f $(BUILT_SOURCES)
+@BUILD_CORLIB_FALSE@install-data-local:
 clean: clean-am
 
 clean-am: clean-generic clean-libtool clean-toolexeclibLTLIBRARIES \
@@ -751,37 +753,35 @@ uninstall-am: uninstall-toolexeclibLTLIBRARIES
 .PRECIOUS: Makefile
 
 
-SYSTEM.def: Makefile
-	bash $(GM2_SRC)/tools-src/makeSystem -fpim \
-             $(GM2_SRC)/gm2-libs-coroutines/SYSTEM.def \
-             $(GM2_SRC)/gm2-libs-coroutines/SYSTEM.mod \
-             -I$(GM2_SRC)/gm2-libs-coroutines:$(GM2_SRC)/gm2-libs:$(GM2_SRC)/gm2-libs-iso \
-             "$(GM2_FOR_TARGET)" $@
+@BUILD_CORLIB_TRUE@SYSTEM.def: Makefile
+@BUILD_CORLIB_TRUE@	bash $(GM2_SRC)/tools-src/makeSystem -fpim \
+@BUILD_CORLIB_TRUE@             $(GM2_SRC)/gm2-libs-coroutines/SYSTEM.def \
+@BUILD_CORLIB_TRUE@             $(GM2_SRC)/gm2-libs-coroutines/SYSTEM.mod \
+@BUILD_CORLIB_TRUE@             -I$(GM2_SRC)/gm2-libs-coroutines:$(GM2_SRC)/gm2-libs:$(GM2_SRC)/gm2-libs-iso \
+@BUILD_CORLIB_TRUE@             "$(GM2_FOR_TARGET)" $@
 
-.mod.lo:
-	$(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(GM2_FOR_TARGET) -c $(CFLAGS_FOR_TARGET) $(LIBCFLAGS) $(libm2cor_la_M2FLAGS) $< -o $@
+@BUILD_CORLIB_TRUE@.mod.lo:
+@BUILD_CORLIB_TRUE@	$(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(GM2_FOR_TARGET) -c $(CFLAGS_FOR_TARGET) $(LIBCFLAGS) $(libm2cor_la_M2FLAGS) $< -o $@
 
-install-data-local: force
-	mkdir -p $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	$(INSTALL_DATA) .libs/libm2cor.la $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2cor.la
-	$(INSTALL_DATA) .libs/libm2cor.a $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
-	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2cor.a
-	$(RANLIB) $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2cor.a
-	for i in $(M2DEFS) $(M2MODS) ; do \
-           if [ -f $$i ] ; then \
-              $(INSTALL_DATA) $$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
-           elif [ -f @srcdir@/../../gcc/m2/gm2-libs-coroutines/$$i ] ; then \
-              $(INSTALL_DATA) @srcdir@/../../gcc/m2/gm2-libs-coroutines/$$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
-           else \
-              echo "cannot find $$i" ; exit 1 ; \
-           fi ; \
-           chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)$$i ; \
-	done
+@BUILD_CORLIB_TRUE@install-data-local: force
+@BUILD_CORLIB_TRUE@	mkdir -p $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_CORLIB_TRUE@	$(INSTALL_DATA) .libs/libm2cor.la $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_CORLIB_TRUE@	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2cor.la
+@BUILD_CORLIB_TRUE@	$(INSTALL_DATA) .libs/libm2cor.a $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)
+@BUILD_CORLIB_TRUE@	chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2cor.a
+@BUILD_CORLIB_TRUE@	$(RANLIB) $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)libm2cor.a
+@BUILD_CORLIB_TRUE@	for i in $(M2DEFS) $(M2MODS) ; do \
+@BUILD_CORLIB_TRUE@           if [ -f $$i ] ; then \
+@BUILD_CORLIB_TRUE@              $(INSTALL_DATA) $$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
+@BUILD_CORLIB_TRUE@           elif [ -f @srcdir@/../../gcc/m2/gm2-libs-coroutines/$$i ] ; then \
+@BUILD_CORLIB_TRUE@              $(INSTALL_DATA) @srcdir@/../../gcc/m2/gm2-libs-coroutines/$$i '$(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)'; \
+@BUILD_CORLIB_TRUE@           else \
+@BUILD_CORLIB_TRUE@              echo "cannot find $$i" ; exit 1 ; \
+@BUILD_CORLIB_TRUE@           fi ; \
+@BUILD_CORLIB_TRUE@           chmod 644 $(DESTDIR)$(inst_libdir)/$(MULTIDIR)$(M2LIBDIR)$$i ; \
+@BUILD_CORLIB_TRUE@	done
 
-force:
-
-# endif
+@BUILD_CORLIB_TRUE@force:
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

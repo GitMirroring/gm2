@@ -97,7 +97,7 @@ AM_MAKEFLAGS = \
 FLAGS_TO_PASS = $(AM_MAKEFLAGS)
 
 
-# if BUILD_LIBM2COR
+if BUILD_CORLIB
 M2DEFS = Debug.def  Executive.def \
          KeyBoardLEDs.def  SYSTEM.def \
          TimerHandler.def
@@ -150,4 +150,4 @@ install-data-local: force
 
 force:
 
-# endif
+endif

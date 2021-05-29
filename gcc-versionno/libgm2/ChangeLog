@@ -1,3 +1,20 @@
+2021-05-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* Makefile.in:  (rebuilt).
+	* aclocal.m4:  (rebuilt).
+	* configure:  (rebuilt).
+	* configure.ac:  tidied up messages.  Removed android
+	from the list of supported hosts.  Corrected a comment
+	* libm2pim/Makefile.am:  conditionally build.
+	* libm2cor/Makefile.am:  conditionally build.
+	* libm2log/Makefile.am:  conditionally build.
+	* libm2iso/Makefile.am:  conditionally build.
+	* libm2cor/Makefile.in:  (rebuilt).
+	* libm2iso/Makefile.in:  (rebuilt).
+	* libm2log/Makefile.in:  (rebuilt).
+	* libm2min/Makefile.in:  (rebuilt).
+	* libm2pim/Makefile.in:  (rebuilt).
+
 2021-05-28      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* Makefile.in:  (rebuilt).
