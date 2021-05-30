@@ -20,7 +20,8 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 <http://www.gnu.org/licenses/>.  */
 
 #include "init.h"
-#include <stdio.h>
+#include "config.h"
+#include "system.h"
 
 #if defined(__GNUG__)
 #define EXTERN extern "C"

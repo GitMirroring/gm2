@@ -22,6 +22,7 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #include "config.h"
 #include "system.h"
 #include "coretypes.h"
+#include "realmpfr.h"
 #include "backend.h"
 #include "stringpool.h"
 #include "rtl.h"
@@ -49,8 +50,6 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #include "float.h"
 #include "spellcheck.h"
 #include "opt-suggestions.h"
-
-#include <stdio.h>
 
 
 #if !defined(GM2TOOLS)

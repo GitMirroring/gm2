@@ -29,8 +29,6 @@ Free Software Foundation, 51 Franklin Street, Fifth Floor, Boston, MA
 
 #include "opts.h"
 
-#include <mpfr.h>
-
 #define GM2_LANG_C
 #include "gm2-lang.h"
 #include "m2block.h"
