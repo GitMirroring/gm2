@@ -80,8 +80,8 @@ mkdir -p m2/gm2-libs-boot
 mkdir -p m2/gm2-ppg-boot
 mkdir -p m2/gm2-pge-boot
 mkdir -p m2/gm2-pg-boot
-mkdir -p m2/gm2-tools-boot
-mkdir -p m2/gm2-tools
+mkdir -p m2/gm2-ici-boot
+mkdir -p m2/gm2-ici
 mkdir -p m2/gm2-libiberty
 mkdir -p m2/gm2-gcc
 mkdir -p m2/gm2-auto

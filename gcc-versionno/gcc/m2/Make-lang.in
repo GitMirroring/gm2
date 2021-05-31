@@ -228,10 +228,10 @@ gm2-version.texi-check:
 	sh $(srcdir)/m2/tools-src/makeversion -t $(srcdir) m2
 	$(STAMP) gm2-version.texi-check
 
-$(objdir)/m2/gm2-tools:
+$(objdir)/m2/gm2-ici:
 	test -d $@ || mkdir $@
 
-$(objdir)/m2/gm2-tools-boot:
+$(objdir)/m2/gm2-ici-boot:
 	test -d $@ || mkdir $@
 
 $(objdir)/m2/gm2-compiler-boot:
@@ -1026,22 +1026,22 @@ m2/gm2-compiler-boot/gm2lorder.o: $(srcdir)/m2/gm2-compiler/gm2lorder.mod $(MCDE
 m2/gm2-compiler-boot/$(SRC_PREFIX)%.h: $(srcdir)/m2/gm2-compiler/%.def $(MCDEPS)
 	$(MC) -o=$@ $(srcdir)/m2/gm2-compiler/$*.def
 
-m2/gm2-tools-boot/M2Emit.o: $(srcdir)/m2/gm2-tools/M2Emit.mod $(MCDEPS) $(BUILD-BOOT-H)
-	$(MC) -o=m2/gm2-tools-boot/M2Emit.c $(srcdir)/m2/gm2-tools/M2Emit.mod
+m2/gm2-ici-boot/M2Emit.o: $(srcdir)/m2/gm2-ici/M2Emit.mod $(MCDEPS) $(BUILD-BOOT-H)
+	$(MC) -o=m2/gm2-ici-boot/M2Emit.c $(srcdir)/m2/gm2-ici/M2Emit.mod
 	$(COMPILER) -c -fpermissive $(ALL_COMPILERFLAGS) $(ALL_CPPFLAGS) $(GM2GCC) \
 	    -I. -Im2/gm2-libs-boot -Im2/gm2-compiler-boot \
-            -I$(srcdir)/m2/gm2-libiberty $(MCINCLUDES) $(INCLUDES) m2/gm2-tools-boot/M2Emit.c -o $@
+            -I$(srcdir)/m2/gm2-libiberty $(MCINCLUDES) $(INCLUDES) m2/gm2-ici-boot/M2Emit.c -o $@
 
-m2/gm2-tools/m2flex.o: m2/gm2-compiler/m2flex.c $(BUILD-BOOT-H) $(TIMEVAR_H)
+m2/gm2-ici/m2flex.o: m2/gm2-compiler/m2flex.c $(BUILD-BOOT-H) $(TIMEVAR_H)
 	$(COMPILER) -c -g $(ALL_COMPILERFLAGS) $(ALL_CPPFLAGS) $(INCLUDES) \
           -DGM2TOOLS $(GM2GCC) $(INCLUDES) -I$(srcdir)/m2 \
           -Im2 -Im2/gm2-compiler-boot -Im2/gm2-libs-boot $< -o $@
 
-m2/gm2-tools-boot/m2linemap.o: $(srcdir)/m2/gm2-tools/m2linemap.c $(BUILD-BOOT-H) $(TIMEVAR_H)
-	$(CC) -c $(CFLAGS) $< -o $@
+m2/gm2-ici-boot/m2linemap.o: $(srcdir)/m2/gm2-ici/m2linemap.c $(BUILD-BOOT-H) $(TIMEVAR_H)
+	$(CC) -c $(CFLAGS) $(INCLUDES) $< -o $@
 
-m2/gm2-tools/m2linemap.o: $(srcdir)/m2/gm2-tools/m2linemap.c $(BUILD-BOOT-H) $(TIMEVAR_H)
-	$(CC) -c $(CFLAGS) $< -o $@
+m2/gm2-ici/m2linemap.o: $(srcdir)/m2/gm2-ici/m2linemap.c $(BUILD-BOOT-H) $(TIMEVAR_H)
+	$(CC) -c $(CFLAGS) $(INCLUDES) $< -o $@
 
 m2/gm2-compiler-boot/m2flex.o: m2/gm2-compiler/m2flex.c $(BUILD-BOOT-H) $(TIMEVAR_H) \
         $(BUILD-LIBS-BOOT-H)  m2/gm2-compiler-boot/$(SRC_PREFIX)NameKey.h \
@@ -1706,25 +1706,25 @@ stage1/m2/cc1plus$(exeext): cc1plus$(exeext)
 
 stage1/m2/gm2l$(exeext): \
      m2/boot-bin/mklink$(exeext) m2/boot-bin/mc$(exeext) \
-     m2/gm2-tools-boot/M2Emit.o \
+     m2/gm2-ici-boot/M2Emit.o \
      m2/gm2-libs-boot/libgm2.a m2/gm2-compiler-boot/gm2l.o \
-     m2/gm2-tools/m2flex.o  \
+     m2/gm2-ici/m2flex.o  \
      $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS)
 	unset CC ; $(M2LINK) -s --g++ --exit --name gm2l_init.c $(srcdir)/m2/init/gm2linit
 	mv gm2l_init.c m2/gm2-compiler-boot/gm2l_init.c
 	$(COMPILER) -c -g m2/gm2-compiler-boot/gm2l_init.c -o m2/gm2-compiler-boot/gm2l_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               m2/gm2-compiler-boot/gm2l_init.o \
-              m2/gm2-tools/m2flex.o \
-              m2/gm2-tools-boot/M2Emit.o \
-              m2/gm2-tools-boot/m2linemap.o \
+              m2/gm2-ici/m2flex.o \
+              m2/gm2-ici-boot/M2Emit.o \
+              m2/gm2-ici-boot/m2linemap.o \
               m2/gm2-compiler-boot/gm2l.o $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS) $(LIBS) -lm
 
 stage1/m2/gm2lcc$(exeext): \
      m2/boot-bin/mklink$(exeext) m2/boot-bin/mc$(exeext) \
-     m2/gm2-tools-boot/M2Emit.o \
-     m2/gm2-tools/m2flex.o \
-     m2/gm2-tools-boot/m2linemap.o \
+     m2/gm2-ici-boot/M2Emit.o \
+     m2/gm2-ici/m2flex.o \
+     m2/gm2-ici-boot/m2linemap.o \
      m2/gm2-libs-boot/libgm2.a m2/gm2-compiler-boot/gm2lcc.o \
      $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS)
 	unset CC ; $(M2LINK) -s --g++ --exit --name gm2lcc_init.c $(srcdir)/m2/init/gm2lccinit
@@ -1732,16 +1732,16 @@ stage1/m2/gm2lcc$(exeext): \
 	$(COMPILER) -c -g m2/gm2-compiler-boot/gm2lcc_init.c -o m2/gm2-compiler-boot/gm2lcc_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               m2/gm2-compiler-boot/gm2lcc_init.o \
-              m2/gm2-tools-boot/M2Emit.o \
-              m2/gm2-tools/m2flex.o \
-              m2/gm2-tools-boot/m2linemap.o \
+              m2/gm2-ici-boot/M2Emit.o \
+              m2/gm2-ici/m2flex.o \
+              m2/gm2-ici-boot/m2linemap.o \
               m2/gm2-compiler-boot/gm2lcc.o $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS) $(LIBS) -lm
 
 stage1/m2/gm2lgen$(exeext): \
      m2/boot-bin/mklink$(exeext) m2/boot-bin/mc$(exeext) \
-     m2/gm2-tools-boot/M2Emit.o \
-     m2/gm2-tools/m2flex.o \
-     m2/gm2-tools-boot/m2linemap.o \
+     m2/gm2-ici-boot/M2Emit.o \
+     m2/gm2-ici/m2flex.o \
+     m2/gm2-ici-boot/m2linemap.o \
      m2/gm2-libs-boot/libgm2.a m2/gm2-compiler-boot/gm2lgen.o \
      $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS)
 	unset CC ; $(M2LINK) -s --g++ --exit --name gm2lgen_init.c $(srcdir)/m2/init/gm2lgeninit
@@ -1749,43 +1749,43 @@ stage1/m2/gm2lgen$(exeext): \
 	$(COMPILER) -c -g m2/gm2-compiler-boot/gm2lgen_init.c -o m2/gm2-compiler-boot/gm2lgen_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               m2/gm2-compiler-boot/gm2lgen_init.o \
-              m2/gm2-tools-boot/M2Emit.o \
-              m2/gm2-tools/m2flex.o \
-              m2/gm2-tools-boot/m2linemap.o \
+              m2/gm2-ici-boot/M2Emit.o \
+              m2/gm2-ici/m2flex.o \
+              m2/gm2-ici-boot/m2linemap.o \
               m2/gm2-compiler-boot/gm2lgen.o $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS) $(LIBS) -lm
 
 stage1/m2/gm2lorder$(exeext): \
      m2/boot-bin/mklink$(exeext) m2/boot-bin/mc$(exeext) \
      m2/gm2-libs-boot/libgm2.a m2/gm2-compiler-boot/gm2lorder.o \
-     m2/gm2-tools-boot/M2Emit.o \
-     m2/gm2-tools/m2flex.o \
-     m2/gm2-tools-boot/m2linemap.o \
+     m2/gm2-ici-boot/M2Emit.o \
+     m2/gm2-ici/m2flex.o \
+     m2/gm2-ici-boot/m2linemap.o \
      $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS)
 	unset CC ; $(M2LINK) -s --g++ --exit --name gm2lorder_init.c $(srcdir)/m2/init/gm2lorderinit
 	mv gm2lorder_init.c m2/gm2-compiler-boot/gm2lorder_init.c
 	$(COMPILER) -c -g m2/gm2-compiler-boot/gm2lorder_init.c -o m2/gm2-compiler-boot/gm2lorder_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               m2/gm2-compiler-boot/gm2lorder_init.o \
-              m2/gm2-tools-boot/M2Emit.o \
-              m2/gm2-tools/m2flex.o \
-              m2/gm2-tools-boot/m2linemap.o \
+              m2/gm2-ici-boot/M2Emit.o \
+              m2/gm2-ici/m2flex.o \
+              m2/gm2-ici-boot/m2linemap.o \
               m2/gm2-compiler-boot/gm2lorder.o $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS) $(LIBS) -lm
 
 stage1/m2/gm2m$(exeext): \
      m2/boot-bin/mklink$(exeext) m2/boot-bin/mc$(exeext) \
      m2/gm2-libs-boot/libgm2.a m2/gm2-compiler-boot/gm2m.o \
-     m2/gm2-tools-boot/M2Emit.o  \
-     m2/gm2-tools/m2flex.o \
-     m2/gm2-tools-boot/m2linemap.o \
+     m2/gm2-ici-boot/M2Emit.o  \
+     m2/gm2-ici/m2flex.o \
+     m2/gm2-ici-boot/m2linemap.o \
      $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS)
 	unset CC ; $(M2LINK) -s --g++ --exit --name gm2m_init.c $(srcdir)/m2/init/gm2minit
 	mv gm2m_init.c m2/gm2-compiler-boot/gm2m_init.c
 	$(COMPILER) -c -g m2/gm2-compiler-boot/gm2m_init.c -o m2/gm2-compiler-boot/gm2m_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               m2/gm2-compiler-boot/gm2m_init.o \
-              m2/gm2-tools/m2flex.o \
-              m2/gm2-tools-boot/m2linemap.o \
-              m2/gm2-tools-boot/M2Emit.o \
+              m2/gm2-ici/m2flex.o \
+              m2/gm2-ici-boot/m2linemap.o \
+              m2/gm2-ici-boot/M2Emit.o \
               m2/gm2-compiler-boot/gm2m.o $(GCC_COLOR) $(GM2_LIBS_BOOT) $(MC_LIBS) $(LIBS) -lm
 
 stage2/m2/gm2l$(exeext): $(GM2_LIBS) $(GM2_C_OBJS) $(GM2_LINK_TOOLS_BOOT) m2/gm2-compiler/gm2l.o
@@ -1799,7 +1799,7 @@ stage2/m2/gm2l$(exeext): $(GM2_LIBS) $(GM2_C_OBJS) $(GM2_LINK_TOOLS_BOOT) m2/gm2
                -fuselist m2/gm2-compiler/gm2l.mod $(LIBS)
 
 stage2/m2/gm2m$(exeext): $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) \
-     m2/gm2-compiler/gm2m.o m2/gm2-tools/m2flex.o \
+     m2/gm2-compiler/gm2m.o m2/gm2-ici/m2flex.o \
      m2/gm2-libiberty/xlibc.o m2/gm2-gcc/m2color.o \
      diagnostic-color.o m2/gm2-libiberty/tool.o
 	unset CC ; $(M2LINK) -s --g++ --exit --name mod_init.c $(srcdir)/m2/init/gm2minit
@@ -1807,7 +1807,7 @@ stage2/m2/gm2m$(exeext): $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) \
 	$(COMPILER) -c -g m2/gm2-compiler/gm2m_init.c -o m2/gm2-compiler/gm2m_init.o
 	$(LINKER) $(ALL_LINKERFLAGS) $(LDFLAGS) -o $@ \
               m2/gm2-compiler/gm2m_init.o \
-              m2/gm2-tools/m2flex.o \
+              m2/gm2-ici/m2flex.o \
               m2/gm2-compiler/gm2m.o $(GM2_LIBS) $(LIBS) \
               m2/gm2-libiberty/xlibc.o m2/gm2-gcc/m2color.o diagnostic-color.o m2/gm2-libiberty/tool.o -lm
 
