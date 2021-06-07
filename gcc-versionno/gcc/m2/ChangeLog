@@ -12,7 +12,9 @@
 	* m2/gm2-gcc/m2linemap.def:  change definition module to
 	definition for "C" and explicitly export qualified all
 	identifiers.
-	* gm2-libiberty/pexecute.def:  change to definition module for "C".
+	* gm2-libiberty/pexecute.def:  change to definition module for
+	"C".
+	* patches/gcc/trunk/[01-22]-patches:  (rebuilt).
 
 2021-05-31       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

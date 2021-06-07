@@ -1,8 +1,6 @@
-diff --git a/gcc/analyzer/sm.cc b/gcc/analyzer/sm.cc
-index 2d227dd1be0..4c8d89f1d51 100644
---- a/gcc/analyzer/sm.cc
-+++ b/gcc/analyzer/sm.cc
-@@ -159,6 +159,7 @@ make_checkers (auto_delete_vec <state_machine> &out, logger *logger)
+--- gcc-git/gcc/analyzer/sm.cc	2021-05-31 06:11:24.033408716 +0100
++++ gm2-floppsie/gcc/analyzer/sm.cc	2021-05-31 06:11:51.977634406 +0100
+@@ -159,6 +159,7 @@
      out.safe_push (make_taint_state_machine (logger));
    out.safe_push (make_sensitive_state_machine (logger));
    out.safe_push (make_signal_state_machine (logger));

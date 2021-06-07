@@ -1,5 +1,5 @@
---- /dev/null	2021-05-24 11:05:43.267999929 +0100
-+++ gm2-floppsie/gcc/analyzer/sm-m2rts.cc	2021-05-27 23:53:40.805558543 +0100
+--- /dev/null	2019-02-14 10:11:58.539999978 +0000
++++ gm2-floppsie/gcc/analyzer/sm-m2rts.cc	2021-05-31 06:11:51.977634406 +0100
 @@ -0,0 +1,472 @@
 +/* An experimental state machine, for detecting no returns from procedure
 +   functions.

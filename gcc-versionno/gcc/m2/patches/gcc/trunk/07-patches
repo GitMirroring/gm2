@@ -1,5 +1,5 @@
---- git-gcc/gcc/gcc.h	2021-01-27 10:18:12.614745562 +0000
-+++ gm2-floppsie/gcc/gcc.h	2021-01-27 12:58:00.806865446 +0000
+--- gcc-git/gcc/gcc.h	2021-05-31 06:11:24.853415334 +0100
++++ gm2-floppsie/gcc/gcc.h	2021-05-31 06:11:51.945634149 +0100
 @@ -73,9 +73,28 @@
  extern int do_spec (const char *);
  extern void record_temp_file (const char *, int, int);

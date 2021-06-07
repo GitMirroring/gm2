@@ -1,5 +1,5 @@
---- gcc-git/gcc/analyzer/sm-malloc.cc	2021-05-27 01:12:50.284141026 +0100
-+++ gm2-floppsie/gcc/analyzer/sm-malloc.cc	2021-05-27 10:28:20.497235461 +0100
+--- gcc-git/gcc/analyzer/sm-malloc.cc	2021-05-31 06:11:24.033408716 +0100
++++ gm2-floppsie/gcc/analyzer/sm-malloc.cc	2021-05-31 06:11:51.969634343 +0100
 @@ -22,6 +22,8 @@
  #include "system.h"
  #include "coretypes.h"
