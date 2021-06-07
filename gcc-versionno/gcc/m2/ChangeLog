@@ -1,3 +1,7 @@
+2021-06-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2-ici/README:  added gm2m to list of tools.
+
 2021-05-31       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* Make-lang.in:  renamed gm2-tools directory to gm2-ici.
