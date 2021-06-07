@@ -1,0 +1,9 @@
+2021-06-07      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* aclocal.m4: (New file).
+	* autogen.sh: (New file).
+	* configure: (New file).
+	* configure.ac: (New file).
+	* m2color.c: (New file).
+	* Makefile.am: (New file).
+	* Makefile.in: (New file).
