@@ -7,3 +7,7 @@
 	* m2color.c: (New file).
 	* Makefile.am: (New file).
 	* Makefile.in: (New file).
+	* Makefile.am: (DEBUG_MODULE_LIST) used to display locations of
+	objects.  Added -B./gcc build directory to pick up link tools
+	generated in the compiler bootstrap process.
+	* Makefile.in: (Regenerated).

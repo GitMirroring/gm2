@@ -15,6 +15,8 @@
 	* gm2-libiberty/pexecute.def:  change to definition module for
 	"C".
 	* patches/gcc/trunk/[01-22]-patches:  (rebuilt).
+	* Make-lang.in:  (GM2_LINK_TOOLS_INSTALL) new definition.
+	(GM2_LINK_TOOLS) defined to allow bootstrapping gm2tools.
 
 2021-05-31       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

@@ -33,6 +33,7 @@ LIBGM2DEP = $(libgm2dir)/libgm2.la
 m2srcdir = $(srcdir)/../gcc/m2
 m2builddir = ../gcc/m2
 PGE = $(m2builddir)/pge$(exe)
+DEBUG_MODULE_LIST = # -fmodules
 
 LIBS = ../libiberty/xmalloc.o ../libiberty/xexit.o \
        m2color.o m2linemap.o ../libiberty/choose-temp.o \
@@ -43,8 +44,8 @@ if NATIVE
 # Use the compiler we just built.
 GCCCOMPILER = $(CC_FOR_TARGET) $(XGCC_FLAGS_FOR_TARGET)
 GXXCOMPILER = $(CXX_FOR_TARGET) $(XGCC_FLAGS_FOR_TARGET)
-GM2COMPILER = $(GM2_FOR_TARGET) $(XGCC_FLAGS_FOR_TARGET)
-GM2LINK = $(GM2_FOR_TARGET)
+GM2COMPILER = $(GM2_FOR_TARGET) $(XGCC_FLAGS_FOR_TARGET) -B$(m2builddir)/../ -g -fm2-g
+GM2LINK = $(GM2_FOR_TARGET) -B$(m2builddir)/../ -g -fm2-g
 else
 GCCCOMPILER = $(CC)
 GM2COMPILER = $(GM2)
@@ -90,7 +91,7 @@ MODULES = ASCII.o Assertion.o Break.o CmdArgs.o Debug.o DynamicStrings.o \
 
 gm2lcc: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lcc.o
 	grep -v mod_init $(m2srcdir)/init/gm2lccinit > gm2lcc.lst
-	$(GM2COMPILER) -fuselist -fmodules -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
                -g -B./ $(m2srcdir)/gm2-compiler/gm2lcc.mod
 	$(GM2LINK) -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
@@ -99,7 +100,7 @@ gm2lcc: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm
 
 gm2l: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2l.o
 	grep -v mod_init $(m2srcdir)/init/gm2linit > gm2l.lst
-	$(GM2COMPILER) -fuselist -fmodules -c \
+	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c \
                -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2builddir)/gm2-ici $(GM2TOOLSINC) -I../libiberty \
                -g -B./ gm2l.mod
@@ -111,7 +112,7 @@ gm2l: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2l
 
 gm2lgen: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lgen.o
 	grep -v mod_init $(m2srcdir)/init/gm2lgeninit > gm2lgen.lst
-	$(GM2COMPILER) -fuselist -fmodules -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
                -g -B./ $(m2srcdir)/gm2-compiler/gm2lgen.mod
 	$(GM2LINK) -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
@@ -120,7 +121,7 @@ gm2lgen: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) g
 
 gm2lorder: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lorder.o
 	grep -v mod_init $(m2srcdir)/init/gm2lorderinit > gm2lorder.lst
-	$(GM2COMPILER) -fuselist -fmodules -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
                -g -B./ $(m2srcdir)/gm2-compiler/gm2lorder.mod
 	$(GM2LINK) -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
@@ -129,7 +130,7 @@ gm2lorder: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES)
 
 gm2m: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2m.o
 	grep -v mod_init $(m2srcdir)/init/gm2minit > gm2m.lst
-	$(GM2COMPILER) -fuselist -fmodules -c \
+	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c \
                -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2builddir)/gm2-ici $(GM2TOOLSINC) -I../libiberty \
                -g -B./ gm2m.mod

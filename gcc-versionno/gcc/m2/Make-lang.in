@@ -40,7 +40,10 @@ HOSTCC = gcc
 # The tools directly available to the user are built in gm2tools, gm2m is
 # an internal tool and therefore built here.
 
-GM2_LINK_TOOLS = gm2m$(exeext)
+GM2_LINK_TOOLS_INSTALL = gm2m$(exeext)
+
+GM2_LINK_TOOLS = gm2m$(exeext) gm2l$(exeext) gm2lcc$(exeext) \
+                 gm2lgen$(exeext) gm2lorder$(exeext)
 
 GM2_LINK_TOOLS_BOOT = stage1/m2/gm2lcc$(exeext) stage1/m2/gm2l$(exeext) \
                       stage1/m2/gm2lgen$(exeext) stage1/m2/gm2lorder$(exeext)
@@ -327,7 +330,7 @@ m2.install-common: installdirs
 	      $(LN) $(GM2_INSTALL_NAME)$(exeext) $(GM2_TARGET_INSTALL_NAME)$(exeext) ); \
 	  fi; \
 	fi
-	-for tool in cc1gm2$(exeext) $(GM2_LINK_TOOLS); do \
+	-for tool in cc1gm2$(exeext) $(GM2_LINK_TOOLS_INSTALL); do \
              if [ -f $$tool ]; then \
                rm -f $(DESTDIR)$(libexecsubdir)/$$tool; \
                $(INSTALL_PROGRAM) $$tool $(DESTDIR)$(libexecsubdir)/$$tool; \
