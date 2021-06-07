@@ -1,6 +1,18 @@
 2021-06-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2-ici/README:  added gm2m to list of tools.
+	* Make-lang.in:  (GM2_LINK_TOOLS) only set to gm2m.
+	(HAVE_STPCPY) removed.  (m2/gm2config.h) removed debugging
+	diagnostic.  Removed commented out rules and tidied comments
+	to use GNU style.  (check_module-2) Removed redundant
+	equivalence rule.
+	* bnf/gm2m.bnf:  (ParseArgs) use printf1 and use correct format
+	specifier (%s).
+	* gm2-compiler/M2GCCDeclare.mod:  tidied up long comment.
+	* m2/gm2-gcc/m2linemap.def:  change definition module to
+	definition for "C" and explicitly export qualified all
+	identifiers.
+	* gm2-libiberty/pexecute.def:  change to definition module for "C".
 
 2021-05-31       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

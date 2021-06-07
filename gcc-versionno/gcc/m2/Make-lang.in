@@ -37,8 +37,10 @@ HOSTCC = gcc
 # Define the name of target independent tools to be installed in $(bindir)
 # Names are subject to change
 
-GM2_LINK_TOOLS = gm2lcc$(exeext) gm2l$(exeext) gm2lgen$(exeext) \
-                 gm2lorder$(exeext) gm2m$(exeext)
+# The tools directly available to the user are built in gm2tools, gm2m is
+# an internal tool and therefore built here.
+
+GM2_LINK_TOOLS = gm2m$(exeext)
 
 GM2_LINK_TOOLS_BOOT = stage1/m2/gm2lcc$(exeext) stage1/m2/gm2l$(exeext) \
                       stage1/m2/gm2lgen$(exeext) stage1/m2/gm2lorder$(exeext)
@@ -56,15 +58,6 @@ else
             stage1/m2/cc1$(exeext) \
             stage1/m2/cc1plus$(exeext) \
             stage1/m2/cpp$(exeext)
-endif
-
-
-HAVE_STPCPY := $(strip $(shell (grep define $(objdir)/auto-host.h | grep HAVE_DECL_STPCPY)))
-
-ifeq ($(strip $(HAVE_STPCPY)),)
-STPCPY = --lib ../../libiberty/stpcpy.o
-else
-STPCPY =
 endif
 
 CPP_GM2=-fpermissive -DIN_GCC
@@ -1159,7 +1152,6 @@ m2/gm2-libs/gm2-libs-host.h:
 
 m2/gm2config.h:
 	cd m2 ; \
-        echo "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ" ; \
 	if echo $(INTERNAL_CFLAGS) | grep \\-DCROSS_DIRECTORY_STRUCTURE; then \
             AR=`echo $(AR_FOR_TARGET) | sed -e "s/^ //"` ; \
             export AR ; \
@@ -1909,10 +1901,8 @@ m2/gm2-ppg-boot/main.o: $(M2LINK) $(srcdir)/m2/init/mcinit
 m2/gm2-auto:
 	test -d $@ || mkdir -p $@
 
-#
-#  m2/pg$(exext) is the 2nd generation parser generator built from ebnf
-#                 without error recovery
-#
+# m2/pg$(exext) is the 2nd generation parser generator built from ebnf
+# without error recovery
 
 PG-SRC = pg.mod
 
@@ -1987,9 +1977,6 @@ m2/gm2-auto/pge.mod: m2/pg$(exeext)
 
 m2/gm2-pge-boot/$(SRC_PREFIX)%.h: $(srcdir)/m2/gm2-libs/%.def $(MCDEPS)
 	$(MCC) -o=$@ $(srcdir)/m2/gm2-libs/$*.def
-
-# m2/gm2-pge-boot/$(SRC_PREFIX)%.o: $(srcdir)/m2/mc-boot-ch/$(SRC_PREFIX)%.c
-#	$(CC) -I$(srcdir)/m2/mc-boot-ch -g -c $< -o $@
 
 m2/gm2-pge-boot/$(SRC_PREFIX)libc.o: $(srcdir)/m2/mc-boot-ch/Glibc.c
 	$(CC) -I$(srcdir)/m2/mc-boot-ch -g -c $< -o $@
@@ -2134,9 +2121,9 @@ $(objdir)/m2/gm2-compiler-boot/gm2l.mod: $(srcdir)/m2/bnf/gm2l.bnf m2/pge$(exeex
 $(objdir)/m2/gm2-compiler-boot/gm2m.mod: $(srcdir)/m2/bnf/gm2m.bnf m2/pge$(exeext)
 	./m2/pge$(exeext) $< > $@
 
-#
-# gm2.verifyparanoid - diffs the output of all three compilers with the compiler source code
-#
+
+# gm2.verifyparanoid diffs the output of all three compilers with the compiler source code
+
 gm2.verifyparanoid: stage1/m2/cc1gm2$(exeext) stage2/m2/cc1gm2$(exeext) stage3/m2/cc1gm2$(exeext) force
 	@echo "verifying the three generations of GNU Modula-2 compilers - it may take some time.."
 	$(QUIAT)for i in $(GM2-VERIFY-MODS) ; do \
@@ -2188,9 +2175,9 @@ gm2.verifyparanoid: stage1/m2/cc1gm2$(exeext) stage2/m2/cc1gm2$(exeext) stage3/m
         done ; \
 	$(RM) -f m2/gm2-compiler-verify/1.s m2/gm2-compiler-verify/2.s m2/gm2-compiler-verify/3.s m2/gm2-compiler-verify/2_3.diff m2/gm2-compiler-verify/1_2.diff
 
-#
-# gm2.verifystage12 - diffs the output of the stage1 and stage2 compilers with the compiler source code
-#
+
+# gm2.verifystage12 diffs the output of the stage1 and stage2 compilers with the compiler source code
+
 gm2.verifystage12: force stage1/m2/cc1gm2$(exeext) stage2/m2/cc1gm2$(exeext)
 	@echo "verifying stage1 and stage2 generations of GNU Modula-2 compilers - it may take some time.."
 	$(QUIAT)for i in $(GM2-VERIFY-MODS) ; do \
@@ -2232,7 +2219,6 @@ check_gm2: check-gm2
 check-modula2: check-gm2
 check_modula2: check-gm2
 check-modula-2: check-gm2
-check_modula-2: check-gm2
 check_modula-2: check-gm2
 
 lang_checks += check-gm2

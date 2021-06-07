@@ -1898,7 +1898,7 @@ BEGIN
          INC(CurrentArg)
       END
    ELSE
-      printf2('Usage: %a [-e extension][-d destination directory][-nolink][-depend][-fmake-I=searchpath][-I compiler searchpath] [-o outputfile] modulefile [options] [compiler]\n', ProgName, ProgName)
+      printf1 ('Usage: %s [-e extension][-d destination directory][-nolink][-depend][-fmake-I=searchpath][-I compiler searchpath] [-o outputfile] modulefile [options] [compiler]\n', ProgName)
    END ;
    exit(ExitValue)
 END ParseArgs ;
