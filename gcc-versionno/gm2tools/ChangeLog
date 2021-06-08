@@ -1,3 +1,13 @@
+2021-06-08      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* Makefile.am: (LIBM2PIMPATH) New definition.
+	(LIBM2CORPATH) New definition.  (LIBM2ISOPATH) New definition.
+	(gm2l) specify -flibs=pim,iso and pass link paths.
+	(gm2lcc) specify -flibs=pim,iso and pass link paths.
+	(gm2lgen) specify -flibs=pim,iso and pass link paths.
+	(gm2lorder) specify -flibs=pim,iso and pass link paths.
+	(gm2m) specify -flibs=pim,iso and pass link paths.
+
 2021-06-07      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* aclocal.m4: (New file).

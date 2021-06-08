@@ -27,6 +27,10 @@ STAMP = echo timestamp >
 
 LIBSTDCXXPATH = ../$(TARGET_SUBDIR)/libstdc++-v3/src/.libs
 LIBSTDCXX = ../$(TARGET_SUBDIR)/libstdc++-v3/src/.libs/libstdc++.a
+LIBM2PIMPATH = ../$(TARGET_SUBDIR)/libgm2/libm2pim/.libs
+LIBM2CORPATH = ../$(TARGET_SUBDIR)/libgm2/libm2cor/.libs
+LIBM2ISOPATH = ../$(TARGET_SUBDIR)/libgm2/libm2iso/.libs
+LIBM2 = $(LIBM2PIMPATH)/libm2pim.a $(LIBM2ISOPATH)/libm2iso.a
 
 libgm2dir = ../$(target_noncanonical)/libgm2
 LIBGM2DEP = $(libgm2dir)/libgm2.la
@@ -94,9 +98,9 @@ gm2lcc: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm
 	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
                -g -B./ $(m2srcdir)/gm2-compiler/gm2lcc.mod
-	$(GM2LINK) -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+	$(GM2LINK) -flibs=pim,iso -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
-               -fuselist $(m2srcdir)/gm2-compiler/gm2lcc.mod -L$(LIBSTDCXXPATH)
+               -fuselist $(m2srcdir)/gm2-compiler/gm2lcc.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 gm2l: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2l.o
 	grep -v mod_init $(m2srcdir)/init/gm2linit > gm2l.lst
@@ -104,29 +108,29 @@ gm2l: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2l
                -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2builddir)/gm2-ici $(GM2TOOLSINC) -I../libiberty \
                -g -B./ gm2l.mod
-	$(GM2LINK) -fuselist -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+	$(GM2LINK) -flibs=pim,iso -fuselist -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2builddir)/gm2-ici $(GM2TOOLSINC) -I../libiberty \
                -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
-               gm2l.mod -L$(LIBSTDCXXPATH) $(LIBS)
+               gm2l.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 gm2lgen: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lgen.o
 	grep -v mod_init $(m2srcdir)/init/gm2lgeninit > gm2lgen.lst
 	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
                -g -B./ $(m2srcdir)/gm2-compiler/gm2lgen.mod
-	$(GM2LINK) -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+	$(GM2LINK) -flibs=pim,iso -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
-               -fuselist $(m2srcdir)/gm2-compiler/gm2lgen.mod -L$(LIBSTDCXXPATH)
+               -fuselist $(m2srcdir)/gm2-compiler/gm2lgen.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 gm2lorder: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lorder.o
 	grep -v mod_init $(m2srcdir)/init/gm2lorderinit > gm2lorder.lst
 	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
                -g -B./ $(m2srcdir)/gm2-compiler/gm2lorder.mod
-	$(GM2LINK) -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+	$(GM2LINK) -flibs=pim,iso -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
-               -fuselist $(m2srcdir)/gm2-compiler/gm2lorder.mod -L$(LIBSTDCXXPATH)
+               -fuselist $(m2srcdir)/gm2-compiler/gm2lorder.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 gm2m: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2m.o
 	grep -v mod_init $(m2srcdir)/init/gm2minit > gm2m.lst
@@ -134,11 +138,11 @@ gm2m: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2m
                -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2builddir)/gm2-ici $(GM2TOOLSINC) -I../libiberty \
                -g -B./ gm2m.mod
-	$(GM2LINK) -fuselist -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+	$(GM2LINK) -flisb=pim,iso -fuselist -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2builddir)/gm2-ici $(GM2TOOLSINC) -I../libiberty \
                -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
-               gm2m.mod -L$(LIBSTDCXXPATH) $(LIBS)
+               gm2m.mod -L$(LIBSTDCXXPATH) $(LIBS) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 m2color.o: m2color.c
 	$(GXXCOMPILER) -g -c $<
