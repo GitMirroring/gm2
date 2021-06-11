@@ -1,3 +1,11 @@
+2021-06-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* patches/gcc/trunk/23-patches:  (New file). Patch for hwint.h.
+	* patches/gcc/trunk/24-patches:  (new file). Patch for
+	install.texi.
+	* patches/gcc/trunk/24-patches:  (new file). Patch for
+	sourcebuild.texi.
+
 2021-06-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2-ici/README:  added gm2m to list of tools.
