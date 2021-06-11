@@ -91,7 +91,7 @@ MODULES = ASCII.o Assertion.o Break.o CmdArgs.o Debug.o DynamicStrings.o \
           m2linemap.o termios.o wrapc.o
 
 # noinst_PROGRAMS = ppg$(EXEEXT)
-# man_MANS = gm2lcc.1 gm2l.1 gm2lgen.1 gm2lorder.1
+man_MANS = gm2lgen.1 gm2l.1 gm2lcc.1 gm2lorder.1
 
 gm2lcc: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lcc.o
 	grep -v mod_init $(m2srcdir)/init/gm2lccinit > gm2lcc.lst
@@ -159,7 +159,9 @@ m2color.o: m2color.c
         -I$(m2srcdir)/gm2-libiberty -I$(m2srcdir)/gm2-gcc $<
 
 %.o: $(m2srcdir)/gm2-libs-ch/%.c
-	$(GCCCOMPILER) -g -c -I$(m2builddir)/gm2-libs -I$(srcdir)/../include -I$(m2builddir)/gm2-libs-boot $<
+	$(GCCCOMPILER) -g -c -I../gcc -I../gcc/m2/gm2-libiberty \
+                       -I../gcc/m2/gm2-libs-boot \
+                       -I$(srcdir)/../include -I$(m2builddir)/../ -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-gcc -I$(srcdir)/../gcc $<
 
 %.o: $(m2builddir)/gm2-compiler-boot/%.mod
 	$(GM2COMPILER) -g -c -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -I$(m2srcdir)/gm2-gcc \

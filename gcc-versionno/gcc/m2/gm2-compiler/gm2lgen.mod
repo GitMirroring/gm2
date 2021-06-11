@@ -85,10 +85,22 @@ BEGIN
    fi := OpenToRead(s) ;
    IF NOT IsNoError(fo)
    THEN
-      fprintf1(StdErr, 'cannot open: %s\n', s) ;
-      exit(1)
+      fprintf1 (StdErr, 'cannot open: %s\n', s) ;
+      exit (1)
    END
 END OpenInputFile ;
+
+
+(*
+   DisplayHelp - display brief help and exit.
+*)
+
+PROCEDURE DisplayHelp ;
+BEGIN
+   fprintf0 (StdErr, 'gm2lgen [--exit] [-fcpp] [-fshared] [-h] [--help] [--main function]\n');
+   fprintf0 (StdErr, '        [-o outputfile] [--terminate] [inputfile]\n');
+   exit (0)
+END DisplayHelp ;
 
 
 (*
@@ -119,10 +131,9 @@ BEGIN
       ELSIF EqualArray(s, '--initial')
       THEN
          NeedInitial := FALSE
-      ELSIF EqualArray(s, '-h')
+      ELSIF EqualArray(s, '-h') OR EqualArray(s, '--help')
       THEN
-         fprintf0(StdErr, 'gm2lgen [-fshared] [--main function] [-o outputfile] [ inputfile ] [--exit] [--terminate] [-fcpp]\n') ;
-         exit(0)
+         DisplayHelp
       ELSIF EqualArray(s, '-fshared')
       THEN
          SharedLibrary := TRUE

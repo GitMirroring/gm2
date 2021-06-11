@@ -20,6 +20,8 @@ You should have received a copy of the GNU General Public License
 along with GNU Modula-2; see the file COPYING3.  If not see
 <http://www.gnu.org/licenses/>.  */
 
+#include "config.h"
+#include "system.h"
 #   if !defined (PROC_D)
 #      define PROC_D
        typedef void (*PROC_t) (void);
@@ -34,20 +36,11 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #      define FALSE (1==0)
 #   endif
 
-#include <stddef.h>
-#include <string.h>
-#include <limits.h>
-#include <stdlib.h>
 #   include "GStorage.h"
 #   include "Gmcrts.h"
-#   include <sys/types.h>
-#if defined(__OpenBSD__)
+#if defined(__cplusplus)
 #   undef NULL
-#   if defined(__cplusplus)
-#      define NULL __null
-#   else
-#      define NULL ((void *)0)
-#   endif
+#   define NULL 0
 #endif
 typedef unsigned int nameKey_Name;
 
@@ -273,7 +266,7 @@ typedef struct _T1_r _T1;
 
 #   define MaxBuf 127
 #   define maxNoOfElements 5
-typedef enum {explist, funccall, exit_, return_, stmtseq, comment, halt, new, dispose, inc, dec, incl, excl, length, nil, true, false, address, loc, byte, word, csizet, cssizet, char_, cardinal, longcard, shortcard, integer, longint, shortint, real, longreal, shortreal, bitset, boolean, proc, ztype, rtype, complex, longcomplex, shortcomplex, type, record, varient, var, enumeration, subrange, array, subscript, string, const_, literal, varparam, param, varargs, optarg_, pointer, recordfield, varientfield, enumerationfield, set, proctype, procedure, def, imp, module, loop, while_, for_, repeat, case_, caselabellist, caselist, range, assignment, if_, elsif, constexp, neg, cast, val, plus, sub, div_, mod, mult, divide, in, adr, size, tsize, ord, float_, trunc, chr, abs_, cap, high, throw, unreachable, cmplx, re, im, min, max, componentref, pointerref, arrayref, deref, equal, notequal, less, greater, greequal, lessequal, lsl, lsr, lor, land, lnot, lxor, and_, or_, not_, identlist, vardecl, setvalue} nodeT;
+typedef enum {explist, funccall, exit_, return_, stmtseq, comment, halt, new_, dispose, inc, dec, incl, excl, length, nil, true_, false_, address, loc, byte, word, csizet, cssizet, char_, cardinal, longcard, shortcard, integer, longint, shortint, real, longreal, shortreal, bitset, boolean, proc, ztype, rtype, complex, longcomplex, shortcomplex, type, record, varient, var, enumeration, subrange, array, subscript, string, const_, literal, varparam, param, varargs, optarg_, pointer, recordfield, varientfield, enumerationfield, set, proctype, procedure, def, imp, module, loop, while_, for_, repeat, case_, caselabellist, caselist, range, assignment, if_, elsif, constexp, neg, cast, val, plus, sub, div_, mod, mult, divide, in, adr, size, tsize, ord, float_, trunc, chr, abs_, cap, high, throw_, unreachable, cmplx, re, im, min, max, componentref, pointerref, arrayref, deref, equal, notequal, less, greater, greequal, lessequal, lsl, lsr, lor, land, lnot, lxor, and_, or_, not_, identlist, vardecl, setvalue} nodeT;
 
 #   define MaxnoOfelements 5
 typedef enum {mcReserved_eoftok, mcReserved_plustok, mcReserved_minustok, mcReserved_timestok, mcReserved_dividetok, mcReserved_becomestok, mcReserved_ambersandtok, mcReserved_periodtok, mcReserved_commatok, mcReserved_semicolontok, mcReserved_lparatok, mcReserved_rparatok, mcReserved_lsbratok, mcReserved_rsbratok, mcReserved_lcbratok, mcReserved_rcbratok, mcReserved_uparrowtok, mcReserved_singlequotetok, mcReserved_equaltok, mcReserved_hashtok, mcReserved_lesstok, mcReserved_greatertok, mcReserved_lessgreatertok, mcReserved_lessequaltok, mcReserved_greaterequaltok, mcReserved_ldirectivetok, mcReserved_rdirectivetok, mcReserved_periodperiodtok, mcReserved_colontok, mcReserved_doublequotestok, mcReserved_bartok, mcReserved_andtok, mcReserved_arraytok, mcReserved_begintok, mcReserved_bytok, mcReserved_casetok, mcReserved_consttok, mcReserved_definitiontok, mcReserved_divtok, mcReserved_dotok, mcReserved_elsetok, mcReserved_elsiftok, mcReserved_endtok, mcReserved_excepttok, mcReserved_exittok, mcReserved_exporttok, mcReserved_finallytok, mcReserved_fortok, mcReserved_fromtok, mcReserved_iftok, mcReserved_implementationtok, mcReserved_importtok, mcReserved_intok, mcReserved_looptok, mcReserved_modtok, mcReserved_moduletok, mcReserved_nottok, mcReserved_oftok, mcReserved_ortok, mcReserved_packedsettok, mcReserved_pointertok, mcReserved_proceduretok, mcReserved_qualifiedtok, mcReserved_unqualifiedtok, mcReserved_recordtok, mcReserved_remtok, mcReserved_repeattok, mcReserved_retrytok, mcReserved_returntok, mcReserved_settok, mcReserved_thentok, mcReserved_totok, mcReserved_typetok, mcReserved_untiltok, mcReserved_vartok, mcReserved_whiletok, mcReserved_withtok, mcReserved_asmtok, mcReserved_volatiletok, mcReserved_periodperiodperiodtok, mcReserved_datetok, mcReserved_linetok, mcReserved_filetok, mcReserved_attributetok, mcReserved_builtintok, mcReserved_inlinetok, mcReserved_integertok, mcReserved_identtok, mcReserved_realtok, mcReserved_stringtok, mcReserved_commenttok} mcReserved_toktype;
@@ -2726,6 +2719,7 @@ void mcOptions_setDebugTopological (unsigned int value);
 unsigned int mcOptions_getDebugTopological (void);
 DynamicStrings_String mcOptions_getHPrefix (void);
 unsigned int mcOptions_getIgnoreFQ (void);
+unsigned int mcOptions_getGccConfigSystem (void);
 void mcOptions_writeGPLheader (FIO_File f);
 DynamicStrings_String FormatStrings_Sprintf0 (DynamicStrings_String fmt);
 DynamicStrings_String FormatStrings_Sprintf1 (DynamicStrings_String fmt, unsigned char *w_, unsigned int _w_high);
@@ -6979,7 +6973,7 @@ static void setUnary (decl_node u, nodeT k, decl_node a, decl_node t)
       case trunc:
       case ord:
       case high:
-      case throw:
+      case throw_:
       case re:
       case im:
       case not_:
@@ -7918,7 +7912,7 @@ static decl_node checkIntrinsic (decl_node c, decl_node n)
   else if (c == newN)
     {
       /* avoid dangling else.  */
-      return makeIntrinsicProc ((nodeT) new, 1, n);
+      return makeIntrinsicProc ((nodeT) new_, 1, n);
     }
   else if (c == disposeN)
     {
@@ -7934,7 +7928,7 @@ static decl_node checkIntrinsic (decl_node c, decl_node n)
     {
       /* avoid dangling else.  */
       keyc_useThrow ();
-      return makeIntrinsicProc ((nodeT) throw, 1, n);
+      return makeIntrinsicProc ((nodeT) throw_, 1, n);
     }
   return NULL;
   /* static analysis guarentees a RETURN statement will be used before here.  */
@@ -8237,7 +8231,7 @@ static decl_node makeUnary (nodeT k, decl_node e, decl_node res)
         {
           case min:
           case max:
-          case throw:
+          case throw_:
           case re:
           case im:
           case deref:
@@ -8529,7 +8523,7 @@ static decl_node makeBase (nodeT k)
   n->kind = k;
   switch (k)
     {
-      case new:
+      case new_:
       case dispose:
       case length:
       case inc:
@@ -8537,8 +8531,8 @@ static decl_node makeBase (nodeT k)
       case incl:
       case excl:
       case nil:
-      case true:
-      case false:
+      case true_:
+      case false_:
       case address:
       case loc:
       case byte:
@@ -8571,7 +8565,7 @@ static decl_node makeBase (nodeT k)
       case trunc:
       case ord:
       case high:
-      case throw:
+      case throw_:
       case re:
       case im:
       case cmplx:
@@ -8726,7 +8720,7 @@ static decl_node doGetExprType (decl_node n)
         break;
 
       case halt:
-      case new:
+      case new_:
       case dispose:
         return NULL;
         break;
@@ -8742,8 +8736,8 @@ static decl_node doGetExprType (decl_node n)
         return addressN;
         break;
 
-      case true:
-      case false:
+      case true_:
+      case false_:
         return booleanN;
         break;
 
@@ -8930,7 +8924,7 @@ static decl_node doGetExprType (decl_node n)
         return n->procedureF.returnType;
         break;
 
-      case throw:
+      case throw_:
         return NULL;
         break;
 
@@ -9329,8 +9323,8 @@ static unsigned int needsParen (decl_node n)
   switch (n->kind)
     {
       case nil:
-      case true:
-      case false:
+      case true_:
+      case false_:
         return FALSE;
         break;
 
@@ -9706,11 +9700,11 @@ static decl_node doGetLastOp (decl_node a, decl_node b)
         return a;
         break;
 
-      case true:
+      case true_:
         return a;
         break;
 
-      case false:
+      case false_:
         return a;
         break;
 
@@ -10287,11 +10281,11 @@ static void doExprC (mcPretty_pretty p, decl_node n)
         outNull (p);
         break;
 
-      case true:
+      case true_:
         outTrue (p);
         break;
 
-      case false:
+      case false_:
         outFalse (p);
         break;
 
@@ -10360,7 +10354,7 @@ static void doExprC (mcPretty_pretty p, decl_node n)
         doMaxC (p, n);
         break;
 
-      case throw:
+      case throw_:
         doThrowC (p, n);
         break;
 
@@ -10573,11 +10567,11 @@ static void doExprM2 (mcPretty_pretty p, decl_node n)
         outText (p, (char *) "NIL", 3);
         break;
 
-      case true:
+      case true_:
         outText (p, (char *) "TRUE", 4);
         break;
 
-      case false:
+      case false_:
         outText (p, (char *) "FALSE", 5);
         break;
 
@@ -15420,7 +15414,14 @@ static void doCapC (mcPretty_pretty p, decl_node n)
   else
     {
       keyc_useCtype ();
-      outText (p, (char *) "toupper", 7);
+      if (mcOptions_getGccConfigSystem ())
+        {
+          outText (p, (char *) "TOUPPER", 7);
+        }
+      else
+        {
+          outText (p, (char *) "toupper", 7);
+        }
       mcPretty_setNeedSpace (p);
       outText (p, (char *) "(", 1);
       doExprC (p, n->unaryF.arg);
@@ -15570,12 +15571,12 @@ static unsigned int isIntrinsic (decl_node n)
   switch (n->kind)
     {
       case unreachable:
-      case throw:
+      case throw_:
       case inc:
       case dec:
       case incl:
       case excl:
-      case new:
+      case new_:
       case dispose:
       case halt:
         return TRUE;
@@ -15769,7 +15770,7 @@ static void doIntrinsicC (mcPretty_pretty p, decl_node n)
         doUnreachableC (p, n);
         break;
 
-      case throw:
+      case throw_:
         doThrowC (p, n);
         break;
 
@@ -15793,7 +15794,7 @@ static void doIntrinsicC (mcPretty_pretty p, decl_node n)
         doExclC (p, n);
         break;
 
-      case new:
+      case new_:
         doNewC (p, n);
         break;
 
@@ -15833,7 +15834,7 @@ static unsigned int isIntrinsicFunction (decl_node n)
       case length:
       case min:
       case max:
-      case throw:
+      case throw_:
       case re:
       case im:
       case cmplx:
@@ -17661,7 +17662,7 @@ static dependentState doDependants (alists_alist l, decl_node n)
 {
   switch (n->kind)
     {
-      case throw:
+      case throw_:
       case varargs:
       case address:
       case loc:
@@ -18612,9 +18613,9 @@ static void visitDependants (alists_alist v, decl_node n, nodeProcedure p)
         break;
 
       case unreachable:
-      case throw:
+      case throw_:
       case halt:
-      case new:
+      case new_:
       case dispose:
       case inc:
       case dec:
@@ -18628,8 +18629,8 @@ static void visitDependants (alists_alist v, decl_node n, nodeProcedure p)
         break;
 
       case nil:
-      case false:
-      case true:
+      case false_:
+      case true_:
         break;
 
       case varargs:
@@ -18952,8 +18953,8 @@ static DynamicStrings_String genKind (decl_node n)
   switch (n->kind)
     {
       case nil:
-      case true:
-      case false:
+      case true_:
+      case false_:
       case address:
       case loc:
       case byte:
@@ -21094,9 +21095,9 @@ static void addGenericBody (decl_node n, decl_node c)
   switch (n->kind)
     {
       case unreachable:
-      case throw:
+      case throw_:
       case halt:
-      case new:
+      case new_:
       case dispose:
       case inc:
       case dec:
@@ -21146,9 +21147,9 @@ static void addGenericAfter (decl_node n, decl_node c)
   switch (n->kind)
     {
       case unreachable:
-      case throw:
+      case throw_:
       case halt:
-      case new:
+      case new_:
       case dispose:
       case inc:
       case dec:
@@ -21379,8 +21380,8 @@ static decl_node doDupExpr (decl_node n)
         break;
 
       case nil:
-      case true:
-      case false:
+      case true_:
+      case false_:
       case address:
       case loc:
       case byte:
@@ -21553,7 +21554,7 @@ static void makeSystem (void)
   cssizetN = makeBase ((nodeT) cssizet);
   adrN = makeBase ((nodeT) adr);
   tsizeN = makeBase ((nodeT) tsize);
-  throwN = makeBase ((nodeT) throw);
+  throwN = makeBase ((nodeT) throw_);
   decl_enterScope (systemN);
   addressN = addToScope (addressN);
   locN = addToScope (locN);
@@ -21632,8 +21633,8 @@ static void makeBaseSymbols (void)
   longrealN = makeBase ((nodeT) longreal);
   shortrealN = makeBase ((nodeT) shortreal);
   nilN = makeBase ((nodeT) nil);
-  trueN = makeBase ((nodeT) true);
-  falseN = makeBase ((nodeT) false);
+  trueN = makeBase ((nodeT) true_);
+  falseN = makeBase ((nodeT) false_);
   sizeN = makeBase ((nodeT) size);
   minN = makeBase ((nodeT) min);
   maxN = makeBase ((nodeT) max);
@@ -21644,7 +21645,7 @@ static void makeBaseSymbols (void)
   chrN = makeBase ((nodeT) chr);
   capN = makeBase ((nodeT) cap);
   absN = makeBase ((nodeT) abs_);
-  newN = makeBase ((nodeT) new);
+  newN = makeBase ((nodeT) new_);
   disposeN = makeBase ((nodeT) dispose);
   lengthN = makeBase ((nodeT) length);
   incN = makeBase ((nodeT) inc);
@@ -22253,7 +22254,7 @@ decl_node decl_getType (decl_node n)
 {
   switch (n->kind)
     {
-      case new:
+      case new_:
       case dispose:
         return NULL;
         break;
@@ -22273,8 +22274,8 @@ decl_node decl_getType (decl_node n)
         return addressN;
         break;
 
-      case true:
-      case false:
+      case true_:
+      case false_:
         return booleanN;
         break;
 
@@ -22461,7 +22462,7 @@ decl_node decl_getType (decl_node n)
         return n->procedureF.returnType;
         break;
 
-      case throw:
+      case throw_:
         return NULL;
         break;
 
@@ -22735,7 +22736,7 @@ decl_node decl_getScope (decl_node n)
       case identlist:
       case setvalue:
       case halt:
-      case new:
+      case new_:
       case dispose:
       case length:
       case inc:
@@ -22743,8 +22744,8 @@ decl_node decl_getScope (decl_node n)
       case incl:
       case excl:
       case nil:
-      case true:
-      case false:
+      case true_:
+      case false_:
         return NULL;
         break;
 
@@ -22929,7 +22930,7 @@ decl_node decl_getScope (decl_node n)
       case adr:
       case size:
       case tsize:
-      case throw:
+      case throw_:
         return systemN;
         break;
 
@@ -23745,7 +23746,7 @@ nameKey_Name decl_getSymName (decl_node n)
 {
   switch (n->kind)
     {
-      case new:
+      case new_:
         return nameKey_makeKey ((char *) "NEW", 3);
         break;
 
@@ -23777,11 +23778,11 @@ nameKey_Name decl_getSymName (decl_node n)
         return nameKey_makeKey ((char *) "NIL", 3);
         break;
 
-      case true:
+      case true_:
         return nameKey_makeKey ((char *) "TRUE", 4);
         break;
 
-      case false:
+      case false_:
         return nameKey_makeKey ((char *) "FALSE", 5);
         break;
 
@@ -24051,7 +24052,7 @@ nameKey_Name decl_getSymName (decl_node n)
         return nameKey_makeKey ((char *) "HIGH", 4);
         break;
 
-      case throw:
+      case throw_:
         return nameKey_makeKey ((char *) "THROW", 5);
         break;
 

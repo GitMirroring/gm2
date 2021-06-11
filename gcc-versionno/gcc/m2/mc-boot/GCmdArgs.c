@@ -25,14 +25,14 @@ a copy of the GCC Runtime Library Exception along with this program;
 see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
+#include "config.h"
+#include "system.h"
 #   if !defined (PROC_D)
 #      define PROC_D
        typedef void (*PROC_t) (void);
        typedef struct { PROC_t proc; } PROC;
 #   endif
 
-#include <string.h>
-#include <limits.h>
 #define _CmdArgs_H
 #define _CmdArgs_C
 

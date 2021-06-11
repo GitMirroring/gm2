@@ -5,6 +5,42 @@
 	install.texi.
 	* patches/gcc/trunk/24-patches:  (new file). Patch for
 	sourcebuild.texi.
+	* m2/Make-lang.in:  (m2.html) renamed documentation m2.texi.
+	(m2.dvi) renamed documentation m2.texi,
+	(m2.pdf) renamed documentation m2.texi.
+	(MC_ARGS) add --gcc-config-system.  (m2/gm2-libs-boot/%.o)
+	use --gcc-config-system.  Add --gcc-config-system to all bootstrap
+	rules to use GCC config.h and system.h rather than installed
+	headers.  Alter all include search paths to find config.h and
+	system.h and libiberty.
+	* bnf/gm2l.bnf:  (DisplayUsage) New procedure called when
+	-h or --help is used.
+	* gm2-compiler/gm2lcc.mod:  (DisplayHelp) New procedure called
+	when -h or --help is used.
+	* gm2-compiler/gm2lgen.mod:  (DisplayHelp) New procedure called
+	when -h or --help is used.  Tidied up formatting.
+	* gm2-compiler/gm2lorder.mod:  Tidied up formatting.
+	* gm2-compiler/ppg.mod:  (DisplayHelp) New procedure called
+	when -h or --help is used.
+	* gm2-libs-ch/choosetemp.c:  use "libiberty.h" rather than
+	<libiberty.h>.
+	* gm2.texi:  removed subsection.
+	* gm2spec.c:  remove dependance upon installed headers.
+	* mc-boot:  (all files in this directory rebuilt).
+	* mc/README:  removed old done markers.
+	* mc/decl.mod:  (doCapC) detect getGccConfigSystem and use TOUPPER
+	rather than toupper.
+	* mc/keyc.mod:  import getGccConfigSystem and issue include
+	config.h include system.h if this switch is on.  Also use
+	safe-ctype.h rather than ctype.h.  Avoid system headers if this
+	switch is on.  Add true and false to the macros to be avoided.
+	Add new to the list of keywords to be avoided.
+	* mc/mcOptions.def:  (getGccConfigSystem) New procedure function.
+	* mc/mcOptions.mod:  Updated year and implemented
+	(getGccConfigSystem).  Update help to include --gcc-config-system.
+	(handleOption) detect --gcc-config-system.
+	* tools-src/mklink.c:  allow to be build by a c++ compiler.
+	Remove dependance upon installed headers, use config.h and system.h.
 
 2021-06-07       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

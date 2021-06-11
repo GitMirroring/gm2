@@ -15,14 +15,14 @@ You should have received a copy of the GNU General Public License along
 with gm2; see the file COPYING.  If not, write to the Free Software
 Foundation, 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.  */
 
+#include "config.h"
+#include "system.h"
 #   if !defined (PROC_D)
 #      define PROC_D
        typedef void (*PROC_t) (void);
        typedef struct { PROC_t proc; } PROC;
 #   endif
 
-#include <string.h>
-#include <limits.h>
 #define _mcQuiet_H
 #define _mcQuiet_C
 

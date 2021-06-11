@@ -30,7 +30,7 @@ FROM SFIO IMPORT OpenToWrite, WriteS ;
 FROM FIO IMPORT File, Close, FlushBuffer, StdOut, WriteLine, WriteChar ;
 FROM DynamicStrings IMPORT String, InitString, EqualArray, InitStringCharStar, KillString, ConCat, Mark, RemoveWhitePostfix, RemoveWhitePrefix ;
 FROM StringConvert IMPORT CardinalToString ;
-FROM mcOptions IMPORT getOutputFile, getDebugTopological, getHPrefix, getIgnoreFQ, getExtendedOpaque, writeGPLheader ;
+FROM mcOptions IMPORT getOutputFile, getDebugTopological, getHPrefix, getIgnoreFQ, getExtendedOpaque, writeGPLheader, getGccConfigSystem ;
 FROM FormatStrings IMPORT Sprintf0, Sprintf1, Sprintf2, Sprintf3 ;
 FROM libc IMPORT printf ;
 FROM mcMetaError IMPORT metaError1, metaError2, metaError3, metaErrors1, metaErrors2 ;
@@ -10388,7 +10388,12 @@ BEGIN
       HALT (* metaError0 ('expecting a single parameter to CAP') *)
    ELSE
       keyc.useCtype ;
-      outText (p, 'toupper') ;
+      IF getGccConfigSystem ()
+      THEN
+         outText (p, 'TOUPPER')
+      ELSE
+         outText (p, 'toupper')
+      END ;
       setNeedSpace (p) ;
       outText (p, '(') ;
       doExprC (p, n^.unaryF.arg) ;

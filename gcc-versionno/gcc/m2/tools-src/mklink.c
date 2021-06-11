@@ -19,6 +19,21 @@ You should have received a copy of the GNU General Public License
 along with GNU Modula-2; see the file COPYING3.  If not see
 <http://www.gnu.org/licenses/>.  */
 
+
+#include "config.h"
+#include "system.h"
+
+#define MAX_FILE_NAME 8192
+#define MAXSTACK 4096
+#define STDIN 0
+#define STDOUT 1
+#define ENDOFILE ((char)-1)
+#define ERROR(X) \
+  (fprintf (stderr, "%s:%d error %s\n", __FILE__, __LINE__, X) \
+   && (fflush (stderr)))
+#define DEBUG(X) \
+  ((Debug) && (fprintf (stderr, "%s\n", X) && (fflush (stderr))))
+
 #if !defined(TRUE)
 #define TRUE (1 == 1)
 #endif
@@ -26,25 +41,6 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #if !defined(FALSE)
 #define FALSE (1 == 0)
 #endif
-
-#define MAX_FILE_NAME 8192
-#define MAXSTACK 4096
-#define STDIN 0
-#define STDOUT 1
-#define ENDOFILE ((char)-1)
-#define ERROR(X)                                                              \
-  (fprintf (stderr, "%s:%d error %s\n", __FILE__, __LINE__, X)                \
-   && (fflush (stderr)))
-#define DEBUG(X)                                                              \
-  ((Debug) && (fprintf (stderr, "%s\n", X) && (fflush (stderr))))
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <fcntl.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <string.h>
-#include <unistd.h>
 
 typedef struct functlist
 {
@@ -87,7 +83,7 @@ static int IsExists (char *Name);
 /* Global variables.  */
 
 static char *NameOfFile = NULL;
-static char *NameOfMain = "main";
+static const char *NameOfMain = "main";
 static int StackPtr = 0;
 static char Stack[MAXSTACK];
 static int CurrentFile = STDIN;
@@ -112,12 +108,12 @@ addLibrary (char *libname)
   else
     {
       char *old = libraries;
-      char *new
+      char *newlib
           = (char *)malloc (strlen (libname) + strlen (libraries) + 1 + 1);
-      strcpy (new, libraries);
-      strcat (new, " ");
-      strcat (new, libname);
-      libraries = new;
+      strcpy (newlib, libraries);
+      strcat (newlib, " ");
+      strcat (newlib, libname);
+      libraries = newlib;
       free (old);
     }
 }
@@ -132,11 +128,11 @@ addGccArg (char *arg)
   else
     {
       char *old = args;
-      char *new = (char *)malloc (strlen (old) + strlen (arg) + 1 + 1);
-      strcpy (new, old);
-      strcat (new, " ");
-      strcat (new, arg);
-      args = new;
+      char *newarg = (char *)malloc (strlen (old) + strlen (arg) + 1 + 1);
+      strcpy (newarg, old);
+      strcat (newarg, " ");
+      strcat (newarg, arg);
+      args = newarg;
       free (old);
     }
 }
@@ -683,11 +679,6 @@ InRange (int Element, unsigned int Min, unsigned int Max)
   return ((Element >= Min) && (Element <= Max));
 }
 
-static int
-stop ()
-{
-}
-
 /* PutChar - pushes a character back onto input.  This character is
    also returned.  */
 
@@ -696,8 +687,6 @@ PutChar (char ch)
 {
   if (StackPtr < MAXSTACK)
     {
-      if (ch == '\n')
-	stop ();
       Stack[StackPtr] = ch;
       StackPtr++;
     }

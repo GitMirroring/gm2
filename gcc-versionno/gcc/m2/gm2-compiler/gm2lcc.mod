@@ -70,9 +70,9 @@ VAR
    IgnoreMain    : BOOLEAN ;    (* ignore main module when linking *)
    UseLibtool    : BOOLEAN ;    (* use libtool and suffixes?       *)
    Shared        : BOOLEAN ;    (* is a shared library required?   *)
-   BOption,
+   BOption,                  (* the full -B option and directory.  *)
    FOptions,
-   CompilerDir,
+   CompilerDir,               (* contains the directory after -B.  *)
    RanlibProgram,
    ArProgram,
    Archives,
@@ -641,6 +641,21 @@ END AdditionalFOptions ;
 
 
 (*
+   DisplayHelp - 
+*)
+
+PROCEDURE DisplayHelp ;
+BEGIN
+   fprintf0 (StdErr, 'Usage: gm2lcc [-c][-g][-h][--help][--main mainmodule]\n');
+   fprintf0 (StdErr, '              [--mainobject objectname][-Bdirectory][-p][--exec][-fshared]\n');
+   fprintf0 (StdErr, '              [--ignoremain][--ar][-fobject-path=path][-ftarget-ar=arname]\n');
+   fprintf0 (StdErr, '              [-ftarget-ranlib=ranlibname][-o outputname][--startup filename]\n') ;
+   fprintf0 (StdErr, '              [-foption][-llibname][-Lpath] filename\n');
+   exit (0)
+END DisplayHelp ;
+
+
+(*
    ScanArguments - scans arguments for flags: -fobject-path= -g and -B
 *)
 
@@ -655,7 +670,10 @@ BEGIN
    filename := NIL ;
    i := 1 ;
    WHILE GetArg (s, i) DO
-      IF EqualArray (s, '-g')
+      IF EqualArray (s, '-h') OR EqualArray (s, '--help')
+      THEN
+         DisplayHelp
+      ELSIF EqualArray (s, '-g')
       THEN
          DebugFound := TRUE
       ELSIF EqualArray (s, '-c')

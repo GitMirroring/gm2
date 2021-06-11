@@ -65,26 +65,26 @@ VAR
    i, l,
    j   : INTEGER ;
 BEGIN
-   IF runTime#NIL
+   IF runTime # NIL
    THEN
-      runTime := KillIndex(runTime)
+      runTime := KillIndex (runTime)
    END ;
-   runTime := InitIndex(0) ;
-   l := Length(s) ;
+   runTime := InitIndex (0) ;
+   l := Length (s) ;
    i := 0 ;
    a := 0 ;
    REPEAT
-      j := DynamicStrings.Index(s, ',', i) ;
-      IF j=-1
+      j := DynamicStrings.Index (s, ',', i) ;
+      IF j = -1
       THEN
-         PutIndice(runTime, a, Slice(s, i, 0))
+         PutIndice (runTime, a, Slice (s, i, 0))
       ELSE
-         PutIndice(runTime, a, Slice(s, i, j)) ;
+         PutIndice (runTime, a, Slice (s, i, j)) ;
          i := j+1
       END ;
       INC(a)
    UNTIL j=-1 ;
-   s := KillString(s)
+   s := KillString (s)
 END InitRuntimeModules ;
 
 
@@ -100,32 +100,32 @@ VAR
    ri, mi: CARDINAL ;
    rs, ms: String ;
 BEGIN
-   rh := HighIndice(runTime) ;
-   mh := HighIndice(moduleList) ;
+   rh := HighIndice (runTime) ;
+   mh := HighIndice (moduleList) ;
    ri := 0 ;
-   WHILE ri<=rh DO
+   WHILE ri <= rh DO
       mi := 0 ;
-      rs := GetIndice(runTime, ri) ;
-      WHILE mi<=mh DO
-         ms := GetIndice(moduleList, mi) ;
-         IF Equal(rs, ms)
+      rs := GetIndice (runTime, ri) ;
+      WHILE mi <= mh DO
+         ms := GetIndice (moduleList, mi) ;
+         IF Equal (rs, ms)
          THEN
-            rs := WriteS(fo, rs) ; WriteLine(fo) ;
-            RemoveIndiceFromIndex(moduleList, ms) ;
-            mh := HighIndice(moduleList)
+            rs := WriteS (fo, rs) ; WriteLine (fo) ;
+            RemoveIndiceFromIndex (moduleList, ms) ;
+            mh := HighIndice (moduleList)
          ELSE
-            INC(mi)
+            INC (mi)
          END
       END ;
-      INC(ri)
+      INC (ri)
    END ;
    mi := 0 ;
-   WHILE mi<=mh DO
-      ms := GetIndice(moduleList, mi) ;
-      ms := WriteS(fo, ms) ; WriteLine(fo) ;
-      INC(mi)
+   WHILE mi <= mh DO
+      ms := GetIndice (moduleList, mi) ;
+      ms := WriteS (fo, ms) ; WriteLine (fo) ;
+      INC (mi)
    END ;
-   Close(fo)
+   Close (fo)
 END Reorder ;
 
 
@@ -138,20 +138,20 @@ VAR
    s: String ;
    i: CARDINAL ;
 BEGIN
-   moduleList := InitIndex(0) ;
+   moduleList := InitIndex (0) ;
    i := 0 ;
-   s := ReadS(fi) ;
-   WHILE NOT EOF(fi) DO
-      IF NOT EqualArray(s, '')
+   s := ReadS (fi) ;
+   WHILE NOT EOF (fi) DO
+      IF NOT EqualArray (s, '')
       THEN
-         PutIndice(moduleList, i, s) ;
-         INC(i)
+         PutIndice (moduleList, i, s) ;
+         INC (i)
       END ;
-      s := ReadS(fi)
+      s := ReadS (fi)
    END ;
-   IF NOT EqualArray(s, '')
+   IF NOT EqualArray (s, '')
    THEN
-      PutIndice(moduleList, i, s)
+      PutIndice (moduleList, i, s)
    END
 END ReadList ;
 

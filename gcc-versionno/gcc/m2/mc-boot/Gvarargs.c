@@ -20,24 +20,18 @@ You should have received a copy of the GNU General Public License
 along with GNU Modula-2; see the file COPYING3.  If not see
 <http://www.gnu.org/licenses/>.  */
 
+#include "config.h"
+#include "system.h"
 #   if !defined (PROC_D)
 #      define PROC_D
        typedef void (*PROC_t) (void);
        typedef struct { PROC_t proc; } PROC;
 #   endif
 
-#include <stddef.h>
-#include <string.h>
-#include <limits.h>
-#include <stdlib.h>
 #   include "GStorage.h"
-#if defined(__OpenBSD__)
+#if defined(__cplusplus)
 #   undef NULL
-#   if defined(__cplusplus)
-#      define NULL __null
-#   else
-#      define NULL ((void *)0)
-#   endif
+#   define NULL 0
 #endif
 #define _varargs_H
 #define _varargs_C

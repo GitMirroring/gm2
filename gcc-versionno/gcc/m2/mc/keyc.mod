@@ -26,7 +26,7 @@ FROM DynamicStrings IMPORT InitString, KillString, ConCat, ConCatChar,
                            Mark, string, InitStringCharStar ;
 FROM symbolKey IMPORT symbolTree, getSymKey, putSymKey, initTree, killTree ;
 FROM nameKey IMPORT makeKey, makekey, keyToCharStar ;
-FROM mcOptions IMPORT getHPrefix ;
+FROM mcOptions IMPORT getHPrefix, getGccConfigSystem ;
 
 
 TYPE
@@ -43,6 +43,7 @@ VAR
    macros    : symbolTree ;
 
    initializedCP,
+   initializedGCC,
 
    seenIntMin,
    seenUIntMin,
@@ -79,6 +80,25 @@ VAR
    seenM2RTS,
    seenStrlen,
    seenCtype    : BOOLEAN ;
+
+
+(*
+   checkGccConfigSystem - issues the GCC include config.h, include system.h
+                          instead of the standard host include.
+*)
+
+PROCEDURE checkGccConfigSystem (p: pretty) ;
+BEGIN
+   IF getGccConfigSystem ()
+   THEN
+      IF NOT initializedGCC
+      THEN
+         initializedGCC := TRUE ;
+         print (p, '#include "config.h"\n');
+         print (p, '#include "system.h"\n');
+      END
+   END
+END checkGccConfigSystem ;
 
 
 (*
@@ -400,7 +420,14 @@ PROCEDURE checkCtype (p: pretty) ;
 BEGIN
    IF seenCtype
    THEN
-      print (p, "#include <ctype.h>\n")
+      checkGccConfigSystem (p);
+      IF getGccConfigSystem ()
+      THEN
+         (* GCC header files use a safe variant.  *)
+         print (p, "#include <safe-ctype.h>\n")
+      ELSE
+         print (p, "#include <ctype.h>\n")
+      END
    END
 END checkCtype ;
 
@@ -413,7 +440,11 @@ PROCEDURE checkAbs (p: pretty) ;
 BEGIN
    IF seenLabs OR seenAbs OR seenFabs OR seenFabsl OR seenSize_t OR seenSSize_t
    THEN
-      print (p, "#include <stdlib.h>\n")
+      checkGccConfigSystem (p);
+      IF NOT getGccConfigSystem ()
+      THEN
+         print (p, "#include <stdlib.h>\n")
+      END
    END
 END checkAbs ;
 
@@ -430,7 +461,11 @@ BEGIN
       seenUIntMax OR seenLongMax OR seenULongMax OR
       seenCharMax OR seenUCharMax OR seenUIntMax
    THEN
-      print (p, "#include <limits.h>\n")
+      checkGccConfigSystem (p);
+      IF NOT getGccConfigSystem ()
+      THEN
+         print (p, "#include <limits.h>\n")
+      END
    END
 END checkLimits ;
 
@@ -443,7 +478,11 @@ PROCEDURE checkFreeMalloc (p: pretty) ;
 BEGIN
    IF seenFree OR seenMalloc
    THEN
-      print (p, "#include <stdlib.h>\n")
+      checkGccConfigSystem (p);
+      IF NOT getGccConfigSystem ()
+      THEN
+         print (p, "#include <stdlib.h>\n")
+      END
    END
 END checkFreeMalloc ;
 
@@ -518,7 +557,11 @@ PROCEDURE checkNull (p: pretty) ;
 BEGIN
    IF seenNull
    THEN
-      print (p, "#include <stddef.h>\n")
+      checkGccConfigSystem (p);
+      IF NOT getGccConfigSystem ()
+      THEN
+         print (p, "#include <stddef.h>\n")
+      END
    END
 END checkNull ;
 
@@ -531,7 +574,11 @@ PROCEDURE checkMemcpy (p: pretty) ;
 BEGIN
    IF seenMemcpy OR seenStrlen
    THEN
-      print (p, "#include <string.h>\n")
+      checkGccConfigSystem (p);
+      IF NOT getGccConfigSystem ()
+      THEN
+         print (p, "#include <string.h>\n")
+      END
    END
 END checkMemcpy ;
 
@@ -616,7 +663,11 @@ PROCEDURE checkUnistd (p: pretty) ;
 BEGIN
    IF seenUnistd
    THEN
-      print (p, '#include <unistd.h>\n')
+      checkGccConfigSystem (p);
+      IF NOT getGccConfigSystem ()
+      THEN
+         print (p, '#include <unistd.h>\n')
+      END
    END
 END checkUnistd ;
 
@@ -639,7 +690,11 @@ PROCEDURE checkComplex (p: pretty) ;
 BEGIN
    IF seenComplex
    THEN
-      print (p, '#   include <complex.h>\n')
+      checkGccConfigSystem (p);
+      IF NOT getGccConfigSystem ()
+      THEN
+         print (p, '#   include <complex.h>\n')
+      END
    END
 END checkComplex ;
 
@@ -652,7 +707,11 @@ PROCEDURE checkSysTypes (p: pretty) ;
 BEGIN
    IF seenSysTypes
    THEN
-      print (p, '#   include <sys/types.h>\n')
+      checkGccConfigSystem (p);
+      IF NOT getGccConfigSystem ()
+      THEN
+         print (p, '#   include <sys/types.h>\n')
+      END
    END
 END checkSysTypes ;
 
@@ -665,13 +724,9 @@ PROCEDURE fixNullPointerConst (p: pretty) ;
 BEGIN
    IF seenNull
    THEN
-      print (p, '#if defined(__OpenBSD__)\n') ;
-      print (p, '#   undef NULL\n') ;
-      print (p, '#   if defined(__cplusplus)\n') ;
-      print (p, '#      define NULL __null\n') ;      
-      print (p, '#   else\n') ;
-      print (p, '#      define NULL ((void *)0)\n') ;      
-      print (p, '#   endif\n')
+      print (p, '#if defined(__cplusplus)\n') ;
+      print (p, '#   undef NULL\n') ;      
+      print (p, '#   define NULL 0\n') ;
       print (p, '#endif\n')
    END
 END fixNullPointerConst ;
@@ -684,6 +739,7 @@ END fixNullPointerConst ;
 
 PROCEDURE genDefs (p: pretty) ;
 BEGIN
+   checkGccConfigSystem (p) ;
    checkFreeMalloc (p) ;
    checkProc (p) ;
    checkTrue (p) ;
@@ -924,10 +980,6 @@ END cp ;
 
 PROCEDURE initCP ;
 BEGIN
-   add (macros, 'true') ;
-   add (macros, 'false') ;
-
-   add (keywords, 'new') ;
    add (keywords, 'delete') ;
    add (keywords, 'try') ;
    add (keywords, 'catch') ;
@@ -975,7 +1027,9 @@ BEGIN
    add (macros, 'free') ;
    add (macros, 'malloc') ;
    add (macros, 'time') ;
-   add (macros, 'main')
+   add (macros, 'main') ;
+   add (macros, 'true') ;
+   add (macros, 'false')
 END initMacros ;
 
 
@@ -1021,6 +1075,8 @@ BEGIN
    add (keywords, 'and') ;
    add (keywords, 'or') ;
    add (keywords, 'not') ;
+   add (keywords, 'throw') ;
+   add (keywords, 'new')
 END initKeywords ;
 
 
@@ -1067,6 +1123,7 @@ BEGIN
    seenSSize_t := FALSE ;
    seenSysTypes := FALSE ;
    initializedCP := FALSE ;
+   initializedGCC := FALSE ;
 
    stack := NIL ;
    freeList := NIL ;

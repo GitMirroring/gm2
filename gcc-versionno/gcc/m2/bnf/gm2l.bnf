@@ -816,6 +816,15 @@ BEGIN
 END OpenOutputFile ;
 
 
+PROCEDURE DisplayUsage ;
+BEGIN
+   printf0 ('Usage: gm2l [-fdef=extension][-fmod=extension][-h][--help]\n');
+   printf0 ('            [-Isearchpath][--M2RTS][-M2RTS][-v][--verbose]\n');
+   printf0 ('            [-o outputfile] modulefile\n');
+   exit (0)
+END DisplayUsage ;
+
+
 (*
    ScanArgs - scans the argument list and returns TRUE if the main source
               module is found.
@@ -831,7 +840,7 @@ BEGIN
    n := SArgs.Narg () ;
    IF n=1
    THEN
-      printf0 ('Usage: gm2l [-v] [--verbose] [--M2RTS] [-M2RTS] [-Isearchpath] [-fdef=extension] [-fmod=extension] [-o outputfile] modulefile\n')
+      DisplayUsage
    ELSE
       i := 1 ;
       REPEAT
@@ -865,6 +874,9 @@ BEGIN
             THEN
                (* no M2RTS to be automatically linked imported from the main module *)
                IncludeM2RTS := FALSE
+            ELSIF EqualArray (s, '-h') OR EqualArray (s, '--help')
+	    THEN
+	       DisplayUsage
             ELSIF EqualArray (s, '-o')
             THEN
                INC (i) ;

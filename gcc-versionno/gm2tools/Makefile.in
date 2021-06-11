@@ -122,7 +122,7 @@ am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno config.status.lineno
 CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
-am__installdirs = "$(DESTDIR)$(bindir)"
+am__installdirs = "$(DESTDIR)$(bindir)" "$(DESTDIR)$(man1dir)"
 PROGRAMS = $(bin_PROGRAMS)
 gm2l_SOURCES = gm2l.c
 gm2l_OBJECTS = gm2l.$(OBJEXT)
@@ -172,6 +172,36 @@ am__can_run_installinfo = \
     n|no|NO) false;; \
     *) (install-info --version) >/dev/null 2>&1;; \
   esac
+am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
+am__vpath_adj = case $$p in \
+    $(srcdir)/*) f=`echo "$$p" | sed "s|^$$srcdirstrip/||"`;; \
+    *) f=$$p;; \
+  esac;
+am__strip_dir = f=`echo $$p | sed -e 's|^.*/||'`;
+am__install_max = 40
+am__nobase_strip_setup = \
+  srcdirstrip=`echo "$(srcdir)" | sed 's/[].[^$$\\*|]/\\\\&/g'`
+am__nobase_strip = \
+  for p in $$list; do echo "$$p"; done | sed -e "s|$$srcdirstrip/||"
+am__nobase_list = $(am__nobase_strip_setup); \
+  for p in $$list; do echo "$$p $$p"; done | \
+  sed "s| $$srcdirstrip/| |;"' / .*\//!s/ .*/ ./; s,\( .*\)/[^/]*$$,\1,' | \
+  $(AWK) 'BEGIN { files["."] = "" } { files[$$2] = files[$$2] " " $$1; \
+    if (++n[$$2] == $(am__install_max)) \
+      { print $$2, files[$$2]; n[$$2] = 0; files[$$2] = "" } } \
+    END { for (dir in files) print dir, files[dir] }'
+am__base_list = \
+  sed '$$!N;$$!N;$$!N;$$!N;$$!N;$$!N;$$!N;s/\n/ /g' | \
+  sed '$$!N;$$!N;$$!N;$$!N;s/\n/ /g'
+am__uninstall_files_from_dir = { \
+  test -z "$$files" \
+    || { test ! -d "$$dir" && test ! -f "$$dir" && test ! -r "$$dir"; } \
+    || { echo " ( cd '$$dir' && rm -f" $$files ")"; \
+         $(am__cd) "$$dir" && rm -f $$files; }; \
+  }
+man1dir = $(mandir)/man1
+NROFF = nroff
+MANS = $(man_MANS)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
 # Read a list of newline-separated strings from the standard input,
 # and print each of them once, without duplicates.  Input order is
@@ -307,29 +337,30 @@ PWD_COMMAND = $${PWDCMD-pwd}
 STAMP = echo timestamp >
 LIBSTDCXXPATH = ../$(TARGET_SUBDIR)/libstdc++-v3/src/.libs
 LIBSTDCXX = ../$(TARGET_SUBDIR)/libstdc++-v3/src/.libs/libstdc++.a
+LIBM2PIMPATH = ../$(TARGET_SUBDIR)/libgm2/libm2pim/.libs
+LIBM2CORPATH = ../$(TARGET_SUBDIR)/libgm2/libm2cor/.libs
+LIBM2ISOPATH = ../$(TARGET_SUBDIR)/libgm2/libm2iso/.libs
+LIBM2 = $(LIBM2PIMPATH)/libm2pim.a $(LIBM2ISOPATH)/libm2iso.a
 libgm2dir = ../$(target_noncanonical)/libgm2
 LIBGM2DEP = $(libgm2dir)/libgm2.la
 m2srcdir = $(srcdir)/../gcc/m2
 m2builddir = ../gcc/m2
 PGE = $(m2builddir)/pge$(exe)
+DEBUG_MODULE_LIST = # -fmodules
 @NATIVE_FALSE@GCCCOMPILER = $(CC)
 
 # Use the compiler we just built.
 @NATIVE_TRUE@GCCCOMPILER = $(CC_FOR_TARGET) $(XGCC_FLAGS_FOR_TARGET)
 @NATIVE_TRUE@GXXCOMPILER = $(CXX_FOR_TARGET) $(XGCC_FLAGS_FOR_TARGET)
 @NATIVE_FALSE@GM2COMPILER = $(GM2)
-@NATIVE_TRUE@GM2COMPILER = $(GM2_FOR_TARGET) $(XGCC_FLAGS_FOR_TARGET)
+@NATIVE_TRUE@GM2COMPILER = $(GM2_FOR_TARGET) $(XGCC_FLAGS_FOR_TARGET) -B$(m2builddir)/../ -g -fm2-g
 @NATIVE_FALSE@GM2LINK = $(GM2)
-@NATIVE_TRUE@GM2LINK = $(GM2_FOR_TARGET)
+@NATIVE_TRUE@GM2LINK = $(GM2_FOR_TARGET) -B$(m2builddir)/../ -g -fm2-g
 GM2CFLAGS = $(CFLAGS_FOR_TARGET)
 GM2COMPILE = $(GM2COMPILER) $(GM2CFLAGS)
 GM2TOOLSINC = -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-libiberty -I$(m2srcdir)/gm2-compiler -I$(m2srcdir)/gm2-gcc
 AM_GM2CFLAGS = -I $(libgm2dir)
 AM_LDFLAGS = -L $(libgm2dir) -L $(libgm2dir)/.libs
-# GM2LINK = $(GM2COMPILER) $(GM2CFLAGS) $(AM_GM2FLAGS) $(LDFLAGS) $(AM_LDFLAGS) -o $@
-# GM2_LIBS = $(m2builddir)/gm2-compiler/gm2.a ../$(target_subdir)/libgm2/libm2pim/.libs/libm2pim.a $(m2builddir)/gm2-libs-boot/choosetemp.o
-
-# $(m2srcdir)/gm2-compiler/   $(m2srcdir)/gm2-libs/
 GM2DEPS = ../gcc/cc1gm2$(EXEEXT) \
   ../gcc/m2/gm2-compiler-boot/gm2.a \
   ../gcc/m2/gm2-libs-boot/libgm2.a \
@@ -347,6 +378,9 @@ GM2DEPS = ../gcc/cc1gm2$(EXEEXT) \
 @NATIVE_TRUE@          SysStorage.o UnixArgs.o choosetemp.o dtoa.o errno.o ldtoa.o m2color.o \
 @NATIVE_TRUE@          m2linemap.o termios.o wrapc.o
 
+
+# noinst_PROGRAMS = ppg$(EXEEXT)
+@NATIVE_TRUE@man_MANS = gm2lgen.1 gm2l.1 gm2lcc.1 gm2lorder.1
 all: all-am
 
 .SUFFIXES:
@@ -473,6 +507,49 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(COMPILE) -c -o $@ `$(CYGPATH_W) '$<'`
+install-man1: $(man_MANS)
+	@$(NORMAL_INSTALL)
+	@list1=''; \
+	list2='$(man_MANS)'; \
+	test -n "$(man1dir)" \
+	  && test -n "`echo $$list1$$list2`" \
+	  || exit 0; \
+	echo " $(MKDIR_P) '$(DESTDIR)$(man1dir)'"; \
+	$(MKDIR_P) "$(DESTDIR)$(man1dir)" || exit 1; \
+	{ for i in $$list1; do echo "$$i"; done;  \
+	if test -n "$$list2"; then \
+	  for i in $$list2; do echo "$$i"; done \
+	    | sed -n '/\.1[a-z]*$$/p'; \
+	fi; \
+	} | while read p; do \
+	  if test -f $$p; then d=; else d="$(srcdir)/"; fi; \
+	  echo "$$d$$p"; echo "$$p"; \
+	done | \
+	sed -e 'n;s,.*/,,;p;h;s,.*\.,,;s,^[^1][0-9a-z]*$$,1,;x' \
+	      -e 's,\.[0-9a-z]*$$,,;$(transform);G;s,\n,.,' | \
+	sed 'N;N;s,\n, ,g' | { \
+	list=; while read file base inst; do \
+	  if test "$$base" = "$$inst"; then list="$$list $$file"; else \
+	    echo " $(INSTALL_DATA) '$$file' '$(DESTDIR)$(man1dir)/$$inst'"; \
+	    $(INSTALL_DATA) "$$file" "$(DESTDIR)$(man1dir)/$$inst" || exit $$?; \
+	  fi; \
+	done; \
+	for i in $$list; do echo "$$i"; done | $(am__base_list) | \
+	while read files; do \
+	  test -z "$$files" || { \
+	    echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(man1dir)'"; \
+	    $(INSTALL_DATA) $$files "$(DESTDIR)$(man1dir)" || exit $$?; }; \
+	done; }
+
+uninstall-man1:
+	@$(NORMAL_UNINSTALL)
+	@list=''; test -n "$(man1dir)" || exit 0; \
+	files=`{ for i in $$list; do echo "$$i"; done; \
+	l2='$(man_MANS)'; for i in $$l2; do echo "$$i"; done | \
+	  sed -n '/\.1[a-z]*$$/p'; \
+	} | sed -e 's,.*/,,;h;s,.*\.,,;s,^[^1][0-9a-z]*$$,1,;x' \
+	      -e 's,\.[0-9a-z]*$$,,;$(transform);G;s,\n,.,'`; \
+	dir='$(DESTDIR)$(man1dir)'; $(am__uninstall_files_from_dir)
 
 ID: $(am__tagged_files)
 	$(am__define_uniq_tagged_files); mkid -fID $$unique
@@ -534,9 +611,9 @@ distclean-tags:
 	-rm -f cscope.out cscope.in.out cscope.po.out cscope.files
 check-am: all-am
 check: check-am
-all-am: Makefile $(PROGRAMS)
+all-am: Makefile $(PROGRAMS) $(MANS)
 installdirs:
-	for dir in "$(DESTDIR)$(bindir)"; do \
+	for dir in "$(DESTDIR)$(bindir)" "$(DESTDIR)$(man1dir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: install-am
@@ -569,8 +646,8 @@ distclean-generic:
 maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
 	@echo "it deletes files that may require special tools to rebuild."
-@NATIVE_FALSE@install-exec-local:
 @NATIVE_FALSE@uninstall-local:
+@NATIVE_FALSE@install-exec-local:
 clean: clean-am
 
 clean-am: clean-binPROGRAMS clean-generic mostlyclean-am
@@ -597,7 +674,7 @@ info: info-am
 
 info-am:
 
-install-data-am:
+install-data-am: install-man
 
 install-dvi: install-dvi-am
 
@@ -613,7 +690,7 @@ install-info: install-info-am
 
 install-info-am:
 
-install-man:
+install-man: install-man1
 
 install-pdf: install-pdf-am
 
@@ -647,7 +724,9 @@ ps: ps-am
 
 ps-am:
 
-uninstall-am: uninstall-binPROGRAMS uninstall-local
+uninstall-am: uninstall-binPROGRAMS uninstall-local uninstall-man
+
+uninstall-man: uninstall-man1
 
 .MAKE: install-am install-strip
 
@@ -659,69 +738,67 @@ uninstall-am: uninstall-binPROGRAMS uninstall-local
 	install-binPROGRAMS install-data install-data-am install-dvi \
 	install-dvi-am install-exec install-exec-am install-exec-local \
 	install-html install-html-am install-info install-info-am \
-	install-man install-pdf install-pdf-am install-ps \
+	install-man install-man1 install-pdf install-pdf-am install-ps \
 	install-ps-am install-strip installcheck installcheck-am \
 	installdirs maintainer-clean maintainer-clean-generic \
 	mostlyclean mostlyclean-compile mostlyclean-generic pdf pdf-am \
 	ps ps-am tags tags-am uninstall uninstall-am \
-	uninstall-binPROGRAMS uninstall-local
+	uninstall-binPROGRAMS uninstall-local uninstall-man \
+	uninstall-man1
 
 .PRECIOUS: Makefile
 
 
-# noinst_PROGRAMS = ppg$(EXEEXT)
-# man_MANS = gm2lcc.1 gm2l.1 gm2lgen.1 gm2lorder.1
-
 @NATIVE_TRUE@gm2lcc: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lcc.o
 @NATIVE_TRUE@	grep -v mod_init $(m2srcdir)/init/gm2lccinit > gm2lcc.lst
-@NATIVE_TRUE@	$(GM2COMPILER) -fuselist -fmodules -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+@NATIVE_TRUE@	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
 @NATIVE_TRUE@               -g -B./ $(m2srcdir)/gm2-compiler/gm2lcc.mod
-@NATIVE_TRUE@	$(GM2LINK) -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+@NATIVE_TRUE@	$(GM2LINK) -flibs=pim,iso -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
-@NATIVE_TRUE@               -fuselist $(m2srcdir)/gm2-compiler/gm2lcc.mod -L$(LIBSTDCXXPATH)
+@NATIVE_TRUE@               -fuselist $(m2srcdir)/gm2-compiler/gm2lcc.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 @NATIVE_TRUE@gm2l: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2l.o
 @NATIVE_TRUE@	grep -v mod_init $(m2srcdir)/init/gm2linit > gm2l.lst
-@NATIVE_TRUE@	$(GM2COMPILER) -fuselist -fmodules -c \
+@NATIVE_TRUE@	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c \
 @NATIVE_TRUE@               -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2builddir)/gm2-ici $(GM2TOOLSINC) -I../libiberty \
 @NATIVE_TRUE@               -g -B./ gm2l.mod
-@NATIVE_TRUE@	$(GM2LINK) -fuselist -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+@NATIVE_TRUE@	$(GM2LINK) -flibs=pim,iso -fuselist -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2builddir)/gm2-ici $(GM2TOOLSINC) -I../libiberty \
 @NATIVE_TRUE@               -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
-@NATIVE_TRUE@               gm2l.mod -L$(LIBSTDCXXPATH) $(LIBS)
+@NATIVE_TRUE@               gm2l.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 @NATIVE_TRUE@gm2lgen: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lgen.o
 @NATIVE_TRUE@	grep -v mod_init $(m2srcdir)/init/gm2lgeninit > gm2lgen.lst
-@NATIVE_TRUE@	$(GM2COMPILER) -fuselist -fmodules -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+@NATIVE_TRUE@	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
 @NATIVE_TRUE@               -g -B./ $(m2srcdir)/gm2-compiler/gm2lgen.mod
-@NATIVE_TRUE@	$(GM2LINK) -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+@NATIVE_TRUE@	$(GM2LINK) -flibs=pim,iso -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
-@NATIVE_TRUE@               -fuselist $(m2srcdir)/gm2-compiler/gm2lgen.mod -L$(LIBSTDCXXPATH)
+@NATIVE_TRUE@               -fuselist $(m2srcdir)/gm2-compiler/gm2lgen.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 @NATIVE_TRUE@gm2lorder: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lorder.o
 @NATIVE_TRUE@	grep -v mod_init $(m2srcdir)/init/gm2lorderinit > gm2lorder.lst
-@NATIVE_TRUE@	$(GM2COMPILER) -fuselist -fmodules -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+@NATIVE_TRUE@	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
 @NATIVE_TRUE@               -g -B./ $(m2srcdir)/gm2-compiler/gm2lorder.mod
-@NATIVE_TRUE@	$(GM2LINK) -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+@NATIVE_TRUE@	$(GM2LINK) -flibs=pim,iso -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
-@NATIVE_TRUE@               -fuselist $(m2srcdir)/gm2-compiler/gm2lorder.mod -L$(LIBSTDCXXPATH)
+@NATIVE_TRUE@               -fuselist $(m2srcdir)/gm2-compiler/gm2lorder.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 @NATIVE_TRUE@gm2m: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2m.o
 @NATIVE_TRUE@	grep -v mod_init $(m2srcdir)/init/gm2minit > gm2m.lst
-@NATIVE_TRUE@	$(GM2COMPILER) -fuselist -fmodules -c \
+@NATIVE_TRUE@	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c \
 @NATIVE_TRUE@               -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2builddir)/gm2-ici $(GM2TOOLSINC) -I../libiberty \
 @NATIVE_TRUE@               -g -B./ gm2m.mod
-@NATIVE_TRUE@	$(GM2LINK) -fuselist -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
+@NATIVE_TRUE@	$(GM2LINK) -flisb=pim,iso -fuselist -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2builddir)/gm2-ici $(GM2TOOLSINC) -I../libiberty \
 @NATIVE_TRUE@               -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
-@NATIVE_TRUE@               gm2m.mod -L$(LIBSTDCXXPATH) $(LIBS)
+@NATIVE_TRUE@               gm2m.mod -L$(LIBSTDCXXPATH) $(LIBS) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 @NATIVE_TRUE@m2color.o: m2color.c
 @NATIVE_TRUE@	$(GXXCOMPILER) -g -c $<
@@ -738,7 +815,9 @@ uninstall-am: uninstall-binPROGRAMS uninstall-local
 @NATIVE_TRUE@        -I$(m2srcdir)/gm2-libiberty -I$(m2srcdir)/gm2-gcc $<
 
 @NATIVE_TRUE@%.o: $(m2srcdir)/gm2-libs-ch/%.c
-@NATIVE_TRUE@	$(GCCCOMPILER) -g -c -I$(m2builddir)/gm2-libs -I$(srcdir)/../include -I$(m2builddir)/gm2-libs-boot $<
+@NATIVE_TRUE@	$(GCCCOMPILER) -g -c -I../gcc -I../gcc/m2/gm2-libiberty \
+@NATIVE_TRUE@                       -I../gcc/m2/gm2-libs-boot \
+@NATIVE_TRUE@                       -I$(srcdir)/../include -I$(m2builddir)/../ -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-gcc -I$(srcdir)/../gcc $<
 
 @NATIVE_TRUE@%.o: $(m2builddir)/gm2-compiler-boot/%.mod
 @NATIVE_TRUE@	$(GM2COMPILER) -g -c -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -I$(m2srcdir)/gm2-gcc \

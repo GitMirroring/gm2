@@ -19,6 +19,8 @@ with gm2; see the file COPYING.  If not, write to the Free Software
 Foundation, 51 Franklin Street, Fifth Floor,
 Boston, MA 02110-1301, USA.  */
 
+#include "config.h"
+#include "system.h"
 #   if !defined (PROC_D)
 #      define PROC_D
        typedef void (*PROC_t) (void);
@@ -33,18 +35,11 @@ Boston, MA 02110-1301, USA.  */
 #      define FALSE (1==0)
 #   endif
 
-#include <stddef.h>
-#include <string.h>
-#include <limits.h>
 #   include "GStorage.h"
 #   include "Gmcrts.h"
-#if defined(__OpenBSD__)
+#if defined(__cplusplus)
 #   undef NULL
-#   if defined(__cplusplus)
-#      define NULL __null
-#   else
-#      define NULL ((void *)0)
-#   endif
+#   define NULL 0
 #endif
 #define _keyc_H
 #define _keyc_C
@@ -77,6 +72,7 @@ static scope freeList;
 static symbolKey_symbolTree keywords;
 static symbolKey_symbolTree macros;
 static unsigned int initializedCP;
+static unsigned int initializedGCC;
 static unsigned int seenIntMin;
 static unsigned int seenUIntMin;
 static unsigned int seenLongMin;
@@ -360,6 +356,13 @@ nameKey_Name keyc_cnamen (nameKey_Name n, unsigned int scopes);
 void keyc_cp (void);
 
 /*
+   checkGccConfigSystem - issues the GCC include config.h, include system.h
+                          instead of the standard host include.
+*/
+
+static void checkGccConfigSystem (mcPretty_pretty p);
+
+/*
    checkCtype -
 */
 
@@ -465,7 +468,7 @@ static void fixNullPointerConst (mcPretty_pretty p);
    new -
 */
 
-static scope new (decl_node n);
+static scope new_ (decl_node n);
 
 /*
    mangle1 - returns TRUE if name is unique if we add _
@@ -527,6 +530,25 @@ static void init (void);
 
 
 /*
+   checkGccConfigSystem - issues the GCC include config.h, include system.h
+                          instead of the standard host include.
+*/
+
+static void checkGccConfigSystem (mcPretty_pretty p)
+{
+  if (mcOptions_getGccConfigSystem ())
+    {
+      if (! initializedGCC)
+        {
+          initializedGCC = TRUE;
+          mcPretty_print (p, (char *) "#include \"config.h\"\\n", 21);
+          mcPretty_print (p, (char *) "#include \"system.h\"\\n", 21);
+        }
+    }
+}
+
+
+/*
    checkCtype -
 */
 
@@ -534,7 +556,16 @@ static void checkCtype (mcPretty_pretty p)
 {
   if (seenCtype)
     {
-      mcPretty_print (p, (char *) "#include <ctype.h>\\n", 20);
+      checkGccConfigSystem (p);
+      if (mcOptions_getGccConfigSystem ())
+        {
+          /* GCC header files use a safe variant.  */
+          mcPretty_print (p, (char *) "#include <safe-ctype.h>\\n", 25);
+        }
+      else
+        {
+          mcPretty_print (p, (char *) "#include <ctype.h>\\n", 20);
+        }
     }
 }
 
@@ -547,7 +578,11 @@ static void checkAbs (mcPretty_pretty p)
 {
   if (((((seenLabs || seenAbs) || seenFabs) || seenFabsl) || seenSize_t) || seenSSize_t)
     {
-      mcPretty_print (p, (char *) "#include <stdlib.h>\\n", 21);
+      checkGccConfigSystem (p);
+      if (! (mcOptions_getGccConfigSystem ()))
+        {
+          mcPretty_print (p, (char *) "#include <stdlib.h>\\n", 21);
+        }
     }
 }
 
@@ -560,7 +595,11 @@ static void checkLimits (mcPretty_pretty p)
 {
   if ((((((((((((((seenMemcpy || seenIntMin) || seenUIntMin) || seenLongMin) || seenULongMin) || seenCharMin) || seenUCharMin) || seenUIntMin) || seenIntMax) || seenUIntMax) || seenLongMax) || seenULongMax) || seenCharMax) || seenUCharMax) || seenUIntMax)
     {
-      mcPretty_print (p, (char *) "#include <limits.h>\\n", 21);
+      checkGccConfigSystem (p);
+      if (! (mcOptions_getGccConfigSystem ()))
+        {
+          mcPretty_print (p, (char *) "#include <limits.h>\\n", 21);
+        }
     }
 }
 
@@ -573,7 +612,11 @@ static void checkFreeMalloc (mcPretty_pretty p)
 {
   if (seenFree || seenMalloc)
     {
-      mcPretty_print (p, (char *) "#include <stdlib.h>\\n", 21);
+      checkGccConfigSystem (p);
+      if (! (mcOptions_getGccConfigSystem ()))
+        {
+          mcPretty_print (p, (char *) "#include <stdlib.h>\\n", 21);
+        }
     }
 }
 
@@ -648,7 +691,11 @@ static void checkNull (mcPretty_pretty p)
 {
   if (seenNull)
     {
-      mcPretty_print (p, (char *) "#include <stddef.h>\\n", 21);
+      checkGccConfigSystem (p);
+      if (! (mcOptions_getGccConfigSystem ()))
+        {
+          mcPretty_print (p, (char *) "#include <stddef.h>\\n", 21);
+        }
     }
 }
 
@@ -661,7 +708,11 @@ static void checkMemcpy (mcPretty_pretty p)
 {
   if (seenMemcpy || seenStrlen)
     {
-      mcPretty_print (p, (char *) "#include <string.h>\\n", 21);
+      checkGccConfigSystem (p);
+      if (! (mcOptions_getGccConfigSystem ()))
+        {
+          mcPretty_print (p, (char *) "#include <string.h>\\n", 21);
+        }
     }
 }
 
@@ -717,7 +768,11 @@ static void checkUnistd (mcPretty_pretty p)
 {
   if (seenUnistd)
     {
-      mcPretty_print (p, (char *) "#include <unistd.h>\\n", 21);
+      checkGccConfigSystem (p);
+      if (! (mcOptions_getGccConfigSystem ()))
+        {
+          mcPretty_print (p, (char *) "#include <unistd.h>\\n", 21);
+        }
     }
 }
 
@@ -730,7 +785,11 @@ static void checkComplex (mcPretty_pretty p)
 {
   if (seenComplex)
     {
-      mcPretty_print (p, (char *) "#   include <complex.h>\\n", 25);
+      checkGccConfigSystem (p);
+      if (! (mcOptions_getGccConfigSystem ()))
+        {
+          mcPretty_print (p, (char *) "#   include <complex.h>\\n", 25);
+        }
     }
 }
 
@@ -743,7 +802,11 @@ static void checkSysTypes (mcPretty_pretty p)
 {
   if (seenSysTypes)
     {
-      mcPretty_print (p, (char *) "#   include <sys/types.h>\\n", 27);
+      checkGccConfigSystem (p);
+      if (! (mcOptions_getGccConfigSystem ()))
+        {
+          mcPretty_print (p, (char *) "#   include <sys/types.h>\\n", 27);
+        }
     }
 }
 
@@ -756,13 +819,9 @@ static void fixNullPointerConst (mcPretty_pretty p)
 {
   if (seenNull)
     {
-      mcPretty_print (p, (char *) "#if defined(__OpenBSD__)\\n", 26);
+      mcPretty_print (p, (char *) "#if defined(__cplusplus)\\n", 26);
       mcPretty_print (p, (char *) "#   undef NULL\\n", 16);
-      mcPretty_print (p, (char *) "#   if defined(__cplusplus)\\n", 29);
-      mcPretty_print (p, (char *) "#      define NULL __null\\n", 27);
-      mcPretty_print (p, (char *) "#   else\\n", 10);
-      mcPretty_print (p, (char *) "#      define NULL ((void *)0)\\n", 32);
-      mcPretty_print (p, (char *) "#   endif\\n", 11);
+      mcPretty_print (p, (char *) "#   define NULL 0\\n", 19);
       mcPretty_print (p, (char *) "#endif\\n", 8);
     }
 }
@@ -772,7 +831,7 @@ static void fixNullPointerConst (mcPretty_pretty p)
    new -
 */
 
-static scope new (decl_node n)
+static scope new_ (decl_node n)
 {
   scope s;
 
@@ -868,9 +927,6 @@ static unsigned int clash (nameKey_Name n, unsigned int scopes)
 
 static void initCP (void)
 {
-  add (macros, (char *) "true", 4);
-  add (macros, (char *) "false", 5);
-  add (keywords, (char *) "new", 3);
   add (keywords, (char *) "delete", 6);
   add (keywords, (char *) "try", 3);
   add (keywords, (char *) "catch", 5);
@@ -924,6 +980,8 @@ static void initMacros (void)
   add (macros, (char *) "malloc", 6);
   add (macros, (char *) "time", 4);
   add (macros, (char *) "main", 4);
+  add (macros, (char *) "true", 4);
+  add (macros, (char *) "false", 5);
 }
 
 
@@ -969,6 +1027,8 @@ static void initKeywords (void)
   add (keywords, (char *) "and", 3);
   add (keywords, (char *) "or", 2);
   add (keywords, (char *) "not", 3);
+  add (keywords, (char *) "throw", 5);
+  add (keywords, (char *) "new", 3);
 }
 
 
@@ -1015,6 +1075,7 @@ static void init (void)
   seenSSize_t = FALSE;
   seenSysTypes = FALSE;
   initializedCP = FALSE;
+  initializedGCC = FALSE;
   stack = NULL;
   freeList = NULL;
   initKeywords ();
@@ -1360,6 +1421,7 @@ void keyc_useCtype (void)
 
 void keyc_genDefs (mcPretty_pretty p)
 {
+  checkGccConfigSystem (p);
   checkFreeMalloc (p);
   checkProc (p);
   checkTrue (p);
@@ -1388,7 +1450,7 @@ void keyc_enterScope (decl_node n)
 {
   scope s;
 
-  s = new (n);
+  s = new_ (n);
   s->scoped = n;
   s->symbols = symbolKey_initTree ();
   s->next = stack;

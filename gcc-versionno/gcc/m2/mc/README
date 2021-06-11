@@ -21,7 +21,6 @@ Pass 1
    (the left hand side for all declarations).
    push and pop scope symbols as the source is parsed.
    populate the export lists for the def modules
-   [Done]
 
 Pass 2
    parse definition modules and any extended opaque implementation module
@@ -32,7 +31,6 @@ Pass 2
        enumerations: TYPE foo = (a, b, c) ;
      completely define enumeration types and place them into
      a per module list of enumerations.
-   [Done]
 
 Pass 3
    parse definition modules and any extended opaque implementation module

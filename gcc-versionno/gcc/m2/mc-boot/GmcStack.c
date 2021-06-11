@@ -16,22 +16,19 @@ with gm2; see the file COPYING.  If not, write to the Free Software
 Foundation, 51 Franklin Street, Fifth Floor,
 Boston, MA 02110-1301, USA.  */
 
+#include "config.h"
+#include "system.h"
 #   if !defined (PROC_D)
 #      define PROC_D
        typedef void (*PROC_t) (void);
        typedef struct { PROC_t proc; } PROC;
 #   endif
 
-#include <stddef.h>
 #   include "GStorage.h"
 #   include "Gmcrts.h"
-#if defined(__OpenBSD__)
+#if defined(__cplusplus)
 #   undef NULL
-#   if defined(__cplusplus)
-#      define NULL __null
-#   else
-#      define NULL ((void *)0)
-#   endif
+#   define NULL 0
 #endif
 #define _mcStack_H
 #define _mcStack_C

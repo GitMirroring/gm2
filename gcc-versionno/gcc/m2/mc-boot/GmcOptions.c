@@ -16,6 +16,8 @@ with gm2; see the file COPYING.  If not, write to the Free Software
 Foundation, 51 Franklin Street, Fifth Floor,
 Boston, MA 02110-1301, USA.  */
 
+#include "config.h"
+#include "system.h"
 #   if !defined (PROC_D)
 #      define PROC_D
        typedef void (*PROC_t) (void);
@@ -30,16 +32,9 @@ Boston, MA 02110-1301, USA.  */
 #      define FALSE (1==0)
 #   endif
 
-#include <stddef.h>
-#include <string.h>
-#include <limits.h>
-#if defined(__OpenBSD__)
+#if defined(__cplusplus)
 #   undef NULL
-#   if defined(__cplusplus)
-#      define NULL __null
-#   else
-#      define NULL ((void *)0)
-#   endif
+#   define NULL 0
 #endif
 #define _mcOptions_H
 #define _mcOptions_C
@@ -55,7 +50,7 @@ Boston, MA 02110-1301, USA.  */
 #   include "GFIO.h"
 #   include "GSFIO.h"
 
-#   define YEAR "2019"
+#   define YEAR "2021"
 static unsigned int langC;
 static unsigned int langCPP;
 static unsigned int langM2;
@@ -66,6 +61,7 @@ static unsigned int contributed;
 static unsigned int caseRuntime;
 static unsigned int arrayRuntime;
 static unsigned int returnRuntime;
+static unsigned int gccConfigSystem;
 static unsigned int ignoreFQ;
 static unsigned int debugTopological;
 static unsigned int extendedOpaque;
@@ -148,6 +144,12 @@ DynamicStrings_String mcOptions_getHPrefix (void);
 */
 
 unsigned int mcOptions_getIgnoreFQ (void);
+
+/*
+   getGccConfigSystem - return the value of the gccConfigSystem flag.
+*/
+
+unsigned int mcOptions_getGccConfigSystem (void);
 
 /*
    writeGPLheader - writes out the GPL or the LGPL as a comment.
@@ -283,7 +285,7 @@ static void handleOption (DynamicStrings_String arg);
 
 static void displayVersion (unsigned int mustExit)
 {
-  mcPrintf_printf0 ((char *) "Copyright (C) ''2019'' Free Software Foundation, Inc.\\n", 55);
+  mcPrintf_printf0 ((char *) "Copyright (C) ''2021'' Free Software Foundation, Inc.\\n", 55);
   mcPrintf_printf0 ((char *) "License GPLv2: GNU GPL version 2 or later <http://gnu.org/licenses/gpl.html>\\n", 78);
   mcPrintf_printf0 ((char *) "This is free software: you are free to change and redistribute it.\\n", 68);
   mcPrintf_printf0 ((char *) "There is NO WARRANTY, to the extent permitted by law.\\n", 55);
@@ -323,6 +325,7 @@ static void displayHelp (void)
   mcPrintf_printf0 ((char *) "  --h-file-prefix=foo set the h file prefix to foo\\n", 52);
   mcPrintf_printf0 ((char *) "  -o=foo              set the output file to foo\\n", 50);
   mcPrintf_printf0 ((char *) "  --ignore-fq         do not generate fully qualified idents\\n", 62);
+  mcPrintf_printf0 ((char *) "  --gcc-config-system do not use standard host include files, use gcc config and system instead\\n", 97);
   mcPrintf_printf0 ((char *) "  --gpl-header        generate a GPL3 header comment at the top of the file\\n", 77);
   mcPrintf_printf0 ((char *) "  --glpl-header       generate a GLPL3 header comment at the top of the file\\n", 78);
   mcPrintf_printf0 ((char *) "  --summary=\"foo\"     generate a one line summary comment at the top of the file\\n", 82);
@@ -405,7 +408,7 @@ static void commentS (FIO_File f, DynamicStrings_String s)
 
 static void gplBody (FIO_File f)
 {
-  comment (f, (char *) "Copyright (C) ''2019'' Free Software Foundation, Inc.", 53);
+  comment (f, (char *) "Copyright (C) ''2021'' Free Software Foundation, Inc.", 53);
   if (contributed)
     {
       FIO_WriteString (f, (char *) "Contributed by ", 15);
@@ -445,7 +448,7 @@ static void gplBody (FIO_File f)
 
 static void glplBody (FIO_File f)
 {
-  comment (f, (char *) "Copyright (C) ''2019'' Free Software Foundation, Inc.", 53);
+  comment (f, (char *) "Copyright (C) ''2021'' Free Software Foundation, Inc.", 53);
   if (contributed)
     {
       FIO_WriteString (f, (char *) "Contributed by ", 15);
@@ -756,6 +759,11 @@ static void handleOption (DynamicStrings_String arg)
       /* avoid dangling else.  */
       projectContents = DynamicStrings_Slice (arg, 10, -1);
     }
+  else if (optionIs ((char *) "--gcc-config-system", 19, arg))
+    {
+      /* avoid dangling else.  */
+      gccConfigSystem = TRUE;
+    }
 }
 
 
@@ -933,6 +941,18 @@ unsigned int mcOptions_getIgnoreFQ (void)
 
 
 /*
+   getGccConfigSystem - return the value of the gccConfigSystem flag.
+*/
+
+unsigned int mcOptions_getGccConfigSystem (void)
+{
+  return gccConfigSystem;
+  /* static analysis guarentees a RETURN statement will be used before here.  */
+  __builtin_unreachable ();
+}
+
+
+/*
    writeGPLheader - writes out the GPL or the LGPL as a comment.
 */
 
@@ -959,6 +979,7 @@ void _M2_mcOptions_init (__attribute__((unused)) int argc, __attribute__((unused
   extendedOpaque = FALSE;
   debugTopological = FALSE;
   ignoreFQ = FALSE;
+  gccConfigSystem = FALSE;
   hPrefix = DynamicStrings_InitString ((char *) "", 0);
   cppArgs = DynamicStrings_InitString ((char *) "", 0);
   cppProgram = DynamicStrings_InitString ((char *) "", 0);

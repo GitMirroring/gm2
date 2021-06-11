@@ -27,13 +27,18 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #   ifdef __cplusplus
 extern "C" {
 #   endif
+#include "config.h"
+#include "system.h"
 #   if !defined (PROC_D)
 #      define PROC_D
        typedef void (*PROC_t) (void);
        typedef struct { PROC_t proc; } PROC;
 #   endif
 
-#include <stddef.h>
+#if defined(__cplusplus)
+#   undef NULL
+#   define NULL 0
+#endif
 #   include "GSYSTEM.h"
 #   include "GnameKey.h"
 

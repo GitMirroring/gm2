@@ -107,6 +107,13 @@ PROCEDURE getIgnoreFQ () : BOOLEAN ;
 
 
 (*
+   getGccConfigSystem - return the value of the gccConfigSystem flag.
+*)
+
+PROCEDURE getGccConfigSystem () : BOOLEAN ;
+
+
+(*
    writeGPLheader - writes out the GPL or the GLPL as a comment.
 *)
 

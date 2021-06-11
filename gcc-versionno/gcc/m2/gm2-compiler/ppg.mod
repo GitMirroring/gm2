@@ -39,6 +39,7 @@ FROM StdIO IMPORT Write ;
 FROM Debug IMPORT Halt ;
 FROM Args IMPORT GetArg, Narg ;
 FROM SYSTEM IMPORT WORD ;
+FROM libc IMPORT exit ;
 
 
 CONST
@@ -5294,6 +5295,27 @@ END PostProcessRules ;
 
 
 (*
+   DisplayHelp - display a summary help and then exit (0).
+*)
+
+PROCEDURE DisplayHelp ;
+BEGIN
+   WriteString('Usage: ppg [-l] [-c] [-d] [-e] [-k] [-t] [-k] [-p] [-t] [-f] filename') ; WriteLn ;
+   WriteString('   -l             suppress file and line source information') ; WriteLn ;
+   WriteString('   -c             do not generate any Modula-2 code within the parser rules') ; WriteLn ;
+   WriteString('   -h or --help   generate this help message') ; WriteLn ;
+   WriteString('   -e             do not generate a parser with error recovery') ; WriteLn ;
+   WriteString('   -k             generate keyword errors with GCC formatting directives') ; WriteLn ;
+   WriteString('   -d             generate internal debugging information') ; WriteLn ;
+   WriteString('   -p             only display the ebnf rules') ; WriteLn ;
+   WriteString('   -t             generate texinfo formating for pretty printing (-p)') ; WriteLn ;
+   WriteString('   -f             generate GNU Free Documentation header before pretty printing in texinfo') ; WriteLn ;
+   exit (0)
+END DisplayHelp ;
+
+
+
+(*
    ParseArgs -
 *)
 
@@ -5328,7 +5350,7 @@ BEGIN
             SuppressFileLineTag := TRUE
          ELSIF StrEqual(FileName, '-h') OR StrEqual(FileName, '--help')
          THEN
-            n := 1
+            DisplayHelp
          ELSIF StrEqual(FileName, '-p')
          THEN
             PrettyPrint := TRUE
@@ -5345,21 +5367,11 @@ BEGIN
             WriteString('cannot open ') ; WriteString(FileName) ; WriteString(' for reading') ; WriteLn
          END
       END ;
-      INC(i)
+      INC (i)
    END ;
    IF n=1
    THEN
-      WriteString('Usage: ppg [-l] [-c] [-d] [-e] [-k] [-t] [-k] [-p] [-t] [-f] filename') ; WriteLn ;
-      WriteString('   -l             suppress file and line source information') ; WriteLn ;
-      WriteString('   -c             do not generate any Modula-2 code within the parser rules') ; WriteLn ;
-      WriteString('   -h or --help   generate this help message') ; WriteLn ;
-      WriteString('   -e             do not generate a parser with error recovery') ; WriteLn ;
-      WriteString('   -k             generate keyword errors with GCC formatting directives') ; WriteLn ;
-      WriteString('   -d             generate internal debugging information') ; WriteLn ;
-      WriteString('   -p             only display the ebnf rules') ; WriteLn ;
-      WriteString('   -t             generate texinfo formating for pretty printing (-p)') ; WriteLn ;
-      WriteString('   -f             generate GNU Free Documentation header before pretty printing in texinfo') ; WriteLn ;
-      HALT
+      DisplayHelp
    END
 END ParseArgs ;
 

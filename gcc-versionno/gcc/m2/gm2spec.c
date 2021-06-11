@@ -35,18 +35,6 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #include "m2/gm2version.h"
 #include "m2/gm2config.h"
 
-#ifdef HAVE_STDLIB_H
-#include <stdlib.h>
-#endif
-
-#ifdef HAVE_STRING_H
-#include <string.h>
-#endif
-
-#ifdef HAVE_SYS_TYPES_H
-#include <sys/types.h>
-#endif
-
 #ifdef HAVE_DIRENT_H
 #include <dirent.h>
 #else

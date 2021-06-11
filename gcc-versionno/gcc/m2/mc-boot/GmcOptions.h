@@ -27,6 +27,8 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #   ifdef __cplusplus
 extern "C" {
 #   endif
+#include "config.h"
+#include "system.h"
 #   if !defined (PROC_D)
 #      define PROC_D
        typedef void (*PROC_t) (void);
@@ -106,6 +108,12 @@ EXTERN DynamicStrings_String mcOptions_getHPrefix (void);
 */
 
 EXTERN unsigned int mcOptions_getIgnoreFQ (void);
+
+/*
+   getGccConfigSystem - return the value of the gccConfigSystem flag.
+*/
+
+EXTERN unsigned int mcOptions_getGccConfigSystem (void);
 
 /*
    writeGPLheader - writes out the GPL or the GLPL as a comment.

@@ -34,7 +34,7 @@ IMPORT FIO ;
 IMPORT SFIO ;
 
 CONST
-   YEAR = '2019' ;
+   YEAR = '2021' ;
 
 VAR
    langC,
@@ -47,6 +47,7 @@ VAR
    caseRuntime,
    arrayRuntime,
    returnRuntime,
+   gccConfigSystem,
    ignoreFQ,
    debugTopological,
    extendedOpaque,
@@ -109,6 +110,7 @@ BEGIN
    printf0 ("  --h-file-prefix=foo set the h file prefix to foo\n") ;
    printf0 ("  -o=foo              set the output file to foo\n") ;
    printf0 ("  --ignore-fq         do not generate fully qualified idents\n") ;
+   printf0 ("  --gcc-config-system do not use standard host include files, use gcc config and system instead\n");
    printf0 ("  --gpl-header        generate a GPL3 header comment at the top of the file\n") ;
    printf0 ("  --glpl-header       generate a GLPL3 header comment at the top of the file\n") ;
    printf0 ('  --summary="foo"     generate a one line summary comment at the top of the file\n') ;
@@ -500,6 +502,16 @@ END getIgnoreFQ ;
 
 
 (*
+   getGccConfigSystem - return the value of the gccConfigSystem flag.
+*)
+
+PROCEDURE getGccConfigSystem () : BOOLEAN ;
+BEGIN
+   RETURN gccConfigSystem
+END getGccConfigSystem ;
+
+
+(*
    optionIs - returns TRUE if the first len (right) characters
               match left.
 *)
@@ -605,6 +617,9 @@ BEGIN
    ELSIF optionIs ('--project="', arg)
    THEN
       projectContents := Slice (arg, 10, -1)
+   ELSIF optionIs ('--gcc-config-system', arg)
+   THEN
+      gccConfigSystem := TRUE
    END
 END handleOption ;
 
@@ -660,6 +675,7 @@ BEGIN
    extendedOpaque := FALSE ;
    debugTopological := FALSE ;
    ignoreFQ := FALSE ;
+   gccConfigSystem := FALSE ;
    hPrefix := InitString ('') ;
    cppArgs := InitString ('') ;
    cppProgram := InitString ('') ;

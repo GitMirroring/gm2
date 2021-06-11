@@ -1,3 +1,10 @@
+2021-06-11      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* gm2tools/Makefile.am:  (man_MANS) set to gm2lgen.1
+	gm2l.1 gm2lcc.1 gm2lorder.1.  (%.o) includes changed to
+	find gm2-libiberty and the gcc system.h and config.h.
+	* gm2tools/Makefile.in:  (rebuilt).
+
 2021-06-09      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2l.1:  (New file).
