@@ -863,12 +863,6 @@ DoBuiltinMemCopy (location_t location, tree dest, tree src, tree bytes)
       = build1 (ADDR_EXPR, build_pointer_type (functype), gm2_memcpy_node);
   tree call
       = m2treelib_DoCall3 (location, ptr_type_node, funcptr, dest, src, bytes);
-#if 0
-  fprintf(stderr, "built the modula-2 call, here are the params\n"); fflush(stderr);
-  debug_tree (params);
-  fprintf(stderr, "built the modula-2 call, here is the tree\n"); fflush(stderr);
-  debug_tree (call);
-#endif
   return call;
 }
 

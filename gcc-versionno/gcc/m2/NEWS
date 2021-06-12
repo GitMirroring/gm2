@@ -1,6 +1,9 @@
 This file describes recent user-visible changes in gm2.  Bug fixes are
 not described.  There are more details in the man and info pages.
 
+gm2 is now in the GCC tree and therefore these version numbers are
+historical.
+
 VERSION 1.9.5
 =============
 

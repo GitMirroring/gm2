@@ -55,23 +55,6 @@ gtfiles="\$(srcdir)/m2/gm2-lang.c \
 
 outputs=" \
          m2/config-make \
-         m2/examples/callingC/Makefile \
-         m2/examples/cplusplus/cppcatchm2/Makefile \
-         m2/examples/cplusplus/m2catchcpp/Makefile \
-         m2/examples/cpp/Makefile \
-         m2/examples/gravity/Makefile \
-         m2/examples/hello/Makefile \
-         m2/examples/iso/socket/Makefile \
-         m2/examples/map/Makefile \
-         m2/examples/pge/Makefile \
-         m2/examples/ncurses/Makefile \
-         m2/examples/shared/Makefile \
-         m2/examples/swig/exceptions/Makefile \
-         m2/examples/swig/full-strlib/Makefile \
-         m2/examples/swig/strlib/Makefile \
-         m2/examples/swig/strio/Makefile \
-         m2/examples/swig/tiny/Makefile \
-         m2/examples/swig/dual/Makefile \
          m2/www/Makefile \
         "
 

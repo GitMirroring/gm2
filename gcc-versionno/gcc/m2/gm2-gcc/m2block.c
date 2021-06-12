@@ -717,6 +717,7 @@ flush_pending_note (void)
   if (pending_statement && (M2Options_GetM2g ()))
     {
 #if 0
+      /* --fixme-- we need a machine independant way to generate a nop.  */
       tree instr = m2decl_BuildStringConstant ("nop", 3);
       tree string
           = resolve_asm_operand_names (instr, NULL_TREE, NULL_TREE, NULL_TREE);

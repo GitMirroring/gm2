@@ -512,13 +512,13 @@ BEGIN
          ELSE
             (* call the lexical phase to place a new token into the last bucket *)
             m2flex.GetToken () ;
-            GetToken ; (* and call ourselves again to collect the token from bucket *)
+            GetToken ;  (* and call ourselves again to collect the token from bucket *)
             RETURN
          END
       ELSE
          t := CurrentTokNo ;
-         b := FindTokenBucket(t) ;
-         UpdateFromBucket(b, t)
+         b := FindTokenBucket (t) ;
+         UpdateFromBucket (b, t)
       END
    END ;
    IF Debugging

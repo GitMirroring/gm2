@@ -130,12 +130,7 @@ m2expr_BuildTruthNot (location_t location, tree expr)
 static tree
 m2expr_BuildPostInc (location_t location, tree op)
 {
-#if 0
-  return build2 (POSTINCREMENT_EXPR, TREE_TYPE (op), unshare_expr (op),
-		 build_int_cst (TREE_TYPE (op), 1));
-#else
   return m2expr_BuildAdd (location, op, build_int_cst (TREE_TYPE (op), 1), FALSE);
-#endif
 }
 
 /* BuildPostDec builds a post decrement tree, the second operand is
@@ -144,12 +139,7 @@ m2expr_BuildPostInc (location_t location, tree op)
 static tree
 m2expr_BuildPostDec (location_t location, tree op)
 {
-#if 0
-  return build2 (POSTDECREMENT_EXPR, TREE_TYPE (op), unshare_expr (op),
-		 build_int_cst (TREE_TYPE (op), 1));
-#else
   return m2expr_BuildSub (location, op, build_int_cst (TREE_TYPE (op), 1), FALSE);
-#endif
 }
 
 /* BuildAddCheck builds an addition tree.  */
@@ -3463,11 +3453,6 @@ m2expr_BuildArray (location_t location, tree type, tree array, tree index,
   type = m2tree_skip_type_decl (type);
 // ASSERT_CONDITION (low_indice == TYPE_MIN_VALUE (index_type));
 
-#if 0
-  index = m2convert_BuildConvert (location, index_type, index, FALSE);
-  if (m2expr_TreeOverflow (index))
-    ;
-#endif
   low_indice
       = m2convert_BuildConvert (location, index_type, low_indice, FALSE);
   return build4_loc (location, ARRAY_REF, type, array, index, low_indice,

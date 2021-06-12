@@ -314,7 +314,7 @@ END MakeExtraSystemTypes ;
                 backend. Essentially we perform double book keeping.
 *)
 
-PROCEDURE InitSystem (location: location_t) ;
+PROCEDURE InitSystem ;
 VAR
    Previous: CARDINAL ;
 BEGIN

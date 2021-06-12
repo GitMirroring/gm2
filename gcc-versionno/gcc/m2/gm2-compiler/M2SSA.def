@@ -9,11 +9,11 @@ DEFINITION MODULE M2SSA ;
     Description:
 *)
 
-EXPORT QUALIFIED DiscoverSSA ;
+EXPORT QUALIFIED DiscoverSSA, EnableSSA ;
 
 
 CONST
-   EnableSSA = TRUE ;
+   EnableSSA = FALSE ;
 
 
 (*

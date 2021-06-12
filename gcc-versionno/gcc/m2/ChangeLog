@@ -1,3 +1,24 @@
+2021-06-12       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* Make-lang.in:  remove duplicate --gcc-config-system from
+	mc.  Documentation rules now refer to gm2.texi contained in ../gcc.
+	* NEWS:  (updated gm2 into the gcc tree).
+	* config-lang.in:  removed examples.
+	* el/gm2-mode.el:  fixed date.
+	* gm2-compiler/M2Base.mod:  (InitSystem) no longer has a parameter.
+	* gm2-compiler/M2LexBuf.mod:  improved formatting.
+	* gm2-compiler/M2Quads.mod:  (PushTFADrwtok) corrected end name.
+	* gm2-compiler/M2SSA.def:  (EnableSSA) disabled.
+	* gm2-compiler/M2System.def:  (InitSystem) no longer has a parameter.
+	* gm2-compiler/M2System.mod:  (InitSystem) no longer has a parameter.
+	* gm2-compiler/P1SymBuild.mod:
+	(P1StartBuildImplementationModule) removed unused variable and
+	tidied up formatting.
+	* gm2-gcc/m2block.c:  added comment explaining why
+	commented out code should remain.
+	* gm2-gcc/m2builtins.c:  removed commented out code.
+	* gm2-gcc/m2expr.c:  removed commented out code.
+
 2021-06-11       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* patches/gcc/trunk/23-patches:  (New file). Patch for hwint.h.

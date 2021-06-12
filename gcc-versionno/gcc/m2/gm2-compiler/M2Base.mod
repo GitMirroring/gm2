@@ -211,7 +211,7 @@ BEGIN
    InitBaseSimpleTypes(location) ;
 
    (* initialise the SYSTEM module before we used CARDINAL and ADDRESS! *)
-   InitSystem(location) ;
+   InitSystem ;
 
    MakeBitset ; (* we do this after SYSTEM has been created as BITSET is dependant upon WORD *)
 

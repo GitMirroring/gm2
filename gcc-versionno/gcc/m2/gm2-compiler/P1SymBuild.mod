@@ -241,22 +241,22 @@ END P1EndBuildDefinitionModule ;
 PROCEDURE P1StartBuildImplementationModule ;
 VAR
    tok      : CARDINAL ;
-   name, n  : Name ;
+   name     : Name ;
    ModuleSym: CARDINAL ;
 BEGIN
-   PopTtok(name, tok) ;
+   PopTtok (name, tok) ;
    (* CheckFileName(name, 'implementation') ; *)
-   ModuleSym := MakeImplementationSource(tok, name) ;
-   SetCurrentModule(ModuleSym) ;
-   SetFileModule(ModuleSym) ;
-   StartScope(ModuleSym) ;
-   IF NOT IsDefImp(ModuleSym)
+   ModuleSym := MakeImplementationSource (tok, name) ;
+   SetCurrentModule (ModuleSym) ;
+   SetFileModule (ModuleSym) ;
+   StartScope (ModuleSym) ;
+   IF NOT IsDefImp (ModuleSym)
    THEN
       MetaError1 ('cannot find corresponding definition module for {%1Ea}', ModuleSym)
    END ;
-   Assert(CompilingImplementationModule()) ;
-   PushTtok(name, tok) ;
-   EnterBlock(name)
+   Assert (CompilingImplementationModule()) ;
+   PushTtok (name, tok) ;
+   EnterBlock (name)
 END P1StartBuildImplementationModule ;
 
 

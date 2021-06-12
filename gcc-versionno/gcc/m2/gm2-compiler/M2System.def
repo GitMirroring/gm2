@@ -89,7 +89,7 @@ VAR
                 SYSTEM.
 *)
 
-PROCEDURE InitSystem (tokenno: CARDINAL) ;
+PROCEDURE InitSystem ;
 
 
 (*
