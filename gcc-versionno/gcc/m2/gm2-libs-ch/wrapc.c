@@ -24,37 +24,12 @@ a copy of the GCC Runtime Library Exception along with this program;
 see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
-#define GM2
+#include "config.h"
+#include "system.h"
+#include "ansidecl.h"
+#include "math.h"
 
 #include "gm2-libs-host.h"
-
-#if defined(HAVE_STDIO_H)
-#include <stdio.h>
-#endif
-
-#if defined(HAVE_SYS_TIME_H)
-#include <sys/time.h>
-#endif
-
-#if defined(HAVE_TIME_H)
-#include <time.h>
-#endif
-
-#if defined(HAVE_SYS_STAT_H)
-#include <sys/stat.h>
-#endif
-
-#if defined(HAVE_MATH_H)
-#include <math.h>
-#endif
-
-#if defined(HAVE_STDLIB_H)
-#include <stdlib.h>
-#endif
-
-#if defined(HAVE_UNISTD_H)
-#include <unistd.h>
-#endif
 
 
 /* strtime - returns the address of a string which describes the

@@ -24,30 +24,14 @@ a copy of the GCC Runtime Library Exception along with this program;
 see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
-#include "gm2-libs-host.h"
+#include "config.h"
+#include "system.h"
+#include "ansidecl.h"
 
-#if defined(HAVE_STDIO_H)
-#include <stdio.h>
-#endif
-#if defined(HAVE_STDARG_H)
-#include <stdarg.h>
-#endif
-#if defined(HAVE_STDLIB_H)
-#include <stdlib.h>
-#endif
-#if defined(HAVE_STRING_H)
-#include <string.h>
-#endif
-#if defined(HAVE_STRINGS_H)
-#include <strings.h>
-#endif
+#include "gm2-libs-host.h"
 
 #ifdef TERMIOS_NEEDS_XOPEN_SOURCE
 #define _XOPEN_SOURCE
-#endif
-
-#if defined(HAVE_SYS_TYPES_H)
-#include <sys/types.h>
 #endif
 
 #if defined(HAVE_TERMIOS_H)

@@ -252,7 +252,8 @@ LIBOBJS = @LIBOBJS@
 LIBS = ../libiberty/xmalloc.o ../libiberty/xexit.o \
        m2color.o m2linemap.o ../libiberty/choose-temp.o \
        ../libiberty/xstrdup.o ../libiberty/pexecute.o \
-       ../libiberty/make-temp-file.o ../gcc/m2/gm2-ici/m2flex.o
+       ../libiberty/make-temp-file.o ../gcc/m2/gm2-ici/m2flex.o \
+       errors.o
 
 LTLIBOBJS = @LTLIBOBJS@
 MAINT = @MAINT@
@@ -376,7 +377,7 @@ GM2DEPS = ../gcc/cc1gm2$(EXEEXT) \
 @NATIVE_TRUE@          RTExceptions.o SArgs.o SEnvironment.o SFIO.o SYSTEM.o StdIO.o \
 @NATIVE_TRUE@          Storage.o StrIO.o StrLib.o StringConvert.o SymbolKey.o SysExceptions.o \
 @NATIVE_TRUE@          SysStorage.o UnixArgs.o choosetemp.o dtoa.o errno.o ldtoa.o m2color.o \
-@NATIVE_TRUE@          m2linemap.o termios.o wrapc.o
+@NATIVE_TRUE@          m2linemap.o termios.o wrapc.o errors.o
 
 
 # noinst_PROGRAMS = ppg$(EXEEXT)
@@ -646,8 +647,8 @@ distclean-generic:
 maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
 	@echo "it deletes files that may require special tools to rebuild."
-@NATIVE_FALSE@install-exec-local:
 @NATIVE_FALSE@uninstall-local:
+@NATIVE_FALSE@install-exec-local:
 clean: clean-am
 
 clean-am: clean-binPROGRAMS clean-generic mostlyclean-am
@@ -801,7 +802,12 @@ uninstall-man: uninstall-man1
 @NATIVE_TRUE@               gm2m.mod -L$(LIBSTDCXXPATH) $(LIBS) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 @NATIVE_TRUE@m2color.o: m2color.c
-@NATIVE_TRUE@	$(GXXCOMPILER) -g -c $<
+@NATIVE_TRUE@	$(GXXCOMPILER) -g -c -g -c -I../gcc -I../gcc/m2/gm2-libiberty \
+@NATIVE_TRUE@                       -I$(srcdir)/../include -I$(srcdir)/../gcc -I$(m2builddir)/../ $<
+
+@NATIVE_TRUE@errors.o: errors.c
+@NATIVE_TRUE@	$(GXXCOMPILER) -g -c -g -c -I../gcc -I../gcc/m2/gm2-libiberty \
+@NATIVE_TRUE@                       -I$(srcdir)/../include -I$(srcdir)/../gcc -I$(m2builddir)/../ $<
 
 @NATIVE_TRUE@%.o: $(m2srcdir)/gm2-ici/%.mod
 @NATIVE_TRUE@	$(GM2COMPILER) -g -c -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -I$(m2srcdir)/gm2-gcc \

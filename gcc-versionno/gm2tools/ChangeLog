@@ -1,3 +1,12 @@
+2021-06-14      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* errors.c:  (New file).
+	* Makefile.am:  (m2color.o) rule added include paths for gcc
+	system headers.  (errors.o) rule added include paths for gcc
+	system headers.  Add errors.o to list of modules and add errors.o
+	to gm2l.
+	* Makefile.in:  (rebuilt).
+
 2021-06-12      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* gm2tools/Makefile.in:  rebuilt.

@@ -24,11 +24,12 @@ a copy of the GCC Runtime Library Exception along with this program;
 see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
-#include "gm2-libs-host.h"
+#include "config.h"
+#include "system.h"
+#include "ansidecl.h"
+#include "math.h"
 
-#if defined(HAVE_MATH_H)
-#include <math.h>
-#endif
+#include "gm2-libs-host.h"
 
 #if !defined(HAVE_EXP10)
 double

@@ -19,36 +19,10 @@ You should have received a copy of the GNU General Public License
 along with GNU Modula-2; see the file COPYING3.  If not see
 <http://www.gnu.org/licenses/>.  */
 
-#define GM2
+#include "config.h"
+#include "system.h"
 
-#define HAVE_STDLIB_H
-#define HAVE_STRING
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <errno.h>
-
-#if defined(HAVE_STDLIB_H)
-#if !defined(_ISOC99_SOURCE)
-#define _ISOC99_SOURCE
-#endif
-#include <stdlib.h>
-#endif
-
-#if defined(HAVE_STRINGS)
-#include <strings.h>
-#endif
-
-#if defined(HAVE_STRING)
-#include <string.h>
-#endif
-
-#if !defined(TRUE)
-#define TRUE (1 == 1)
-#endif
-#if !defined(FALSE)
-#define FALSE (1 == 0)
-#endif
+#include "gm2-libs-host.h"
 
 #define MAX_FP_DIGITS 500
 
@@ -113,7 +87,6 @@ ldtoa_ldtoa (long double d, int mode, int ndigits, int *decpt, int *sign)
     }
 }
 
-#if defined(GM2)
 /* GNU Modula-2 hooks */
 
 void
@@ -124,4 +97,3 @@ void
 _M2_ldtoa_finish (void)
 {
 }
-#endif

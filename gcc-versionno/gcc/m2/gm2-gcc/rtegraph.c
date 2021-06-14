@@ -30,7 +30,7 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 #include "debug.h"
 
 #include "opts.h"
-#include <mpfr.h>
+#include "mpfr.h"
 
 #undef DEBUGGING
 
@@ -274,7 +274,7 @@ rtegraph_lookup (gimple *g, tree fndecl, bool is_call)
       return (*allnodes)[i];
   rtenode *n = rtegraph_init_rtenode (g, fndecl, is_call);
   vec_safe_push (allnodes, n);
-#if defined (DEBUGGING)  
+#if defined (DEBUGGING)
   rtegraph_dump ();
 #endif
   return n;

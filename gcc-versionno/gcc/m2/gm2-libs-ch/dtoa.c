@@ -24,55 +24,11 @@ a copy of the GCC Runtime Library Exception along with this program;
 see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
-#define GM2
+#include "config.h"
+#include "system.h"
+#include "ansidecl.h"
 
 #include "gm2-libs-host.h"
-
-#if defined(HAVE_ERRNO_H)
-#include <errno.h>
-#endif
-
-#if defined(HAVE_MATH_H)
-#include <math.h>
-#endif
-
-#if defined(HAVE_STDIO_H)
-#include <stdio.h>
-#endif
-
-#if defined(HAVE_STRINGS_H)
-#include <strings.h>
-#endif
-
-#if defined(HAVE_STRING_H)
-#include <string.h>
-#endif
-
-#if defined(HAVE_SYS_TIME_H)
-#include <sys/time.h>
-#endif
-
-#if defined(HAVE_TIME_H)
-#include <time.h>
-#endif
-
-#if defined(HAVE_SYS_STAT_H)
-#include <sys/stat.h>
-#endif
-
-#if !defined(TRUE)
-#define TRUE (1 == 1)
-#endif
-#if !defined(FALSE)
-#define FALSE (1 == 0)
-#endif
-
-#if defined(HAVE_STDLIB_H)
-#if !defined(_ISOC99_SOURCE)
-#define _ISOC99_SOURCE
-#endif
-#include <stdlib.h>
-#endif
 
 #define MAX_FP_DIGITS 500
 
@@ -208,7 +164,6 @@ dtoa_dtoa (double d, int mode, int ndigits, int *decpt, int *sign)
     }
 }
 
-#if defined(GM2)
 /* GNU Modula-2 hooks */
 
 void
@@ -219,4 +174,3 @@ void
 _M2_dtoa_finish (void)
 {
 }
-#endif

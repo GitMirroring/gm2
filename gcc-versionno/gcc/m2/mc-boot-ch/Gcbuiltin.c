@@ -20,7 +20,9 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 <http://www.gnu.org/licenses/>.  */
 
 #include "Gcbuiltin.h"
-#include <math.h>
+
+#include "config.h"
+#include "system.h"
 
 #define exp1 2.7182818284590452353602874713526624977572f
 

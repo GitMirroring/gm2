@@ -24,36 +24,9 @@ a copy of the GCC Runtime Library Exception along with this program;
 see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
-#include "gm2-libs-host.h"
-
-#if defined(HAVE_STDIO_H)
-#include <stdio.h>
-#endif
-
-#if defined(HAVE_STDDEF_H)
-/* to obtain a definition for NULL */
-# include <stddef.h>
-#endif
-
-#if defined(HAVE_STDIO_H)
-/* to obtain a definition for NULL */
-# include <stdio.h>
-#endif
-
-#if defined(HAVE_STRING_H)
-/* to obtain a definition for NULL */
-# include <string.h>
-#endif
-
-#if defined(HAVE_STDLIB_H)
-/* to obtain a prototype for free and malloc */
-# include <stdlib.h>
-#endif
-
-#if !defined(NULL)
-# define NULL (void *)0
-#endif
-
+#include "config.h"
+#include "system.h"
+#include "ansidecl.h"
 
 char *
 xstrdup (char *src)

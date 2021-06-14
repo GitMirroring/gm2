@@ -24,57 +24,11 @@ a copy of the GCC Runtime Library Exception along with this program;
 see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
+#include "config.h"
+#include "system.h"
+#include "ansidecl.h"
+
 #include "gm2-libs-host.h"
-
-#if defined(HAVE_STDIO_H)
-#include <stdio.h>
-#endif
-
-#if defined(HAVE_STDDEF_H)
-/* to obtain a definition for NULL */
-# include <stddef.h>
-#endif
-
-#if defined(HAVE_STDIO_H)
-/* to obtain a definition for NULL */
-# include <stdio.h>
-#endif
-
-#if defined(HAVE_SYS_TIME_H)
-# include <sys/time.h>
-#endif
-
-#if defined(HAVE_TIME_H)
-/* to obtain a definition for NULL */
-# include <time.h>
-#endif
-
-#if defined(HAVE_STRING_H)
-/* to obtain a definition for NULL */
-# include <string.h>
-#endif
-
-#if defined(HAVE_WCHAR_H)
-/* to obtain a definition for NULL */
-# include <wchar.h>
-#endif
-
-#if defined(HAVE_STDLIB_H)
-/* to obtain a prototype for free and malloc */
-# include <stdlib.h>
-#endif
-
-#if defined(HAVE_SYS_TYPES_H)
-# include <sys/types.h>
-#endif
-
-#if defined(HAVE_UNISTD_H)
-# include <unistd.h>
-#endif
-
-#if !defined(NULL)
-# define NULL (void *)0
-#endif
 
 #if defined(HAVE_SELECT)
 # define FDSET_T fd_set

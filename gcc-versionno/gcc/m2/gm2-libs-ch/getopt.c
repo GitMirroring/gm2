@@ -24,9 +24,9 @@ a copy of the GCC Runtime Library Exception along with this program;
 see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
-#include <unistd.h>
-#include <stdlib.h>
-#include <getopt.h>
+#include "config.h"
+#include "system.h"
+#include "ansi-decl.h"
 
 char *getopt_optarg;
 int getopt_optind;

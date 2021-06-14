@@ -24,22 +24,13 @@ a copy of the GCC Runtime Library Exception along with this program;
 see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  */
 
+#include "config.h"
+#include "system.h"
+#include "ansidecl.h"
 #include "gm2-libs-host.h"
 
 #if defined(HAVE_SIGNAL_H)
 #include <signal.h>
-#endif
-
-#if defined(HAVE_ERRNO_H)
-#include <errno.h>
-#endif
-
-#if defined(HAVE_SYS_ERRNO_H)
-#include <sys/errno.h>
-#endif
-
-#if defined(HAVE_STDIO_H)
-#include <stdio.h>
 #endif
 
 #if 0

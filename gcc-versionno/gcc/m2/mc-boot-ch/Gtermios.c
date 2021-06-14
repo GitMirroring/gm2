@@ -19,43 +19,19 @@ You should have received a copy of the GNU General Public License
 along with GNU Modula-2; see the file COPYING3.  If not see
 <http://www.gnu.org/licenses/>.  */
 
-#undef BUILD_GM2_LIBS_TARGET
+#include "config.h"
+#include "system.h"
 
-#include <stdio.h>
-#include <stdarg.h>
-#include <string.h>
-#include <termios.h>
-#include <sys/types.h>
-#include <unistd.h>
-#include <stdlib.h>
+#include "gm2-libs-host.h"
 
-#if defined(HAVE_STDIO_H)
-#include <stdio.h>
-#endif
-#if defined(HAVE_STDARG_H)
-#include <stdarg.h>
-#endif
-#if defined(HAVE_STDLIB_H)
-#include <stdlib.h>
-#endif
-#if defined(HAVE_STRING_H)
-#include <string.h>
-#endif
-#if defined(HAVE_STRINGS_H)
-#include <strings.h>
+#ifdef HAVE_TERMIOS_H
+# include <termios.h>
 #endif
 
 #ifdef TERMIOS_NEEDS_XOPEN_SOURCE
 #define _XOPEN_SOURCE
 #endif
 
-#if defined(HAVE_SYS_TYPES_H)
-#include <sys/types.h>
-#endif
-
-#if defined(HAVE_TERMIOS_H)
-#include <termios.h>
-#endif
 
 #define EXPORT(X) termios##_##X
 

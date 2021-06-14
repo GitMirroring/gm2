@@ -42,7 +42,8 @@ DEBUG_MODULE_LIST = # -fmodules
 LIBS = ../libiberty/xmalloc.o ../libiberty/xexit.o \
        m2color.o m2linemap.o ../libiberty/choose-temp.o \
        ../libiberty/xstrdup.o ../libiberty/pexecute.o \
-       ../libiberty/make-temp-file.o ../gcc/m2/gm2-ici/m2flex.o
+       ../libiberty/make-temp-file.o ../gcc/m2/gm2-ici/m2flex.o \
+       errors.o
 
 if NATIVE
 # Use the compiler we just built.
@@ -88,7 +89,7 @@ MODULES = ASCII.o Assertion.o Break.o CmdArgs.o Debug.o DynamicStrings.o \
           RTExceptions.o SArgs.o SEnvironment.o SFIO.o SYSTEM.o StdIO.o \
           Storage.o StrIO.o StrLib.o StringConvert.o SymbolKey.o SysExceptions.o \
           SysStorage.o UnixArgs.o choosetemp.o dtoa.o errno.o ldtoa.o m2color.o \
-          m2linemap.o termios.o wrapc.o
+          m2linemap.o termios.o wrapc.o errors.o
 
 # noinst_PROGRAMS = ppg$(EXEEXT)
 man_MANS = gm2lgen.1 gm2l.1 gm2lcc.1 gm2lorder.1
@@ -145,7 +146,12 @@ gm2m: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2m
                gm2m.mod -L$(LIBSTDCXXPATH) $(LIBS) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
 m2color.o: m2color.c
-	$(GXXCOMPILER) -g -c $<
+	$(GXXCOMPILER) -g -c -g -c -I../gcc -I../gcc/m2/gm2-libiberty \
+                       -I$(srcdir)/../include -I$(srcdir)/../gcc -I$(m2builddir)/../ $<
+
+errors.o: errors.c
+	$(GXXCOMPILER) -g -c -g -c -I../gcc -I../gcc/m2/gm2-libiberty \
+                       -I$(srcdir)/../include -I$(srcdir)/../gcc -I$(m2builddir)/../ $<
 
 %.o: $(m2srcdir)/gm2-ici/%.mod
 	$(GM2COMPILER) -g -c -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -I$(m2srcdir)/gm2-gcc \

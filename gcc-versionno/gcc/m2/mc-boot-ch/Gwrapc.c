@@ -19,15 +19,15 @@ You should have received a copy of the GNU General Public License
 along with GNU Modula-2; see the file COPYING3.  If not see
 <http://www.gnu.org/licenses/>.  */
 
-#define HAVE_CTIME
-#undef HAVE_SIGNBITF
-#undef HAVE_SIGNBITL
-#define HAVE_SIGNBIT
+#include "config.h"
+#include "system.h"
+#include "ansidecl.h"
 
-#include <time.h>
-#include <math.h>
-#include <sys/stat.h>
-#include <stdlib.h>
+#include "gm2-libs-host.h"
+
+#ifdef cplusplus
+extern "C" {
+#endif
 
 /* strtime returns the address of a string which describes the
    local time.  */
@@ -177,3 +177,7 @@ void
 _M2_wrapc_finish ()
 {
 }
+
+#ifdef cplusplus
+}
+#endif

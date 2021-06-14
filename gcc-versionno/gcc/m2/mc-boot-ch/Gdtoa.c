@@ -21,34 +21,8 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 
 #define GM2
 
-#define HAVE_STDLIB_H
-#define HAVE_STRING
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <errno.h>
-
-#if defined(HAVE_STRINGS)
-#include <strings.h>
-#endif
-
-#if defined(HAVE_STRING)
-#include <string.h>
-#endif
-
-#if !defined(TRUE)
-#define TRUE (1 == 1)
-#endif
-#if !defined(FALSE)
-#define FALSE (1 == 0)
-#endif
-
-#if defined(HAVE_STDLIB_H)
-#if !defined(_ISOC99_SOURCE)
-#define _ISOC99_SOURCE
-#endif
-#include <stdlib.h>
-#endif
+#include "config.h"
+#include "system.h"
 
 #define MAX_FP_DIGITS 500
 

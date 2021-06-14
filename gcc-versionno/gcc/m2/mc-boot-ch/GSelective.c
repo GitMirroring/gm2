@@ -21,20 +21,11 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 
 /* implementation module in C.  */
 
-#include <sys/select.h>
-#include <stdio.h>
-#include <unistd.h>
-#include <stdlib.h>
-#include <errno.h>
-#include <string.h>
-#include <stdarg.h>
+#include "config.h"
+#include "system.h"
+#include "ansidecl.h"
 
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-#include <sys/time.h>
-
-#define HAVE_SELECT
+#include "gm2-libs-host.h"
 
 /* PROCEDURE Select (nooffds: CARDINAL; readfds, writefds, exceptfds:
 SetOfFd; timeout: Timeval) : INTEGER ; */
@@ -243,6 +234,7 @@ void
 _M2_Selective_init ()
 {
 }
+
 void
 _M2_Selective_finish ()
 {

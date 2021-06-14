@@ -28,34 +28,22 @@ pth_pth_select (int p1, int p2, int p3, int p4, int p5)
 int
 pth_pth_uctx_create (void *p)
 {
-#if 0
-  return pth_uctx_create (p);
-#endif
 }
 
 int
 pth_pth_uctx_make (void *p1, void *p2, unsigned int p3, void *p4, void *p5,
                    void *p6, void *p7)
 {
-#if 0
-  return pth_uctx_make (p1, p2, p3, p4, p5, p6, p7);
-#endif
 }
 
 int
 pth_pth_uctx_save (void *p1)
 {
-#if 0
-  return pth_uctx_save (p1);
-#endif
 }
 
 int
 pth_pth_uctx_switch (void *p1, void *p2)
 {
-#if 0
-  return pth_uctx_switch (p1, p2);
-#endif
 }
 
 int

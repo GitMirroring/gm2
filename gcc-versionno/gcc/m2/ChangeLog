@@ -1,3 +1,63 @@
+2021-06-14       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* Make-lang.in:  corrected many include paths to pick up
+	gm2-libs-host.h.
+	* gm2-gcc/rtegraph.c:  remove include <mpfr.h> use "mpfr.h" instead.
+	* gm2-ici/m2linemap.c:  remove include <stdlib.h> use config.h system.h.
+	* gm2-libs-ch/Selective.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/SysExceptions.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/choosetemp.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/dtoa.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/errno.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/getopt.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/host.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/ldtoa.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/termios.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/tools.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/wrapc.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs-ch/xlibc.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* gm2-libs/gm2-libs-host.h.in:  remove PACKAGE_BUGREPORT,
+	PACKAGE_NAME, PACKAGE_STRING, PACKAGE_TARNAME, PACKAGE_VERSION and
+	PACKAGE_URL.
+	* mc-boot-ch/GSelective.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/GSysExceptions.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/Gcbuiltin.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/Gdtoa.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/Gerrno.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/Gldtoa.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/Glibc.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/Glibm.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/Gmcrts.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/Gpth.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/Gtermios.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/Gwrapc.c:  remove system includes and use gcc
+	config.h system.h instead.
+	* mc-boot-ch/network.c:  remove system includes and use gcc
+	config.h system.h instead.
+
 2021-06-12       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* Make-lang.in:  remove duplicate --gcc-config-system from

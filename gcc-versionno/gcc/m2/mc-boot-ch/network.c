@@ -22,7 +22,10 @@ along with GNU Modula-2; see the file COPYING3.  If not see
 
 #define _network_C
 #include "Gnetwork.h"
-#include <netinet/in.h>
+
+#include "config.h"
+#include "system.h"
+
 
 short unsigned int
 network_htons (short unsigned int s)
