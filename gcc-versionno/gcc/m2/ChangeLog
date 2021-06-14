@@ -58,6 +58,8 @@
 	* mc-boot-ch/network.c:  remove system includes and use gcc
 	config.h system.h instead.
 	* analyzer branch created.
+	* removed all analyzer patches and analyzer testsuite tests
+	on master for now.
 
 2021-06-12       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
