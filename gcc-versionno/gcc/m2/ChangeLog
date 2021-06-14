@@ -57,6 +57,7 @@
 	config.h system.h instead.
 	* mc-boot-ch/network.c:  remove system includes and use gcc
 	config.h system.h instead.
+	* analyzer branch created.
 
 2021-06-12       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
