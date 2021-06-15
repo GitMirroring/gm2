@@ -1,5 +1,5 @@
---- gcc-git/Makefile.def	2021-05-31 06:11:23.181401839 +0100
-+++ gm2-floppsie/Makefile.def	2021-06-05 07:27:14.969130608 +0100
+--- gcc-git/Makefile.def	2021-06-10 11:58:16.806976484 +0100
++++ gm2-floppsie/Makefile.def	2021-06-15 10:46:49.784660149 +0100
 @@ -140,6 +140,7 @@
  		extra_configure_flags='--enable-shared @extra_linker_plugin_flags@ @extra_linker_plugin_configure_flags@';
  		extra_make_flags='@extra_linker_plugin_flags@'; };
@@ -25,21 +25,21 @@
  flags_to_pass = { flag= LD_FOR_TARGET ; };
  flags_to_pass = { flag= LIPO_FOR_TARGET ; };
  flags_to_pass = { flag= LDFLAGS_FOR_TARGET ; };
-@@ -393,6 +397,7 @@
+@@ -393,6 +397,8 @@
  // we want version.o from gcc, and implicitly depend on libcody
  dependencies = { module=all-c++tools; on=all-gcc; };
  dependencies = { module=all-gotools; on=all-target-libgo; };
 +dependencies = { module=all-gm2tools; on=all-target-libgm2; };
++dependencies = { module=all-gm2tools; on=all-target-libstdc++-v3; };
  
  dependencies = { module=all-utils; on=all-libiberty; };
  
-@@ -593,6 +598,9 @@
+@@ -593,6 +599,8 @@
  dependencies = { module=all-target-libgo; on=all-target-libbacktrace; };
  dependencies = { module=all-target-libgo; on=all-target-libffi; };
  dependencies = { module=all-target-libgo; on=all-target-libatomic; };
 +dependencies = { module=configure-target-libgm2; on=all-target-libstdc++-v3; };
 +dependencies = { module=all-target-libgm2; on=all-target-libatomic; };
-+
  dependencies = { module=configure-target-libphobos; on=configure-target-libbacktrace; };
  dependencies = { module=configure-target-libphobos; on=configure-target-zlib; };
  dependencies = { module=all-target-libphobos; on=all-target-libbacktrace; };

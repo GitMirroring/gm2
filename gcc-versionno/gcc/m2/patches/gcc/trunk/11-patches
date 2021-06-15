@@ -1,5 +1,5 @@
---- gcc-git/gcc/go/gospec.c	2021-05-31 06:11:24.921415883 +0100
-+++ gm2-floppsie/gcc/go/gospec.c	2021-05-31 06:11:51.965634310 +0100
+--- gcc-git/gcc/go/gospec.c	2021-06-10 11:58:18.558987486 +0100
++++ gm2-floppsie/gcc/go/gospec.c	2021-06-14 09:27:37.455341084 +0100
 @@ -464,3 +464,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

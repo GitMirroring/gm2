@@ -1,5 +1,5 @@
---- gcc-git/gcc/c/gccspec.c	2021-05-31 06:11:24.077409071 +0100
-+++ gm2-floppsie/gcc/c/gccspec.c	2021-05-31 06:11:51.937634084 +0100
+--- gcc-git/gcc/c/gccspec.c	2021-06-10 11:58:17.710982159 +0100
++++ gm2-floppsie/gcc/c/gccspec.c	2021-06-14 09:27:37.419340610 +0100
 @@ -105,3 +105,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

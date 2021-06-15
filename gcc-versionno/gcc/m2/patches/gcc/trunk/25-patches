@@ -1,5 +1,5 @@
 --- gcc-git/gcc/doc/sourcebuild.texi	2021-06-10 11:58:18.382986380 +0100
-+++ gm2-floppsie/gcc/doc/sourcebuild.texi	2021-06-07 23:48:46.027655009 +0100
++++ gm2-floppsie/gcc/doc/sourcebuild.texi	2021-06-14 09:27:37.515341876 +0100
 @@ -52,6 +52,9 @@
  language front ends, and testsuites.  @xref{gcc Directory, , The
  @file{gcc} Subdirectory}, for details.

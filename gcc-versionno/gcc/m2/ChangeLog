@@ -1,3 +1,12 @@
+2021-06-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* patches/gcc/trunk/01-patches:  (Rebuilt).  Disable libgm2
+	by default and do not configure it unless Modula-2 was specified.
+	* patches/gcc/trunk/02-patches:  (Rebuilt).  Disable libgm2
+	by default and do not configure it unless Modula-2 was specified.
+	* patches/gcc/trunk/08-patches:  (Rebuilt).  add libstdc++-v3
+	as a dependant for gm2tools.
+
 2021-06-14       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* Make-lang.in:  corrected many include paths to pick up

@@ -1,5 +1,5 @@
---- gcc-git/gcc/jit/jit-spec.c	2021-05-31 06:11:24.981416367 +0100
-+++ gm2-floppsie/gcc/jit/jit-spec.c	2021-05-31 06:11:51.969634343 +0100
+--- gcc-git/gcc/jit/jit-spec.c	2021-06-10 11:58:18.618987863 +0100
++++ gm2-floppsie/gcc/jit/jit-spec.c	2021-06-14 09:27:37.467341242 +0100
 @@ -39,3 +39,9 @@
  
  /* Number of extra output files that lang_specific_pre_link may generate.  */

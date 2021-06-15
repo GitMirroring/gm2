@@ -1,5 +1,5 @@
---- gcc-git/configure	2021-05-31 06:11:23.217402130 +0100
-+++ gm2-floppsie/configure	2021-05-31 15:23:49.476318609 +0100
+--- gcc-git/configure	2021-06-10 11:58:16.842976709 +0100
++++ gm2-floppsie/configure	2021-06-15 00:42:12.836629268 +0100
 @@ -612,6 +612,7 @@
  DLLTOOL_FOR_TARGET
  AS_FOR_TARGET
@@ -107,7 +107,7 @@
  		target-libgo \
  		target-libphobos \
  		target-zlib"
-@@ -3160,6 +3179,15 @@
+@@ -3160,6 +3179,17 @@
    noconfigdirs="$noconfigdirs gnattools"
  fi
  
@@ -115,15 +115,17 @@
 +if test "${enable_libgm2+set}" = set; then :
 +  enableval=$enable_libgm2; ENABLE_LIBGM2=$enableval
 +else
-+  ENABLE_LIBGM2=yes
++  ENABLE_LIBGM2=no
 +fi
 +
-+
++if test "${ENABLE_LIBGM2}" != "yes" ; then
++  noconfigdirs="$noconfigdirs gm2tools"
++fi
 +
  # Check whether --enable-libssp was given.
  if test "${enable_libssp+set}" = set; then :
    enableval=$enable_libssp; ENABLE_LIBSSP=$enableval
-@@ -13414,6 +13442,167 @@
+@@ -13414,6 +13444,167 @@
  
  
  
@@ -291,7 +293,7 @@
  cat > conftest.c << \EOF
  #ifdef __GNUC__
    gcc_yay;
-@@ -17085,6 +17274,51 @@
+@@ -17085,6 +17276,51 @@
    fi
  fi
  
@@ -343,7 +345,7 @@
  { $as_echo "$as_me:${as_lineno-$LINENO}: checking where to find the target ld" >&5
  $as_echo_n "checking where to find the target ld... " >&6; }
  if test "x${build}" != "x${host}" ; then
-@@ -17646,6 +17880,8 @@
+@@ -17646,6 +17882,8 @@
  # Specify what files to not compare during bootstrap.
  
  compare_exclusions="gcc/cc*-checksum\$(objext) | gcc/ada/*tools/*"

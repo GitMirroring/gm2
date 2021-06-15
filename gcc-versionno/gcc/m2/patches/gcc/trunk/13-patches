@@ -1,5 +1,5 @@
---- gcc-git/gcc/d/d-spec.cc	2021-05-31 06:11:24.657413752 +0100
-+++ gm2-floppsie/gcc/d/d-spec.cc	2021-05-31 06:11:51.965634310 +0100
+--- gcc-git/gcc/d/d-spec.cc	2021-06-10 11:58:18.298985852 +0100
++++ gm2-floppsie/gcc/d/d-spec.cc	2021-06-14 09:27:37.459341137 +0100
 @@ -490,3 +490,10 @@
  
  int lang_specific_extra_outfiles = 0;  /* Not used for D.  */

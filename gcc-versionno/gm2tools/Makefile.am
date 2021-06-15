@@ -64,14 +64,13 @@ GM2TOOLSINC = -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-libiberty -I$(m2srcdir)/g
 AM_GM2CFLAGS = -I $(libgm2dir)
 AM_LDFLAGS = -L $(libgm2dir) -L $(libgm2dir)/.libs
 
+if NATIVE
+
 GM2DEPS = ../gcc/cc1gm2$(EXEEXT) \
   ../gcc/m2/gm2-compiler-boot/gm2.a \
   ../gcc/m2/gm2-libs-boot/libgm2.a \
   ../gcc/m2/ppg$(exeext) \
   $(GM2_LIBS)
-
-
-if NATIVE
 
 # For a native build we build the programs using the newly built libgm2
 # and install them as regular programs.
@@ -94,7 +93,7 @@ MODULES = ASCII.o Assertion.o Break.o CmdArgs.o Debug.o DynamicStrings.o \
 # noinst_PROGRAMS = ppg$(EXEEXT)
 man_MANS = gm2lgen.1 gm2l.1 gm2lcc.1 gm2lorder.1
 
-gm2lcc: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lcc.o
+gm2lcc: $(MODULES) gm2lcc.o
 	grep -v mod_init $(m2srcdir)/init/gm2lccinit > gm2lcc.lst
 	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
@@ -103,7 +102,7 @@ gm2lcc: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
                -fuselist $(m2srcdir)/gm2-compiler/gm2lcc.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
-gm2l: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2l.o
+gm2l: $(MODULES) gm2l.o
 	grep -v mod_init $(m2srcdir)/init/gm2linit > gm2l.lst
 	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c \
                -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
@@ -115,7 +114,7 @@ gm2l: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2l
                -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
                gm2l.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
-gm2lgen: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lgen.o
+gm2lgen: $(MODULES) gm2lgen.o
 	grep -v mod_init $(m2srcdir)/init/gm2lgeninit > gm2lgen.lst
 	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
@@ -124,7 +123,7 @@ gm2lgen: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) g
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
                -fuselist $(m2srcdir)/gm2-compiler/gm2lgen.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
-gm2lorder: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lorder.o
+gm2lorder: $(MODULES) gm2lorder.o
 	grep -v mod_init $(m2srcdir)/init/gm2lorderinit > gm2lorder.lst
 	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
                -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \

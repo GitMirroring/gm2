@@ -362,11 +362,11 @@ GM2COMPILE = $(GM2COMPILER) $(GM2CFLAGS)
 GM2TOOLSINC = -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-libiberty -I$(m2srcdir)/gm2-compiler -I$(m2srcdir)/gm2-gcc
 AM_GM2CFLAGS = -I $(libgm2dir)
 AM_LDFLAGS = -L $(libgm2dir) -L $(libgm2dir)/.libs
-GM2DEPS = ../gcc/cc1gm2$(EXEEXT) \
-  ../gcc/m2/gm2-compiler-boot/gm2.a \
-  ../gcc/m2/gm2-libs-boot/libgm2.a \
-  ../gcc/m2/ppg$(exeext) \
-  $(GM2_LIBS)
+@NATIVE_TRUE@GM2DEPS = ../gcc/cc1gm2$(EXEEXT) \
+@NATIVE_TRUE@  ../gcc/m2/gm2-compiler-boot/gm2.a \
+@NATIVE_TRUE@  ../gcc/m2/gm2-libs-boot/libgm2.a \
+@NATIVE_TRUE@  ../gcc/m2/ppg$(exeext) \
+@NATIVE_TRUE@  $(GM2_LIBS)
 
 @NATIVE_TRUE@MODULES = ASCII.o Assertion.o Break.o CmdArgs.o Debug.o DynamicStrings.o \
 @NATIVE_TRUE@          FIO.o FormatStrings.o IO.o Indexing.o Lists.o M2ColorString.o \
@@ -750,7 +750,7 @@ uninstall-man: uninstall-man1
 .PRECIOUS: Makefile
 
 
-@NATIVE_TRUE@gm2lcc: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lcc.o
+@NATIVE_TRUE@gm2lcc: $(MODULES) gm2lcc.o
 @NATIVE_TRUE@	grep -v mod_init $(m2srcdir)/init/gm2lccinit > gm2lcc.lst
 @NATIVE_TRUE@	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
@@ -759,7 +759,7 @@ uninstall-man: uninstall-man1
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
 @NATIVE_TRUE@               -fuselist $(m2srcdir)/gm2-compiler/gm2lcc.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
-@NATIVE_TRUE@gm2l: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2l.o
+@NATIVE_TRUE@gm2l: $(MODULES) gm2l.o
 @NATIVE_TRUE@	grep -v mod_init $(m2srcdir)/init/gm2linit > gm2l.lst
 @NATIVE_TRUE@	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c \
 @NATIVE_TRUE@               -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
@@ -771,7 +771,7 @@ uninstall-man: uninstall-man1
 @NATIVE_TRUE@               -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
 @NATIVE_TRUE@               gm2l.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
-@NATIVE_TRUE@gm2lgen: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lgen.o
+@NATIVE_TRUE@gm2lgen: $(MODULES) gm2lgen.o
 @NATIVE_TRUE@	grep -v mod_init $(m2srcdir)/init/gm2lgeninit > gm2lgen.lst
 @NATIVE_TRUE@	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
@@ -780,7 +780,7 @@ uninstall-man: uninstall-man1
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler -g -B../gcc/stage1/gm2 -B../gcc -o $@ \
 @NATIVE_TRUE@               -fuselist $(m2srcdir)/gm2-compiler/gm2lgen.mod -L$(LIBSTDCXXPATH) -L$(LIBM2PIMPATH) -L$(LIBM2ISOPATH) $(LIBS)
 
-@NATIVE_TRUE@gm2lorder: $(GM2DEPS) $(GM2_LIBS) $(GM2_LINK_TOOLS_BOOT) $(LIBSTDCXX) $(MODULES) gm2lorder.o
+@NATIVE_TRUE@gm2lorder: $(MODULES) gm2lorder.o
 @NATIVE_TRUE@	grep -v mod_init $(m2srcdir)/init/gm2lorderinit > gm2lorder.lst
 @NATIVE_TRUE@	$(GM2COMPILER) -fuselist $(DEBUG_MODULE_LIST) -c -I$(m2builddir)/gm2-libs -I$(m2builddir)/gm2-compiler \
 @NATIVE_TRUE@               -I$(m2srcdir)/gm2-libs -I$(m2srcdir)/gm2-compiler \
