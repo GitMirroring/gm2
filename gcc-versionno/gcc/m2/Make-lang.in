@@ -40,7 +40,8 @@ HOSTCC = gcc
 # The tools directly available to the user are built in gm2tools, gm2m is
 # an internal tool and therefore built here.
 
-GM2_LINK_TOOLS_INSTALL = gm2m$(exeext)
+GM2_LINK_TOOLS_INSTALL =
+# GM2_LINK_TOOLS_INSTALL = gm2m$(exeext) #  gm2m is not installed as it is under development.
 
 GM2_LINK_TOOLS = gm2m$(exeext) gm2l$(exeext) gm2lcc$(exeext) \
                  gm2lgen$(exeext) gm2lorder$(exeext)
