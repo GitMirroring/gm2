@@ -1,5 +1,5 @@
 --- gcc-git/Makefile.in	2021-06-10 11:58:16.818976558 +0100
-+++ gm2-floppsie/Makefile.in	2021-06-15 00:42:11.000000000 +0100
++++ gm2-floppsie/Makefile.in	2021-06-16 16:12:37.000000000 +0100
 @@ -158,6 +158,7 @@
  	GOCFLAGS="$(GOCFLAGS_FOR_BUILD)"; export GOCFLAGS; \
  	GDC="$(GDC_FOR_BUILD)"; export GDC; \

@@ -2,6 +2,9 @@
 
 	* Make-lang.in:  removed gm2m from the tools to be installed.
 	* tools-src/makeSystem:  write SYSTEM.o to /dev/null.
+	* patches/gcc/trunk/01-patches:  (rebuilt).
+	* patches/gcc/trunk/02-patches:  (rebuilt).  Add objects
+	containing a date string into the list of objects to be ignored.
 
 2021-06-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

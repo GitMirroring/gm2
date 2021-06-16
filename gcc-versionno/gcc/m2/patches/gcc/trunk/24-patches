@@ -1,5 +1,5 @@
 --- gcc-git/gcc/doc/install.texi	2021-06-10 11:58:18.366986279 +0100
-+++ gm2-floppsie/gcc/doc/install.texi	2021-06-14 09:27:37.491341559 +0100
++++ gm2-floppsie/gcc/doc/install.texi	2021-06-16 16:09:54.205881684 +0100
 @@ -1777,18 +1777,19 @@
  @smallexample
  grep ^language= */config-lang.in

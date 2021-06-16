@@ -1,5 +1,5 @@
 --- gcc-git/Makefile.def	2021-06-10 11:58:16.806976484 +0100
-+++ gm2-floppsie/Makefile.def	2021-06-15 10:46:49.784660149 +0100
++++ gm2-floppsie/Makefile.def	2021-06-16 16:09:54.177881485 +0100
 @@ -140,6 +140,7 @@
  		extra_configure_flags='--enable-shared @extra_linker_plugin_flags@ @extra_linker_plugin_configure_flags@';
  		extra_make_flags='@extra_linker_plugin_flags@'; };

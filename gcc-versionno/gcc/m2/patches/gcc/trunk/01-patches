@@ -1,5 +1,5 @@
 --- gcc-git/configure	2021-06-10 11:58:16.842976709 +0100
-+++ gm2-floppsie/configure	2021-06-15 00:42:12.836629268 +0100
++++ gm2-floppsie/configure	2021-06-16 16:12:38.991069877 +0100
 @@ -612,6 +612,7 @@
  DLLTOOL_FOR_TARGET
  AS_FOR_TARGET
