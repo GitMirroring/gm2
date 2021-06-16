@@ -1,3 +1,8 @@
+2021-06-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* isolib/run/pass/termfile.mod:  commented out ReadString
+	to avoid hang during expect tests.
+
 2021-05-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* analyzer/fail/gm2-dg.exp:  call gm2_init_pim

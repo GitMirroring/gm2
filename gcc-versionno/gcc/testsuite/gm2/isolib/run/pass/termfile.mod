@@ -29,11 +29,13 @@ BEGIN
    Open(f, read+raw, res) ;
    IF res = opened
    THEN
-      WriteString('enter a string: ') ;
+      WriteString('terminal open succeeded: ') ;
+(*
       ReadString(f, password) ;
+*)
       Close(f) ;
       WriteLn ;
-      WriteString('you typed:') ; WriteString(password) ; WriteLn
+      (* WriteString('you typed:') ; WriteString(password) ; WriteLn *)
    ELSE
       WriteString('unable to open a file attached to the terminal') ; WriteLn
    END
