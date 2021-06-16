@@ -5,6 +5,8 @@
 	* tools-src/makeSystem:  remove SYSTEM.o after creating definition
 	module.
 	* Make-lang.in:  rewritten m2.info rule.
+	* Make-lang.in:  added $(M2LINK) as a dependancy to all link
+	rules.  Added GCC header dependancies to object build rules.
 
 2021-06-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
