@@ -149,7 +149,7 @@ m2.all.cross: gm2-cross$(exeext) $(GM2_LINK_TOOLS) plugin/m2rte$(exeext).so
 m2.start.encap: gm2$(exeext) $(GM2_LINK_TOOLS) plugin/m2rte$(exeext).so
 m2.rest.encap:
 
-m2.info: $(objdir)/m2/m2.info
+m2.info: doc/m2.info
 
 m2.man: doc/m2.1
 
@@ -177,8 +177,12 @@ m2.pdf: m2.ps
 m2.pod: doc/gm2.texi $(TEXISRC)
 	-$(TEXI2POD) -I $(objdir)/m2 -D m2 < $< > $@
 
-$(objdir)/m2/m2.info: $(TEXISRC)
-	$(MAKEINFO) --no-headers -I$(objdir)/m2 -I$(srcdir)/doc/include -o $(objdir)/m2/gm2.info $(srcdir)/doc/gm2.texi
+doc/m2.info: $(TEXISRC)
+	if test "x$(BUILD_INFO)" = xinfo; then \
+	  rm -f doc/m2.info*; \
+          $(MAKEINFO) --no-headers -I$(objdir)/m2 -I$(srcdir)/doc/include \
+                      -o $@ $(srcdir)/doc/gm2.texi ; \
+	else true; fi
 
 $(objdir)/m2/images/gnu.eps: $(srcdir)/m2/images/gnupng
 	test -d m2/images || mkdir -p m2/images
@@ -342,9 +346,9 @@ m2.install-common: installdirs
 
 m2.install-info: installdirs
 	if [ -d gm2$(exeext) ] ; then \
-	  if [ -f $(objdir)/m2/gm2.info ]; then \
+	  if [ -f $(objdir)/doc/gm2.info ]; then \
 	    rm -f $(DESTDIR)$(infodir)/gm2.info*; \
-	    for f in $(objdir)/m2/gm2.info*; do \
+	    for f in $(objdir)/doc/gm2.info*; do \
 	      realfile=`echo $$f | sed -e 's|.*/\([^/]*\)$$|\1|'`; \
               rm -f $(DESTDIR)$(infodir)/`basename $$realfile`; \
 	      $(INSTALL_DATA) $$f $(DESTDIR)$(infodir)/`basename $$realfile`; \
@@ -396,17 +400,15 @@ plugin/m2rte$(exeext).so: $(srcdir)/m2/plugin/m2rte.c $(TARGET_H) $(PLUGIN_HEADE
 
 m2.mostlyclean:
 	-rm -f m2/*.o
-	-rm -f gm2.aux gm2.html gm2.dvi gm2.ps gm2.info gm2.log
 
 m2.clean:
 	-rm -f m2/*.o
 	-rm -f m2/gm2-libs/config.*
 	-rm m2/gm2-libs/gm2-libs-host.h m2/gm2config.h
 	-rm -f m2/gm2-libs/autoscan.log
-	-rm -f gm2.aux gm2.html gm2.dvi gm2.ps gm2.info gm2.log
 	-rm -fr m2/stage?
 	-rm m2/include
-	-rm -f m2/*.o m2/*.html m2/*.ps m2/*.dvi m2/*.log m2/*.aux m2/*.info m2/*.ps m2/*.aux m2/*~
+	-rm -f m2/*.o m2/*~
 	-rm -f m2/linkcommand m2/mod_init.c
 	-rm -f m2/gm2-libs-boot/*.[aoch] m2/gm2-compiler-boot/*.[aoch] m2/gm2-libs/*.[oa] m2/gm2-compiler/*.[oa]
 	-rm -f m2/*/*~ m2/*~

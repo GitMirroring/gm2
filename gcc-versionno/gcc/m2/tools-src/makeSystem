@@ -100,5 +100,6 @@ if ${COMPILER} ${DIALECT} ${LIBRARY} -fno-m2-plugin -c -fdump-system-exports ${S
     displayEnd
 else
     ${COMPILER} ${DIALECT} ${LIBRARY} -fno-m2-plugin -c -fdump-system-exports ${SYSTEMMOD}
+    rm SYSTEM.o
     exit $?
 fi
