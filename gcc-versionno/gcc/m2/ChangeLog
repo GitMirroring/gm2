@@ -1,3 +1,8 @@
+2021-06-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* patches/gcc/trunk/01-patches:  (Rebuilt).  Cast value
+	since on some hosts value is declared as a long long int.
+
 2021-06-15       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* patches/gcc/trunk/01-patches:  (Rebuilt).  Disable libgm2
