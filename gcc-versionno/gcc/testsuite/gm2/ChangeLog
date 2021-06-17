@@ -2,6 +2,7 @@
 
 	* isolib/run/pass/termfile.mod:  commented out ReadString
 	to avoid hang during expect tests.
+	* isolib/run/pass/termfile.mod:  moved to termfile.mod-disabled.
 
 2021-05-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
