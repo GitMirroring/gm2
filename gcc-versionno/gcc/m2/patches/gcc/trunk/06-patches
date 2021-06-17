@@ -1,5 +1,5 @@
 --- gcc-git/gcc/gcc.c	2021-06-10 11:58:18.494987083 +0100
-+++ gm2-floppsie/gcc/gcc.c	2021-06-16 16:09:54.169881426 +0100
++++ gm2-floppsie/gcc/gcc.c	2021-06-17 10:20:53.199400503 +0100
 @@ -334,6 +334,10 @@
  static const char *cross_compile = "0";
  #endif

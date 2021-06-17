@@ -1,5 +1,5 @@
 --- gcc-git/gcc/fortran/gfortranspec.c	2021-06-10 11:58:18.450986807 +0100
-+++ gm2-floppsie/gcc/fortran/gfortranspec.c	2021-06-16 16:09:54.201881655 +0100
++++ gm2-floppsie/gcc/fortran/gfortranspec.c	2021-06-17 10:20:53.219400521 +0100
 @@ -447,4 +447,12 @@
  }
  

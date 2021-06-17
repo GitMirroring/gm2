@@ -1,5 +1,5 @@
 --- gcc-git/configure	2021-06-10 11:58:16.842976709 +0100
-+++ gm2-floppsie/configure	2021-06-16 16:12:38.991069877 +0100
++++ gm2-floppsie/configure	2021-06-17 10:21:32.547445349 +0100
 @@ -612,6 +612,7 @@
  DLLTOOL_FOR_TARGET
  AS_FOR_TARGET
@@ -349,8 +349,8 @@
  # Specify what files to not compare during bootstrap.
  
  compare_exclusions="gcc/cc*-checksum\$(objext) | gcc/ada/*tools/*"
-+compare_exclusions="$compare_exclusions | *m2/*/M2Version*\$(objext)"
-+compare_exclusions="$compare_exclusions | *m2/*/SYSTEM*\$(objext)"
++compare_exclusions="$compare_exclusions | gcc/m2/gm2-compiler-boot/M2Version*"
++compare_exclusions="$compare_exclusions | gcc/m2/gm2-compiler-boot/SYSTEM*"
  case "$target" in
    hppa*64*-*-hpux*) ;;
    hppa*-*-hpux*) compare_exclusions="$compare_exclusions | */libgcc/lib2funcs* | gcc/function-tests.o" ;;

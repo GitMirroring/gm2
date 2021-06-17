@@ -1,5 +1,5 @@
 --- gcc-git/configure.ac	2021-06-10 11:58:16.842976709 +0100
-+++ gm2-floppsie/configure.ac	2021-06-17 00:33:44.486835048 +0100
++++ gm2-floppsie/configure.ac	2021-06-17 10:20:53.191400495 +0100
 @@ -140,7 +140,7 @@
  # binutils, gas and ld appear in that order because it makes sense to run
  # "make check" in that particular order.

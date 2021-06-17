@@ -6,6 +6,8 @@
 	* patches/gcc/trunk/02-patches:  (rebuilt).  Add objects
 	containing a date string into the list of objects to be ignored.
 	* Make-lang.in:  added header dependancies to m2rte.
+	* patches/gcc/trunk/24-patches:  (rebuilt).  Corrected
+	missing text.
 
 2021-06-16       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
