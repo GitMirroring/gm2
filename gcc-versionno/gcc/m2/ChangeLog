@@ -1,7 +1,15 @@
+2021-06-19      Matthias Klose <doko@ubuntu.com>
+
+	* Make-lang.in:  introduce parallel linking.
+	* Make-lang.in (m2.serial): New target.
+	(cc1gm2): Depend on $(m2.prev).
+	(stageN/m2/cc1gm2): Call LLINKER, also call LINK_PROGRESS.
+
 2021-06-19       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* Make-lang.in:  commented out libgcc-support from %.o rules.
 	* Make-lang.in:  removed libgcc-support from %.o rules.
+	Fixes make install as it no longer rebuilds the executables.
 
 2021-06-17       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
