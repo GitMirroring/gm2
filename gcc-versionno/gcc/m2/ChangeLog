@@ -8,7 +8,13 @@
 	Fixes an error and based on a patch reported by Segher Boessenkool
 	<segher@kernel.crashing.org>.
 	* Make-lang.in:  (m2/gm2-libs/gm2-libs-host.h) Restore tabs.
-	* Make-lang.in:  (m2/gm2-libs/gm2-libs-host.h) Restore tabs.
+	* Make-lang.in:  (m2/gm2config.h) Restore tabs.
+	* Make-lang.in:  Replaced getopt.c by cgetopt.c.
+	* gm2-libs/getopt.def:  Renamed gm2-libs/cgetopt.def.
+	* gm2-libs-ch/getopt.c:  Renamed gm2-libs-ch/cgetopt.c.
+	Replaced getopt_ by cgetopt_.
+	Fixes an error reported by Segher Boessenkool
+	<segher@kernel.crashing.org>.
 
 2021-06-19       Matthias Klose <doko@ubuntu.com>
 

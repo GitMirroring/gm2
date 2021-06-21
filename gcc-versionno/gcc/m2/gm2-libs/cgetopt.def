@@ -24,7 +24,7 @@ a copy of the GCC Runtime Library Exception along with this program;
 see the files COPYING3 and COPYING.RUNTIME respectively.  If not, see
 <http://www.gnu.org/licenses/>.  *)
 
-DEFINITION MODULE getopt ;
+DEFINITION MODULE cgetopt ;
 
 FROM SYSTEM IMPORT ADDRESS ;
 
@@ -104,4 +104,4 @@ PROCEDURE SetOption (o: Options; index: CARDINAL;
 PROCEDURE GetLongOptionArray (o: Options) : ADDRESS ;
 
 
-END getopt.
+END cgetopt.
