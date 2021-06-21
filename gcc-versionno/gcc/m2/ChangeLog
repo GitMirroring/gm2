@@ -1,4 +1,14 @@
-2021-06-19      Matthias Klose <doko@ubuntu.com>
+2021-06-21       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	tools-src/calcpath:  (New file).
+	Make-lang.in:  (m2/gm2-libs/gm2-libs-host.h) use calcpath
+	to determine the srcdir of the new subdirectory.
+	(m2/gm2-libs/gm2-libs-host.h) use calcpath
+	to determine the srcdir of the new subdirectory.
+	Fixes an error and based on a patch reported by Segher Boessenkool
+	<segher@kernel.crashing.org>.
+
+2021-06-19       Matthias Klose <doko@ubuntu.com>
 
 	* Make-lang.in:  introduce parallel linking.
 	* Make-lang.in (m2.serial): New target.
