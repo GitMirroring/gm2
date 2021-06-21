@@ -16,6 +16,7 @@
 	Fixes an error reported by Segher Boessenkool
 	<segher@kernel.crashing.org>.
 	* tools-src/calcpath:  (Corrected header comment).
+	* tools-src/calcpath:  (Redirect error echo to stderr).
 
 2021-06-19       Matthias Klose <doko@ubuntu.com>
 
