@@ -1,6 +1,6 @@
 2021-06-21       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	tools-src/calcpath:  (New file).
+	* tools-src/calcpath:  (New file).
 	* Make-lang.in:  (m2/gm2-libs/gm2-libs-host.h) use calcpath
 	to determine the srcdir of the new subdirectory.
 	(m2/gm2config.h) use calcpath
@@ -15,6 +15,7 @@
 	Replaced getopt_ by cgetopt_.
 	Fixes an error reported by Segher Boessenkool
 	<segher@kernel.crashing.org>.
+	* tools-src/calcpath:  (Corrected header comment).
 
 2021-06-19       Matthias Klose <doko@ubuntu.com>
 

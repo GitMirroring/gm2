@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# calcpath return a path which is $1/$2 when $2 is relative and $2 if absolute.
+# calcpath return a path which is $1/$2/$3 when $2 is relative and $2/$3 if absolute.
 
 # Copyright (C) 2021 Free Software Foundation, Inc.
 # Contributed by Gaius Mulley <gaius.mulley@southwales.ac.uk>.
