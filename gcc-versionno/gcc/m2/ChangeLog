@@ -1,3 +1,16 @@
+2021-06-22       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* m2/gm2-compiler/M2ColorString.mod:  import open_quote and
+	close_quote from m2color.
+	* m2/gm2-gcc/m2color.c:  (open_quote) New function implemented.
+	(close_quote) New function implemented, both functions import
+	open and close quotes from gcc/intl.c to pick up whether the
+	host has utf-8 capability.
+	* m2/gm2-gcc/m2color.def:  (open_quote) New function defined.
+	(close_quote) New function defined.
+	* m2/gm2-gcc/m2color.h:  (open_quote) and (close_quote) provide C
+	prototypes for external	functions.
+
 2021-06-21       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* tools-src/calcpath:  (New file).
