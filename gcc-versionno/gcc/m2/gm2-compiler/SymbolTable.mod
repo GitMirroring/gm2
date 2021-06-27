@@ -8258,15 +8258,15 @@ VAR
    pSym: PtrToSymbol ;
 BEGIN
    (* WriteString('Inside CheckForImplementedExports') ; WriteLn ; *)
-   pSym := GetPsym(CurrentModule) ;
+   pSym := GetPsym (CurrentModule) ;
    WITH pSym^ DO
       CASE SymbolType OF
 
-      DefImpSym: IF NOT IsEmptyTree(DefImp.NeedToBeImplemented)
+      DefImpSym: IF NOT IsEmptyTree (DefImp.NeedToBeImplemented)
                  THEN
-                    CurrentError := NewError(GetTokenNo()) ;
-                    ErrorFormat1(CurrentError, 'unimplemented identifier(s) in EXPORT list of DEFINITION MODULE %a\nthe implementation module fails to implement the following exported identifier(s)', DefImp.name) ;
-                    ForeachNodeDo( DefImp.NeedToBeImplemented, UnImplementedSymbolError )
+                    CurrentError := NewError (GetTokenNo ()) ;
+                    ErrorFormat1 (CurrentError, 'unimplemented identifier(s) in EXPORT list of DEFINITION MODULE %a\nthe implementation module fails to implement the following exported identifier(s)', DefImp.name) ;
+                    ForeachNodeDo (DefImp.NeedToBeImplemented, UnImplementedSymbolError)
                  END
 
       ELSE
@@ -8284,17 +8284,21 @@ PROCEDURE UnImplementedSymbolError (Sym: WORD) ;
 VAR
    n: Name ;
 BEGIN
-   CurrentError := ChainError(GetFirstUsed(Sym), CurrentError) ;
-   IF IsType(Sym)
+   CurrentError := ChainError (GetFirstUsed (Sym), CurrentError) ;
+   IF IsType (Sym)
    THEN
       n := GetSymName(Sym) ;
-      ErrorFormat1(CurrentError, 'hidden type is undeclared (%a)', n)
-   ELSIF IsProcedure(Sym)
+      ErrorFormat1 (CurrentError, 'hidden type is undeclared (%a)', n)
+   ELSIF IsProcedure (Sym)
    THEN
       n := GetSymName(Sym) ;
-      ErrorFormat1(CurrentError, 'procedure is undeclared (%a)', n)
+      ErrorFormat1 (CurrentError, 'procedure is undeclared (%a)', n)
+   ELSIF IsProcType (Sym)
+   THEN
+      n := GetSymName(Sym) ;
+      ErrorFormat1 (CurrentError, 'procedure type is undeclared (%a)', n)
    ELSE
-      InternalError ('expecting Type or Procedure symbols')
+      ErrorFormat0 (CurrentError, 'undeclared symbol')
    END
 END UnImplementedSymbolError ;
 

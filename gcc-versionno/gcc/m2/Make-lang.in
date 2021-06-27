@@ -742,7 +742,7 @@ GM2-LIBS-MODS      = ASCII.mod         IO.mod          Args.mod        M2RTS.mod
 
 GM2-LIBS-C         = wrapc.c           UnixArgs.c      Selective.c     choosetemp.c    \
                      errno.c           dtoa.c          ldtoa.c         \
-                     termios.c         SysExceptions.c host.c          getopt.c
+                     termios.c         SysExceptions.c host.c          cgetopt.c
 
 GM2-COMP-DEFS      = FifoQueue.def     M2Debug.def     M2Optimize.def  M2Defaults.def  \
                      M2Options.def     P3SymBuild.def  M2ALU.def       M2Depth.def     \

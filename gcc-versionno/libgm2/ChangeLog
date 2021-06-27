@@ -1,3 +1,7 @@
+2021-06-27      Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* Makefile.am:  renamed getopt.c to cgetopt.c.
+
 2021-05-29      Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* Makefile.in:  (rebuilt).

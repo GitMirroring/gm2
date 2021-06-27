@@ -1,3 +1,15 @@
+2021-06-27       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* Make-lang.in:  renamed getopt.c to cgetopt.c.
+	* gm2-compiler/P2SymBuild.mod:  (BuildProcedureType)
+	call CheckForExportedImplementation.  Fixes a bug report by
+	Derek Wyss
+	(https://lists.nongnu.org/archive/html/gm2/2021-06/msg00005.html).
+	* gm2-compiler/SymbolTable.mod:  (CheckForImplementedExports)
+	reformatted.  (UnImplementedSymbolError) detect procedure types
+	and issue a message about undeclared procedure types.  Also
+	provide a generic error for any non procedure, proc type or type.
+
 2021-06-24       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* website branch created.

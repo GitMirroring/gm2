@@ -2684,12 +2684,13 @@ VAR
    name       : Name ;
    ProcTypeSym: CARDINAL ;
 BEGIN
-   name := OperandT(1) ;
-   tok := OperandTok(1) ;
-   ProcTypeSym := MakeProcType(tok, name) ;
-   Annotate("%1n||procedure type name") ;
-   PushTtok(ProcTypeSym, tok) ;
-   Annotate("%1s(%1d)|%3d||proc type|token no")
+   name := OperandT (1) ;
+   tok := OperandTok (1) ;
+   ProcTypeSym := MakeProcType (tok, name) ;
+   CheckForExportedImplementation (ProcTypeSym) ;   (* May be an exported hidden type *)   
+   Annotate ("%1n||procedure type name") ;
+   PushTtok (ProcTypeSym, tok) ;
+   Annotate ("%1s(%1d)|%3d||proc type|token no")
 END BuildProcedureType ;
 
 

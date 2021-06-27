@@ -151,7 +151,7 @@ M2DEFS = Args.def   ASCII.def \
          termios.def  TimeString.def \
          UnixArgs.def  wrapc.def  \
          GetOpt.def OptLib.def \
-         getopt.def
+         cgetopt.def
 
 libm2pim_la_SOURCES = $(M2MODS) \
                       UnixArgs.c \
@@ -159,7 +159,7 @@ libm2pim_la_SOURCES = $(M2MODS) \
                       errno.c dtoa.c \
                       ldtoa.c termios.c \
                       SysExceptions.c target.c \
-                      wrapc.c getopt.c
+                      wrapc.c cgetopt.c
 
 libm2pimdir = libm2pim
 libm2pim_la_DEPENDENCIES = SYSTEM.def
