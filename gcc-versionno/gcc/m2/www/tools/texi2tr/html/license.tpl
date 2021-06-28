@@ -16,7 +16,10 @@
 
   <ul id="overview">
     <li class="home">
-      <a href="homepage.html" title="Home">Home</a>
+      HOME_HREF      
+    </li>
+    <li class="release">
+      12_HREF
     </li>
 
     <li>

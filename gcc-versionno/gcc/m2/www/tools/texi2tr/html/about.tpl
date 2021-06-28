@@ -16,7 +16,10 @@
 
   <ul id="overview">
     <li class="home">
-      <a href="homepage.html" title="Home">Home</a>
+      HOME_HREF      
+    </li>
+    <li class="release">
+      12_HREF
     </li>
 
     <li>
@@ -44,43 +47,25 @@
 
     <div id="tabmenu">
       <ul id="tab">
-	<li><a href="about.html"><span>About</span></a></li>
+	<li class="selected"><a href="about.html"><span>About</span></a></li>
 	<li><a href="download.html"><span>Download</span></a></li>
 	<li><a href="release.html"><span>Latest Release</span></a></li>
 	<li><a href="license.html"><span>License</span></a></li>
 	<li><a href="platforms.html"><span>Platforms</span></a></li>
-	<li class="selected"><a href="users.html"><span>Users</span></a></li>
+	<li><a href="users.html"><span>Users</span></a></li>
       </ul>
-    </div>    
+    </div>  
   </div>
 
-  <!-- users tab -->
 <div id="page">
   <div class="plain">
     <h2>The home of the GNU Modula-2 compiler</h2>
-    <div>
-      <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
-	 <img src="users.png" alt="users"</img></span>
-	      <span style="display:inline-block; vertical-align:middle">
-		<a href="using.html">User guide</a>.
-      </span></p>
-    </div>
-    <div>
-     <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
-	 <img src="install.png" alt="installing"</img></span>
-	      <span style="display:inline-block; vertical-align:middle">
-		<a href="obtaining.html">
-		  Install instructions</a>.
-     </span></p>
-    </div>
-    <div>
-     <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
-	 <img src="library.png" alt="library"</img></span>
-	      <span style="display:inline-block; vertical-align:middle">
-		<a href="libraries.html">
-		  Library documentation</a>.
-     </span></p>
-    </div>
+    <p>
+      GNU Modula-2 is a <a href="http://gcc.gnu.org/frontends.html">front end</a>
+      for the GNU Compiler Collection
+      (<a href="http://gcc.gnu.org/">GCC</a>).
+      GNU Modula-2 is complete and implements PIM2, PIM3, PIM4 and ISO dialects.
+      Also implemented are a complete set of free ISO libraries and PIM libraries.</p>
   </div>
 </div>
 </body>

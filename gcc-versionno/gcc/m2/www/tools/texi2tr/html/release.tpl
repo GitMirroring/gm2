@@ -16,29 +16,34 @@
 
   <ul id="overview">
     <li class="home">
-      <a href="homepage.html">Home</a>
+      HOME_HREF      
+    </li>
+    <li class="release">
+      12_HREF
     </li>
 
     <li>
-      <a href="news.html">News</a>
+      <a href="news.html" title="News">News</a>
     </li>
     <li>
-      <a href="development.html">Development</a>
+      <a href="development.html" title="Development">Development</a>
     </li>
     <li>
-      <a href="community.html">Community</a>
+      <a href="community.html" title="Community">Community</a>
     </li>
   </ul>
 
   <div id="header">
-    <h1>
-      <span style="display:inline-block; vertical-align:middle">
-	<img src="200px-Heckert_GNU_white.png" alt="Heckert_GNU_white.png">
-      </span>
-      <span style="display:inline-block; vertical-align:middle; font-size: 50px">
-	GNU Modula-2
-      </span>
-    </h1>
+    <div id="header-wrap">
+      <h1>
+	<span style="display:inline-block; vertical-align:middle">
+	  <img src="200px-Heckert_GNU_white.png" alt="Heckert_GNU_white.png">
+	</span>
+	<span style="display:inline-block; vertical-align:middle; font-size: 50px">
+	  GNU Modula-2
+	</span>
+      </h1>
+    </div>
 
     <!-- homepage tab menu -->
 
@@ -46,17 +51,23 @@
       <ul id="tab">
 	<li><a href="about.html"><span>About</span></a></li>
 	<li><a href="download.html"><span>Download</span></a></li>
-	<li><a href="release.html"><span>Latest Release</span></a></li>
+	<li class="selected"><a href="release.html"><span>Latest Release</span></a></li>
 	<li><a href="license.html"><span>License</span></a></li>
 	<li><a href="platforms.html"><span>Platforms</span></a></li>
 	<li><a href="users.html"><span>Users</span></a></li>
       </ul>
-    </div>    
+    </div>
   </div>
 
 <div id="page">
   <div class="plain">
     <h2>The home of the GNU Modula-2 compiler</h2>
+    <p>GNU Modula-2 is about to go into the GCC tree (for GCC-12 onwards).</p>
+    <p>In time it will be back ported to GCC-11.  Releases
+    prior to GCC-11 are still available from the gm2 git reprository
+      and tarballs on floppsie.comp.glam.ac.uk (see the
+      <a href="download.html">download</a> tab).</p>
+    <p>Documentation for GNU Modula-2 on 12_HREF.</p>
   </div>
 </div>
 </body>
