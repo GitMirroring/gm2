@@ -54,7 +54,7 @@ PNGS=debian-swirl48x48.png develop.png install.png library.png menu-left-tab.png
      next.png note.png prev.png release.png snapshot.png terminal.png users.png \
      200px-Heckert_GNU_white.png
 
-PNGS=$(RELEASE)/debian-swirl48x48.png $(RELEASE)/develop.png $(RELEASE)/install.png \
+RELEASE_PNGS=$(RELEASE)/debian-swirl48x48.png $(RELEASE)/develop.png $(RELEASE)/install.png \
      $(RELEASE)/library.png $(RELEASE)/menu-left-tab.png \
      $(RELEASE)/menu-right-tab.png $(RELEASE)/menu-selected-left-tab.png \
      $(RELEASE)/menu-selected-right-tab.png \

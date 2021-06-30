@@ -71,8 +71,8 @@
 <pre>git clone http://floppsie.comp.glam.ac.uk/gm2 gm2-floppsie
 git checkout gm2-11
 </pre>
+		 <p>Documentation for GNU Modula-2 on 11_HREF.</p>
 	       </span>
-	</span>
       </div>
       <br>
       <div>
@@ -96,7 +96,7 @@ git checkout gm2-master
 	       <span style="display:inline-block; vertical-align:middle">
 		 Other
 		 <a href="http://floppsie.comp.glam.ac.uk/download/c/">snapshots</a>.
-	</span>
+	       </span>
       </div>
     </p>
     <p>Binaries can be found under
