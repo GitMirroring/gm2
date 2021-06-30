@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011
+ * Copyright (C) 2011-2021
  * Free Software Foundation, Inc.
  *
  *  Gaius Mulley <gaius@gnu.org> constructed this file.
@@ -114,6 +114,14 @@ div.body {
     padding-left: 27px;
 }
 
+#overview .release {
+    float: left;
+    padding-top: 0;
+    padding-bottom: 0;
+    color: white;
+    font-weight: bold;
+}
+
 #header {
     background: #729fcf;
     float: left;
@@ -203,7 +211,7 @@ div.body {
     background-color: transparent;
     border: none;
     padding: 1em;
-} 
+}
 
 a {
     color: #3465a4;
@@ -218,7 +226,7 @@ div.footnote {
     border-style: solid;
     margin-left: 7%;
     margin-right: 5%;
-} 
+}
 
 ul.footnote {
     list-style: none;

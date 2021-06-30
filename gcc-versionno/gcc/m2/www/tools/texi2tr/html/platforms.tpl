@@ -16,7 +16,10 @@
 
   <ul id="overview">
     <li class="home">
-      <a href="homepage.html" title="Home">Home</a>
+      HOME_HREF      
+    </li>
+    <li class="release">
+      12_HREF
     </li>
 
     <li>
@@ -57,10 +60,13 @@
 <div id="page">
   <div class="plain">
     <h2>The home of the GNU Modula-2 compiler</h2>
-    <p>GNU Modula-2 passes all regression tests under Debian stable x86_32
-      and x86_64. Full regression status for each tested <a href="http://floppsie.comp.glam.ac.uk/gm2-results/regression-tests.html">platform</a>.
+    <p>GNU Modula-2 is about to go into the GCC tree and therefore it is likely
+      it can be installed via your distribution repository.  </p>
+    <p>If your distribution does not include gm2 then you can build it
+      from source alternatively for a few distributions there are some
+      pre-built binararies.</p>
 
-      <table width="100%">
+    <table width="100%">
 	<tr valign="top">
 	  <td style="width:40%;text-align:top;">
 	    <div>
@@ -88,7 +94,7 @@
 	    </div>
 	    <div>
 	    </div>
-	    </td>
+	  </td>
 	</tr>
       </table>
     </p>

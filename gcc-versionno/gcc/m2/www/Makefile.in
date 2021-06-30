@@ -22,7 +22,8 @@ srcdir = @srcdir@
 
 WWWDIR=../../../../../www/gm2
 
-TEXISRC = $(srcdir)/../../m2/gm2.texi
+TEXISRC = $(srcdir)/../../doc/gm2.texi
+RELEASE = 12
 
 #          $(objdir)/gm2/gm2-libs.texi \
 #          $(objdir)/gm2/gm2-ebnf.texi \
@@ -31,22 +32,40 @@ TEXISRC = $(srcdir)/../../m2/gm2.texi
 #          $(objdir)/gm2/Builtins.texi \
 #          $(objdir)/gm2/version.texi
 
-TEXI2HTML=python3 $(srcdir)/tools/texi2tr/src/texi2tr.py
+TEXI2HTML  = python3 $(srcdir)/tools/texi2tr/src/texi2tr.py
+CREATEHTML = python3 $(srcdir)/tools/createhtml.py
 
-OUTPUTS=download.html homepage.html license.html platforms.html \
+TOP_LEVEL_OUTPUTS = download.html homepage.html license.html platforms.html \
         about.html release.html users.html texi2tr.css \
         news.html development.html community.html index.html \
-        gm2-logo.png gm2.html
+        gm2-logo.png
+
+RELEASE_OUTPUTS = $(RELEASE)/download.html $(RELEASE)/homepage.html \
+        $(RELEASE)/license.html $(RELEASE)/platforms.html \
+        $(RELEASE)/about.html $(RELEASE)/release.html $(RELEASE)/users.html \
+        $(RELEASE)/texi2tr.css $(RELEASE)/news.html $(RELEASE)/development.html \
+        $(RELEASE)/community.html $(RELEASE)/index.html \
+        $(RELEASE)/gm2-logo.png $(RELEASE)/gm2.html
+
+OUTPUTS=$(TOP_LEVEL_OUTPUTS) $(RELEASE_OUTPUTS)
 
 PNGS=debian-swirl48x48.png develop.png install.png library.png menu-left-tab.png \
      menu-right-tab.png menu-selected-left-tab.png menu-selected-right-tab.png \
      next.png note.png prev.png release.png snapshot.png terminal.png users.png \
      200px-Heckert_GNU_white.png
 
-all: $(OUTPUTS)
-	for i in $(PNGS) ; do \
-           cp ${srcdir}/tools/texi2tr/png/$${i} . ; \
-        done
+PNGS=$(RELEASE)/debian-swirl48x48.png $(RELEASE)/develop.png $(RELEASE)/install.png \
+     $(RELEASE)/library.png $(RELEASE)/menu-left-tab.png \
+     $(RELEASE)/menu-right-tab.png $(RELEASE)/menu-selected-left-tab.png \
+     $(RELEASE)/menu-selected-right-tab.png \
+     $(RELEASE)/next.png note.png $(RELEASE)/prev.png $(RELEASE)/release.png \
+     $(RELEASE)/snapshot.png $(RELEASE)/terminal.png $(RELEASE)/users.png \
+     $(RELEASE)/200px-Heckert_GNU_white.png
+
+all: $(OUTPUTS) $(PNGS) $(RELEASE_PNGS)
+
+%.png: ${srcdir}/tools/texi2tr/png/%.png
+	cp $< $@
 
 %.pdf: %.ps
 	gs -q -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -sOutputFile=$@ $<
@@ -63,29 +82,8 @@ gm2-logo.eps: $(srcdir)/gm2-logo.ms
 	cat gm2-logo.ps | sed -e '/%%Orientation/rgm2-logo.bbox' > gm2-logo.eps
 	rm gm2-logo.bbox
 
-download.html: $(srcdir)/tools/texi2tr/html/download.html
-	cp $< $@
-
-homepage.html: $(srcdir)/tools/texi2tr/html/homepage.html
-	cp $< $@
-
-license.html: $(srcdir)/tools/texi2tr/html/license.html
-	cp $< $@
-
-platforms.html: $(srcdir)/tools/texi2tr/html/platforms.html
-	cp $< $@
-
-release.html: $(srcdir)/tools/texi2tr/html/release.html
-	cp $< $@
-
-users.html: $(srcdir)/tools/texi2tr/html/users.html
-	cp $< $@
-
-about.html: $(srcdir)/tools/texi2tr/html/about.html
-	cp $< $@
-
-news.html: $(srcdir)/tools/texi2tr/html/news.html
-	cp $< $@
+%.html: $(srcdir)/tools/texi2tr/html/%.tpl
+	$(CREATEHTML) -o $@ $<
 
 development.html: $(srcdir)/tools/texi2tr/html/development.html
 	cp $< $@
@@ -96,11 +94,41 @@ community.html: $(srcdir)/tools/texi2tr/html/community.html
 index.html: $(srcdir)/tools/texi2tr/html/index.html
 	cp $< $@
 
+news.html: $(srcdir)/tools/texi2tr/html/news.html
+	cp $< $@
+
 texi2tr.css: $(srcdir)/tools/texi2tr/html/texi2tr.css
 	cp $< $@
 
-gm2.html: $(TEXISRC)
-	$(TEXI2HTML) -T$(srcdir)/tools/texi2tr/html -n -I../..:../../m2:$(srcdir)/../../m2:$(srcdir)/../../doc/include:$(srcdir)/../../doc -b gm2-%d.html -r gm2.html gm2.texi
+$(RELEASE)/%.png: ${srcdir}/tools/texi2tr/png/%.png
+	cp $< $@
+
+$(RELEASE)/%.html: $(srcdir)/tools/texi2tr/html/%.tpl $(RELEASE)
+	$(CREATEHTML) -s $(RELEASE) -o $@ $<
+
+$(RELEASE)/development.html: $(srcdir)/tools/texi2tr/html/development.html $(RELEASE)
+	cp $< $@
+
+$(RELEASE)/community.html: $(srcdir)/tools/texi2tr/html/community.html $(RELEASE)
+	cp $< $@
+
+$(RELEASE)/index.html: $(srcdir)/tools/texi2tr/html/index.html $(RELEASE)
+	cp $< $@
+
+$(RELEASE)/news.html: $(srcdir)/tools/texi2tr/html/news.html $(RELEASE)
+	cp $< $@
+
+$(RELEASE)/texi2tr.css: $(srcdir)/tools/texi2tr/html/texi2tr.css $(RELEASE)
+	cp $< $@
+
+$(RELEASE):
+	mkdir $(RELEASE)
+
+$(RELEASE)/gm2.html: $(TEXISRC) $(RELEASE)
+	$(TEXI2HTML) -T$(srcdir)/tools/texi2tr/html -n -s $(RELEASE) -I../..:../../m2:$(srcdir)/../../m2:$(srcdir)/../../doc/include:$(srcdir)/../../doc -b $(RELEASE)/gm2-%d.html -r gm2.html gm2.texi
+
+$(RELEASE)/gm2-logo.png: gm2-logo.eps
+	pstopnm -nocrop -stdout $< | pnmcrop | pnmscale .4 | pnmrotate -90 | pnmtopng > $@
 
 install: all force
 	@if [ "$(WWWDIR)" = "" ] ; then \
@@ -111,7 +139,10 @@ install: all force
             echo "you must set WWWDIR to point to a directory" ; \
             exit 1 ; \
         fi
-	cp *.html *.png *.css $(WWWDIR)
+	mkdir -p $(WWWDIR)/$(RELEASE)
+	cp $(RELEASE)/* $(WWWDIR)/$(RELEASE)
+
+#	cp *.html *.png *.css $(WWWDIR)
 
 clean: force
 	$(RM) *.eps *.ps *.html *.png *~
