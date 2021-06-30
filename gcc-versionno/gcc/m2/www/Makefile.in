@@ -140,7 +140,8 @@ install: all force
             exit 1 ; \
         fi
 	cp *.html *.png *.css $(WWWDIR)
-	cp -r $(RELEASE) $(WWWDIR)
+
+#	 cp -r $(RELEASE) $(WWWDIR)
 
 clean: force
 	$(RM) *.eps *.ps *.html *.png *~
