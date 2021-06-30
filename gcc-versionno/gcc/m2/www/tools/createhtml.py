@@ -64,9 +64,11 @@ def transformHtml ():
     text = inputFileFd.read ()
     if subDirectory is None or subDirectory == ".":
         text = text.replace ("HOME_HREF", '<a href="homepage.html">Home</a>')
+        text = text.replace ("11_HREF", '<a href="11/homepage.html">GCC-11</a>')
         text = text.replace ("12_HREF", '<a href="12/homepage.html">GCC-12</a>')
     else:
         text = text.replace ("HOME_HREF", '<a href="../homepage.html">Home</a>')
+        text = text.replace ("11_HREF", '<a href="homepage.html">GCC-11</a>')
         text = text.replace ("12_HREF", '<a href="homepage.html">GCC-12</a>')
     outputFileFd.write (text)
     outputFileFd.close ()
