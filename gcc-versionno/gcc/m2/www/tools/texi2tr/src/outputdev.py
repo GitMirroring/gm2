@@ -43,10 +43,16 @@ char2code['>'] = "&gt;"
 
 class htmlDevice:
     #
-    #
+    #  setTemplatePath set the templatePath field.
     #
     def setTemplatePath (self, p):
         self.templatePath = p
+    #
+    #  setSubDirectory set the subDirectory field.
+    #
+    def setSubDirectory (self, d):
+        print ("setting subDirectory to", d)
+        self.subDirectory = d
     #
     #
     #
@@ -158,7 +164,7 @@ class htmlDevice:
                 sys.stderr.write('\n')
             self.previousFilename = self.currentFilename
             if not self.nodename:
-                self.currentFilename = (self.basename % self.maxFrag)
+                self.currentFilename = os.path.join (self.subDirectory, self.basename % self.maxFrag)
             self.anchorCount = 0
         return f, s
     #
@@ -290,6 +296,7 @@ class htmlDevice:
         self.templatePath = '.'
         self.nodename = False
         self.sectionCount = 0
+        self.subDirectory = "."
     def _to (self, s):
         self.state = s
     def _status (self):

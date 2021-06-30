@@ -16,7 +16,10 @@
 
   <ul id="overview">
     <li class="home">
-      <a href="homepage.html" title="Home">Home</a>
+      HOME_HREF      
+    </li>
+    <li class="release">
+      11_HREF
     </li>
 
     <li>
@@ -31,36 +34,38 @@
   </ul>
 
   <div id="header">
-    <div id="header-wrap">
-      <h1>
-	<span style="display:inline-block; vertical-align:middle">
-	  <img src="200px-Heckert_GNU_white.png" alt="Heckert_GNU_white.png">
-	</span>
-	<span style="display:inline-block; vertical-align:middle; font-size: 50px">
-	  GNU Modula-2
-	</span>
-      </h1>
-    </div>
+    <h1>
+      <span style="display:inline-block; vertical-align:middle">
+	<img src="200px-Heckert_GNU_white.png" alt="Heckert_GNU_white.png">
+      </span>
+      <span style="display:inline-block; vertical-align:middle; font-size: 50px">
+	GNU Modula-2
+      </span>
+    </h1>
 
     <!-- homepage tab menu -->
 
     <div id="tabmenu">
       <ul id="tab">
-	<li><a href="about.html"><span>About</span></a></li>
+	<li class="selected"><a href="about.html"><span>About</span></a></li>
 	<li><a href="download.html"><span>Download</span></a></li>
-	<li class="selected"><a href="release.html"><span>Latest Release</span></a></li>
+	<li><a href="release.html"><span>Latest Release</span></a></li>
 	<li><a href="license.html"><span>License</span></a></li>
 	<li><a href="platforms.html"><span>Platforms</span></a></li>
 	<li><a href="users.html"><span>Users</span></a></li>
       </ul>
-    </div>
+    </div>  
   </div>
 
 <div id="page">
   <div class="plain">
     <h2>The home of the GNU Modula-2 compiler</h2>
-    <p>The latest stable release is available via git using the
-       gm2-10 branch name</p>
+    <p>
+      GNU Modula-2 is a <a href="http://gcc.gnu.org/frontends.html">front end</a>
+      for the GNU Compiler Collection
+      (<a href="http://gcc.gnu.org/">GCC</a>).
+      GNU Modula-2 is complete and implements PIM2, PIM3, PIM4 and ISO dialects.
+      Also implemented are a complete set of free ISO libraries and PIM libraries.</p>
   </div>
 </div>
 </body>

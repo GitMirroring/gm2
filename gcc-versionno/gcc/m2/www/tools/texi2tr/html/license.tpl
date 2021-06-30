@@ -16,7 +16,10 @@
 
   <ul id="overview">
     <li class="home">
-      <a href="homepage.html" title="Home">Home</a>
+      HOME_HREF      
+    </li>
+    <li class="release">
+      11_HREF
     </li>
 
     <li>
@@ -44,25 +47,23 @@
 
     <div id="tabmenu">
       <ul id="tab">
-	<li class="selected"><a href="about.html"><span>About</span></a></li>
+	<li><a href="about.html"><span>About</span></a></li>
 	<li><a href="download.html"><span>Download</span></a></li>
 	<li><a href="release.html"><span>Latest Release</span></a></li>
-	<li><a href="license.html"><span>License</span></a></li>
+	<li class="selected"><a href="license.html"><span>License</span></a></li>
 	<li><a href="platforms.html"><span>Platforms</span></a></li>
 	<li><a href="users.html"><span>Users</span></a></li>
       </ul>
-    </div>  
+    </div>
   </div>
 
 <div id="page">
   <div class="plain">
     <h2>The home of the GNU Modula-2 compiler</h2>
-    <p>
-      GNU Modula-2 is a <a href="http://gcc.gnu.org/frontends.html">front end</a>
-      for the GNU Compiler Collection
-      (<a href="http://gcc.gnu.org/">GCC</a>).
-      GNU Modula-2 is complete and implements PIM2, PIM3, PIM4 and ISO dialects.
-      Also implemented are a complete set of free ISO libraries and PIM libraries.</p>
+    <p>The compiler is held under the GNU Public Licence v3.</p>
+    <p>The ISO and PIM libraries are under the GPL v3.1 with GCC runtime extensions.  Copies of the
+      licences can be found on the
+      <a href="http://www.gnu.org/licenses">GNU</a> web site.</p>
   </div>
 </div>
 </body>

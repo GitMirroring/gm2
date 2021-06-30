@@ -16,17 +16,20 @@
 
   <ul id="overview">
     <li class="home">
-      <a href="homepage.html">Home</a>
+      HOME_HREF      
+    </li>
+    <li class="release">
+      11_HREF
     </li>
 
     <li>
-      <a href="news.html">News</a>
+      <a href="news.html" title="News">News</a>
     </li>
     <li>
-      <a href="development.html">Development</a>
+      <a href="development.html" title="Development">Development</a>
     </li>
     <li>
-      <a href="community.html">Community</a>
+      <a href="community.html" title="Community">Community</a>
     </li>
   </ul>
 
@@ -49,14 +52,38 @@
 	<li><a href="release.html"><span>Latest Release</span></a></li>
 	<li><a href="license.html"><span>License</span></a></li>
 	<li><a href="platforms.html"><span>Platforms</span></a></li>
-	<li><a href="users.html"><span>Users</span></a></li>
+	<li class="selected"><a href="users.html"><span>Users</span></a></li>
       </ul>
     </div>    
   </div>
 
+  <!-- users tab -->
 <div id="page">
   <div class="plain">
     <h2>The home of the GNU Modula-2 compiler</h2>
+    <div>
+      <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
+	 <img src="users.png" alt="users"</img></span>
+	      <span style="display:inline-block; vertical-align:middle">
+		<a href="using.html">User guide</a>.
+      </span></p>
+    </div>
+    <div>
+     <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
+	 <img src="install.png" alt="installing"</img></span>
+	      <span style="display:inline-block; vertical-align:middle">
+		<a href="obtaining.html">
+		  Install instructions</a>.
+     </span></p>
+    </div>
+    <div>
+     <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
+	 <img src="library.png" alt="library"</img></span>
+	      <span style="display:inline-block; vertical-align:middle">
+		<a href="libraries.html">
+		  Library documentation</a>.
+     </span></p>
+    </div>
   </div>
 </div>
 </body>

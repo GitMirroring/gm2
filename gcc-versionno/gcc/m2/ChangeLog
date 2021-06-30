@@ -1,3 +1,16 @@
+2021-06-30       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* www/Makefile.in:  copy $(RELEASE)/*.{html,png} files into
+	WWWROOT/www/gm2/$(RELEASE).
+	* www/tools/createhtml.py:  add 11_HREF substitution.
+	* www/tools/texi2tr/html/release.tpl:  added note about GCC_11.
+	* www/tools/texi2tr/html/texi2tr.css:  updated to include new
+	style for release tag.
+	* www/tools/texi2tr/src/outputdev.py:  (setSubDirectory)
+	New method.
+	* www/tools/texi2tr/src/texi2tr.py:  set subDirectory.
+	Join subdirectory to node.  Permit -s subdirectory option.
+
 2021-05-06       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2-compiler/M2GenGCC.mod:  remove GetTokenNo
