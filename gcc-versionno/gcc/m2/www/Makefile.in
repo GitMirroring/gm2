@@ -98,7 +98,7 @@ $(RELEASE)/%.html: $(srcdir)/tools/texi2tr/html/%.tpl $(RELEASE)
 	$(CREATEHTML) -s $(RELEASE) -o $@ $<
 
 $(RELEASE)/%.ht: $(srcdir)/tools/texi2tr/html/%.ht
-	$(CREATEHTML) -s $(RELEASE) -o $@ $<
+	$(CREATEHTML) -w $(RELEASE) -s $(RELEASE) -o $@ $<
 
 $(RELEASE)/index.html: $(srcdir)/tools/texi2tr/html/index.html $(RELEASE)
 	cp $< $@

@@ -16,6 +16,7 @@
 	* www/Makefile.in:  create copy of title.ht in build directory
 	and include build directory in template path for texi2tr.
 	* www/Makefile.in:  corrected install rule.
+	* www/Makefile.in:  added -w option to invocation of createhtml.py.
 
 2021-06-30       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
