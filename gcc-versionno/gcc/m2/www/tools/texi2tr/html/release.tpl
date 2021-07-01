@@ -63,7 +63,7 @@
   <div class="plain">
     <h2>The home of the GNU Modula-2 compiler</h2>
     <p>GNU Modula-2 is about to go into the GCC tree (for GCC-12 onwards).</p>
-    <p>In time it will be back ported to GCC-11.  Releases
+    <p>In time the front end also will be back ported to GCC-11.  Releases
     prior to GCC-11 are still available from the gm2 git reprository
       and tarballs on floppsie.comp.glam.ac.uk (see the
       <a href="download.html">download</a> tab).</p>

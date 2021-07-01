@@ -54,7 +54,7 @@ PNGS=debian-swirl48x48.png develop.png install.png library.png menu-left-tab.png
      next.png note.png prev.png release.png snapshot.png terminal.png users.png \
      200px-Heckert_GNU_white.png
 
-PNGS=$(RELEASE)/debian-swirl48x48.png $(RELEASE)/develop.png $(RELEASE)/install.png \
+RELEASE_PNGS=$(RELEASE)/debian-swirl48x48.png $(RELEASE)/develop.png $(RELEASE)/install.png \
      $(RELEASE)/library.png $(RELEASE)/menu-left-tab.png \
      $(RELEASE)/menu-right-tab.png $(RELEASE)/menu-selected-left-tab.png \
      $(RELEASE)/menu-selected-right-tab.png \
@@ -85,16 +85,7 @@ gm2-logo.eps: $(srcdir)/gm2-logo.ms
 %.html: $(srcdir)/tools/texi2tr/html/%.tpl
 	$(CREATEHTML) -o $@ $<
 
-development.html: $(srcdir)/tools/texi2tr/html/development.html
-	cp $< $@
-
-community.html: $(srcdir)/tools/texi2tr/html/community.html
-	cp $< $@
-
 index.html: $(srcdir)/tools/texi2tr/html/index.html
-	cp $< $@
-
-news.html: $(srcdir)/tools/texi2tr/html/news.html
 	cp $< $@
 
 texi2tr.css: $(srcdir)/tools/texi2tr/html/texi2tr.css
@@ -106,16 +97,7 @@ $(RELEASE)/%.png: ${srcdir}/tools/texi2tr/png/%.png
 $(RELEASE)/%.html: $(srcdir)/tools/texi2tr/html/%.tpl $(RELEASE)
 	$(CREATEHTML) -s $(RELEASE) -o $@ $<
 
-$(RELEASE)/development.html: $(srcdir)/tools/texi2tr/html/development.html $(RELEASE)
-	cp $< $@
-
-$(RELEASE)/community.html: $(srcdir)/tools/texi2tr/html/community.html $(RELEASE)
-	cp $< $@
-
 $(RELEASE)/index.html: $(srcdir)/tools/texi2tr/html/index.html $(RELEASE)
-	cp $< $@
-
-$(RELEASE)/news.html: $(srcdir)/tools/texi2tr/html/news.html $(RELEASE)
 	cp $< $@
 
 $(RELEASE)/texi2tr.css: $(srcdir)/tools/texi2tr/html/texi2tr.css $(RELEASE)
@@ -139,10 +121,10 @@ install: all force
             echo "you must set WWWDIR to point to a directory" ; \
             exit 1 ; \
         fi
-	mkdir -p $(WWWDIR)/$(RELEASE)
-	cp $(RELEASE)/* $(WWWDIR)/$(RELEASE)
+	cp -r $(RELEASE) $(WWWDIR)
 
-#	cp *.html *.png *.css $(WWWDIR)
+# cp *.html *.png *.css $(WWWDIR)
+
 
 clean: force
 	$(RM) *.eps *.ps *.html *.png *~
