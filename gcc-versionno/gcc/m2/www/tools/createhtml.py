@@ -28,12 +28,18 @@ import getopt
 outputFile = "-"
 inputFile = "-"
 subDirectory = None
+webRelease = "12"
+
+
+def usage (code):
+    print ("usage:  createhtml [-d] [-h] [-o outputfile] [-s subdirectory] [-w webrelease]")
+    os.sys.exit (code)
 
 
 def collectArgs ():
-    global outputFile, subDirectory
+    global outputFile, subDirectory, webrelease
     try:
-        optlist, arglist = getopt.getopt(sys.argv[1:],':d:h:o:s:v')
+        optlist, arglist = getopt.getopt(sys.argv[1:],':dho:s:vw:')
     except getopt.GetoptError:
         usage (1)
     for opt in optlist:
@@ -47,6 +53,8 @@ def collectArgs ():
             subDirectory = opt[1]
         if opt[0] == '-o':
             outputFile = opt[1]
+        if opt[0] == '-w':
+            webRelease = opt[1]
     return arglist
 
 
@@ -66,10 +74,12 @@ def transformHtml ():
         text = text.replace ("HOME_HREF", '<a href="homepage.html">Home</a>')
         text = text.replace ("11_HREF", '<a href="11/homepage.html">GCC-11</a>')
         text = text.replace ("12_HREF", '<a href="12/homepage.html">GCC-12</a>')
+        text = text.replace ("__WEBRELEASE__", webRelease)
     else:
         text = text.replace ("HOME_HREF", '<a href="../homepage.html">Home</a>')
-        text = text.replace ("11_HREF", '<a href="homepage.html">GCC-11</a>')
-        text = text.replace ("12_HREF", '<a href="homepage.html">GCC-12</a>')
+        text = text.replace ("11_HREF", '<a href="../11/homepage.html">GCC-11</a>')
+        text = text.replace ("12_HREF", '<a href="../12/homepage.html">GCC-12</a>')
+        text = text.replace ("__WEBRELEASE__", "../" + webRelease)
     outputFileFd.write (text)
     outputFileFd.close ()
 

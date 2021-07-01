@@ -19,7 +19,7 @@
       HOME_HREF      
     </li>
     <li class="release">
-      11_HREF
+      12_HREF
     </li>
 
     <li>
@@ -65,14 +65,14 @@
       <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
 	 <img src="users.png" alt="users"</img></span>
 	      <span style="display:inline-block; vertical-align:middle">
-		<a href="using.html">User guide</a>.
+		<a href="__WEBRELEASE__/using.html">User guide</a>.
       </span></p>
     </div>
     <div>
      <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
 	 <img src="install.png" alt="installing"</img></span>
 	      <span style="display:inline-block; vertical-align:middle">
-		<a href="obtaining.html">
+		<a href="__WEBRELEASE__/obtaining.html">
 		  Install instructions</a>.
      </span></p>
     </div>
@@ -80,7 +80,7 @@
      <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
 	 <img src="library.png" alt="library"</img></span>
 	      <span style="display:inline-block; vertical-align:middle">
-		<a href="libraries.html">
+		<a href="__WEBRELEASE__/libraries.html">
 		  Library documentation</a>.
      </span></p>
     </div>

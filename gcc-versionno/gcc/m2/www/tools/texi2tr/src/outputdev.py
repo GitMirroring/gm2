@@ -164,7 +164,7 @@ class htmlDevice:
                 sys.stderr.write('\n')
             self.previousFilename = self.currentFilename
             if not self.nodename:
-                self.currentFilename = os.path.join (self.subDirectory, self.basename % self.maxFrag)
+                self.currentFilename = self.basename % self.maxFrag
             self.anchorCount = 0
         return f, s
     #
@@ -204,7 +204,8 @@ class htmlDevice:
         if self.fragNo > 0:
             self.closeFragment()
         if config.multipleFragments:
-            self.output = open(name, 'w')
+            completePath = os.path.join (self.subDirectory, name)
+            self.output = open (completePath, 'w')
         if config.debugFragments:
             print()
             print("----------------------------------------------")
