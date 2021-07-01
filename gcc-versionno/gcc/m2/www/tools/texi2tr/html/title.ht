@@ -1,8 +1,11 @@
 
   <!-- site wide top running header menu -->
   <ul id="overview">
-    <li class="home">
-      <a href="homepage.html">Home</a>
+  <li class="home">
+      HOME_HREF      
+    </li>
+    <li class="release">
+      11_HREF
     </li>
 
     <li>
