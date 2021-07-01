@@ -97,6 +97,9 @@ $(RELEASE)/%.png: ${srcdir}/tools/texi2tr/png/%.png
 $(RELEASE)/%.html: $(srcdir)/tools/texi2tr/html/%.tpl $(RELEASE)
 	$(CREATEHTML) -s $(RELEASE) -o $@ $<
 
+$(RELEASE)/%.ht: $(srcdir)/tools/texi2tr/html/%.ht
+	$(CREATEHTML) -s $(RELEASE) -o $@ $<
+
 $(RELEASE)/index.html: $(srcdir)/tools/texi2tr/html/index.html $(RELEASE)
 	cp $< $@
 
@@ -106,8 +109,8 @@ $(RELEASE)/texi2tr.css: $(srcdir)/tools/texi2tr/html/texi2tr.css $(RELEASE)
 $(RELEASE):
 	mkdir $(RELEASE)
 
-$(RELEASE)/gm2.html: $(TEXISRC) $(RELEASE)
-	$(TEXI2HTML) -T$(srcdir)/tools/texi2tr/html -n -s $(RELEASE) -I../..:../../m2:$(srcdir)/../../m2:$(srcdir)/../../doc/include:$(srcdir)/../../doc -b $(RELEASE)/gm2-%d.html -r gm2.html gm2.texi
+$(RELEASE)/gm2.html: $(TEXISRC) $(RELEASE) $(RELEASE)/title.ht
+	$(TEXI2HTML) -T$(RELEASE):$(srcdir)/tools/texi2tr/html -n -s $(RELEASE) -I../..:../../m2:$(srcdir)/../../m2:$(srcdir)/../../doc/include:$(srcdir)/../../doc -b $(RELEASE)/gm2-%d.html -r gm2.html gm2.texi
 
 $(RELEASE)/gm2-logo.png: gm2-logo.eps
 	pstopnm -nocrop -stdout $< | pnmcrop | pnmscale .4 | pnmrotate -90 | pnmtopng > $@
@@ -121,10 +124,9 @@ install: all force
             echo "you must set WWWDIR to point to a directory" ; \
             exit 1 ; \
         fi
-	cp -r $(RELEASE) $(WWWDIR)
+	cp *.html *.png *.css $(WWWDIR)
 
-# cp *.html *.png *.css $(WWWDIR)
-
+#	 cp -r $(RELEASE) $(WWWDIR)
 
 clean: force
 	$(RM) *.eps *.ps *.html *.png *~
