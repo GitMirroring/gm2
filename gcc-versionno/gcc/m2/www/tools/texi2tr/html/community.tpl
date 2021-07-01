@@ -2,7 +2,7 @@
 <html>
 <head>
 <title>GNU Modula-2 community</title>
-<meta http-equiv="refresh" content="0;url=community.html"></head>
+<meta http-equiv="refresh" content="0;url=__WEBRELEASE__/community.html"></head>
 <body>
 how to subscribe to the mailing list.
 </body>

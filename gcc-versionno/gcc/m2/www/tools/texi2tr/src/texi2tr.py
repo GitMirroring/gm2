@@ -766,7 +766,7 @@ def doNode (content, state):
     if label == "Top":
         return "", state
     frags += [['text', html.collectFragment('node')]]
-    name = os.path.join (subDirectory, safeName (label) + '.html')
+    name = safeName (label) + '.html'
     html.setFilename (name)
     # print ("node name =", name)
     frags += [['text', html.collectFragment('node')]]
