@@ -7,6 +7,10 @@
 	* www/tools/texi2tr/html/news.tpl:  (New file).
 	* www/tools/texi2tr/html/development.tpl:  (New file).
 	* www/tools/texi2tr/html/community.tpl:  (New file).
+	* www/Makefile.in:  remove development.html rule.
+	* www/tools/texi2tr/html/users.tpl:  (using) reference use
+	__WEBRELEASE__.  (obtaining) reference use __WEBRELEASE__.
+	(libraries) reference use __WEBRELEASE__.
 
 2021-06-30       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 

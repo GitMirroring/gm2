@@ -85,9 +85,6 @@ gm2-logo.eps: $(srcdir)/gm2-logo.ms
 %.html: $(srcdir)/tools/texi2tr/html/%.tpl
 	$(CREATEHTML) -o $@ $<
 
-development.html: $(srcdir)/tools/texi2tr/html/development.html
-	cp $< $@
-
 index.html: $(srcdir)/tools/texi2tr/html/index.html
 	cp $< $@
 
@@ -99,9 +96,6 @@ $(RELEASE)/%.png: ${srcdir}/tools/texi2tr/png/%.png
 
 $(RELEASE)/%.html: $(srcdir)/tools/texi2tr/html/%.tpl $(RELEASE)
 	$(CREATEHTML) -s $(RELEASE) -o $@ $<
-
-$(RELEASE)/development.html: $(srcdir)/tools/texi2tr/html/development.html $(RELEASE)
-	cp $< $@
 
 $(RELEASE)/index.html: $(srcdir)/tools/texi2tr/html/index.html $(RELEASE)
 	cp $< $@
