@@ -124,9 +124,10 @@ install: all force
             echo "you must set WWWDIR to point to a directory" ; \
             exit 1 ; \
         fi
-	cp *.html *.png *.css $(WWWDIR)
+	cp -r $(RELEASE) $(WWWDIR)
 
-#	 cp -r $(RELEASE) $(WWWDIR)
+#	cp *.html *.png *.css $(WWWDIR)
+#	cp -r $(RELEASE) $(WWWDIR)
 
 clean: force
 	$(RM) *.eps *.ps *.html *.png *~
