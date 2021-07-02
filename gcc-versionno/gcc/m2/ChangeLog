@@ -1,3 +1,19 @@
+2021-07-02       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* www/Makefile.in:  alter html build to to include web release
+	$(RELEASE) and subdirectory $(RELEASE).
+	* www/tools/createhtml.py:  __RELEASE__ substitution implemented.
+	* www/tools/texi2tr/html/about.tpl:  changed to use 11_HREF.
+	* www/tools/texi2tr/html/development.tpl:  use
+	__WEBRELEASE__/development.html redirect.
+	* www/tools/texi2tr/html/download.tpl:  changed to use 11_HREF.
+	* www/tools/texi2tr/html/homepage.tpl:  changed to use 11_HREF.
+	* www/tools/texi2tr/html/license.tpl:  changed to use 11_HREF.
+	* www/tools/texi2tr/html/news.tpl:  changed to use 11_HREF.
+	* www/tools/texi2tr/html/platforms.tpl:  changed to use 11_HREF.
+	* www/tools/texi2tr/html/release.tpl:  changed to use 11_HREF.
+	* www/tools/texi2tr/html/users.tpl:  changed to use 11_HREF.
+
 2021-07-01       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* www/Makefile.in:  moved {news,community,development}.html

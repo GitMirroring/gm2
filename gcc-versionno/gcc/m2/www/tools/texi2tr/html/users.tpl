@@ -19,7 +19,7 @@
       HOME_HREF      
     </li>
     <li class="release">
-      12_HREF
+      11_HREF
     </li>
 
     <li>
@@ -65,7 +65,7 @@
       <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
 	 <img src="users.png" alt="users"</img></span>
 	      <span style="display:inline-block; vertical-align:middle">
-		<a href="__WEBRELEASE__/using.html">User guide</a>.
+		<a href="__RELEASE__/using.html">User guide</a>.
       </span></p>
     </div>
     <div>
@@ -80,7 +80,7 @@
      <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
 	 <img src="library.png" alt="library"</img></span>
 	      <span style="display:inline-block; vertical-align:middle">
-		<a href="__WEBRELEASE__/libraries.html">
+		<a href="__RELEASE__/libraries.html">
 		  Library documentation</a>.
      </span></p>
     </div>

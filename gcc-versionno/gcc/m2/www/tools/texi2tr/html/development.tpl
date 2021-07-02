@@ -2,7 +2,7 @@
 <html>
 <head>
 <title>GNU Modula-2 development</title>
-<meta http-equiv="refresh" content="0;url=__WEBRELEASE__/gm2-27.html"></head>
+<meta http-equiv="refresh" content="0;url=__WEBRELEASE__/development.html"></head>
 <body>
 git access etc.
 </body>
