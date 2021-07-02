@@ -74,15 +74,25 @@
 		<span style="display:inline-block; vertical-align:middle; margin-left: 3%">
 		  <img src="debian-swirl48x48.png" alt="debian"</img></span>
 		       <span style="display:inline-block; vertical-align:middle">
-			 <a href="debian.html">Debian
-			   packages</a>.
+			 <a href="https://packages.debian.org/unstable/gm2">Official
+			   Debian packages</a>.
+	      </span></p>
+	    </div>
+	    <div>
+	      <p>
+		<span style="display:inline-block; vertical-align:middle; margin-left: 3%">
+		  <img src="debian-swirl48x48.png" alt="debian"</img></span>
+		       <span style="display:inline-block;
+				    vertical-align:middle">
+			 <a href="11/debian.html">Unofficial
+			   Debian packages</a>.
 	      </span></p>
 	    </div>
 	    <div>
 	      <p><span style="display:inline-block; vertical-align:middle; margin-left: 3%">
 		  <img src="terminal.png" alt="./configure etc"</img></span>
 		       <span style="display:inline-block; vertical-align:middle">
-			 <a href="building.html">Building
+			 <a href="11/building.html">Building
 			   on GNU/Linux</a>.
 	      </span></p>
 	    </div>

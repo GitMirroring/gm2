@@ -1,6 +1,10 @@
 2021-07-02       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* www/tools/createhtml.py:  __RELEASE__ substitution implemented.
+	* www/tools/texi2tr/html/development.tpl:  change redirector.
+	* www/tools/texi2tr/html/platforms.tpl:  add reference to official
+	debian and unofficial debian packages.
+	* www/tools/texi2tr/html/news.tpl:  change redirector.
 
 2021-07-01       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
