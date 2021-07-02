@@ -90,6 +90,7 @@ Boston, MA 02110-1301, USA@*
 * Why use GNU Modula-2::  Advantages of GNU Modula-2.
 * News::                  Latest news about GNU Modula-2.
 * Development::           How to get source code using git.
+* Obtaining::             Where to get the source code using git.
 * Features::              GNU Modula-2 Features
 @end menu
 
@@ -246,7 +247,7 @@ was released on September 30 2011.  This is a bug fix release.
 was released on December 11 2010.
 @end table
 
-@node Development, Features, News, Top
+@node Development, Obtaining, News, Using
 @section How to get source code using git
 
 GNU Modula-2 is in the process of migrating into the
@@ -286,6 +287,14 @@ $ cd ..
 
 The source code in the git repository on Savannah can be
 @uref{http://git.savannah.gnu.org/cgit/gm2.git/tree, browsed}.
+
+@node Obtaining, Features, Development, Using
+
+GNU Modula-2 is in the process of migrating into the
+@url{https://gcc.gnu.org/git.html, GCC git tree}.  Please see the
+@xref{Development, , ,gm2} section in this GM2 documentation for git
+details and @xref{Downloading the source, , ,gcc} in the GCC
+documentation.
 
 @node Features, Documentation, News, Using
 @section GNU Modula-2 Features

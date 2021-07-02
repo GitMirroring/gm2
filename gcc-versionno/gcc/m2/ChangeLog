@@ -1,3 +1,13 @@
+2021-07-02       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* doc/gm2.texi (Obtaining):  added.  (Obtaining) New using
+	node added.
+	* www/tools/createhtml.py:  __RELEASE__ substitution
+	implemented.
+	* www/tools/texi2tr/html/users.tpl (User guide):
+	points to __RELEASE__/using.html.  (Libaries)
+	point to __RELEASE__/Libraries.html.
+
 2021-07-01       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* www/Makefile.in:  moved {news,community,development}.html
