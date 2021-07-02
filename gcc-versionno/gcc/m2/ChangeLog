@@ -1,3 +1,7 @@
+2021-07-02       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* www/tools/createhtml.py:  __RELEASE__ substitution implemented.
+
 2021-07-01       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* www/Makefile.in:  moved {news,community,development}.html
