@@ -1,3 +1,9 @@
+2021-07-05       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* www/Makefile.in:  generate web pages in subdirectory.
+	* www/tools/createhtml.py:  add HREF_10 substitution.
+	* www/texi2tr/html:  added new GCC-10 templates.
+
 2021-04-06       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/patches/gcc/10.2.0/15-patches:  (removed).
