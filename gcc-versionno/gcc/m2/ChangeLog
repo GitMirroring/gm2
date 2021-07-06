@@ -1,3 +1,8 @@
+2021-07-06       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* www/tools/createhtml.py:  10_HREF subsitution implemented.
+	* www/tools/texi2tr/html:  changed release to include gcc-10.
+
 2021-07-02       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* www/tools/createhtml.py:  __RELEASE__ substitution implemented.

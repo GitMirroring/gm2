@@ -16,7 +16,7 @@
 
   <ul id="overview">
     <li class="home">
-      HOME_HREF      
+      HOME_HREF
     </li>
     <li class="release">
       12_HREF
@@ -68,7 +68,8 @@
       and tarballs on floppsie.comp.glam.ac.uk (see the
       <a href="download.html">download</a> tab).</p>
     <p>Documentation for GNU Modula-2 on 12_HREF.</p>
-    <p>Documentation for GNU Modula-2 on 11_HREF.</p>    
+    <p>Documentation for GNU Modula-2 on 11_HREF.</p>
+    <p>Documentation for GNU Modula-2 on 10_HREF.</p>
   </div>
 </div>
 </body>
