@@ -72,14 +72,14 @@ def transformHtml ():
     text = inputFileFd.read ()
     if subDirectory is None or subDirectory == ".":
         text = text.replace ("HOME_HREF", '<a href="homepage.html">Home</a>')
-        text = text.replace ("10_HREF", '<a href="11/homepage.html">GCC-10</a>')
+        text = text.replace ("10_HREF", '<a href="10/homepage.html">GCC-10</a>')
         text = text.replace ("11_HREF", '<a href="11/homepage.html">GCC-11</a>')
         text = text.replace ("12_HREF", '<a href="12/homepage.html">GCC-12</a>')
         text = text.replace ("__WEBRELEASE__", webRelease)
         text = text.replace ("__RELEASE__", ".")
     else:
         text = text.replace ("HOME_HREF", '<a href="../homepage.html">Home</a>')
-        text = text.replace ("10_HREF", '<a href="../11/homepage.html">GCC-10</a>')
+        text = text.replace ("10_HREF", '<a href="../10/homepage.html">GCC-10</a>')
         text = text.replace ("11_HREF", '<a href="../11/homepage.html">GCC-11</a>')
         text = text.replace ("12_HREF", '<a href="../12/homepage.html">GCC-12</a>')
         text = text.replace ("__WEBRELEASE__", "../" + webRelease)
