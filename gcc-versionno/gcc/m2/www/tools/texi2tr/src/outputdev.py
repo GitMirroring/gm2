@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 
-# Copyright (C) 2011
-#               Free Software Foundation, Inc.
+# Copyright (C) 2011-2021 Free Software Foundation, Inc.
+#
 # This file is part of GNU Modula-2.
 #
 # GNU Modula-2 is free software; you can redistribute it and/or modify
@@ -43,10 +43,16 @@ char2code['>'] = "&gt;"
 
 class htmlDevice:
     #
-    #
+    #  setTemplatePath set the templatePath field.
     #
     def setTemplatePath (self, p):
         self.templatePath = p
+    #
+    #  setSubDirectory set the subDirectory field.
+    #
+    def setSubDirectory (self, d):
+        print ("setting subDirectory to", d)
+        self.subDirectory = d
     #
     #
     #
@@ -158,7 +164,7 @@ class htmlDevice:
                 sys.stderr.write('\n')
             self.previousFilename = self.currentFilename
             if not self.nodename:
-                self.currentFilename = (self.basename % self.maxFrag)
+                self.currentFilename = self.basename % self.maxFrag
             self.anchorCount = 0
         return f, s
     #
@@ -198,7 +204,8 @@ class htmlDevice:
         if self.fragNo > 0:
             self.closeFragment()
         if config.multipleFragments:
-            self.output = open(name, 'w')
+            completePath = os.path.join (self.subDirectory, name)
+            self.output = open (completePath, 'w')
         if config.debugFragments:
             print()
             print("----------------------------------------------")
@@ -290,6 +297,7 @@ class htmlDevice:
         self.templatePath = '.'
         self.nodename = False
         self.sectionCount = 0
+        self.subDirectory = "."
     def _to (self, s):
         self.state = s
     def _status (self):

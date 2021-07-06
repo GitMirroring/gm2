@@ -69,7 +69,6 @@
       <a href="download.html">download</a> tab).</p>
     <p>Documentation for GNU Modula-2 on 12_HREF.</p>
     <p>Documentation for GNU Modula-2 on 11_HREF.</p>
-    <p>Documentation for GNU Modula-2 on 10_HREF.</p>
   </div>
 </div>
 </body>

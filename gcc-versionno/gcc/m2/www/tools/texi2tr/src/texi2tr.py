@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 
-# Copyright (C) 2011-2020
-#               Free Software Foundation, Inc.
+# Copyright (C) 2011-2021 Free Software Foundation, Inc.
+#
 # This file is part of GNU Modula-2.
 #
 # GNU Modula-2 is free software; you can redistribute it and/or modify
@@ -56,6 +56,7 @@ html = None
 macroDef = {}
 macroContent = {}
 currentMacro = None
+subDirectory = "."
 
 
 # output state
@@ -98,8 +99,9 @@ def verbosef (format, *args):
 #
 
 def Usage ():
-    print("texi2tr [-h] [-v] [-Iincludepath] [-Ttemplatepath] [-r rootname.html] [-b basename-%d.html] filename.texi")
+    print("texi2tr [-h] [-v] [-Iincludepath] [-s subdirectory] [-Ttemplatepath] [-r rootname.html] [-b basename-%d.html] filename.texi")
     print("  produces html from the texinfo filename.texi")
+    print("  -s subdirectory    place html pages generated into subdirectory")
     print("  -h help")
     print("  -v verbose")
     sys.exit(0)
@@ -111,9 +113,9 @@ def Usage ():
 #
 
 def collectArgs():
-    global verbose, debugging, includePath, templatePath, rootName, baseName, nodeName
+    global verbose, debugging, includePath, templatePath, rootName, baseName, nodeName, subDirectory
     try:
-        optlist, list = getopt.getopt(sys.argv[1:],':b:dhI:nr:T:v')
+        optlist, list = getopt.getopt(sys.argv[1:],':b:dhI:nr:s:T:v')
     except getopt.GetoptError:
         Usage()
     for opt in optlist:
@@ -129,6 +131,8 @@ def collectArgs():
             templatePath = opt[1]
         if opt[0] == '-r':
             rootName = opt[1]
+        if opt[0] == '-s':
+            subDirectory = opt[1]
         if opt[0] == '-b':
             baseName = opt[1]
         if opt[0] == '-n':
@@ -762,7 +766,9 @@ def doNode (content, state):
     if label == "Top":
         return "", state
     frags += [['text', html.collectFragment('node')]]
-    html.setFilename(safeName(label) + '.html')
+    name = safeName (label) + '.html'
+    html.setFilename (name)
+    # print ("node name =", name)
     frags += [['text', html.collectFragment('node')]]
     frags += [['node', navigation.addNode(html, content)]]
     return "", state
@@ -1146,9 +1152,19 @@ def doFootnote (content, state):
         return "", state
 
 def doXref (content, state):
-    if state != ignore:
-        pass
-    return "", state
+    if state == ignore:
+        return "", state
+    else:
+        text = "See ("
+        args = content.split (",")
+        if len (args) > 1:
+            text += args[0]
+            text += ", "
+            text += args[-1]
+        elif len (args) == 1:
+            text += args[0]
+        text += ")"
+        return text, state
 
 def doDisplay (content, state):
     global html
@@ -1274,6 +1290,7 @@ def populateFunctions ():
     functions['center'] = doPass
     functions['chapter'] = doChapter
     functions['code'] = doCode
+    functions['command'] = doSamp
     functions['comment'] = doComment
     functions['copying'] = doCopying
     endFunctions['copying'] = doCopyingEnd
@@ -1410,14 +1427,15 @@ def mergeMenu ():
 #
 
 def main():
-    global filename, baseName, rootName, templatePath, html, nodeName
+    global filename, baseName, rootName, templatePath, html, nodeName, subDirectory
 
     list = collectArgs()
     filename = list[0]
-    html = outputdev.htmlDevice(rootName)
-    html.setBasename(baseName)
-    html.setTemplatePath(templatePath)
-    html.setNodename(nodeName)
+    html = outputdev.htmlDevice (rootName)
+    html.setBasename (baseName)
+    html.setTemplatePath (templatePath)
+    html.setNodename (nodeName)
+    html.setSubDirectory (subDirectory)
 
     populateFunctions()
     contents = readFile(filename)
