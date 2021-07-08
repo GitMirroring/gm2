@@ -16,7 +16,7 @@
 
   <ul id="overview">
     <li class="home">
-      HOME_HREF      
+      HOME_HREF
     </li>
     <li class="release">
       12_HREF
@@ -77,15 +77,28 @@ git checkout gm2-11
       <br>
       <div>
 	<span style="display:inline-block; vertical-align:middle; margin-left: 3%">
+	  <img src="release.png" alt="users"</img></span>
+	       <span style="display:inline-block; vertical-align:middle">
+		 Older stable release of gm2 (branch gm2-10)
+<pre>git clone http://floppsie.comp.glam.ac.uk/gm2 gm2-floppsie
+git checkout gm2-10
+</pre>
+		 <p>Documentation for GNU Modula-2 on 10_HREF.</p>
+	       </span>
+      </div>
+      <br>
+      <div>
+	<span style="display:inline-block; vertical-align:middle; margin-left: 3%">
 	  <img src="develop.png" alt="installing"</img></span>
 	       <span style="display:inline-block; vertical-align:middle">
-		 Current development branch (gm2-master) (for gcc-12)
-<pre>git clone http://floppsie.comp.glam.ac.uk/gm2 gm2-floppsie
-git checkout gm2-master
+		 Development branch (for gcc-12)
+		 <pre>git clone git://gcc.gnu.org/git/gcc.git gcc-git
+cd gcc-git
+git checkout devel/modula-2
 </pre>
 		 <p>This is in the process of migrating into the GCC
-		   tree.</p>
-		 <p>Documentation for GNU Modula-2 on 12_HREF.</p>	       
+		   tree.  The devel/modula-2 branch will be manually rebased.</p>
+		 <p>Documentation for GNU Modula-2 on 12_HREF.</p>
 	       </span>
 	</span>
       </div>

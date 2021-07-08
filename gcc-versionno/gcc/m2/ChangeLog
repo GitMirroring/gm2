@@ -1,3 +1,8 @@
+2021-07-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
+
+	* www/tools/texi2tr/html/download.tpl:  Changed git
+	instructions to reference gcc git repro.
+
 2021-07-02       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* doc/gm2.texi (Obtaining):  added.  (Obtaining) New using
