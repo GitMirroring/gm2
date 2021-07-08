@@ -1,7 +1,9 @@
 2021-07-08       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
-	 * www/tools/texi2tr/html/download.tpl:  Changed git
-	 instructions to reference gcc git repro.
+	* www/tools/texi2tr/html/download.tpl:  Changed git
+	instructions to reference gcc git repro.
+	* www/tools/createhtml.py:  HREF_10 substitution
+	implemented.
 
 2021-07-02       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
