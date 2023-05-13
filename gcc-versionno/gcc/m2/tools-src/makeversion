@@ -40,7 +40,7 @@ END GetGM2Version ;
 
 PROCEDURE GetGM2Date () : String ;
 BEGIN
-   RETURN InitString("`date '+%Y%m%d'`")
+   RETURN InitString("`date -u -d "@$SOURCE_DATE_EPOCH" '+%Y%m%d' 2>/dev/null || date -u -r "$SOURCE_DATE_EPOCH" "$DATE_FMT" '+%Y%m%d' 2>/dev/null || date '+%Y%m%d'`")
 END GetGM2Date ;
 
 
@@ -72,9 +72,9 @@ void gm2_version (int need_to_exit);
 
 void gm2_version (int need_to_exit)
 {
-   printf("GNU Modula-2  ${GM2VERSION}  (`date '+%Y%m%d'`)\n");
+   printf("GNU Modula-2  ${GM2VERSION}  (`date -u -d "@$SOURCE_DATE_EPOCH" '+%Y%m%d' 2>/dev/null || date -u -r "$SOURCE_DATE_EPOCH" "$DATE_FMT" '+%Y%m%d' 2>/dev/null || date '+%Y%m%d'`)\n");
    printf("  grafted onto GCC ${GCCVERSION}\n");
-   printf("Copyright (C) `date '+%Y'` Free Software Foundation, Inc.\n");
+   printf("Copyright (C) `date -u -d "@$SOURCE_DATE_EPOCH" '+%Y' 2>/dev/null || date -u -r "$SOURCE_DATE_EPOCH" "$DATE_FMT" '+%Y' 2>/dev/null || date '+%Y'` Free Software Foundation, Inc.\n");
    printf("License GPLv2: GNU GPL version 2 or later <http://gnu.org/licenses/gpl.html>\n") ;
    printf("This is free software: you are free to change and redistribute it.\n") ;
    printf("There is NO WARRANTY, to the extent permitted by law.\n") ;
@@ -96,9 +96,9 @@ void gm2_version (int need_to_exit);
 
 void gm2_version (int need_to_exit)
 {
-   printf("GNU Modula-2  ${GM2VERSION}  (`date '+%Y%m%d'`)\n");
+   printf("GNU Modula-2  ${GM2VERSION}  (`date -u -d "@$SOURCE_DATE_EPOCH" '+%Y%m%d' 2>/dev/null || date -u -r "$SOURCE_DATE_EPOCH" "$DATE_FMT" '+%Y%m%d' 2>/dev/null || date '+%Y%m%d'`)\n");
    printf("  grafted onto GCC ${GCCVERSION}\n");
-   printf("Copyright (C) `date '+%Y'` Free Software Foundation, Inc.\n");
+   printf("Copyright (C) `date -u -d "@$SOURCE_DATE_EPOCH" '+%Y' 2>/dev/null || date -u -r "$SOURCE_DATE_EPOCH" "$DATE_FMT" '+%Y' 2>/dev/null || date '+%Y'` Free Software Foundation, Inc.\n");
    printf("License GPLv2: GNU GPL version 2 or later <http://gnu.org/licenses/gpl.html>\n") ;
    printf("This is free software: you are free to change and redistribute it.\n") ;
    printf("There is NO WARRANTY, to the extent permitted by law.\n") ;
