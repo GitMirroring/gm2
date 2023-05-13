@@ -1,3 +1,8 @@
+2023-05-13  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	* tools-src/makeversion: Use SOURCE_DATE_EPOCH as the specified
+	time and fall back to prior behaviour if this fails.
+
 2020-07-22       Gaius Mulley <gaius.mulley@southwales.ac.uk>
 
 	* m2/gm2spec.c:  (exit_callback) New function.

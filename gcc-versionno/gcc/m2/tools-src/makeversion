@@ -40,7 +40,7 @@ END GetGM2Version ;
 
 PROCEDURE GetGM2Date () : String ;
 BEGIN
-   RETURN InitString("`date '+%Y%m%d'`")
+   RETURN InitString("`date -u -d "@$SOURCE_DATE_EPOCH" '+%Y%m%d' 2>/dev/null || date -u -r "$SOURCE_DATE_EPOCH" "$DATE_FMT" '+%Y%m%d' 2>/dev/null || date '+%Y%m%d'`")
 END GetGM2Date ;
 
 
