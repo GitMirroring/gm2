@@ -1,0 +1,3 @@
+2023-05-13  Gaius Mulley  <gaiusmod2@gmail.com>
+
+	* tools-src/makeversion: Use SOURCE_DATE_EPOCH if available.
